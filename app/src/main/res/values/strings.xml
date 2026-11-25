@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">词忆</string>
+    <string name="widget_label">词忆 · 今日复习</string>
+    <string name="widget_desc">显示当前词库的待复习数与今日已复习数，点按打开词忆。</string>
+</resources>

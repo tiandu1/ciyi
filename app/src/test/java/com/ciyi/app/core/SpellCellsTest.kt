@@ -1,0 +1,86 @@
+package com.ciyi.app.core
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+/** 拼写字母格的分排与连字符（长词换行要看得出是同一个词）。 */
+class SpellCellsTest {
+
+    @Test fun perRowMatchesCellWidthAndGap() {
+        // 34dp 格 + 6dp 间距：376dp 放得下 10 个（10*34+9*6=394 不行，9 个=360 才行）
+        assertEquals(9, SpellCells.perRow(376f))
+        assertEquals(1, SpellCells.perRow(0f))
+        assertEquals(1, SpellCells.perRow(-100f))
+    }
+
+    @Test fun planKeepsEveryCellAndSplitsRows() {
+        assertEquals(listOf(5), SpellCells.plan(5, 10))
+        assertEquals(listOf(10, 4), SpellCells.plan(14, 10))
+        assertEquals(listOf(10, 10), SpellCells.plan(20, 10))
+        assertEquals(listOf(1), SpellCells.plan(0, 10))
+        assertEquals(23, SpellCells.plan(23, 10).sum())
+    }
+
+    @Test fun hyphenOnlyOnFilledRowsBeforeMoreContent() {
+        val rows = SpellCells.plan(14, 10)
+        assertTrue(SpellCells.needsHyphen(rows[0], 10, isLastRow = false))
+        assertFalse(SpellCells.needsHyphen(rows[1], 10, isLastRow = true))
+        // 末行就算正好填满也不画连字符
+        assertFalse(SpellCells.needsHyphen(10, 10, isLastRow = true))
+    }
+
+    @Test fun slotsFollowLengthSetting() {
+        assertEquals(7, SpellCells.slots(7, 3, showLength = true, checked = false))
+        // 隐藏长度时按已输入留位，且至少一行看起来是空的输入区
+        assertEquals(8, SpellCells.slots(7, 0, showLength = false, checked = false))
+        assertEquals(12, SpellCells.slots(7, 11, showLength = false, checked = false))
+        // 检查完一定要看到完整词长
+        assertEquals(9, SpellCells.slots(9, 4, showLength = false, checked = true))
+    }
+}
+
+/** 应用内拼写键盘：只出小写字母和空格，按目标词长封顶。 */
+class SpellKeyboardTest {
+
+    @Test fun rowsAreQwertyWithNoDuplicateKeys() {
+        assertEquals(26, SpellKeyboard.KEYS.size)
+        assertEquals(26, SpellKeyboard.KEYS.toSet().size)
+        assertEquals("q", SpellKeyboard.KEYS.first())
+        assertEquals("m", SpellKeyboard.KEYS.last())
+        assertEquals(listOf(10, 9, 7), SpellKeyboard.ROWS.map { it.size })
+    }
+
+    @Test fun onlyLowercaseLettersAndSpaceAreAccepted() {
+        assertTrue(SpellKeyboard.accepts("a"))
+        assertTrue(SpellKeyboard.accepts("z"))
+        assertTrue(SpellKeyboard.accepts(" "))
+        assertFalse(SpellKeyboard.accepts("A"))
+        assertFalse(SpellKeyboard.accepts("1"))
+        assertFalse(SpellKeyboard.accepts("app"))
+        assertFalse(SpellKeyboard.accepts(""))
+    }
+
+    @Test fun appendStopsAtTargetLengthAndRejectsOtherKeys() {
+        assertEquals("ap", SpellKeyboard.append("a", "p", 5))
+        assertEquals("appp", SpellKeyboard.append("app", "p", 4))
+        assertEquals("appp", SpellKeyboard.append("appp", "y", 4))
+        assertEquals("app", SpellKeyboard.append("app", "x", 3))
+        assertEquals("app", SpellKeyboard.append("app", "A", 10))
+        assertEquals("ap ", SpellKeyboard.append("ap", " ", 10))
+        assertEquals("ap", SpellKeyboard.append("ap", "  ", 10))
+        assertEquals("ap", SpellKeyboard.append("ap", "!", 10))
+    }
+
+    @Test fun capOnlyBindsWhenLengthIsShown() {
+        assertEquals(7, SpellKeyboard.cap(showLength = true, targetLength = 7))
+        assertEquals(Int.MAX_VALUE, SpellKeyboard.cap(showLength = false, targetLength = 7))
+    }
+
+    @Test fun backspaceNeverGoesNegative() {
+        assertEquals("app", SpellKeyboard.backspace("appl"))
+        assertEquals("", SpellKeyboard.backspace(""))
+        assertEquals("", SpellKeyboard.backspace("a"))
+    }
+}

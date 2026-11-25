@@ -1,0 +1,9 @@
+Tatoeba - https://tatoeba.org
+
+本词库包中的英文例句与中文译文来自 Tatoeba 语料库，
+按 Creative Commons Attribution 2.0 France (CC-BY 2.0 FR) 许可使用。
+许可证全文：https://creativecommons.org/licenses/by/2.0/fr/legalcode
+
+每条例句在词库包中以 “tatoeba:<句子ID>” 标注来源，
+可在 https://tatoeba.org/en/sentences/show/<句子ID> 查看原句与贡献者。
+例句仅做了必要的标点与空白整理，未改写内容。

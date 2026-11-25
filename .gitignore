@@ -1,0 +1,22 @@
+# Gradle / Kotlin
+.gradle/
+.gradle-home/
+.kotlin/
+build/
+app/build/
+*.iml
+.idea/
+
+# Local SDK / keystore
+local.properties
+*.jks
+*.keystore
+
+# Generated delivery and audit evidence
+dist/
+output/
+.cache/
+
+# OS
+.DS_Store
+Thumbs.db

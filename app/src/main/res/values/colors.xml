@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ciyi_bg">#FAF8F3</color>
+    <color name="ciyi_ink">#1D1D1B</color>
+    <color name="ciyi_accent">#6E8B74</color>
+    <color name="ciyi_launcher_bg">#F1EEE6</color>
+</resources>

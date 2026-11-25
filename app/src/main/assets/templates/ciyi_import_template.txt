@@ -1,0 +1,9 @@
+# 词忆（ciyi）自定义词本 TXT 模板
+# 以 # 或 // 开头的行会被忽略
+# 写法一：单词 + 空格 + 释义
+abandon 放弃；抛弃；遗弃
+gentle 温和的；轻柔的
+# 写法二：单词,释义
+memory,记忆；记忆力
+# 写法三：单词 + TAB + 音标 + TAB + 释义（可继续追加例句、例句翻译）
+review	/rɪˈvjuː/	复习；回顾；评论	I review new words before bed.	我睡前复习新单词。

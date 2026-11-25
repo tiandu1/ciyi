@@ -1,0 +1,20 @@
+[
+  {
+    "word": "abandon",
+    "phonetic": "/əˈbændən/",
+    "pos": "v.",
+    "meaning": "放弃；抛弃；遗弃",
+    "example": "They had to abandon the plan because of the storm.",
+    "example_zh": "由于暴风雨，他们不得不放弃这个计划。",
+    "mnemonic": "a+band+on：乐队散场各自离开 → 放弃"
+  },
+  {
+    "word": "gentle",
+    "phonetic": "/ˈdʒentl/",
+    "pos": "adj.",
+    "meaning": "温和的；轻柔的",
+    "example": "A gentle breeze passed through the open window.",
+    "example_zh": "一阵微风穿过敞开的窗户。",
+    "mnemonic": "gen 出生 → 天生的温和"
+  }
+]
