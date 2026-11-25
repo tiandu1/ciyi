@@ -1,5 +1,12 @@
 # 更新日志
 
+## 1.21.1 (54) — 2026-11-26
+
+- **本地 Git 与证据基线**：在 `A:/projects/ciyi` 建立可回滚源码基线 `96e609b`，排除构建产物、本机 SDK 配置、密钥与审计证据；本版只升版本号，不改学习、备份或界面行为。
+- JVM 全量重跑 **57 套件 / 601 用例，0 失败、0 错误、0 跳过**。release APK 回读为 `com.ciyi.app`、54／1.21.1、`application-debuggable=false`、无 `INTERNET`，签名证书与本机 debug.keystore 一致。
+- 件 [dist/ciyi-1.21.1-54-release-ae18d61bcf4522482dc60b6c17219a83e8c2307ac4ed5028de8f11863849cd4f.apk](dist/ciyi-1.21.1-54-release-ae18d61bcf4522482dc60b6c17219a83e8c2307ac4ed5028de8f11863849cd4f.apk)：10,488,182 字节，SHA-256 `ae18d61bcf4522482dc60b6c17219a83e8c2307ac4ed5028de8f11863849cd4f`。核验元数据为 [verification.json](output/release-1.21.1/verification.json)。
+- 首次 `lintRelease` 返回 2 条既有错误：`values/themes.xml` 的 API 27 导航栏属性用于 minSdk 26，以及 `StatisticsModules.kt` 在 Composable 内读取默认 Locale。release APK 已在 Lint 失败前组装完成，但本版**不宣称完整发布门禁通过**；两条错误留待 1.21.2 修复。未做真机验收。
+
 ## 1.20.6 (53) — 2026-11-25
 
 - **备份合并语义边界审计与集中修复**：同一 `event_key` 的原始 `duration_ms` 不同不再被当成同一修订静默接受，而是拒绝合并并允许用户改用替换恢复；同词、同词库、同时间、同档位但不同事件的多条评分日志不再错误共用一条日志，事件与日志保持一一映射；旧版没有学习事件的评分日志可以匹配本机已绑定日志，不再凭空多插一条；跨表悬空引用、重复业务键与重复行身份在恢复预览前明确拒绝，不再静默跳过。数据库恢复单事务与操作前自动快照保持不变。
