@@ -1,5 +1,13 @@
 # 更新日志
 
+## 1.21.2 (55) — 2026-11-26
+
+- **唯一发布门禁**：`build-apk.sh` / `build-apk.bat` 统一委托项目内 `tools/release-gate.cjs`。固定全量重跑 JVM 测试、Lint 与 release 构建；拒绝可跳过核心任务的参数；测试与 Lint 报告必须为本轮新产物。
+- **构建与产物身份**：直接通过 JDK 运行 Gradle Wrapper 与 `apksigner.jar`，避免 Windows 下 `.bat` 引号问题；校验 Wrapper JAR 固定哈希、Gradle 分发 SHA-256、APK 包名／版本／权限／debuggable／签名证书。交付副本采用版本 + 完整 SHA-256 文件名，并写 JSON sidecar。
+- **修复两条 Lint Error**：`android:windowLightNavigationBar` 从基础主题移到 API 27 限定主题；统计页拼写正确率改用 `LocalLocale.current.platformLocale`，不再在 Composable 内直接读取 `Locale.getDefault()`。
+- 完整门禁通过：`--rerun-tasks --no-daemon` 下 **78 个任务全部实际执行**；JVM **57 套件 / 601 用例，0 失败、0 错误、0 跳过**；Lint **0 Error**。交付件 [ciyi-1.21.2-55-release-ed3ff5e628c9efc5356150c5d8bae27c3074b4e1e73b3db49a003b1ae8af32ee.apk](dist/ciyi-1.21.2-55-release-ed3ff5e628c9efc5356150c5d8bae27c3074b4e1e73b3db49a003b1ae8af32ee.apk) 为 **10,488,170 字节**，SHA-256 `ed3ff5e628c9efc5356150c5d8bae27c3074b4e1e73b3db49a003b1ae8af32ee`，回读为 release、非 debuggable、无 `INTERNET`，签名证书与本机 debug.keystore 一致。
+- 完整日志见 [build.log](output/release-gate/2026-11-25T17-53-24-178Z/build.log)，[APK sidecar](dist/ciyi-1.21.2-55-release-ed3ff5e628c9efc5356150c5d8bae27c3074b4e1e73b3db49a003b1ae8af32ee.apk.json) 固化产物身份与测试读数。负对照已拒绝旧版本 APK、当前 debug APK 和 `-x :app:lintRelease` 绕过参数；未做真机验收。
+
 ## 1.21.1 (54) — 2026-11-26
 
 - **本地 Git 与证据基线**：在 `A:/projects/ciyi` 建立可回滚源码基线 `96e609b`，排除构建产物、本机 SDK 配置、密钥与审计证据；本版只升版本号，不改学习、备份或界面行为。

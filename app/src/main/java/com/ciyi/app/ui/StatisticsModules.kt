@@ -23,6 +23,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -375,7 +376,8 @@ internal fun StatisticsSpellingSummary(count: Int, correct: Int, revealed: Int) 
     if (count <= 0) {
         StatisticsNote("暂无拼写样本，暂不计算正确率。")
     } else {
-        val rate = String.format(Locale.getDefault(), "%.1f%%", correct.toDouble() * 100 / count)
+        val locale = LocalLocale.current.platformLocale
+        val rate = String.format(locale, "%.1f%%", correct.toDouble() * 100 / count)
         StatisticsNote("拼写正确率 $rate · 正确 $correct / 尝试 $count 次")
         StatisticsNote("查看答案 $revealed 次；这是拼写判定，与识词的主观自评分开。")
     }

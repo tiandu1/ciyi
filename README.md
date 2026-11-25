@@ -3,7 +3,8 @@
 离线优先的 Android 背单词应用。整屏拟物单词卡片：认识就上滑，不认识轻点选档，左滑翻面看释义，上滑才记分；内置四级 / 六级 / 考研 / 雅思四个词库（共 7,826 个去重词条，其中 1,500 个核心词全字段完整），SM-2 / FSRS-5 间隔重复，系统离线发音。全部数据保存在本机，应用不申请网络权限。
 
 - 包名：`com.ciyi.app`
-- 当前交付：`1.21.1 (54)`，**本地 Git 与证据基线**：源码基线提交 `96e609b`，本版只升版本号，不改学习、备份或界面行为。JVM 全量重跑为 57 套件 / 601 用例，0 失败、0 错误、0 跳过；release APK 已回读包名、版本、权限、debuggable 与签名证书。件 [dist/ciyi-1.21.1-54-release-ae18d61bcf4522482dc60b6c17219a83e8c2307ac4ed5028de8f11863849cd4f.apk](dist/ciyi-1.21.1-54-release-ae18d61bcf4522482dc60b6c17219a83e8c2307ac4ed5028de8f11863849cd4f.apk)（10,488,182 字节），SHA-256 `ae18d61bcf4522482dc60b6c17219a83e8c2307ac4ed5028de8f11863849cd4f`；`application-debuggable=false`、无 `INTERNET`。首次 `lintRelease` 暴露 2 条既有错误（API 26 导航栏属性与 Compose Locale 读取），留给 1.21.2 修复；因此本版不宣称完整发布门禁通过，也未做真机验收。证据见 [output/release-1.21.1/verification.json](output/release-1.21.1/verification.json) 与 [构建日志](output/release-1.21.1/build.log)
+- 当前交付：`1.21.2 (55)`，**唯一发布门禁**：两个一键入口统一调用项目内 Node 门禁，固定全量重跑 JVM 测试、Lint 与 release 构建，核验测试新鲜度、版本、权限、debuggable、签名与 Wrapper 完整性，并生成带完整 SHA-256 的不可覆盖交付件。两条既有 Lint 错误已修复；完整门禁 **78 个任务全部实际执行**，JVM **57 套件 / 601 用例，0 失败、0 错误、0 跳过**，Lint **0 Error**
+- 当前交付件：[ciyi-1.21.2-55-release-ed3ff5e628c9efc5356150c5d8bae27c3074b4e1e73b3db49a003b1ae8af32ee.apk](dist/ciyi-1.21.2-55-release-ed3ff5e628c9efc5356150c5d8bae27c3074b4e1e73b3db49a003b1ae8af32ee.apk)，**10,488,170 字节**，SHA-256 `ed3ff5e628c9efc5356150c5d8bae27c3074b4e1e73b3db49a003b1ae8af32ee`；回读为 release、非 debuggable、无 `INTERNET`，签名证书与本机 debug.keystore 一致。[完整构建日志](output/release-gate/2026-11-25T17-53-24-178Z/build.log) 与 [APK sidecar](dist/ciyi-1.21.2-55-release-ed3ff5e628c9efc5356150c5d8bae27c3074b4e1e73b3db49a003b1ae8af32ee.apk.json) 已固化证据；旧版本、当前 debug APK 与 `-x :app:lintRelease` 负对照均被拒绝。未做真机验收
 - 系统要求：Android 8.0（API 26）及以上；手机与平板均可，支持横屏与系统深色模式
 - 技术栈：Kotlin + Jetpack Compose（Material 3）+ 原生 SQLite，无第三方 UI / 词典 / 云服务依赖
 
@@ -15,13 +16,20 @@
 - DB 仍 v10、备份仍 schema 9，设置键数不变（完整备份 31 键 / 自动快照 20 键）；撤销栈本就不进备份，因此放弃动作不影响任何备份内容。无新增权限、无 `INTERNET`，不改排期算法、不新增提醒。
 - 全量门禁 76 个任务全部执行，38 套件 / 422 用例（新增 1 条放弃栈顶用例）通过，无 Kotlin 警告；变异对照把 `UndoStack.pop()` 改成「返回但不删行」后 4 条用例失败，证明新用例有效。故障注入、升级前后数据库与偏好对比、未运行项见 [自测报告 §18](docs/自测报告.md#18-117-撤销凭据逃生口2026-11-17)。本轮不新增挑战玩法、义项模型、会话备份或分层调度。
 
-## 当前开发版（1.21.1）
+## 当前开发版（1.21.2）
+
+- **唯一入口**：[build-apk.sh](build-apk.sh) 与 [build-apk.bat](build-apk.bat) 都委托 [release-gate.cjs](tools/release-gate.cjs)；Windows 下直接调用 JDK 的 `java`，不再经过 `cmd.exe` 启动 `.bat`。
+- **不可绕过的核心腿**：固定 `--rerun-tasks --no-daemon`，要求测试、Lint、release 三项任务实际执行；只接受 `--offline`、`--stacktrace`、`--warning-mode=all`，拒绝 `-x` 等跳过参数。
+- **完整性身份**：校验 Wrapper JAR 固定哈希与 Gradle 分发 SHA-256；回读 APK 包名、版本、权限、debuggable 和签名证书；测试 XML 与 Lint XML 必须是本轮新产物。
+- **Lint 修复**：API 27 导航栏属性只放在 `values-v27`；统计拼写正确率改用 Compose 可观察 Locale。数据库、备份 schema、权限与学习行为不变。
+
+## 上一版（1.21.1，历史）
 
 - **可回滚源码基线**：本地 Git 仓库仅覆盖 `A:/projects/ciyi`，基线提交 `96e609b`；构建产物、本机 SDK 配置、密钥与审计证据均未跟踪。
 - **独立 release 字节**：54／1.21.1，10,488,182 字节，SHA-256 `ae18d61bcf4522482dc60b6c17219a83e8c2307ac4ed5028de8f11863849cd4f`；非 debuggable、无 `INTERNET`，签名证书与本机 debug.keystore 一致。
-- **证据边界**：57 套件 / 601 用例全量重跑通过；Lint 的 2 条既有错误已定位但不在本版修复，完整发布门禁与真机验收留待后续阶段。
+- **证据边界**：57 套件 / 601 用例全量重跑通过；Lint 的 2 条既有错误当时未修，因此该版不宣称完整发布门禁通过，也未做真机验收。
 
-## 上一版（1.20.6，历史，不代表 1.21.1 重跑）
+## 上一版（1.20.6，历史，不代表 1.21.2 重跑）
 
 - **同一事件不同时长不再静默合并**：[WordRepository.kt](app/src/main/java/com/ciyi/app/data/WordRepository.kt#L1457) 与 [LearningJournal.kt](app/src/main/java/com/ciyi/app/data/LearningJournal.kt#L147) 都比较 `event_key` 对应事件的原始 `duration_ms`；不同就拒绝本次合并，并提示可改用替换恢复。
 - **事件与评分日志一一对应**：日志重映射会预留本次恢复已使用或已绑定的日志 ID，同元组的第二条事件拿到另一条日志，不再争抢 `learning_events.log_id` 的唯一键。旧版没有事件源的日志允许匹配本机已绑定日志，避免重复插入。
