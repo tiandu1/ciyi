@@ -5,6 +5,7 @@ const { spawnSync } = require('node:child_process');
 
 const root = path.resolve(__dirname, '..');
 const appGradle = path.join(root, 'app', 'build.gradle.kts');
+const changelog = path.join(root, 'CHANGELOG.md');
 const wrapperJar = path.join(root, 'gradle', 'wrapper', 'gradle-wrapper.jar');
 const wrapperProperties = path.join(root, 'gradle', 'wrapper', 'gradle-wrapper.properties');
 const releaseApk = path.join(root, 'app', 'build', 'outputs', 'apk', 'release', 'app-release.apk');
@@ -12,6 +13,13 @@ const testResults = path.join(root, 'app', 'build', 'test-results', 'testDebugUn
 const lintReport = path.join(root, 'app', 'build', 'reports', 'lint-results-release.xml');
 const wrapperJarSha256 = '3b8a25775a69158b5ad2b1d17a80a88dc7b40a352a73eb27d06c612a7ce68e98';
 const expectedApplicationId = 'com.ciyi.app';
+const notRunReasons = [
+  '本版工具与版本变更的模拟器 UI 回归',
+  '真机端到端验收',
+  '进程被杀与断电故障注入',
+  'SharedPreferences 磁盘写入失败注入',
+  '设备端到端恢复故障注入'
+];
 
 function fail(message) {
   throw new Error(message);
@@ -19,6 +27,38 @@ function fail(message) {
 
 function sha256(file) {
   return crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
+}
+
+function verifyDigest(actual, expected, label) {
+  if (actual !== expected) fail(`${label}哈希不匹配：${actual}，应为 ${expected}`);
+}
+
+function relativeProjectPath(file) {
+  return path.relative(root, file).replace(/\\/g, '/');
+}
+
+function isPathInside(base, candidate) {
+  const relative = path.relative(base, candidate);
+  return relative !== '' && relative !== '..' && !relative.startsWith(`..${path.sep}`) && !path.isAbsolute(relative);
+}
+
+function assertProjectPath(file, label) {
+  if (!isPathInside(root, file)) fail(`${label}必须位于项目目录内：${file}`);
+  let existing = file;
+  while (!fs.existsSync(existing)) {
+    const parent = path.dirname(existing);
+    if (parent === existing) fail(`${label}没有可解析的项目内父目录：${file}`);
+    existing = parent;
+  }
+  const realRoot = fs.realpathSync(root);
+  const realExisting = fs.realpathSync(existing);
+  if (realExisting !== realRoot && !isPathInside(realRoot, realExisting)) fail(`${label}通过链接越出项目目录：${file}`);
+  return file;
+}
+
+function resolveProjectPath(relative) {
+  if (typeof relative !== 'string' || !relative || path.isAbsolute(relative)) fail('证据路径必须是项目相对路径');
+  return assertProjectPath(path.resolve(root, relative), `证据路径 ${relative}`);
 }
 
 function executable(dir, name) {
@@ -147,25 +187,58 @@ function requireSuccess(result, label, output = '') {
   }
 }
 
-function aggregateTests(startedAt) {
-  if (!fs.existsSync(testResults)) fail('测试结果目录缺失');
-  const files = fs.readdirSync(testResults).filter(name => name.endsWith('.xml'));
+function verifyJUnitXmlContents(xml) {
+  const content = xml.replace(/<!--[\s\S]*?-->/g, '').replace(/<!\[CDATA\[[\s\S]*?\]\]>/g, '');
+  const tokens = [...content.matchAll(/<testsuite\b[^>]*\/>|<testsuite\b[^>]*>|<\/testsuite\s*>/g)];
+  if (tokens.length === 0) fail('测试 XML 缺少 testsuite');
+  const stack = [];
+  const leaves = [];
+  for (const token of tokens) {
+    const tag = token[0];
+    if (/^<\/testsuite/.test(tag)) {
+      if (stack.length === 0) fail('测试 XML testsuite 闭合不匹配');
+      const suite = stack.pop();
+      if (!suite.nested) leaves.push(suite.tag);
+    } else if (tag.endsWith('/>')) {
+      if (stack.length > 0) stack[stack.length - 1].nested = true;
+      leaves.push(tag);
+    } else {
+      if (stack.length > 0) stack[stack.length - 1].nested = true;
+      stack.push({ tag, nested: false });
+    }
+  }
+  if (stack.length > 0) fail('测试 XML testsuite 未闭合');
+  const totals = { suites: leaves.length, total: 0, failures: 0, errors: 0, skipped: 0 };
+  for (const tag of leaves) {
+    const attrs = Object.fromEntries([...tag.matchAll(/([\w-]+)\s*=\s*(["'])(.*?)\2/g)].map(match => [match[1], match[3]]));
+    for (const key of ['tests', 'failures', 'errors', 'skipped']) {
+      if (!/^\d+$/.test(attrs[key] || '')) fail(`testsuite 缺少有效 ${key} 属性`);
+    }
+    totals.total += Number(attrs.tests);
+    totals.failures += Number(attrs.failures);
+    totals.errors += Number(attrs.errors);
+    totals.skipped += Number(attrs.skipped);
+  }
+  const testcaseCount = (content.match(/<testcase\b/g) || []).length;
+  if (testcaseCount !== totals.total) fail(`测试 XML testcase 数与 suite 读数不一致：${testcaseCount} / ${totals.total}`);
+  if (/<(failure|error|skipped)\b/.test(content)) fail('测试 XML 存在失败／错误／跳过节点');
+  if (totals.total < 1 || totals.failures || totals.errors || totals.skipped) fail(`测试门禁未通过：${JSON.stringify(totals)}`);
+  return totals;
+}
+
+function aggregateTests(startedAt, directory = testResults) {
+  if (!fs.existsSync(directory)) fail(`测试结果目录缺失：${directory}`);
+  const files = fs.readdirSync(directory).filter(name => name.endsWith('.xml'));
   if (files.length === 0) fail('没有 JUnit XML 测试结果');
-  const totals = { suites: files.length, total: 0, failures: 0, errors: 0, skipped: 0 };
+  const totals = { suites: 0, total: 0, failures: 0, errors: 0, skipped: 0 };
   let newest = 0;
   for (const name of files) {
-    const file = path.join(testResults, name);
+    const file = path.join(directory, name);
     const stat = fs.statSync(file);
     newest = Math.max(newest, stat.mtimeMs);
     if (startedAt && stat.mtimeMs < startedAt - 2000) fail(`测试结果不是本轮新产物：${name}`);
-    const xml = fs.readFileSync(file, 'utf8');
-    const tag = xml.match(/<testsuite\b[^>]*>/);
-    if (!tag) fail(`测试 XML 缺少 testsuite：${name}`);
-    const attrs = Object.fromEntries([...tag[0].matchAll(/([\w-]+)="([^"]*)"/g)].map(match => [match[1], match[2]]));
-    totals.total += Number(attrs.tests || 0);
-    totals.failures += Number(attrs.failures || 0);
-    totals.errors += Number(attrs.errors || 0);
-    totals.skipped += Number(attrs.skipped || 0);
+    const parsed = verifyJUnitXmlContents(fs.readFileSync(file, 'utf8'));
+    for (const key of ['suites', 'total', 'failures', 'errors', 'skipped']) totals[key] += parsed[key];
   }
   if (totals.total < 1 || totals.failures || totals.errors || totals.skipped) {
     fail(`测试门禁未通过：${JSON.stringify(totals)}`);
@@ -234,6 +307,7 @@ function verifyApk(apk, version, buildTools, javaHome, wrapper, startedAt = 0) {
   const signer = verifySigner(apk, buildTools, javaHome);
   const digest = sha256(apk);
   return {
+    schemaVersion: 2,
     path: apk,
     bytes: stat.size,
     sha256: digest,
@@ -258,26 +332,327 @@ function verifyExecutedTasks(buildLog) {
   });
 }
 
-function verifyDocs(version, tests) {
-  const readme = fs.readFileSync(path.join(root, 'README.md'), 'utf8');
-  const usage = fs.readFileSync(path.join(root, 'docs', '使用与构建说明.md'), 'utf8');
+function verifyDocContents(readme, usage, changelogText, version, tests, apkSha256 = '') {
   const expectedVersion = `当前交付：\`${version.versionName} (${version.versionCode})\``;
   const expectedUsage = `适用源码版本：\`${version.versionName} (versionCode ${version.versionCode})\``;
   const expectedTests = `${tests.suites} 套件 / ${tests.total} 用例`;
-  if (!readme.includes(expectedVersion)) fail(`README 未声明 ${expectedVersion}`);
-  if (!usage.includes(expectedUsage)) fail(`使用与构建说明未声明 ${expectedUsage}`);
-  if (!readme.includes(expectedTests) || !usage.includes(expectedTests)) fail(`文档测试计数与本轮不一致：${expectedTests}`);
+  const heading = `## ${version.versionName} (${version.versionCode})`;
+  const readmeCurrent = readme.split(/\n## /)[0];
+  const usageCurrent = usage.split(/\n## /)[0];
+  if (!readmeCurrent.includes(expectedVersion)) fail(`README 当前交付区未声明 ${expectedVersion}`);
+  if (!usageCurrent.includes(expectedUsage)) fail(`使用与构建说明当前交付区未声明 ${expectedUsage}`);
+  if (!readmeCurrent.includes(expectedTests) || !usageCurrent.includes(expectedTests)) fail(`当前交付区测试计数与本轮不一致：${expectedTests}`);
+  const headingAt = changelogText.indexOf(heading);
+  if (headingAt < 0) fail(`CHANGELOG 缺少当前版本章节：${heading}`);
+  if (apkSha256) {
+    const section = changelogText.slice(headingAt).split(/\n## /)[0];
+    if (!readmeCurrent.includes(apkSha256) || !usageCurrent.includes(apkSha256) || !section.includes(apkSha256)) {
+      fail(`当前交付区缺少本轮 APK SHA-256：${apkSha256}`);
+    }
+  }
+}
+
+function verifyDocs(version, tests, apkSha256 = '') {
+  verifyDocContents(
+    fs.readFileSync(path.join(root, 'README.md'), 'utf8'),
+    fs.readFileSync(path.join(root, 'docs', '使用与构建说明.md'), 'utf8'),
+    fs.readFileSync(changelog, 'utf8'),
+    version,
+    tests,
+    apkSha256
+  );
+}
+
+function verifyTestTotals(totals, expected) {
+  for (const key of ['suites', 'total', 'failures', 'errors', 'skipped']) {
+    if (totals[key] !== expected[key]) fail(`测试读数不一致：${key}=${totals[key]}，应为 ${expected[key]}`);
+  }
+  if (totals.total < 1 || totals.failures || totals.errors || totals.skipped) fail(`测试门禁未通过：${JSON.stringify(totals)}`);
+}
+
+function verifyLintContents(xml) {
+  if (!/<issues\b[^>]*>/.test(xml)) fail('Lint XML 缺少 issues 根节点');
+  if (/<issue\b[^>]*\bseverity\s*=\s*(["'])(?:Error|Fatal)\1/i.test(xml)) fail('Lint 报告存在 Error／Fatal');
+}
+
+function verifyBuildLogContents(log) {
+  verifyExecutedTasks(log);
+  if (!log.includes('BUILD SUCCESSFUL')) fail('构建日志缺少 BUILD SUCCESSFUL');
+  const kotlinProblem = log.split(/\r?\n/).find(line => /^[we]: /.test(line));
+  if (kotlinProblem) fail(`Gradle 日志存在 Kotlin 警告/错误：${kotlinProblem}`);
+}
+
+function archiveReports(evidenceDir, logPath) {
+  const reportsDir = path.join(evidenceDir, 'reports');
+  const archivedTestsDir = path.join(reportsDir, 'test-results');
+  const archivedLint = path.join(reportsDir, 'lint-results-release.xml');
+  fs.mkdirSync(archivedTestsDir, { recursive: true });
+  const files = fs.readdirSync(testResults).filter(name => name.endsWith('.xml'));
+  if (files.length === 0) fail('没有可归档的 JUnit XML');
+  for (const name of files) {
+    const source = path.join(testResults, name);
+    const destination = path.join(archivedTestsDir, name);
+    fs.copyFileSync(source, destination, fs.constants.COPYFILE_EXCL);
+    const stat = fs.statSync(source);
+    fs.utimesSync(destination, stat.atime, stat.mtime);
+  }
+  fs.copyFileSync(lintReport, archivedLint, fs.constants.COPYFILE_EXCL);
+  const lintStat = fs.statSync(lintReport);
+  fs.utimesSync(archivedLint, lintStat.atime, lintStat.mtime);
+  verifyTestTotals(aggregateTests(0, archivedTestsDir), aggregateTests(0));
+  verifyLintContents(fs.readFileSync(archivedLint, 'utf8'));
+  const hashes = {};
+  for (const file of [logPath, ...files.map(name => path.join(archivedTestsDir, name)), archivedLint]) {
+    hashes[relativeProjectPath(file)] = sha256(file);
+  }
+  return {
+    testResultsDir: relativeProjectPath(archivedTestsDir),
+    lintReport: relativeProjectPath(archivedLint),
+    sha256: hashes
+  };
+}
+
+function isIsoTimestamp(value) {
+  return typeof value === 'string' && Number.isFinite(Date.parse(value)) && new Date(value).toISOString() === value;
+}
+
+function verifyEvidenceMetadata(metadata, version) {
+  if (!metadata || typeof metadata !== 'object' || Array.isArray(metadata)) fail('sidecar 必须是 JSON 对象');
+  if (metadata.schemaVersion !== 2) fail('sidecar schemaVersion 必须为 2；旧格式不受支持');
+  if (!/^[a-f0-9]{64}$/.test(metadata.sha256 || '')) fail('sidecar 缺少有效 APK SHA-256');
+  if (!Number.isSafeInteger(metadata.bytes) || metadata.bytes < 1) fail('sidecar APK 字节数无效');
+  if (metadata.versionName !== version.versionName || metadata.versionCode !== version.versionCode) {
+    fail(`sidecar 版本不匹配：${metadata.versionName}(${metadata.versionCode})，应为 ${version.versionName}(${version.versionCode})`);
+  }
+  if (metadata.applicationId !== expectedApplicationId || metadata.buildVariant !== 'release' || metadata.applicationDebuggable !== false) {
+    fail('sidecar APK 身份不是预期的非 debuggable release');
+  }
+  if (!Array.isArray(metadata.permissions) || metadata.permissions.some(value => typeof value !== 'string') || metadata.permissions.includes('android.permission.INTERNET')) {
+    fail('sidecar 权限身份无效或含 INTERNET');
+  }
+  const expectedName = `ciyi-${version.versionName}-${version.versionCode}-release-${metadata.sha256}.apk`;
+  if (path.basename((metadata.deliveryPath || '').replace(/\\/g, '/')) !== expectedName) fail('sidecar deliveryPath 文件名与版本/哈希不一致');
+  if (!metadata.signer || !/^[a-f0-9]{64}$/.test(metadata.signer.sha256 || '') || metadata.signer.matchesDebugKeystore !== true) {
+    fail('sidecar 缺少已核验的开发签名身份');
+  }
+  const wrapper = verifyWrapper();
+  if (metadata.wrapper?.jarSha256 !== wrapper.jarSha256 || metadata.wrapper?.distributionSha256Sum !== wrapper.distributionSha256Sum || metadata.wrapper?.distributionUrl !== wrapper.distributionUrl) {
+    fail('sidecar Gradle Wrapper 身份与当前源码不一致');
+  }
+  if (!isIsoTimestamp(metadata.startedAt) || !isIsoTimestamp(metadata.builtAt) || !isIsoTimestamp(metadata.completedAt) || Date.parse(metadata.builtAt) < Date.parse(metadata.startedAt) || Date.parse(metadata.completedAt) < Date.parse(metadata.builtAt)) {
+    fail('sidecar 构建时间戳无效或早于门禁开始时间');
+  }
+  if (!metadata.tests || metadata.lint?.errors !== 0) fail('sidecar 测试或 Lint 读数不完整');
+  if (!isIsoTimestamp(metadata.tests.newestXmlAt) || Date.parse(metadata.tests.newestXmlAt) > Date.parse(metadata.completedAt) + 2000) {
+    fail('sidecar JUnit 时间戳无效或晚于门禁完成时间');
+  }
+  if (!Array.isArray(metadata.notRun) || notRunReasons.some(reason => !metadata.notRun.includes(reason))) fail('sidecar 未显式保留 not-run 项');
+  const evidence = metadata.evidence;
+  if (!evidence || typeof evidence.runId !== 'string' || !evidence.runId || !evidence.sha256 || typeof evidence.sha256 !== 'object' || Array.isArray(evidence.sha256)) {
+    fail('sidecar 缺少归档证据索引');
+  }
+  const expectedRunId = metadata.startedAt.replace(/[:.]/g, '-');
+  if (evidence.runId !== expectedRunId) fail(`证据 runId 与开始时间不一致：${evidence.runId}`);
+  const runDir = `output/release-gate/${evidence.runId}`;
+  const expectedBuildLog = `${runDir}/build.log`;
+  const expectedTestsDir = `${runDir}/reports/test-results`;
+  const expectedLint = `${runDir}/reports/lint-results-release.xml`;
+  const expectedVerification = `${runDir}/verification.json`;
+  if (metadata.buildLog !== expectedBuildLog || evidence.buildLog !== expectedBuildLog) fail('构建日志路径未绑定到本轮 runId');
+  if (metadata.tests.reportDir !== expectedTestsDir || evidence.testResultsDir !== expectedTestsDir) fail('JUnit 归档路径未绑定到本轮 runId');
+  if (metadata.lint.report !== expectedLint || evidence.lintReport !== expectedLint) fail('Lint 归档路径未绑定到本轮 runId');
+  if (evidence.verification && evidence.verification !== expectedVerification) fail('独立核验记录路径未绑定到本轮 runId');
+  for (const key of [evidence.buildLog, evidence.testResultsDir, evidence.lintReport, ...(evidence.verification ? [evidence.verification] : [])]) resolveProjectPath(key);
+  for (const key of [evidence.buildLog, evidence.lintReport, ...(evidence.verification ? [evidence.verification] : [])]) {
+    if (!/^[a-f0-9]{64}$/.test(evidence.sha256[key] || '')) fail(`归档证据缺少哈希：${key}`);
+  }
+  const xmlKeys = Object.keys(evidence.sha256).filter(key => key.startsWith(`${evidence.testResultsDir}/`) && key.endsWith('.xml'));
+  if (xmlKeys.length === 0) fail('归档证据缺少 JUnit XML 哈希');
+  for (const key of xmlKeys) {
+    const relative = key.slice(evidence.testResultsDir.length + 1);
+    if (!relative || relative === '.' || relative === '..' || relative.includes('/') || relative.includes('\\')) fail(`JUnit 证据必须是归档目录直接子项：${key}`);
+    const file = resolveProjectPath(key);
+    const directory = resolveProjectPath(evidence.testResultsDir);
+    if (fs.existsSync(file) && fs.existsSync(directory) && path.dirname(fs.realpathSync(file)) !== fs.realpathSync(directory)) {
+      fail(`JUnit 证据通过链接越出归档目录：${key}`);
+    }
+  }
+  for (const key of Object.keys(evidence.sha256)) {
+    if (key !== evidence.buildLog && key !== evidence.lintReport && key !== evidence.verification && !(key.startsWith(`${evidence.testResultsDir}/`) && key.endsWith('.xml'))) {
+      fail(`归档证据包含越界路径：${key}`);
+    }
+    if (!/^[a-f0-9]{64}$/.test(evidence.sha256[key])) fail(`归档证据哈希无效：${key}`);
+  }
+}
+
+function scanCorpus(corpus, needle) {
+  return corpus.reduce((count, text) => count + text.split(needle).length - 1, 0);
+}
+
+function negativeControlSelfTest(version, tests, docContents, metadata, corpus, apkSha256 = '') {
+  const rejected = [];
+  const mustReject = (name, block) => {
+    let didReject = false;
+    try {
+      block();
+    } catch {
+      didReject = true;
+    }
+    if (!didReject) fail(`负对照未拒绝：${name}`);
+    rejected.push(name);
+  };
+  mustReject('version-mismatch', () => verifyEvidenceMetadata({ ...metadata, versionName: '0.0.0', versionCode: 0 }, version));
+  const changedSha = `${metadata.sha256[0] === 'a' ? 'b' : 'a'}${metadata.sha256.slice(1)}`;
+  mustReject('apk-sha256-mismatch', () => verifyDigest(metadata.sha256, changedSha, 'APK'));
+  const evidenceFile = Object.keys(metadata.evidence.sha256)[0];
+  mustReject('evidence-sha256-mismatch', () => verifyDigest('0'.repeat(64), metadata.evidence.sha256[evidenceFile], '归档证据'));
+  mustReject('run-id-time-mismatch', () => verifyEvidenceMetadata({
+    ...metadata,
+    evidence: { ...metadata.evidence, runId: `${metadata.evidence.runId}-tampered` }
+  }, version));
+  mustReject('evidence-path-mismatch', () => verifyEvidenceMetadata({
+    ...metadata,
+    evidence: { ...metadata.evidence, buildLog: `${metadata.evidence.runId}/tampered.log` }
+  }, version));
+  const junitKey = Object.keys(metadata.evidence.sha256).find(key => key.startsWith(`${metadata.evidence.testResultsDir}/`) && key.endsWith('.xml'));
+  mustReject('junit-path-traversal', () => verifyEvidenceMetadata({
+    ...metadata,
+    evidence: {
+      ...metadata.evidence,
+      sha256: { ...metadata.evidence.sha256, [`${metadata.evidence.testResultsDir}/../${path.basename(junitKey)}`]: metadata.evidence.sha256[junitKey] }
+    }
+  }, version));
+  mustReject('junit-failure', () => verifyTestTotals({ ...tests, failures: 1 }, tests));
+  mustReject('junit-second-suite-failure', () => verifyJUnitXmlContents('<testsuite tests="1" failures="0" errors="0" skipped="0"><testcase name="ok"/></testsuite><testsuite tests="1" failures="1" errors="0" skipped="0"><testcase name="bad"><failure/></testcase></testsuite>'));
+  mustReject('lint-error', () => verifyLintContents('<issues><issue severity="Error" /></issues>'));
+  mustReject('lint-single-quote-error', () => verifyLintContents("<issues><issue id='x' severity = 'Error' /></issues>"));
+  mustReject('lint-fatal', () => verifyLintContents("<issues><issue severity='Fatal' /></issues>"));
+  const expectedVersion = `当前交付：\`${version.versionName} (${version.versionCode})\``;
+  mustReject('document-version-anchor-missing', () => verifyDocContents(
+    docContents.readme.split(expectedVersion).join('__MISSING_VERSION__'),
+    docContents.usage,
+    docContents.changelog,
+    version,
+    tests,
+    apkSha256
+  ));
+  if (apkSha256) {
+    mustReject('document-apk-hash-missing', () => verifyDocContents(
+      docContents.readme.split(apkSha256).join('__MISSING_APK_HASH__'),
+      docContents.usage,
+      docContents.changelog,
+      version,
+      tests,
+      apkSha256
+    ));
+  }
+  mustReject('not-run-omitted', () => verifyEvidenceMetadata({ ...metadata, notRun: [] }, version));
+  const marker = `CIYI_NEVER_1_21_6_${crypto.randomBytes(24).toString('hex')}`;
+  if (scanCorpus(corpus, marker) !== 0) fail('随机从没存在过的对照串意外命中');
+  if (scanCorpus(corpus, expectedApplicationId) < 1) fail('已知存在串未命中，扫描器负对照无效');
+  rejected.push('random-absent-and-known-present-scanner');
+  return rejected;
+}
+
+function verifyEvidenceFileTimes(metadata, files) {
+  const startedAt = Date.parse(metadata.startedAt);
+  const completedAt = Date.parse(metadata.completedAt);
+  for (const file of files) {
+    const mtime = fs.statSync(file).mtimeMs;
+    if (mtime < startedAt - 2000 || mtime > completedAt + 2000) {
+      fail(`归档证据时间戳不在本轮构建区间：${relativeProjectPath(file)}`);
+    }
+  }
+}
+
+function verifyEvidence(sidecarArgument) {
+  const sidecar = assertProjectPath(path.resolve(root, sidecarArgument), 'sidecar');
+  if (!fs.existsSync(sidecar)) fail(`sidecar 不存在：${sidecar}`);
+  let metadata;
+  try {
+    metadata = JSON.parse(fs.readFileSync(sidecar, 'utf8'));
+  } catch (error) {
+    fail(`sidecar JSON 无效：${error.message}`);
+  }
+  const version = readVersion();
+  verifyEvidenceMetadata(metadata, version);
+  const apk = assertProjectPath(path.join(root, 'dist', `ciyi-${version.versionName}-${version.versionCode}-release-${metadata.sha256}.apk`), '交付 APK');
+  if (!fs.existsSync(apk)) fail(`交付 APK 不存在：${apk}`);
+  verifyDigest(sha256(apk), metadata.sha256, '交付 APK');
+  const apkStat = fs.statSync(apk);
+  if (apkStat.size !== metadata.bytes) fail('交付 APK 字节数与 sidecar 不一致');
+  if (apkStat.mtime.toISOString() !== metadata.builtAt) fail('交付 APK 修改时间与 sidecar 不一致');
+  const evidence = metadata.evidence;
+  const evidenceFiles = [];
+  for (const [relative, expected] of Object.entries(evidence.sha256)) {
+    const file = resolveProjectPath(relative);
+    if (!fs.existsSync(file)) fail(`归档证据不存在：${relative}`);
+    verifyDigest(sha256(file), expected, `归档证据 ${relative}`);
+    evidenceFiles.push(file);
+  }
+  verifyEvidenceFileTimes(metadata, evidenceFiles);
+  const buildLog = fs.readFileSync(resolveProjectPath(evidence.buildLog), 'utf8');
+  verifyBuildLogContents(buildLog);
+  const tests = aggregateTests(0, resolveProjectPath(evidence.testResultsDir));
+  verifyTestTotals(tests, metadata.tests);
+  if (tests.newestXmlAt !== metadata.tests.newestXmlAt) fail('JUnit 最新修改时间与 sidecar 不一致');
+  const lintXml = fs.readFileSync(resolveProjectPath(evidence.lintReport), 'utf8');
+  verifyLintContents(lintXml);
+  const docContents = {
+    readme: fs.readFileSync(path.join(root, 'README.md'), 'utf8'),
+    usage: fs.readFileSync(path.join(root, 'docs', '使用与构建说明.md'), 'utf8'),
+    changelog: fs.readFileSync(changelog, 'utf8')
+  };
+  verifyDocContents(docContents.readme, docContents.usage, docContents.changelog, version, tests, metadata.sha256);
+  const testFiles = fs.readdirSync(resolveProjectPath(evidence.testResultsDir)).filter(name => name.endsWith('.xml'));
+  for (const name of testFiles) {
+    const key = `${evidence.testResultsDir}/${name}`;
+    if (!/^[a-f0-9]{64}$/.test(evidence.sha256[key] || '')) fail(`JUnit XML 缺少归档哈希：${name}`);
+  }
+  const corpus = [
+    fs.readFileSync(__filename, 'utf8'),
+    fs.readFileSync(appGradle, 'utf8'),
+    fs.readFileSync(sidecar, 'utf8'),
+    docContents.readme,
+    docContents.usage,
+    docContents.changelog,
+    buildLog,
+    lintXml,
+    ...(evidence.verification ? [fs.readFileSync(resolveProjectPath(evidence.verification), 'utf8')] : []),
+    ...testFiles.map(name => fs.readFileSync(path.join(resolveProjectPath(evidence.testResultsDir), name), 'utf8'))
+  ];
+  const negativeControls = negativeControlSelfTest(version, tests, docContents, metadata, corpus, metadata.sha256);
+  console.log(JSON.stringify({
+    status: 'pass',
+    checks: [
+      { name: 'source-version', status: 'pass', detail: `${version.versionName}(${version.versionCode})` },
+      { name: 'apk-identity', status: 'pass', detail: `${metadata.bytes} bytes / ${metadata.sha256}` },
+      { name: 'archived-evidence-hashes', status: 'pass', detail: `${Object.keys(evidence.sha256).length} files` },
+      { name: 'build-log', status: 'pass', detail: 'test/lint/assemble executed; BUILD SUCCESSFUL; no Kotlin warnings' },
+      { name: 'junit', status: 'pass', detail: `${tests.suites} suites / ${tests.total} tests / 0 failures / 0 errors / 0 skipped` },
+      { name: 'lint', status: 'pass', detail: '0 Error' },
+      { name: 'documents', status: 'pass', detail: 'README / CHANGELOG / usage version and APK hash anchors' },
+      { name: 'negative-controls', status: 'pass', detail: negativeControls }
+    ],
+    notRun: metadata.notRun.map(reason => ({ status: 'not-run', reason }))
+  }, null, 2));
 }
 
 function writeArtifact(metadata) {
   const dist = path.join(root, 'dist');
+  assertProjectPath(dist, '交付目录');
   fs.mkdirSync(dist, { recursive: true });
+  assertProjectPath(dist, '交付目录');
   const name = `ciyi-${metadata.versionName}-${metadata.versionCode}-release-${metadata.sha256}.apk`;
-  const destination = path.join(dist, name);
+  const destination = assertProjectPath(path.join(dist, name), '交付 APK');
   if (fs.existsSync(destination)) {
     if (sha256(destination) !== metadata.sha256) fail(`同名交付件已存在但哈希不同：${destination}`);
+    if (fs.statSync(destination).size !== metadata.bytes) fail(`同名交付件字节数不一致：${destination}`);
+    if (fs.statSync(destination).mtime.toISOString() !== metadata.builtAt) fail(`同名交付件时间戳不一致：${destination}`);
   } else {
+    const sourceStat = fs.statSync(metadata.path);
     fs.copyFileSync(metadata.path, destination, fs.constants.COPYFILE_EXCL);
+    fs.utimesSync(destination, sourceStat.atimeMs / 1000, sourceStat.mtimeMs / 1000);
   }
   metadata.deliveryPath = destination;
   const metadataPath = `${destination}.json`;
@@ -292,6 +667,13 @@ function writeArtifact(metadata) {
 
 function main() {
   const args = process.argv.slice(2);
+  const verifyEvidenceOnly = args[0] === '--verify-evidence';
+  const sidecarArgument = verifyEvidenceOnly ? args[1] : null;
+  if (verifyEvidenceOnly && (args.length !== 2 || !sidecarArgument)) fail('用法：node tools/release-gate.cjs --verify-evidence <sidecar 路径>');
+  if (verifyEvidenceOnly) {
+    verifyEvidence(sidecarArgument);
+    return;
+  }
   const verifyOnly = args[0] === '--verify-apk';
   const apkArgument = verifyOnly ? args[1] : null;
   if (verifyOnly && (args.length !== 2 || !apkArgument)) fail('用法：node tools/release-gate.cjs --verify-apk <APK 路径>');
@@ -322,13 +704,15 @@ function main() {
     console.log(JSON.stringify(metadata, null, 2));
     return;
   }
-  const runId = new Date().toISOString().replace(/[:.]/g, '-');
+  const startedAt = Date.now();
+  const runId = new Date(startedAt).toISOString().replace(/[:.]/g, '-');
   const evidenceDir = path.join(root, 'output', 'release-gate', runId);
+  assertProjectPath(evidenceDir, '证据目录');
   fs.mkdirSync(evidenceDir, { recursive: true });
-  const logPath = path.join(evidenceDir, 'build.log');
+  assertProjectPath(evidenceDir, '证据目录');
+  const logPath = assertProjectPath(path.join(evidenceDir, 'build.log'), '构建日志');
   const logFd = fs.openSync(logPath, 'w');
   const wrapperArgs = ['-classpath', wrapperJar, 'org.gradle.wrapper.GradleWrapperMain'];
-  const startedAt = Date.now();
   try {
     const versionResult = run(java, [...wrapperArgs, '--version'], { env, stdio: ['ignore', logFd, logFd] });
     requireSuccess(versionResult, 'Gradle Wrapper 启动');
@@ -348,23 +732,47 @@ function main() {
     fs.closeSync(logFd);
   }
   const buildLog = fs.readFileSync(logPath, 'utf8');
-  const kotlinProblem = buildLog.split(/\r?\n/).find(line => /^[we]: /.test(line));
-  if (kotlinProblem) fail(`Gradle 日志存在 Kotlin 警告/错误：${kotlinProblem}\n日志：${logPath}`);
+  verifyBuildLogContents(buildLog);
   const executedTasks = verifyExecutedTasks(buildLog);
   const tests = aggregateTests(startedAt);
   if (!fs.existsSync(lintReport) || fs.statSync(lintReport).mtimeMs < startedAt - 2000) fail('Lint XML 不是本轮新产物');
   const lintXml = fs.readFileSync(lintReport, 'utf8');
-  if (/<issue\b[^>]*severity="Error"/.test(lintXml)) fail('Lint 报告存在 Error');
+  verifyLintContents(lintXml);
   verifyDocs(version, tests);
   console.log('[2/4] 核验 release APK 版本、权限、debuggable 与签名');
+  assertProjectPath(releaseApk, 'release APK');
   const metadata = verifyApk(releaseApk, version, buildTools, javaHome, wrapper, startedAt);
-  metadata.tests = tests;
-  metadata.lint = { report: lintReport, errors: 0 };
-  metadata.buildLog = logPath;
+  const archived = archiveReports(evidenceDir, logPath);
+  metadata.tests = { ...tests, reportDir: archived.testResultsDir };
+  metadata.lint = { report: archived.lintReport, errors: 0 };
+  metadata.buildLog = relativeProjectPath(logPath);
+  metadata.evidence = { runId, buildLog: relativeProjectPath(logPath), ...archived };
+  metadata.notRun = [...notRunReasons];
   metadata.startedAt = new Date(startedAt).toISOString();
+  metadata.completedAt = new Date().toISOString();
   metadata.gradleArgs = gradleArgs;
   metadata.executedTasks = executedTasks;
-  console.log('[3/4] 生成不可覆盖的版本 + 完整 SHA-256 交付件');
+  metadata.deliveryPath = path.join(root, 'dist', `ciyi-${version.versionName}-${version.versionCode}-release-${metadata.sha256}.apk`);
+  verifyEvidenceMetadata(metadata, version);
+  const docContents = {
+    readme: fs.readFileSync(path.join(root, 'README.md'), 'utf8'),
+    usage: fs.readFileSync(path.join(root, 'docs', '使用与构建说明.md'), 'utf8'),
+    changelog: fs.readFileSync(changelog, 'utf8')
+  };
+  const testFiles = fs.readdirSync(resolveProjectPath(archived.testResultsDir)).filter(name => name.endsWith('.xml'));
+  const corpus = [
+    fs.readFileSync(__filename, 'utf8'),
+    fs.readFileSync(appGradle, 'utf8'),
+    JSON.stringify(metadata),
+    docContents.readme,
+    docContents.usage,
+    docContents.changelog,
+    buildLog,
+    lintXml,
+    ...testFiles.map(name => fs.readFileSync(path.join(resolveProjectPath(archived.testResultsDir), name), 'utf8'))
+  ];
+  const negativeControls = negativeControlSelfTest(version, tests, docContents, metadata, corpus);
+  console.log(`[3/4] 证据校验器 ${negativeControls.length} 项负对照通过，生成不可覆盖的版本 + 完整 SHA-256 交付件`);
   const artifact = writeArtifact(metadata);
   console.log('[4/4] 发布门禁通过');
   console.log(JSON.stringify({
@@ -378,6 +786,8 @@ function main() {
     tests,
     log: logPath
   }, null, 2));
+  console.log('[交付前] 将本轮 APK 哈希回填 README、CHANGELOG 与使用说明后，运行：');
+  console.log(`node tools/release-gate.cjs --verify-evidence ${relativeProjectPath(artifact.metadataPath)}`);
 }
 
 try {

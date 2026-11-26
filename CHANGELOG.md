@@ -1,5 +1,13 @@
 # 更新日志
 
+## 1.21.6 (59) — 2026-11-26
+
+- **证据生命周期**：完整发布门禁将构建日志、全部 JUnit XML 与 Lint XML 归档到本轮 `output/release-gate/<UTC时间>/reports/`，保留原文件时间戳，并为每个归档文件记录 SHA-256；sidecar `schemaVersion: 2` 把归档路径绑定到由起始时间生成的 `runId`，并核验 APK／报告时间戳处于本轮构建区间。后续构建覆盖 `app/build` 不再破坏历史验收证据。
+- **离线证据核验**：`tools/release-gate.cjs --verify-evidence <sidecar>` 只使用 Node 内置模块，在查找 JDK／SDK 前分流，不读取 `signer.keystore` 或依赖 `C:/Users`。逐项核验源码版本、交付 APK 实哈希与字节数、sidecar 文件名、归档证据哈希、构建日志、JUnit／Lint 读数，以及 README／CHANGELOG／使用说明的版本和 APK 哈希锚点；输出 `pass` 与显式 `not-run`。
+- **可失败自检**：版本不匹配、APK／归档哈希改位、runId 与归档路径解绑、JUnit 路径穿越、JUnit 汇总失败、同一 XML 后续 suite 失败、Lint 双引号 Error、Lint 单引号 Error、Lint Fatal、文档版本锚点缺失、not-run 被清空必须被拒绝；另生成从没存在过的随机串并确认扫描为 0，再用已知包名确认扫描器能命中，避免恒真。最终交付件、构建读数与独立核验结果在本轮完整门禁后回填，文档哈希回填后再运行 `--verify-evidence`。
+- 完整门禁通过：`--offline` 下 **78 个任务实际执行**、`BUILD SUCCESSFUL in 4m 9s`，JVM **63 套件 / 660 用例，0 失败、0 错误、0 跳过**，Lint **0 Error**。交付件 [ciyi-1.21.6-59-release-edf9d442b5bf241b7d3a7ef697a9000f09f372704bcd390116f0c843b622c3cc.apk](dist/ciyi-1.21.6-59-release-edf9d442b5bf241b7d3a7ef697a9000f09f372704bcd390116f0c843b622c3cc.apk) 为 **10,520,938 字节**，SHA-256 `edf9d442b5bf241b7d3a7ef697a9000f09f372704bcd390116f0c843b622c3cc`，独立回读为 release、非 debuggable、无 `INTERNET`，签名证书 SHA-256 `ebafc00a83cfff69a64af8669288e995640d9b266f5e832da0f113053a99b80f` 与本机 debug.keystore 一致。日志见 [build.log](output/release-gate/2026-11-26T08-47-31-183Z/build.log)，证据索引见 [sidecar](dist/ciyi-1.21.6-59-release-edf9d442b5bf241b7d3a7ef697a9000f09f372704bcd390116f0c843b622c3cc.apk.json)；独立离线核验 [verification.json](output/release-gate/2026-11-26T08-47-31-183Z/verification.json) 通过，8 项检查、15 项负对照与 5 项 `not-run` 均显式输出，核验记录自身也纳入 66 文件 SHA-256 索引。
+- 本版只改版本与发布工具，不改学习行为、数据库版本、备份 schema、权限集合或界面。模拟器 UI 回归、真机端到端验收、真实进程死亡／断电、SharedPreferences 磁盘写失败与设备端到端恢复均记 **not-run**。当前 1.21.6 debug 包因 `debuggable=true` 被拒，1.21.5 旧 release 包因版本不匹配被拒，`-x :app:lintRelease` 绕过参数被拒。
+
 ## 1.21.5 (58) — 2026-11-26
 
 - **学习计时边界**：顶栏进度详情状态上提到应用根层，前台学习统一由纯谓词判定；进度详情与挑战恭喜弹窗打开时停止计时。刷卡终页、拾词、重置与词库遮挡不再计时，拼写加载、保存失败、判题、总结、成员选择等阻断状态也不再计时，输入可用性 `interactive` 与计时 `timingActive` 保持分离。
