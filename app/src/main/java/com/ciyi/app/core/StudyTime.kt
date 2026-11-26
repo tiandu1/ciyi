@@ -18,6 +18,41 @@ object StudyTime {
     /** 抽屉 chip 的预设档位，0 表示关闭时长目标。 */
     val MINUTE_PRESETS = listOf(0, 5, 10, 20)
 
+    fun foregroundLearningActive(
+        resumed: Boolean,
+        feedVisible: Boolean,
+        wordDetailOpen: Boolean,
+        editorOpen: Boolean,
+        drawerBlocking: Boolean,
+        progressDetailOpen: Boolean,
+        challengeCongratsOpen: Boolean,
+        otherBlockingUi: Boolean
+    ): Boolean = resumed && feedVisible && !wordDetailOpen && !editorOpen &&
+        !drawerBlocking && !progressDetailOpen && !challengeCongratsOpen && !otherBlockingUi
+
+    fun feedTimingActive(
+        active: Boolean,
+        currentPage: Int,
+        cardCount: Int,
+        pickup: Boolean,
+        resetTarget: Boolean,
+        folderTarget: Boolean
+    ): Boolean = active && currentPage in 0 until cardCount && !pickup && !resetTarget && !folderTarget
+
+    fun spellingTimingActive(
+        active: Boolean,
+        hasWord: Boolean,
+        loading: Boolean,
+        spellLoading: Boolean,
+        saveFailed: Boolean,
+        checked: Boolean,
+        summary: Boolean,
+        membership: Boolean,
+        reset: Boolean,
+        pickup: Boolean
+    ): Boolean = active && hasWord && !loading && !spellLoading && !saveFailed &&
+        !checked && !summary && !membership && !reset && !pickup
+
     /** null 表示这条记录没有时长（1.13 之前的事件、被快甩划过没停过的卡片），不猜数。 */
     fun cappedMillis(rawMillis: Long?): Long? =
         rawMillis?.takeIf { it >= 0 }?.coerceAtMost(MAX_ITEM_MILLIS)

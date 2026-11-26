@@ -20,10 +20,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
@@ -46,6 +42,8 @@ internal fun AppTopBar(
     bankLabel: String,
     progress: Float?,
     detailLines: List<String>,
+    showDetail: Boolean,
+    onShowDetailChange: (Boolean) -> Unit,
     vm: MainViewModel,
     modifier: Modifier = Modifier,
     onOpenDrawer: () -> Unit,
@@ -53,7 +51,6 @@ internal fun AppTopBar(
     onOpenSearch: () -> Unit,
     onOpenStats: () -> Unit,
 ) {
-    var showDetail by remember { mutableStateOf(false) }
     BoxWithConstraints(
         modifier
             .fillMaxWidth()
@@ -106,11 +103,11 @@ internal fun AppTopBar(
                 Modifier
                     .fillMaxWidth()
                     .height(14.dp)
-                    .then(if (progress == null) Modifier else Modifier.clickable { showDetail = true })
+                    .then(if (progress == null) Modifier else Modifier.clickable { onShowDetailChange(true) })
                     .semantics {
                         if (progress != null) {
                             contentDescription = "进度详情"
-                            onClick(label = "查看进度详情") { showDetail = true; true }
+                            onClick(label = "查看进度详情") { onShowDetailChange(true); true }
                         }
                     },
                 contentAlignment = Alignment.Center
@@ -131,7 +128,7 @@ internal fun AppTopBar(
 
     if (showDetail) {
         AlertDialog(
-            onDismissRequest = { showDetail = false },
+            onDismissRequest = { onShowDetailChange(false) },
             title = { Text("进度", fontSize = 17.sp, fontWeight = FontWeight.Medium, color = CiyiInk) },
             text = {
                 Column {
@@ -142,7 +139,7 @@ internal fun AppTopBar(
                 }
             },
             confirmButton = {
-                TextButton(onClick = { showDetail = false }) { Text("知道了", color = CiyiAccent, fontSize = 14.sp) }
+                TextButton(onClick = { onShowDetailChange(false) }) { Text("知道了", color = CiyiAccent, fontSize = 14.sp) }
             }
         )
     }

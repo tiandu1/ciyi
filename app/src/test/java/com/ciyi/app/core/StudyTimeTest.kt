@@ -106,6 +106,106 @@ class StudyTimeTest {
         assertTrue(StudyTime.dimensionMet(day, 5_000, true, minutes20))
     }
 
+    private fun foreground(
+        resumed: Boolean = true,
+        feedVisible: Boolean = true,
+        wordDetailOpen: Boolean = false,
+        editorOpen: Boolean = false,
+        drawerBlocking: Boolean = false,
+        progressDetailOpen: Boolean = false,
+        challengeCongratsOpen: Boolean = false,
+        otherBlockingUi: Boolean = false
+    ): Boolean = StudyTime.foregroundLearningActive(
+        resumed = resumed,
+        feedVisible = feedVisible,
+        wordDetailOpen = wordDetailOpen,
+        editorOpen = editorOpen,
+        drawerBlocking = drawerBlocking,
+        progressDetailOpen = progressDetailOpen,
+        challengeCongratsOpen = challengeCongratsOpen,
+        otherBlockingUi = otherBlockingUi
+    )
+
+    @Test
+    fun foregroundLearningRequiresResumedFeedWithNoBlockingUi() {
+        assertTrue(foreground())
+        assertFalse(foreground(resumed = false))
+        assertFalse(foreground(feedVisible = false))
+    }
+
+    @Test
+    fun foregroundLearningStopsForEachOverlay() {
+        val blockers = listOf<Pair<String, () -> Boolean>>(
+            "word detail" to { foreground(wordDetailOpen = true) },
+            "editor" to { foreground(editorOpen = true) },
+            "drawer" to { foreground(drawerBlocking = true) },
+            "progress detail" to { foreground(progressDetailOpen = true) },
+            "challenge congrats" to { foreground(challengeCongratsOpen = true) },
+            "other blocking UI" to { foreground(otherBlockingUi = true) }
+        )
+        blockers.forEach { (name, blocked) -> assertFalse(name, blocked()) }
+    }
+
+    private fun spell(
+        loading: Boolean = false,
+        spellLoading: Boolean = false,
+        saveFailed: Boolean = false,
+        checked: Boolean = false,
+        summary: Boolean = false,
+        membership: Boolean = false,
+        reset: Boolean = false,
+        pickup: Boolean = false,
+        hasWord: Boolean = true
+    ): Boolean = StudyTime.spellingTimingActive(
+        active = true,
+        hasWord = hasWord,
+        loading = loading,
+        spellLoading = spellLoading,
+        saveFailed = saveFailed,
+        checked = checked,
+        summary = summary,
+        membership = membership,
+        reset = reset,
+        pickup = pickup
+    )
+
+    @Test
+    fun feedTimingRequiresLiveCardAndNoInterruption() {
+        assertTrue(StudyTime.feedTimingActive(true, 0, 3, pickup = false, resetTarget = false, folderTarget = false))
+        assertFalse(StudyTime.feedTimingActive(false, 0, 3, pickup = false, resetTarget = false, folderTarget = false))
+        assertFalse(StudyTime.feedTimingActive(true, 0, 3, pickup = true, resetTarget = false, folderTarget = false))
+        assertFalse(StudyTime.feedTimingActive(true, 0, 3, pickup = false, resetTarget = true, folderTarget = false))
+        assertFalse(StudyTime.feedTimingActive(true, 0, 3, pickup = false, resetTarget = false, folderTarget = true))
+    }
+
+    @Test
+    fun feedTimingStopsOutsideCardPages() {
+        assertFalse(StudyTime.feedTimingActive(true, -1, 3, pickup = false, resetTarget = false, folderTarget = false))
+        assertFalse(StudyTime.feedTimingActive(true, 3, 3, pickup = false, resetTarget = false, folderTarget = false))
+        assertFalse(StudyTime.feedTimingActive(true, 0, 0, pickup = false, resetTarget = false, folderTarget = false))
+    }
+
+    @Test
+    fun spellingTimingRunsOnlyForReadyUnblockedWord() {
+        assertTrue(spell())
+        assertFalse(spell(hasWord = false))
+    }
+
+    @Test
+    fun spellingTimingStopsForEachBlockingState() {
+        val blockers = listOf<Pair<String, () -> Boolean>>(
+            "loading" to { spell(loading = true) },
+            "spellLoading" to { spell(spellLoading = true) },
+            "saveFailed" to { spell(saveFailed = true) },
+            "checked" to { spell(checked = true) },
+            "summary" to { spell(summary = true) },
+            "membership" to { spell(membership = true) },
+            "reset" to { spell(reset = true) },
+            "pickup" to { spell(pickup = true) }
+        )
+        blockers.forEach { (name, blocked) -> assertFalse(name, blocked()) }
+    }
+
     @Test
     fun remainingSeconds_clampsToZeroAndIgnoresWordsMode() {
         assertEquals(0, StudyTime.remainingSeconds(0, TimeGoal.OFF))

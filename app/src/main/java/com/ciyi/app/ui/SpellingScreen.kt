@@ -55,6 +55,7 @@ import com.ciyi.app.core.FanLayout
 import com.ciyi.app.core.SpellCells
 import com.ciyi.app.core.SpellCheck
 import com.ciyi.app.core.SpellKeyboard
+import com.ciyi.app.core.StudyTime
 import com.ciyi.app.core.TopBarInfo
 import com.ciyi.app.data.SessionCard
 import kotlinx.coroutines.delay
@@ -81,6 +82,8 @@ fun LearningTabs(vm: MainViewModel) {
 fun SpellingScreen(
     vm: MainViewModel,
     active: Boolean,
+    showProgressDetail: Boolean,
+    onProgressDetailChange: (Boolean) -> Unit,
     onOpenDrawer: () -> Unit,
     onImport: () -> Unit,
     onOpenSearch: () -> Unit,
@@ -109,11 +112,23 @@ fun SpellingScreen(
     val usableHeight by rememberUpdatedState(
         size.height.toFloat() - WindowInsets.ime.getBottom(density) - if (useSystemKeyboard) 0f else keypadHeight)
     val interactive = active && !vm.spellSaveFailed && !membership && !reset && pickup == null
+    val timingActive = StudyTime.spellingTimingActive(
+        active = active,
+        hasWord = word != null && state != null,
+        loading = vm.loading,
+        spellLoading = vm.spellLoading,
+        saveFailed = vm.spellSaveFailed,
+        checked = state?.checked == true,
+        summary = state?.summary == true,
+        membership = membership,
+        reset = reset,
+        pickup = pickup != null
+    )
     val successColor = if (LocalCiyiPalette.current.dark) CiyiDarkPalette.accent else CiyiLightPalette.accent
     val scale by animateFloatAsState(if (vm.spellCorrect) 1.025f else 1f, spring(), label = "spelling-correct")
 
     LaunchedEffect(vm.currentBankId, vm.spellFolderId, vm.settings.coreOnly, vm.folderAllBanks) { vm.startSpell(restore = true) }
-    LaunchedEffect(interactive) { vm.setSpellActive(interactive) }
+    LaunchedEffect(timingActive) { vm.setSpellActive(timingActive) }
     DisposableEffect(Unit) { onDispose { vm.setSpellActive(false) } }
     LaunchedEffect(word?.id, state?.summary, interactive, vm.spellLoading, vm.loading, useSystemKeyboard) {
         if (word != null && state?.summary == false && interactive && !vm.spellLoading && !vm.loading) {
@@ -149,6 +164,8 @@ fun SpellingScreen(
                 progress = TopBarInfo.spellFraction(vm.spellIndex, spellTotal, state?.summary == true),
                 detailLines = TopBarInfo.spellLines(vm.spellIndex, spellTotal,
                     state?.blockCorrect ?: 0, state?.blockWords?.size ?: 0),
+                showDetail = showProgressDetail,
+                onShowDetailChange = onProgressDetailChange,
                 vm = vm,
                 onOpenDrawer = onOpenDrawer,
                 onImport = onImport,

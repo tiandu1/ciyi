@@ -18,6 +18,9 @@ import com.ciyi.app.core.Backlog
 import com.ciyi.app.core.CardFlow
 import com.ciyi.app.core.Challenge
 import com.ciyi.app.core.Congratulations
+import com.ciyi.app.core.nonCancellableResult
+import com.ciyi.app.core.resultUnlessCancelled
+import com.ciyi.app.core.withLockAndCleanup
 import com.ciyi.app.core.BackupReading
 import com.ciyi.app.core.Compensation
 import com.ciyi.app.core.DailyGoal
@@ -113,6 +116,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     var restorePreview by mutableStateOf<RestorePreview?>(null); private set
     var restoring by mutableStateOf(false); private set
     var restoreError by mutableStateOf<String?>(null); private set
+    internal var committedRestore by mutableStateOf<CommittedRestore?>(null); private set
+    val restoreCommitted: Boolean get() = committedRestore != null
     var undoCount by mutableStateOf(0); private set
     var undoEvent by mutableStateOf<UndoEvent?>(null); private set
     var undoError by mutableStateOf<String?>(null); private set
@@ -258,6 +263,12 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         val resume: ResumeCounts = ResumeCounts.EMPTY
     )
 
+    internal data class CommittedRestore(
+        val result: WordRepository.RestoreResult,
+        val pending: PendingImportedSettings,
+        val imported: Settings
+    )
+
     private var lastOrd = 0
 
     data class ImportPreview(
@@ -279,53 +290,65 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         Reminder.ensure(getApplication(), Reminder.stateOf(getApplication()))
         viewModelScope.launch {
             val start = System.currentTimeMillis()
-            val upgraded = withContext(Dispatchers.IO) {
-                repo.seedBuiltinIfNeeded { p -> seedProgress = p }
-            }
-            if (upgraded) {
-                // 词库包升级会重排 ord，旧书签位置失效
-                prefs.edit().apply {
-                    prefs.all.keys
-                        .filter { it.startsWith("last_ord_") || it.startsWith("last_word_") || it.startsWith("resume_") }
-                        .forEach { remove(it) }
-                }.apply()
-            }
-            undoCount = withContext(Dispatchers.IO) {
-                repo.importLegacyUndoStack(prefs.getString("undo_stack", null))
-                prefs.edit().remove("undo_stack").apply()
-                repo.undoCount()
-            }
-            val storedAlgorithm = withContext(Dispatchers.IO) { repo.activeAlgorithm() }
-            if (storedAlgorithm != null) {
-                settings = settings.copy(algoMode = storedAlgorithm)
-                prefs.edit().putString("algo_mode", storedAlgorithm.name).apply()
-            }
-            val recovery = withContext(Dispatchers.IO) {
-                repo.pendingSettingsRecovery(prefs.getString(PendingSettingsStore.APPLIED_KEY, null))
-            }
-            when (recovery) {
-                PendingSettingsStore.Recovery.None -> Unit
-                is PendingSettingsStore.Recovery.Acknowledge -> {
-                    withContext(Dispatchers.IO) { runCatching { repo.acknowledgeImportedSettings(recovery.pending) } }
+            try {
+                val upgraded = withContext(Dispatchers.IO) {
+                    repo.seedBuiltinIfNeeded { p -> seedProgress = p }
                 }
-                is PendingSettingsStore.Recovery.Apply -> {
-                    val current = settings
-                    val imported = ImportedSettings.mergeRecovery(current, recovery.pending.settings)
-                    val applied = applySettings(current, imported, recovery.pending, recovery.pending.challengeStartDay)
-                    if (applied) {
-                        withContext(Dispatchers.IO) { runCatching { repo.acknowledgeImportedSettings(recovery.pending) } }
-                    } else {
-                        message = "恢复设置将在下次启动重试"
+                if (upgraded) {
+                    // 词库包升级会重排 ord，旧书签位置失效
+                    prefs.edit().apply {
+                        prefs.all.keys
+                            .filter { it.startsWith("last_ord_") || it.startsWith("last_word_") || it.startsWith("resume_") }
+                            .forEach { remove(it) }
+                    }.apply()
+                }
+                undoCount = withContext(Dispatchers.IO) {
+                    repo.importLegacyUndoStack(prefs.getString("undo_stack", null))
+                    prefs.edit().remove("undo_stack").apply()
+                    repo.undoCount()
+                }
+                val storedAlgorithm = withContext(Dispatchers.IO) { repo.activeAlgorithm() }
+                if (storedAlgorithm != null) {
+                    settings = settings.copy(algoMode = storedAlgorithm)
+                    prefs.edit().putString("algo_mode", storedAlgorithm.name).apply()
+                }
+                val recovery = withContext(Dispatchers.IO) {
+                    repo.pendingSettingsRecovery(prefs.getString(PendingSettingsStore.APPLIED_KEY, null))
+                }
+                when (recovery) {
+                    PendingSettingsStore.Recovery.None -> Unit
+                    is PendingSettingsStore.Recovery.Acknowledge -> {
+                        withContext(Dispatchers.IO) { resultUnlessCancelled { repo.acknowledgeImportedSettings(recovery.pending) } }
+                    }
+                    is PendingSettingsStore.Recovery.Apply -> {
+                        if (!clearRestoredSessionPrefs()) {
+                            message = "恢复设置将在下次启动重试"
+                        } else {
+                            val current = settings
+                            val imported = ImportedSettings.mergeRecovery(current, recovery.pending.settings)
+                            val applied = applySettings(current, imported, recovery.pending, recovery.pending.challengeStartDay)
+                            if (applied) {
+                                withContext(Dispatchers.IO) { resultUnlessCancelled { repo.acknowledgeImportedSettings(recovery.pending) } }
+                            } else {
+                                message = "恢复设置将在下次启动重试"
+                            }
+                        }
                     }
                 }
+                val list = withContext(Dispatchers.IO) { repo.banks() }
+                banks = list
+                val saved = prefs.getLong("current_bank", -1L)
+                val bank = list.firstOrNull { it.id == saved } ?: list.firstOrNull()
+                Log.i(TAG, "prepare finished in ${System.currentTimeMillis() - start} ms, banks=${list.size}")
+                if (bank != null) selectBank(bank.id, restore = true) else rebuildFeed()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                feedLoading = false
+                message = "词库载入失败：${e.message}"
+            } finally {
+                loading = false
             }
-            val list = withContext(Dispatchers.IO) { repo.banks() }
-            banks = list
-            val saved = prefs.getLong("current_bank", -1L)
-            val bank = list.firstOrNull { it.id == saved } ?: list.firstOrNull()
-            loading = false
-            Log.i(TAG, "prepare finished in ${System.currentTimeMillis() - start} ms, banks=${list.size}")
-            if (bank != null) selectBank(bank.id, restore = true) else rebuildFeed()
         }
     }
 
@@ -604,17 +627,27 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         loadMoreInFlight = true
         val bankId = currentBankId
         val after = lastOrd
+        val gen = generation
         loadMoreJob = viewModelScope.launch {
-            val chunk = withContext(Dispatchers.IO) { loadChunk(bankId, after, NEW_CHUNK) }
-            val newPart = chunk.newWords.filter { it.id !in shownWordIds }
-            val duePart = chunk.due.filter { it.first.id !in shownWordIds }
-            appendChunk(Chunk(newPart, duePart))
-            hasMoreNew = newPart.size >= NEW_CHUNK || (reviewOnly && duePart.isNotEmpty())
-            if (chunk.newCapHit) dailyNote = "今日新词已达上限 ${settings.dailyNewLimit} 个，明天再来"
-            loadingMore = false
-            loadMoreInFlight = false
-            persistStudy()
-            refreshBanks()
+            try {
+                val chunk = withContext(Dispatchers.IO) { loadChunk(bankId, after, NEW_CHUNK) }
+                val newPart = chunk.newWords.filter { it.id !in shownWordIds }
+                val duePart = chunk.due.filter { it.first.id !in shownWordIds }
+                appendChunk(Chunk(newPart, duePart))
+                hasMoreNew = newPart.size >= NEW_CHUNK || (reviewOnly && duePart.isNotEmpty())
+                if (chunk.newCapHit) dailyNote = "今日新词已达上限 ${settings.dailyNewLimit} 个，明天再来"
+                persistStudy()
+                refreshBanks()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                if (gen == generation) message = "载入下一组失败：${e.message}"
+            } finally {
+                if (gen == generation) {
+                    loadingMore = false
+                    loadMoreInFlight = false
+                }
+            }
         }
     }
 
@@ -681,12 +714,17 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         studyWrites++
         savingStudy = true
         viewModelScope.launch {
-            markMutex.withLock {
+            markMutex.withLockAndCleanup(cleanup = {
+                if (gen == generation) {
+                    studyWrites--
+                    savingStudy = studyWrites > 0
+                }
+            }) {
                 try {
-                    if (snapshot.key in failedSessions) return@withLock
+                    if (snapshot.key in failedSessions) return@withLockAndCleanup
                     val events = withContext(Dispatchers.IO) { repo.saveStudy(scope, state, marks) }
                     prefs.edit().remove("resume_${scope.substringBefore('/')}").apply()
-                    if (gen != generation) return@withLock
+                    if (gen != generation) return@withLockAndCleanup
                     var stackChanged = false
                     events.forEach { event ->
                         val uid = event.key.removePrefix("${snapshot.key}/")
@@ -716,17 +754,13 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                         refreshBanks()
                         persistStudy()
                     }
-                } catch (e: CancellationException) { throw e }
-                catch (e: Exception) {
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
                     failedSessions.add(snapshot.key)
                     if (gen == generation) {
                         message = "保存失败，已返回上次保存的位置：${e.message}"
                         rebuildFeed(persistInitial = false)
-                    }
-                } finally {
-                    if (gen == generation) {
-                        studyWrites--
-                        savingStudy = studyWrites > 0
                     }
                 }
             }
@@ -1220,16 +1254,20 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         loadMoreJob?.cancel()
         invalidateSpelling()
         viewModelScope.launch {
-            markMutex.withLock {
+            markMutex.withLockAndCleanup(cleanup = { rebuildFeed(); reloadSpelling() }) {
                 try {
-                    withContext(Dispatchers.IO) { repo.resetWordProgress(lexiconId) }
-                    message = "「$headword」已重置为新词"
-                    loadLeeches()
-                    refreshStats()
-                    refreshBanks()
-                } catch (e: CancellationException) { throw e }
-                catch (e: Exception) { message = "重置失败：${e.message}" }
-                finally { rebuildFeed(); reloadSpelling() }
+                    nonCancellableResult { withContext(Dispatchers.IO) { repo.resetWordProgress(lexiconId) } }
+                        .onSuccess {
+                            message = "「$headword」已重置为新词"
+                            loadLeeches()
+                            refreshStats()
+                            refreshBanks()
+                        }.onFailure { message = "重置失败：${it.message}" }
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    message = "重置失败：${e.message}"
+                }
             }
         }
     }
@@ -1552,6 +1590,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         val previousWords = spellQueue
         spellJob?.cancel()
         spellGeneration++
+        val gen = spellGeneration
         spellLoading = true
         spellSaving = false
         spellScope = scope
@@ -1576,15 +1615,18 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                     spelling = com.ciyi.app.data.SpellingState(UUID.randomUUID().toString(), spellQueue.map { it.id to it.bankId })
                 }
                 spellTick = android.os.SystemClock.elapsedRealtime()
-                spellLoading = false
                 if (persistInitial) saveSpellState(spelling!!)
-            } catch (e: CancellationException) { throw e }
-            catch (e: Exception) {
-                spellLoading = false
-                spellSaveFailed = true
-                spelling = null
-                spellQueue = emptyList()
-                message = "拼写载入失败：${e.message}"
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                if (gen == spellGeneration) {
+                    spellSaveFailed = true
+                    spelling = null
+                    spellQueue = emptyList()
+                    message = "拼写载入失败：${e.message}"
+                }
+            } finally {
+                if (gen == spellGeneration) spellLoading = false
             }
         }
     }
@@ -1609,20 +1651,23 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         val gen = spellGeneration
         if (attempt != null) spellSaving = true
         viewModelScope.launch {
-            markMutex.withLock {
+            markMutex.withLockAndCleanup(cleanup = {
+                if (attempt != null && gen == spellGeneration) spellSaving = false
+            }) {
                 try {
-                    if (state.key in failedSessions) return@withLock
+                    if (state.key in failedSessions) return@withLockAndCleanup
                     withContext(Dispatchers.IO) { repo.saveSpelling(scope, state, attempt) }
                     if (attempt != null && (statisticsReport != null || statsLoading)) loadStats()
-                } catch (e: CancellationException) { throw e }
-                catch (e: Exception) {
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
                     failedSessions.add(state.key)
                     if (gen == spellGeneration) {
                         spelling = null
                         message = "拼写保存失败，已暂停练习：${e.message}"
                         startSpell(restore = true, persistInitial = false)
                     }
-                } finally { if (attempt != null && gen == spellGeneration) spellSaving = false }
+                }
             }
         }
     }
@@ -1760,15 +1805,15 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         val bankId = currentBankId
         if (bankId < 0) return
         viewModelScope.launch {
-            val ok = withContext(Dispatchers.IO) {
-                runCatching {
+            val result = withContext(Dispatchers.IO) {
+                resultUnlessCancelled {
                     val csv = "\uFEFF" + repo.exportCsv(bankId)
                     getApplication<Application>().contentResolver
                         .openOutputStream(uri)?.use { it.write(csv.toByteArray(Charsets.UTF_8)) }
                         ?: error("无法写入目标文件")
-                }.isSuccess
+                }
             }
-            message = if (ok) "CSV 已导出" else "CSV 导出失败，请重试"
+            message = if (result.isSuccess) "CSV 已导出" else "CSV 导出失败，请重试"
         }
     }
 
@@ -1863,15 +1908,17 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             changingAlgorithm = true
             feedLoading = true
             viewModelScope.launch {
-                markMutex.withLock {
+                markMutex.withLockAndCleanup(cleanup = {
+                    changingAlgorithm = false
+                    rebuildFeed()
+                }) {
                     try {
                         withContext(Dispatchers.IO) { repo.switchAlgorithm(next.algoMode == AlgoMode.FSRS) }
                         applySettings(prev, next)
-                    } catch (e: CancellationException) { throw e }
-                    catch (e: Exception) { message = "切换失败：${e.message}" }
-                    finally {
-                        changingAlgorithm = false
-                        rebuildFeed()
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        message = "切换失败：${e.message}"
                     }
                 }
             }
@@ -2011,7 +2058,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     fun pickFile(uri: Uri) {
         viewModelScope.launch {
-            val outcome = withContext(Dispatchers.IO) { runCatching { readAndParse(uri) } }
+            val outcome = withContext(Dispatchers.IO) { resultUnlessCancelled { readAndParse(uri) } }
             val parsed = outcome.getOrNull()
             if (parsed == null) {
                 message = outcome.exceptionOrNull()?.message ?: "无法读取该文件"
@@ -2048,16 +2095,15 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         return displayName to WordImporter.parse(text, displayName)
     }
 
-    private fun fileDisplayName(uri: Uri): String {
-        var displayName = "import.txt"
-        runCatching {
+    private fun fileDisplayName(uri: Uri): String =
+        resultUnlessCancelled {
+            var displayName = "import.txt"
             getApplication<Application>().contentResolver
                 .query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c: Cursor ->
                     if (c.moveToFirst()) displayName = c.getString(0) ?: displayName
                 }
-        }
-        return displayName
-    }
+            displayName
+        }.getOrDefault("import.txt")
 
     // ------------------------------------------------------------------ 词库包交换
 
@@ -2073,7 +2119,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     fun pickPack(uri: Uri) {
         viewModelScope.launch {
             val result = withContext(Dispatchers.IO) {
-                runCatching {
+                resultUnlessCancelled {
                     val bytes = getApplication<Application>().contentResolver
                         .openInputStream(uri)?.use { input ->
                             try { BackupReading.read(input).bytes }
@@ -2097,23 +2143,51 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         if (packing) return
         packing = true
         viewModelScope.launch {
-            // 逐包独立事务：一个包失败不回滚已成功的，也不能让 packing 卡死；失败包名报给用户。
-            val outcomes = withContext(Dispatchers.IO) {
-                preview.packs.map { pack -> pack to runCatching { repo.importPack(pack) } }
+            try {
+                // 逐包独立事务：一个包失败不回滚已成功的，也不能让 packing 卡死；失败包名报给用户。
+                val outcomesResult = nonCancellableResult {
+                    withContext(Dispatchers.IO) {
+                        preview.packs.map { pack -> pack to resultUnlessCancelled { repo.importPack(pack) } }
+                    }
+                }
+                val outcomes = outcomesResult.getOrElse {
+                    message = "词库包导入失败：${it.message}"
+                    return@launch
+                }
+                val ok = outcomes.mapNotNull { it.second.getOrNull() }
+                val failed = outcomes.filter { it.second.isFailure }
+                    .map { (it.first.info.name ?: "未命名") + "：" + (it.second.exceptionOrNull()?.message ?: "导入失败") }
+                if (ok.isEmpty()) {
+                    message = "词库包导入失败：" + failed.joinToString("；")
+                    return@launch
+                }
+                val targetBank = ok.first().bankId
+                val selection = nonCancellableResult {
+                    packPreview = null
+                    selectBank(targetBank)
+                }
+                val refreshed = nonCancellableResult {
+                    withContext(Dispatchers.IO) { repo.banks() }.also { banks = it }
+                }
+                if (selection.isFailure) {
+                    currentBankId = targetBank
+                    prefs.edit().putLong("current_bank", targetBank).apply()
+                    feedLoading = false
+                    studyFailed = true
+                }
+                message = buildString {
+                    append("已导入 ${ok.size} 个词库：新增 ${ok.sumOf { it.added }} 词 · 同词补齐 ${ok.sumOf { it.enriched }}")
+                    if (failed.isNotEmpty()) append("；${failed.size} 个失败：" + failed.joinToString("；"))
+                    if (selection.isFailure) append("；界面刷新失败，请重试")
+                    if (refreshed.isFailure) append("；词库列表刷新失败，请稍后重试")
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                message = "词库包导入失败：${e.message}"
+            } finally {
+                packing = false
             }
-            packing = false
-            val ok = outcomes.mapNotNull { it.second.getOrNull() }
-            val failed = outcomes.filter { it.second.isFailure }
-                .map { (it.first.info.name ?: "未命名") + "：" + (it.second.exceptionOrNull()?.message ?: "导入失败") }
-            if (ok.isEmpty()) {
-                message = "词库包导入失败：" + failed.joinToString("；")
-                return@launch
-            }
-            packPreview = null
-            banks = withContext(Dispatchers.IO) { repo.banks() }
-            message = "已导入 ${ok.size} 个词库：新增 ${ok.sumOf { it.added }} 词 · 同词补齐 ${ok.sumOf { it.enriched }}" +
-                (if (failed.isEmpty()) "" else "；${failed.size} 个失败：" + failed.joinToString("；"))
-            selectBank(ok.first().bankId)
         }
     }
 
@@ -2124,7 +2198,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             // 与评分/导入/恢复同一把锁：导出期间不让别的写入插进这一次快照之后落盘。
             val ok = markMutex.withLock {
                 withContext(Dispatchers.IO) {
-                    runCatching {
+                    resultUnlessCancelled {
                         val bytes = repo.exportPack(bankId)
                         getApplication<Application>().contentResolver
                             .openOutputStream(uri)?.use { it.write(bytes) }
@@ -2143,7 +2217,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             val ok = markMutex.withLock {
                 val snapshot = settings
                 withContext(Dispatchers.IO) {
-                    runCatching {
+                    resultUnlessCancelled {
                         val json = repo.exportJson(snapshot)
                         getApplication<Application>().contentResolver
                             .openOutputStream(uri)?.use { it.write(json.toByteArray(Charsets.UTF_8)) }
@@ -2158,7 +2232,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     fun pickRestore(uri: Uri) {
         viewModelScope.launch {
             val result = withContext(Dispatchers.IO) {
-                runCatching {
+                resultUnlessCancelled {
                     val raw = getApplication<Application>().contentResolver.openInputStream(uri)
                         ?.use { BackupReading.read(it) } ?: error("无法读取该文件")
                     val text = if (raw.gzipped) String(raw.bytes, Charsets.UTF_8) else decodeText(raw.bytes)
@@ -2178,13 +2252,14 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun cancelRestore() {
-        if (!restoring) restorePreview = null
+        if (!restoring && committedRestore == null) restorePreview = null
     }
 
     fun confirmRestore(
         mode: WordRepository.RestoreMode,
         choices: Map<Long, PersonalContentChoice> = emptyMap()
     ) {
+        committedRestore?.let { retryRestoreSync(); return }
         val preview = restorePreview ?: return
         if (restoring) return
         restoreError = null
@@ -2193,59 +2268,121 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         feedJob?.cancel()
         loadMoreJob?.cancel()
         invalidateSpelling()
+        var outcomeHandled = false
         viewModelScope.launch {
-            markMutex.withLock {
-            val current = settings
-            val imported = ImportedSettings.merge(current, preview.backup.settings)
-            val pending = PendingImportedSettings.create(
-                UUID.randomUUID().toString(),
-                preview.backup.settings,
-                ImportedSettings.challengeStartDay(current, imported) { DailyGoal.today(boundaryHour = it) }
-            )
-            val result = withContext(Dispatchers.IO) {
-                runCatching { repo.restore(preview.backup, mode, choices, pending) }
-            }
-            restoring = false
-            result.onSuccess { r ->
-                restorePreview = null
-                spellFolderId = -1L
-                prefs.edit().putLong("spell_folder", -1L).apply()
-                // 恢复事务已按导入算法重写排期；偏好提交失败时，内存算法也必须跟随数据库。
-                settings = current.copy(algoMode = imported.algoMode)
-                val settingsApplied = applySettings(current, imported, pending, pending.challengeStartDay)
-                if (settingsApplied) {
-                    withContext(Dispatchers.IO) { runCatching { repo.acknowledgeImportedSettings(pending) } }
+            try {
+                markMutex.withLock {
+                    val current = settings
+                    val imported = ImportedSettings.merge(current, preview.backup.settings)
+                    val pending = PendingImportedSettings.create(
+                        UUID.randomUUID().toString(),
+                        preview.backup.settings,
+                        ImportedSettings.challengeStartDay(current, imported) { DailyGoal.today(boundaryHour = it) }
+                    )
+                    val outcome = nonCancellableResult {
+                        val result = withContext(Dispatchers.IO) { repo.restore(preview.backup, mode, choices, pending) }
+                        val committed = CommittedRestore(result, pending, imported)
+                        committedRestore = committed
+                        committed
+                    }
+                    outcome.onSuccess {
+                        outcomeHandled = true
+                        finishCommittedRestore(it)
+                    }.onFailure {
+                        restoreError = "恢复失败：${it.message}"
+                        message = restoreError
+                        withContext(Dispatchers.IO) { resultUnlessCancelled { repo.personalContentConflicts(preview.backup) } }
+                            .onSuccess { conflicts -> restorePreview = preview.copy(personalConflicts = conflicts) }
+                    }
                 }
-                prefs.edit().apply {
-                    prefs.all.keys.filter { it.startsWith("resume_") || it.startsWith("last_ord_") }.forEach { remove(it) }
-                }.apply()
-                undoCount = 0
-                undoEvent = null
-                banks = withContext(Dispatchers.IO) { repo.banks() }
-                val bank = banks.firstOrNull()
-                if (bank != null) {
-                    currentBankId = -1L
-                    selectBank(bank.id, restore = true)
-                } else {
-                    rebuildFeed()
-                }
-                message = buildString {
-                    append("已恢复：新增 ${r.words} 词 · ${r.progress} 条进度")
-                    if (r.logs > 0) append(" · ${r.logs} 条复习记录")
-                    if (r.bookmarks > 0) append(" · ${r.bookmarks} 条卡片夹")
-                    if (!settingsApplied) append(" · 设置将在下次启动重试")
-                }
-            }.onFailure {
-                restoreError = "恢复失败：${it.message}"
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                restoreError = "恢复失败：${e.message}"
                 message = restoreError
-                withContext(Dispatchers.IO) { runCatching { repo.personalContentConflicts(preview.backup) } }
-                    .onSuccess { conflicts -> restorePreview = preview.copy(personalConflicts = conflicts) }
-                rebuildFeed()
-            }
-            reloadSpelling()
+            } finally {
+                restoring = false
+                if (!outcomeHandled) {
+                    rebuildFeed()
+                    reloadSpelling()
+                }
             }
         }
     }
+
+    private fun retryRestoreSync() {
+        val committed = committedRestore ?: return
+        if (restoring) return
+        restoreError = null
+        restoring = true
+        feedLoading = true
+        invalidateSpelling()
+        viewModelScope.launch {
+            try {
+                markMutex.withLock { finishCommittedRestore(committed) }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                restoreError = "数据已恢复，但界面刷新失败：${e.message}。请重试刷新。"
+                message = restoreError
+                currentBankId = -1L
+                banks = emptyList()
+                rebuildFeed()
+                reloadSpelling()
+            } finally {
+                restoring = false
+            }
+        }
+    }
+
+    private suspend fun finishCommittedRestore(committed: CommittedRestore) {
+        val outcome = nonCancellableResult { synchronizeRestoredUi(committed) }
+        outcome.onSuccess { settingsApplied ->
+            val r = committed.result
+            restorePreview = null
+            committedRestore = null
+            restoreError = null
+            message = buildString {
+                append("已恢复：新增 ${r.words} 词 · ${r.progress} 条进度")
+                if (r.logs > 0) append(" · ${r.logs} 条复习记录")
+                if (r.bookmarks > 0) append(" · ${r.bookmarks} 条卡片夹")
+                if (!settingsApplied) append(" · 设置将在下次启动重试")
+            }
+        }.onFailure {
+            restoreError = "数据已恢复，但界面刷新失败：${it.message ?: "未知错误"}。请重试刷新。"
+            message = restoreError
+            currentBankId = -1L
+            banks = emptyList()
+            rebuildFeed()
+            reloadSpelling()
+        }
+    }
+
+    private suspend fun synchronizeRestoredUi(committed: CommittedRestore): Boolean {
+        val current = settings
+        currentBankId = -1L
+        spellFolderId = -1L
+        prefs.edit().putLong("spell_folder", -1L).apply()
+        // 恢复事务已按导入算法重写排期；偏好提交失败时，内存算法也必须跟随数据库。
+        settings = current.copy(algoMode = committed.imported.algoMode)
+        // 先确认旧会话偏好已清理再 ack，避免重启后待办消失而旧续读复活。
+        check(clearRestoredSessionPrefs()) { "无法清理旧会话进度" }
+        val settingsApplied = applySettings(current, committed.imported, committed.pending, committed.pending.challengeStartDay)
+        if (settingsApplied) {
+            withContext(Dispatchers.IO) { resultUnlessCancelled { repo.acknowledgeImportedSettings(committed.pending) } }
+        }
+        undoCount = 0
+        undoEvent = null
+        banks = withContext(Dispatchers.IO) { repo.banks() }
+        val bank = banks.firstOrNull()
+        if (bank != null) selectBank(bank.id, restore = true) else rebuildFeed()
+        reloadSpelling()
+        return settingsApplied
+    }
+
+    private fun clearRestoredSessionPrefs(): Boolean = prefs.edit().apply {
+        prefs.all.keys.filter { it.startsWith("resume_") || it.startsWith("last_ord_") }.forEach { remove(it) }
+    }.commit()
 
     private fun decodeText(bytes: ByteArray): String = TextDecoding.decode(bytes)
 
@@ -2258,12 +2395,39 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         if (importing) return
         importing = true
         viewModelScope.launch {
-            val id = withContext(Dispatchers.IO) { repo.createCustomBank(name, preview.words) }
-            importing = false
-            importPreview = null
-            banks = withContext(Dispatchers.IO) { repo.banks() }
-            message = "已导入 ${preview.count} 个单词"
-            selectBank(id)
+            try {
+                val created = nonCancellableResult {
+                    withContext(Dispatchers.IO) { repo.createCustomBank(name, preview.words) }
+                }
+                created.onSuccess { id ->
+                    val selection = nonCancellableResult {
+                        importPreview = null
+                        selectBank(id)
+                    }
+                    val refreshed = nonCancellableResult {
+                        withContext(Dispatchers.IO) { repo.banks() }.also { banks = it }
+                    }
+                    if (selection.isFailure) {
+                        currentBankId = id
+                        prefs.edit().putLong("current_bank", id).apply()
+                        feedLoading = false
+                        studyFailed = true
+                    }
+                    message = buildString {
+                        append("已导入 ${preview.count} 个单词")
+                        if (selection.isFailure) append("；界面刷新失败，请重试")
+                        if (refreshed.isFailure) append("；词库列表刷新失败，请稍后重试")
+                    }
+                }.onFailure {
+                    message = "导入失败：${it.message}"
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                message = "导入失败：${e.message}"
+            } finally {
+                importing = false
+            }
         }
     }
 
@@ -2273,17 +2437,32 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         loadMoreJob?.cancel()
         invalidateSpelling()
         viewModelScope.launch {
-            markMutex.withLock {
+            markMutex.withLockAndCleanup(cleanup = { rebuildFeed(); reloadSpelling() }) {
                 try {
-                    withContext(Dispatchers.IO) { repo.deleteBank(bankId) }
-                    banks = withContext(Dispatchers.IO) { repo.banks() }
-                    if (currentBankId == bankId) currentBankId = banks.firstOrNull()?.id ?: -1L
-                    undoCount = 0
-                    undoEvent = null
-                    message = "已删除词库，卡片夹和学习记录已保留"
-                } catch (e: CancellationException) { throw e }
-                catch (e: Exception) { message = "删除失败：${e.message}" }
-                finally { rebuildFeed(); reloadSpelling() }
+                    val deleted = nonCancellableResult { withContext(Dispatchers.IO) { repo.deleteBank(bankId) } }
+                    deleted.onSuccess {
+                        val synchronized = nonCancellableResult {
+                            banks = banks.filterNot { it.id == bankId }
+                            if (currentBankId == bankId) {
+                                currentBankId = banks.firstOrNull()?.id ?: -1L
+                                prefs.edit().putLong("current_bank", currentBankId).apply()
+                                reviewOnly = false
+                                folderSession = null
+                            }
+                            undoCount = 0
+                            undoEvent = null
+                            withContext(Dispatchers.IO) { repo.banks() }.also { banks = it }
+                        }
+                        message = "已删除词库，卡片夹和学习记录已保留" +
+                            if (synchronized.isFailure) "；词库列表刷新失败，请稍后重试" else ""
+                    }.onFailure {
+                        message = "删除失败：${it.message}"
+                    }
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    message = "删除失败：${e.message}"
+                }
             }
         }
     }
@@ -2296,16 +2475,20 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         loadMoreJob?.cancel()
         invalidateSpelling()
         viewModelScope.launch {
-            markMutex.withLock {
+            markMutex.withLockAndCleanup(cleanup = { rebuildFeed(); reloadSpelling() }) {
                 try {
-                    withContext(Dispatchers.IO) { repo.resetBankProgress(bankId) }
-                    prefs.edit().remove("resume_$bankId").remove("last_ord_$bankId").apply()
-                    undoCount = 0
-                    undoEvent = null
-                    message = "已重置本词库单词的共享学习进度"
-                } catch (e: CancellationException) { throw e }
-                catch (e: Exception) { message = "重置失败：${e.message}" }
-                finally { rebuildFeed(); reloadSpelling() }
+                    nonCancellableResult { withContext(Dispatchers.IO) { repo.resetBankProgress(bankId) } }
+                        .onSuccess {
+                            prefs.edit().remove("resume_$bankId").remove("last_ord_$bankId").apply()
+                            undoCount = 0
+                            undoEvent = null
+                            message = "已重置本词库单词的共享学习进度"
+                        }.onFailure { message = "重置失败：${it.message}" }
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    message = "重置失败：${e.message}"
+                }
             }
         }
     }

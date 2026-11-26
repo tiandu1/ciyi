@@ -45,6 +45,7 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.DialogProperties
+import com.ciyi.app.core.StudyTime
 import com.ciyi.app.data.BankInfo
 import com.ciyi.app.data.WordRepository
 import kotlinx.coroutines.launch
@@ -87,6 +88,7 @@ fun AppRoot(vm: MainViewModel) {
     val scope = rememberCoroutineScope()
     var showTemplate by remember { mutableStateOf(false) }
     var showReset by remember { mutableStateOf(false) }
+    var showProgressDetail by remember { mutableStateOf(false) }
     var bankToDelete by remember { mutableStateOf<BankInfo?>(null) }
     var bankToRename by remember { mutableStateOf<BankInfo?>(null) }
     var screen by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf("feed") }
@@ -200,13 +202,22 @@ fun AppRoot(vm: MainViewModel) {
         ) {
             ScreenFrame {
                 // 刷词与拼写共用同一条前台活跃判定，计时口径因此只有一处。
-                val active = resumed && screen == "feed" && detailId == null && vm.personalEditorId == null &&
-                    !drawerState.isOpen && !drawerState.isAnimationRunning &&
-                    !showTemplate && !showReset && bankToDelete == null && bankToRename == null &&
-                    vm.importPreview == null && vm.restorePreview == null && vm.packPreview == null && !vm.restoring
+                val active = StudyTime.foregroundLearningActive(
+                    resumed = resumed,
+                    feedVisible = screen == "feed",
+                    wordDetailOpen = detailId != null,
+                    editorOpen = vm.personalEditorId != null,
+                    drawerBlocking = drawerState.isOpen || drawerState.isAnimationRunning,
+                    progressDetailOpen = showProgressDetail,
+                    challengeCongratsOpen = vm.challengeCongrats != null,
+                    otherBlockingUi = showTemplate || showReset || bankToDelete != null || bankToRename != null ||
+                        vm.importPreview != null || vm.restorePreview != null || vm.packPreview != null || vm.restoring
+                )
                 if (vm.spellingMode) SpellingScreen(
                     vm,
                     active = active,
+                    showProgressDetail = showProgressDetail,
+                    onProgressDetailChange = { showProgressDetail = it },
                     onOpenDrawer = { scope.launch { drawerState.open() } },
                     onImport = { picker.launch(arrayOf("*/*")) },
                     onOpenSearch = { screen = "search" },
@@ -215,6 +226,8 @@ fun AppRoot(vm: MainViewModel) {
                 ) else FeedScreen(
                     vm = vm,
                     active = active,
+                    showProgressDetail = showProgressDetail,
+                    onProgressDetailChange = { showProgressDetail = it },
                     onOpenDrawer = { scope.launch { drawerState.open() } },
                     onImport = { picker.launch(arrayOf("*/*")) },
                     onOpenSearch = { screen = "search" },
@@ -516,6 +529,18 @@ private fun ImportDialog(
 
 @Composable
 private fun RestoreDialog(vm: MainViewModel, preview: MainViewModel.RestorePreview) {
+    if (vm.restoreCommitted) {
+        ConfirmDialog(
+            title = "数据已恢复",
+            message = vm.restoreError ?: "备份数据已写入，正在刷新界面。",
+            confirmLabel = if (vm.restoring) "刷新中…" else "重试刷新",
+            confirmEnabled = !vm.restoring,
+            onConfirm = { vm.confirmRestore(WordRepository.RestoreMode.MERGE) },
+            onDismiss = {},
+            dismissLabel = null
+        )
+        return
+    }
     val backup = preview.backup
     var choosingPersonalContent by androidx.compose.runtime.saveable.rememberSaveable(preview.fileName) { mutableStateOf(false) }
     var confirmingReplace by remember(preview) { mutableStateOf(false) }
@@ -782,7 +807,9 @@ private fun ConfirmDialog(
     message: String,
     confirmLabel: String,
     onConfirm: () -> Unit,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
+    confirmEnabled: Boolean = true,
+    dismissLabel: String? = "取消"
 ) {
     BoxWithConstraints {
         val landscape = maxWidth > maxHeight
@@ -800,13 +827,15 @@ private fun ConfirmDialog(
                 }
             },
             confirmButton = {
-                TextButton(onClick = onConfirm) {
+                TextButton(enabled = confirmEnabled, onClick = onConfirm) {
                     Text(confirmLabel, color = CiyiWarn, fontSize = 14.sp)
                 }
             },
-            dismissButton = {
-                TextButton(onClick = onDismiss) {
-                    Text("取消", color = CiyiInkSoft, fontSize = 14.sp)
+            dismissButton = if (dismissLabel == null) null else {
+                {
+                    TextButton(onClick = onDismiss) {
+                        Text(dismissLabel, color = CiyiInkSoft, fontSize = 14.sp)
+                    }
                 }
             }
         )

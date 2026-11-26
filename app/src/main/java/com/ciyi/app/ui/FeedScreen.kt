@@ -91,6 +91,7 @@ import com.ciyi.app.core.CardGestures
 import com.ciyi.app.core.FanLayout
 import com.ciyi.app.core.MeaningLayout
 import com.ciyi.app.core.Sm2
+import com.ciyi.app.core.StudyTime
 import com.ciyi.app.core.TopBarInfo
 import com.ciyi.app.data.SessionCard
 import com.ciyi.app.data.Settings
@@ -103,6 +104,8 @@ import kotlin.math.abs
 fun FeedScreen(
     vm: MainViewModel,
     active: Boolean,
+    showProgressDetail: Boolean,
+    onProgressDetailChange: (Boolean) -> Unit,
     onOpenDrawer: () -> Unit,
     onImport: () -> Unit,
     onOpenSearch: () -> Unit,
@@ -123,6 +126,8 @@ fun FeedScreen(
                     bankLabel = vm.currentBank?.name ?: "词库",
                     progress = 0f,
                     detailLines = listOf("这个词库还没有开始学 · 已学 ${vm.stats.learned} / ${vm.currentBank?.total ?: 0} 词"),
+                    showDetail = showProgressDetail,
+                    onShowDetailChange = onProgressDetailChange,
                     vm = vm,
                     onOpenDrawer = onOpenDrawer,
                     onImport = onImport,
@@ -130,7 +135,17 @@ fun FeedScreen(
                     onOpenStats = onOpenStats
                 )
             }
-            else -> FeedPager(vm, active && !vm.studyFailed, onOpenDrawer, onImport, onOpenSearch, onOpenStats, onOpenWord)
+            else -> FeedPager(
+                vm = vm,
+                active = active && !vm.studyFailed,
+                showProgressDetail = showProgressDetail,
+                onProgressDetailChange = onProgressDetailChange,
+                onOpenDrawer = onOpenDrawer,
+                onImport = onImport,
+                onOpenSearch = onOpenSearch,
+                onOpenStats = onOpenStats,
+                onOpenWord = onOpenWord
+            )
         }
         if (vm.studyFailed && !vm.feedLoading) {
             Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().background(CiyiBg)
@@ -146,6 +161,8 @@ fun FeedScreen(
 private fun FeedPager(
     vm: MainViewModel,
     active: Boolean,
+    showProgressDetail: Boolean,
+    onProgressDetailChange: (Boolean) -> Unit,
     onOpenDrawer: () -> Unit,
     onImport: () -> Unit,
     onOpenSearch: () -> Unit,
@@ -164,8 +181,14 @@ private fun FeedPager(
         var lastHand by rememberSaveable { mutableStateOf(0) }
         var resetTarget by remember { mutableStateOf<SessionCard?>(null) }
         var folderTarget by remember { mutableStateOf<SessionCard?>(null) }
-        val timingActive = active && pickup == null && resetTarget == null && folderTarget == null &&
-            vm.currentPage < vm.cards.size
+        val timingActive = StudyTime.feedTimingActive(
+            active = active,
+            currentPage = vm.currentPage,
+            cardCount = vm.cards.size,
+            pickup = pickup != null,
+            resetTarget = resetTarget != null,
+            folderTarget = folderTarget != null
+        )
         LaunchedEffect(timingActive) { vm.setFeedActive(timingActive) }
         DisposableEffect(Unit) { onDispose { vm.setFeedActive(false) } }
         val hitRadius = 28.dp
@@ -293,6 +316,8 @@ private fun FeedPager(
             detailLines = TopBarInfo.feedLines(
                 bank?.name ?: "词库", vm.stats.learned, bank?.total ?: 0, vm.stats.due, goal
             ),
+            showDetail = showProgressDetail,
+            onShowDetailChange = onProgressDetailChange,
             vm = vm,
             modifier = Modifier.align(Alignment.TopCenter)
                 .onSizeChanged { headerHeight = with(density) { it.height.toDp() } },
