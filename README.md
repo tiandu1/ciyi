@@ -3,8 +3,8 @@
 离线优先的 Android 背单词应用。整屏拟物单词卡片：认识就上滑，不认识轻点选档，左滑翻面看释义，上滑才记分；内置四级 / 六级 / 考研 / 雅思四个词库（共 7,826 个去重词条，其中 1,500 个核心词全字段完整），SM-2 / FSRS-5 间隔重复，系统离线发音。全部数据保存在本机，应用不申请网络权限。
 
 - 包名：`com.ciyi.app`
-- 当前交付：`1.21.3 (56)`，恢复待办与数据库恢复同事务落库；启动时按已应用令牌选择「补应用」或「只确认」，导入设置、挑战起始日与令牌同一次 `commit()`。评分与历史重新复习在写事务内读取数据库算法；偏好提交失败时同步回滚完整设置、挑战起始日与旧令牌。新增 **19 例**恢复一致性 JVM 测试；回滚变异使 2 例转红，硬编码 SM2 的算法变异使 2 例转红。完整门禁 **78/78 任务实际执行、60 套件 / 620 用例、0 失败、0 错误、0 跳过、Lint 0 Error**
-- 当前交付件：[ciyi-1.21.3-56-release-d344724beb46b2c339af7b9bdf226ea980c29631df71d175cd1d3fed994254ab.apk](dist/ciyi-1.21.3-56-release-d344724beb46b2c339af7b9bdf226ea980c29631df71d175cd1d3fed994254ab.apk)，**10,504,554 字节**，SHA-256 `d344724beb46b2c339af7b9bdf226ea980c29631df71d175cd1d3fed994254ab`；独立回读为 release、非 debuggable、无 `INTERNET`，签名证书与本机 debug.keystore 一致。[完整构建日志](output/release-gate/2026-11-26T04-36-54-079Z/build.log) 与 [APK sidecar](dist/ciyi-1.21.3-56-release-d344724beb46b2c339af7b9bdf226ea980c29631df71d175cd1d3fed994254ab.apk.json) 已固化证据；当前 debug APK 与 `-x :app:lintRelease` 负对照均被拒绝。未做真机验收
+- 当前交付：`1.21.4 (57)`，APKG 与词库 ZIP 导入统一使用有界 ZIP 读取，按实际解压字节限制项目数、单项目、总展开体积，并为 `manifest.json` 单独限额；跳过的媒体或未引用文件仍计入总量。APKG 找到 collection 后立即返回，词库包保留重复项最后覆盖与差量导入语义。新增 **17 例**资源边界 JVM 测试，定向 **3 套件 / 34 用例**通过；移除 entry 数、单 entry、总展开、manifest 独立限额分别使 1／3／2／1 例转红，移除 manifest 自引用守卫使 1 例转红，均已还原复绿。完整门禁 **78/78 任务实际执行、61 套件 / 637 用例、0 失败、0 错误、0 跳过、Lint 0 Error**
+- 当前交付件：[ciyi-1.21.4-57-release-753acbad9a20eb98b0c9fe2082e1932d3afbe8aee5505f70934596d3d6f178a8.apk](dist/ciyi-1.21.4-57-release-753acbad9a20eb98b0c9fe2082e1932d3afbe8aee5505f70934596d3d6f178a8.apk)，**10,504,554 字节**，SHA-256 `753acbad9a20eb98b0c9fe2082e1932d3afbe8aee5505f70934596d3d6f178a8`；独立回读为 release、非 debuggable、无 `INTERNET`，签名证书与本机 debug.keystore 一致。[完整构建日志](output/release-gate/2026-11-26T04-59-51-962Z/build.log) 与 [APK sidecar](dist/ciyi-1.21.4-57-release-753acbad9a20eb98b0c9fe2082e1932d3afbe8aee5505f70934596d3d6f178a8.apk.json) 已固化证据；当前版本 debug APK 因 debuggable 被拒，`-x :app:lintRelease` 因不在参数白名单被拒。未做真机验收
 - 系统要求：Android 8.0（API 26）及以上；手机与平板均可，支持横屏与系统深色模式
 - 技术栈：Kotlin + Jetpack Compose（Material 3）+ 原生 SQLite，无第三方 UI / 词典 / 云服务依赖
 

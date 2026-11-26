@@ -1,8 +1,6 @@
 package com.ciyi.app.core
 
 import org.json.JSONObject
-import java.io.ByteArrayOutputStream
-import java.util.zip.ZipInputStream
 
 /**
  * Anki .apkg 离线解析（zip + SQLite）。
@@ -21,18 +19,13 @@ object Apkg {
 
     private val FIELD_SEP = 0x1F.toChar()
 
-    fun extractCollection(apkg: ByteArray): ByteArray? {
-        ZipInputStream(apkg.inputStream()).use { z ->
-            while (true) {
-                val entry = z.nextEntry ?: return null
-                if (entry.name == "collection.anki2" || entry.name == "collection.anki21") {
-                    val out = ByteArrayOutputStream()
-                    z.copyTo(out)
-                    return out.toByteArray()
-                }
-            }
-        }
-    }
+    fun extractCollection(apkg: ByteArray): ByteArray? = extractCollection(
+        apkg,
+        ZipLimits(maxEntries = 10000, maxEntryBytes = 64L * 1024 * 1024, maxTotalBytes = 128L * 1024 * 1024)
+    )
+
+    internal fun extractCollection(apkg: ByteArray, limits: ZipLimits): ByteArray? =
+        BoundedZip.first(apkg, limits) { it == "collection.anki2" || it == "collection.anki21" }
 
     fun parse(db: Db): WordImporter.Result {
         val tables = db.tables()

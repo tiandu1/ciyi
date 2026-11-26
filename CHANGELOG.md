@@ -1,5 +1,12 @@
 # 更新日志
 
+## 1.21.4 (57) — 2026-11-26
+
+- **导入资源边界**：APKG 与词库 ZIP 统一改为有界流式读取，按实际解压字节限制 entry 数、单 entry、总展开体积；`manifest.json` 另有独立上限，目录与被跳过项目也计入限额，超限返回中文错误。
+- **保持导入语义**：APKG 找到 collection 后立即返回，不扫描尾部；词库包分两遍读取，只物化 manifest 引用的 TSV，重复 entry 仍由最后一项覆盖，manifest 不能把自己再当 TSV 导入。新增 17 例覆盖精确边界、跳过项、manifest 与提前返回；定向 3 套件 / 34 用例通过。四类限额变异分别使 1／3／2／1 例转红，manifest 自引用守卫变异使 1 例转红，均立即还原并复绿。
+- 完整门禁通过：`--offline` 下 **78 个任务全部实际执行**，`BUILD SUCCESSFUL in 2m 23s`；JVM **61 套件 / 637 用例，0 失败、0 错误、0 跳过**，Lint **0 Error**。交付件 [ciyi-1.21.4-57-release-753acbad9a20eb98b0c9fe2082e1932d3afbe8aee5505f70934596d3d6f178a8.apk](dist/ciyi-1.21.4-57-release-753acbad9a20eb98b0c9fe2082e1932d3afbe8aee5505f70934596d3d6f178a8.apk) 为 **10,504,554 字节**，SHA-256 `753acbad9a20eb98b0c9fe2082e1932d3afbe8aee5505f70934596d3d6f178a8`，独立回读为 release、非 debuggable、无 `INTERNET`，签名证书与本机 debug.keystore 一致。
+- 完整日志见 [build.log](output/release-gate/2026-11-26T04-59-51-962Z/build.log)，[APK sidecar](dist/ciyi-1.21.4-57-release-753acbad9a20eb98b0c9fe2082e1932d3afbe8aee5505f70934596d3d6f178a8.apk.json) 固化产物身份与测试读数；当前版本 debug APK 与 `-x :app:lintRelease` 负对照均被拒绝。不改变 APKG 字段映射、词库差量合并、数据库版本、备份 schema 或权限集合；未做真机验收。
+
 ## 1.21.3 (56) — 2026-11-26
 
 - **恢复跨存储一致性**：数据库恢复与「待应用导入设置」现在同事务提交，消除数据库已替换而设置尚未写出的崩溃窗口。启动恢复按已应用令牌区分「补应用」与「只确认」；已确认的旧待办不会再次覆盖用户后来修改的设置。

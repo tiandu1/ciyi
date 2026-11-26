@@ -1,10 +1,11 @@
 package com.ciyi.app.data
 
+import com.ciyi.app.core.BoundedZip
+import com.ciyi.app.core.ZipLimits
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.ByteArrayOutputStream
 import java.util.zip.ZipEntry
-import java.util.zip.ZipInputStream
 import java.util.zip.ZipOutputStream
 
 /**
@@ -39,27 +40,27 @@ object PackExchange {
         return out.toByteArray()
     }
 
-    fun read(bytes: ByteArray): List<Pack> {
+    fun read(bytes: ByteArray): List<Pack> = read(bytes, ZipLimits())
+
+    internal fun read(bytes: ByteArray, limits: ZipLimits): List<Pack> {
         var manifest: String? = null
-        val files = HashMap<String, String>()
-        ZipInputStream(bytes.inputStream()).use { z ->
-            while (true) {
-                val entry = z.nextEntry ?: break
-                if (entry.isDirectory) continue
-                val text = z.readBytes().toString(Charsets.UTF_8)
-                if (entry.name == "manifest.json") manifest = text else files[entry.name] = text
-            }
+        BoundedZip.forEach(bytes, limits, { it == "manifest.json" }) { _, data ->
+            manifest = data.toString(Charsets.UTF_8)
         }
         val infos = PackCatalog.parseManifest(
             manifest ?: throw IllegalArgumentException("包内缺少 manifest.json")
         ) ?: throw IllegalArgumentException("manifest.json 格式无效")
-        return infos.map { info ->
-            val tsv = files[info.file]
-                ?: throw IllegalArgumentException("包内缺少词库文件 ${info.file}")
-            val rows = tsv.lineSequence()
+        val needed = infos.map { it.file }.filterNot { it == "manifest.json" }.toSet()
+        val rowsByFile = HashMap<String, List<PackRow>>()
+        BoundedZip.forEach(bytes, limits, needed::contains) { name, data ->
+            rowsByFile[name] = data.toString(Charsets.UTF_8).lineSequence()
                 .mapNotNull { PackCatalog.parseRow(it) }
                 .distinctBy { it.headword.lowercase() }
                 .toList()
+        }
+        return infos.map { info ->
+            val rows = rowsByFile[info.file]
+                ?: throw IllegalArgumentException("包内缺少词库文件 ${info.file}")
             if (rows.isEmpty()) throw IllegalArgumentException("词库 ${info.name} 没有有效单词")
             Pack(info, rows)
         }

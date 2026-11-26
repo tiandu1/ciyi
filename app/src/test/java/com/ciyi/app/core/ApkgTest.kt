@@ -1,8 +1,10 @@
 package com.ciyi.app.core
 
+import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Assert.fail
 import org.junit.Test
 import java.io.ByteArrayOutputStream
 import java.io.File
@@ -54,6 +56,27 @@ class ApkgTest {
             z.closeEntry()
         }
         return out.toByteArray()
+    }
+
+    private fun zipRaw(vararg entries: Pair<String, ByteArray>): ByteArray {
+        val out = ByteArrayOutputStream()
+        ZipOutputStream(out).use { zip ->
+            entries.forEach { (name, data) ->
+                zip.putNextEntry(ZipEntry(name))
+                zip.write(data)
+                zip.closeEntry()
+            }
+        }
+        return out.toByteArray()
+    }
+
+    private fun rejects(part: String, block: () -> Unit) {
+        try {
+            block()
+            fail("expected IllegalArgumentException")
+        } catch (error: IllegalArgumentException) {
+            assertTrue(error.message!!, error.message!!.contains(part))
+        }
     }
 
     private class JdbcDb(bytes: ByteArray) : Apkg.Db {
@@ -164,6 +187,45 @@ class ApkgTest {
             z.closeEntry()
         }
         assertNull(Apkg.extractCollection(out.toByteArray()))
+    }
+
+    @Test
+    fun collectionRespectsExactLimitsAndStopsBeforeTail() {
+        val bytes = zipRaw(
+            "collection.anki2" to byteArrayOf(1, 2),
+            "tail" to byteArrayOf(3)
+        )
+        assertArrayEquals(
+            byteArrayOf(1, 2),
+            Apkg.extractCollection(bytes, ZipLimits(maxEntries = 1, maxEntryBytes = 2, maxTotalBytes = 2))
+        )
+    }
+
+    @Test
+    fun collectionCountsEntriesBeforeIt() {
+        val bytes = zipRaw("media/" to byteArrayOf(), "collection.anki2" to byteArrayOf(1))
+        rejects("项目") {
+            Apkg.extractCollection(bytes, ZipLimits(maxEntries = 1))
+        }
+    }
+
+    @Test
+    fun collectionRejectsSingleEntryAboveLimit() {
+        val bytes = zipRaw("collection.anki2" to byteArrayOf(1, 2, 3))
+        rejects("单个项目") {
+            Apkg.extractCollection(bytes, ZipLimits(maxEntryBytes = 2))
+        }
+    }
+
+    @Test
+    fun collectionTotalIncludesSkippedMedia() {
+        val bytes = zipRaw(
+            "media" to byteArrayOf(1, 2, 3),
+            "collection.anki2" to byteArrayOf(4, 5)
+        )
+        rejects("总大小") {
+            Apkg.extractCollection(bytes, ZipLimits(maxTotalBytes = 4))
+        }
     }
 
     @Test
