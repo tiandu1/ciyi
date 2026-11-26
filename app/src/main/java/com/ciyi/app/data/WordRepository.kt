@@ -567,8 +567,7 @@ class WordRepository(context: Context) {
     }
 
     data class CardMark(val key: String, val wordId: Long, val bankId: Long, val grade: Int,
-                        val at: Long, val useFsrs: Boolean, val practice: Boolean,
-                        val durationMs: Long? = null)
+                        val at: Long, val practice: Boolean, val durationMs: Long? = null)
 
     private fun journal(db: SQLiteDatabase) = LearningJournal(AndroidJournalDatabase(db),
         snapshot = { snapshotOf(db, it) }, write = { id, state ->
@@ -584,8 +583,9 @@ class WordRepository(context: Context) {
         db.beginTransaction()
         try {
             val journal = journal(db)
+            val useFsrs = AlgorithmState.useFsrs(AndroidJournalDatabase(db))
             val marked = marks.map { m ->
-                journal.markEntry(m.key, m.wordId, m.bankId, m.grade, m.at, m.useFsrs, m.practice, m.durationMs)
+                journal.markEntry(m.key, m.wordId, m.bankId, m.grade, m.at, useFsrs, m.practice, m.durationMs)
             }
             db.execSQL("INSERT OR REPLACE INTO study_resume(scope,state) VALUES(?,?)", arrayOf(scope, state))
             // 没写库的重复提交若也入栈，会把这条老记录的凭据搬到栈顶，撤销就打不到刚才真正标记的那张卡。
@@ -618,9 +618,8 @@ class WordRepository(context: Context) {
         } finally { db.endTransaction() }
     }
 
-    fun activeAlgorithm(): AlgoMode? = helper.readableDatabase.rawQuery(
-        "SELECT value FROM learning_meta WHERE key='algorithm'", null
-    ).use { if (it.moveToFirst()) AlgoMode.valueOf(it.getString(0)) else null }
+    fun activeAlgorithm(): AlgoMode? =
+        AlgorithmState.of(AndroidJournalDatabase(helper.readableDatabase))
 
     fun studyState(scope: String): String? = helper.readableDatabase.rawQuery(
         "SELECT state FROM study_resume WHERE scope=?", arrayOf(scope)
@@ -737,11 +736,12 @@ class WordRepository(context: Context) {
     }
 
     /** 现在重新复习：追加一条新复习事件并重算排期，见 [HistoryStore.reviewNow]。 */
-    fun reviewWordNow(lexiconId: Long, bankId: Long, grade: Int, useFsrs: Boolean,
+    fun reviewWordNow(lexiconId: Long, bankId: Long, grade: Int,
                       at: Long = System.currentTimeMillis()): ReviewHistory.Event {
         val db = helper.writableDatabase
         db.beginTransaction()
         try {
+            val useFsrs = AlgorithmState.useFsrs(AndroidJournalDatabase(db))
             val event = history(db).reviewNow(lexiconId, bankId, grade, useFsrs, at)
             db.setTransactionSuccessful()
             return event
@@ -1457,7 +1457,8 @@ class WordRepository(context: Context) {
     fun restore(
         backup: BackupCodec.Backup,
         mode: RestoreMode,
-        choices: Map<Long, PersonalContentChoice> = emptyMap()
+        choices: Map<Long, PersonalContentChoice> = emptyMap(),
+        pending: PendingImportedSettings
     ): RestoreResult {
         val db = helper.writableDatabase
         var banksAdded = 0
@@ -1471,7 +1472,7 @@ class WordRepository(context: Context) {
         try {
             val currentAlgorithm = activeAlgorithm() ?: AlgoMode.valueOf(appContext
                 .getSharedPreferences("ciyi_prefs", Context.MODE_PRIVATE).getString("algo_mode", AlgoMode.SM2.name)!!)
-            val importedAlgorithm = backup.settings.optString("algoMode", currentAlgorithm.name).let { AlgoMode.valueOf(it) }
+            val importedAlgorithm = ImportedSettings.algorithm(backup.settings, currentAlgorithm)
             check(mode != RestoreMode.MERGE || importedAlgorithm == currentAlgorithm) {
                 "备份与当前调度算法不同，请先切换为 ${importedAlgorithm.name} 再合并，或使用替换恢复"
             }
@@ -1735,6 +1736,7 @@ class WordRepository(context: Context) {
                 }
             }
             undo(db).clear()
+            PendingSettingsStore(AndroidJournalDatabase(db)).stage(pending)
             db.setTransactionSuccessful()
         } finally {
             db.endTransaction()
@@ -1743,6 +1745,12 @@ class WordRepository(context: Context) {
             banksAdded, wordsAdded, linksAdded, progressAdded, logsAdded, bookmarksAdded
         )
     }
+
+    internal fun pendingSettingsRecovery(appliedId: String?): PendingSettingsStore.Recovery =
+        PendingSettingsStore(AndroidJournalDatabase(helper.readableDatabase)).recovery(appliedId)
+
+    internal fun acknowledgeImportedSettings(pending: PendingImportedSettings): Boolean =
+        PendingSettingsStore(AndroidJournalDatabase(helper.writableDatabase)).acknowledge(pending)
 
     private fun matchingFolder(db: SQLiteDatabase, name: String, createdAt: Long, used: Set<Long>): Long? {
         db.rawQuery(FolderQueries.MATCH_FOLDER, arrayOf(name, createdAt.toString())).use { c ->

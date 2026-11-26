@@ -3,8 +3,8 @@
 离线优先的 Android 背单词应用。整屏拟物单词卡片：认识就上滑，不认识轻点选档，左滑翻面看释义，上滑才记分；内置四级 / 六级 / 考研 / 雅思四个词库（共 7,826 个去重词条，其中 1,500 个核心词全字段完整），SM-2 / FSRS-5 间隔重复，系统离线发音。全部数据保存在本机，应用不申请网络权限。
 
 - 包名：`com.ciyi.app`
-- 当前交付：`1.21.2 (55)`，**唯一发布门禁**：两个一键入口统一调用项目内 Node 门禁，固定全量重跑 JVM 测试、Lint 与 release 构建，核验测试新鲜度、版本、权限、debuggable、签名与 Wrapper 完整性，并生成带完整 SHA-256 的不可覆盖交付件。两条既有 Lint 错误已修复；完整门禁 **78 个任务全部实际执行**，JVM **57 套件 / 601 用例，0 失败、0 错误、0 跳过**，Lint **0 Error**
-- 当前交付件：[ciyi-1.21.2-55-release-ed3ff5e628c9efc5356150c5d8bae27c3074b4e1e73b3db49a003b1ae8af32ee.apk](dist/ciyi-1.21.2-55-release-ed3ff5e628c9efc5356150c5d8bae27c3074b4e1e73b3db49a003b1ae8af32ee.apk)，**10,488,170 字节**，SHA-256 `ed3ff5e628c9efc5356150c5d8bae27c3074b4e1e73b3db49a003b1ae8af32ee`；回读为 release、非 debuggable、无 `INTERNET`，签名证书与本机 debug.keystore 一致。[完整构建日志](output/release-gate/2026-11-25T17-53-24-178Z/build.log) 与 [APK sidecar](dist/ciyi-1.21.2-55-release-ed3ff5e628c9efc5356150c5d8bae27c3074b4e1e73b3db49a003b1ae8af32ee.apk.json) 已固化证据；旧版本、当前 debug APK 与 `-x :app:lintRelease` 负对照均被拒绝。未做真机验收
+- 当前交付：`1.21.3 (56)`，恢复待办与数据库恢复同事务落库；启动时按已应用令牌选择「补应用」或「只确认」，导入设置、挑战起始日与令牌同一次 `commit()`。评分与历史重新复习在写事务内读取数据库算法；偏好提交失败时同步回滚完整设置、挑战起始日与旧令牌。新增 **19 例**恢复一致性 JVM 测试；回滚变异使 2 例转红，硬编码 SM2 的算法变异使 2 例转红。完整门禁 **78/78 任务实际执行、60 套件 / 620 用例、0 失败、0 错误、0 跳过、Lint 0 Error**
+- 当前交付件：[ciyi-1.21.3-56-release-d344724beb46b2c339af7b9bdf226ea980c29631df71d175cd1d3fed994254ab.apk](dist/ciyi-1.21.3-56-release-d344724beb46b2c339af7b9bdf226ea980c29631df71d175cd1d3fed994254ab.apk)，**10,504,554 字节**，SHA-256 `d344724beb46b2c339af7b9bdf226ea980c29631df71d175cd1d3fed994254ab`；独立回读为 release、非 debuggable、无 `INTERNET`，签名证书与本机 debug.keystore 一致。[完整构建日志](output/release-gate/2026-11-26T04-36-54-079Z/build.log) 与 [APK sidecar](dist/ciyi-1.21.3-56-release-d344724beb46b2c339af7b9bdf226ea980c29631df71d175cd1d3fed994254ab.apk.json) 已固化证据；当前 debug APK 与 `-x :app:lintRelease` 负对照均被拒绝。未做真机验收
 - 系统要求：Android 8.0（API 26）及以上；手机与平板均可，支持横屏与系统深色模式
 - 技术栈：Kotlin + Jetpack Compose（Material 3）+ 原生 SQLite，无第三方 UI / 词典 / 云服务依赖
 

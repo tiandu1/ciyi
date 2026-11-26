@@ -30,7 +30,6 @@ import com.ciyi.app.core.MixStep
 import com.ciyi.app.core.RepeatPlan
 import com.ciyi.app.core.RepeatMode
 import com.ciyi.app.core.ReminderPolicy
-import com.ciyi.app.core.ReminderState
 import com.ciyi.app.core.Sm2
 import com.ciyi.app.core.StudyMix
 import com.ciyi.app.core.StudyTime
@@ -47,8 +46,12 @@ import com.ciyi.app.data.BankInfo
 import com.ciyi.app.data.CardFolder
 import com.ciyi.app.data.CiyiWidget
 import com.ciyi.app.data.HistoryRow
+import com.ciyi.app.data.ImportedSettings
 import com.ciyi.app.data.LeechWord
 import com.ciyi.app.data.PackExchange
+import com.ciyi.app.data.PendingImportedSettings
+import com.ciyi.app.data.PendingSettingsCommit
+import com.ciyi.app.data.PendingSettingsStore
 import com.ciyi.app.data.PersonalWordContent
 import com.ciyi.app.data.PersonalContentChoice
 import com.ciyi.app.data.PersonalContentConflict
@@ -296,6 +299,25 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             if (storedAlgorithm != null) {
                 settings = settings.copy(algoMode = storedAlgorithm)
                 prefs.edit().putString("algo_mode", storedAlgorithm.name).apply()
+            }
+            val recovery = withContext(Dispatchers.IO) {
+                repo.pendingSettingsRecovery(prefs.getString(PendingSettingsStore.APPLIED_KEY, null))
+            }
+            when (recovery) {
+                PendingSettingsStore.Recovery.None -> Unit
+                is PendingSettingsStore.Recovery.Acknowledge -> {
+                    withContext(Dispatchers.IO) { runCatching { repo.acknowledgeImportedSettings(recovery.pending) } }
+                }
+                is PendingSettingsStore.Recovery.Apply -> {
+                    val current = settings
+                    val imported = ImportedSettings.mergeRecovery(current, recovery.pending.settings)
+                    val applied = applySettings(current, imported, recovery.pending, recovery.pending.challengeStartDay)
+                    if (applied) {
+                        withContext(Dispatchers.IO) { runCatching { repo.acknowledgeImportedSettings(recovery.pending) } }
+                    } else {
+                        message = "恢复设置将在下次启动重试"
+                    }
+                }
             }
             val list = withContext(Dispatchers.IO) { repo.banks() }
             banks = list
@@ -602,8 +624,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         val marks = CardFlow.indicesToSubmit(settledPage, index).mapNotNull { i ->
             cards.getOrNull(i)?.let { card ->
                 WordRepository.CardMark("$sessionKey/${card.uid}", card.word.id, card.word.bankId,
-                    pendingGrade(card), System.currentTimeMillis(), settings.algoMode == AlgoMode.FSRS,
-                    folderSession != null, cardMillis.remove(card.uid))
+                    pendingGrade(card), System.currentTimeMillis(), folderSession != null,
+                    cardMillis.remove(card.uid))
             }
         }
         settledPage = index
@@ -1336,7 +1358,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 try {
                     val bankId = if (row.bankId >= 0) row.bankId else currentBankId
                     withContext(Dispatchers.IO) {
-                        repo.reviewWordNow(row.lexiconId, bankId, grade, settings.algoMode == AlgoMode.FSRS)
+                        repo.reviewWordNow(row.lexiconId, bankId, grade)
                     }
                     message = "已按${gradeLabel(grade)}重新复习「${row.headword}」，新增一条学习记录"
                     afterHistoryWrite()
@@ -1856,51 +1878,91 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         } else applySettings(prev, next)
     }
 
-    private fun applySettings(prev: Settings, next: Settings) {
-        settings = next
-        prefs.edit()
-            .putBoolean("show_phonetic", next.showPhonetic)
-            .putBoolean("show_pos", next.showPos)
-            .putBoolean("show_meaning", next.showMeaning)
-            .putBoolean("show_example", next.showExample)
-            .putBoolean("show_mnemonic", next.showMnemonic)
-            .putBoolean("show_personal_note", next.showPersonalNote)
-            .putBoolean("hide_meaning_first", next.hideMeaningFirst)
-            .putBoolean("auto_review", next.autoInsertReview)
-            .putString("repeat_mode", next.repeatMode.name)
-            .putBoolean("core_only", next.coreOnly)
-            .putFloat("tts_rate", next.ttsRate)
-            .putInt("daily_new_limit", next.dailyNewLimit)
-            .putInt("daily_review_limit", next.dailyReviewLimit)
-            .putString("study_mix", next.newReviewMix.name)
-            .putInt("daily_goal_words", next.dailyGoalWords)
-            .putInt("daily_goal_minutes", next.dailyGoalMinutes.coerceIn(0, 600))
-            .putString("daily_goal_mode", next.dailyGoalMode.name)
-            .putInt("day_boundary_hour", next.dayBoundaryHour)
-            .putInt("makeup_quota", next.makeupQuota)
-            .putInt("backlog_intensity", next.backlogIntensity.coerceIn(0, Backlog.MAX_INTENSITY))
-            .putBoolean("strict_makeup", next.strictMakeup)
-            .putBoolean("challenge_enabled", next.challengeEnabled)
-            .putInt("challenge_days", next.challengeDays.coerceIn(1, 365))
-            .putInt("challenge_target_words", next.challengeTargetWords.coerceIn(1, 100000))
-            .putBoolean(Reminder.KEY_MASTER, next.reminderMasterEnabled)
-            .putBoolean(Reminder.KEY_ENABLED, next.reminderEnabled)
-            .putInt(Reminder.KEY_HOUR, ReminderPolicy.clampHour(next.reminderHour))
-            .putInt(Reminder.KEY_MINUTE, ReminderPolicy.clampMinute(next.reminderMinute))
-            .putBoolean(Reminder.KEY_SOUND, next.reminderSound)
-            .putBoolean(Reminder.KEY_VIBRATE, next.reminderVibrate)
-            .putBoolean(Reminder.KEY_POP, next.reminderPop)
-            .putString("theme_mode", next.themeMode.name)
-            .putString("accent_mode", next.accentMode.name)
-            .putString("algo_mode", next.algoMode.name)
-            .putBoolean("spell_show_length", next.spellShowLength)
-            .putBoolean("spell_show_first", next.spellShowFirst)
-            .putBoolean("spell_auto_advance", next.spellAutoAdvance)
-            .putBoolean("spell_require_retry", next.spellRequireRetry)
-            .putBoolean("spell_use_system_keyboard", next.spellUseSystemKeyboard)
-            .putBoolean("spell_auto_speak", next.spellAutoSpeak)
-            .putString("statistics", next.statistics.encode())
-            .apply()
+    private fun settingsEditor(next: Settings): android.content.SharedPreferences.Editor = prefs.edit()
+        .putBoolean("show_phonetic", next.showPhonetic)
+        .putBoolean("show_pos", next.showPos)
+        .putBoolean("show_meaning", next.showMeaning)
+        .putBoolean("show_example", next.showExample)
+        .putBoolean("show_mnemonic", next.showMnemonic)
+        .putBoolean("show_personal_note", next.showPersonalNote)
+        .putBoolean("hide_meaning_first", next.hideMeaningFirst)
+        .putBoolean("auto_review", next.autoInsertReview)
+        .putString("repeat_mode", next.repeatMode.name)
+        .putBoolean("core_only", next.coreOnly)
+        .putFloat("tts_rate", next.ttsRate)
+        .putInt("daily_new_limit", next.dailyNewLimit)
+        .putInt("daily_review_limit", next.dailyReviewLimit)
+        .putString("study_mix", next.newReviewMix.name)
+        .putInt("daily_goal_words", next.dailyGoalWords)
+        .putInt("daily_goal_minutes", next.dailyGoalMinutes.coerceIn(0, 600))
+        .putString("daily_goal_mode", next.dailyGoalMode.name)
+        .putInt("day_boundary_hour", next.dayBoundaryHour)
+        .putInt("makeup_quota", next.makeupQuota)
+        .putInt("backlog_intensity", next.backlogIntensity.coerceIn(0, Backlog.MAX_INTENSITY))
+        .putBoolean("strict_makeup", next.strictMakeup)
+        .putBoolean("challenge_enabled", next.challengeEnabled)
+        .putInt("challenge_days", next.challengeDays.coerceIn(1, 365))
+        .putInt("challenge_target_words", next.challengeTargetWords.coerceIn(1, 100000))
+        .putBoolean(Reminder.KEY_MASTER, next.reminderMasterEnabled)
+        .putBoolean(Reminder.KEY_ENABLED, next.reminderEnabled)
+        .putInt(Reminder.KEY_HOUR, ReminderPolicy.clampHour(next.reminderHour))
+        .putInt(Reminder.KEY_MINUTE, ReminderPolicy.clampMinute(next.reminderMinute))
+        .putBoolean(Reminder.KEY_SOUND, next.reminderSound)
+        .putBoolean(Reminder.KEY_VIBRATE, next.reminderVibrate)
+        .putBoolean(Reminder.KEY_POP, next.reminderPop)
+        .putString("theme_mode", next.themeMode.name)
+        .putString("accent_mode", next.accentMode.name)
+        .putString("algo_mode", next.algoMode.name)
+        .putBoolean("spell_show_length", next.spellShowLength)
+        .putBoolean("spell_show_first", next.spellShowFirst)
+        .putBoolean("spell_auto_advance", next.spellAutoAdvance)
+        .putBoolean("spell_require_retry", next.spellRequireRetry)
+        .putBoolean("spell_use_system_keyboard", next.spellUseSystemKeyboard)
+        .putBoolean("spell_auto_speak", next.spellAutoSpeak)
+        .putString("statistics", next.statistics.encode())
+
+    private fun applySettings(
+        prev: Settings,
+        next: Settings,
+        pending: PendingImportedSettings? = null,
+        challengeStartDay: Long = -1L
+    ): Boolean {
+        val editor = settingsEditor(next)
+        pending?.let { editor.putString(PendingSettingsStore.APPLIED_KEY, it.id) }
+        if (challengeStartDay >= 0L || (pending == null && !prev.challengeEnabled && next.challengeEnabled)) {
+            editor.putLong(
+                "challenge_start_day",
+                if (challengeStartDay >= 0L) challengeStartDay else DailyGoal.today(boundaryHour = next.dayBoundaryHour)
+            )
+        }
+        if (pending == null) {
+            settings = next
+            editor.apply()
+        } else {
+            val previous = PendingSettingsCommit.Snapshot(
+                settings = prev,
+                appliedId = prefs.getString(PendingSettingsStore.APPLIED_KEY, null),
+                challengeStartDay = prefs.getLong("challenge_start_day", -1L)
+            )
+            val committed = PendingSettingsCommit.apply(
+                previous = previous,
+                commit = { editor.commit() },
+                rollback = { snapshot ->
+                    // commit() 失败也可能已更新内存映射，必须同步回滚，避免旧令牌让下次启动只确认。
+                    val rollback = settingsEditor(snapshot.settings)
+                    if (snapshot.appliedId == null) rollback.remove(PendingSettingsStore.APPLIED_KEY)
+                    else rollback.putString(PendingSettingsStore.APPLIED_KEY, snapshot.appliedId)
+                    if (snapshot.challengeStartDay >= 0L) {
+                        rollback.putLong("challenge_start_day", snapshot.challengeStartDay)
+                    } else {
+                        rollback.remove("challenge_start_day")
+                    }
+                    rollback.commit()
+                }
+            )
+            if (!committed) return false
+            settings = next
+        }
         if (next.autoInsertReview != prev.autoInsertReview || next.coreOnly != prev.coreOnly ||
             next.dailyNewLimit != prev.dailyNewLimit || next.dailyReviewLimit != prev.dailyReviewLimit ||
             next.newReviewMix != prev.newReviewMix
@@ -1914,10 +1976,6 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         ) {
             // 目标、分界与补偿只改展示口径，不动学习记录，也不影响排期，因此不重建队列。
             refreshDailyProgress()
-        }
-        // 挑战起始日只在「关→开」那刻记一次（仿 goalPolicyDay，不进备份）；改窗口/目标不清起始日。
-        if (!prev.challengeEnabled && next.challengeEnabled) {
-            prefs.edit().putLong("challenge_start_day", DailyGoal.today(boundaryHour = next.dayBoundaryHour)).apply()
         }
         if (next.challengeEnabled != prev.challengeEnabled || next.challengeDays != prev.challengeDays ||
             next.challengeTargetWords != prev.challengeTargetWords
@@ -1946,6 +2004,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             val state = Reminder.stateOf(getApplication())
             Reminder.ensure(getApplication(), state)
         }
+        return true
     }
 
     // ------------------------------------------------------------------ 导入
@@ -2136,15 +2195,27 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         invalidateSpelling()
         viewModelScope.launch {
             markMutex.withLock {
+            val current = settings
+            val imported = ImportedSettings.merge(current, preview.backup.settings)
+            val pending = PendingImportedSettings.create(
+                UUID.randomUUID().toString(),
+                preview.backup.settings,
+                ImportedSettings.challengeStartDay(current, imported) { DailyGoal.today(boundaryHour = it) }
+            )
             val result = withContext(Dispatchers.IO) {
-                runCatching { repo.restore(preview.backup, mode, choices) }
+                runCatching { repo.restore(preview.backup, mode, choices, pending) }
             }
             restoring = false
             result.onSuccess { r ->
                 restorePreview = null
                 spellFolderId = -1L
                 prefs.edit().putLong("spell_folder", -1L).apply()
-                applyImportedSettings(preview.backup)
+                // 恢复事务已按导入算法重写排期；偏好提交失败时，内存算法也必须跟随数据库。
+                settings = current.copy(algoMode = imported.algoMode)
+                val settingsApplied = applySettings(current, imported, pending, pending.challengeStartDay)
+                if (settingsApplied) {
+                    withContext(Dispatchers.IO) { runCatching { repo.acknowledgeImportedSettings(pending) } }
+                }
                 prefs.edit().apply {
                     prefs.all.keys.filter { it.startsWith("resume_") || it.startsWith("last_ord_") }.forEach { remove(it) }
                 }.apply()
@@ -2162,6 +2233,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                     append("已恢复：新增 ${r.words} 词 · ${r.progress} 条进度")
                     if (r.logs > 0) append(" · ${r.logs} 条复习记录")
                     if (r.bookmarks > 0) append(" · ${r.bookmarks} 条卡片夹")
+                    if (!settingsApplied) append(" · 设置将在下次启动重试")
                 }
             }.onFailure {
                 restoreError = "恢复失败：${it.message}"
@@ -2174,81 +2246,6 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             }
         }
     }
-
-    private fun applyImportedSettings(backup: BackupCodec.Backup) {
-        val s = backup.settings
-        if (s.length() == 0) return
-        val cur = settings
-        // 提醒的参数跟着备份走，两级开关一律保留本机值：换机后仍要用户自己开。
-        val reminder = ReminderPolicy.mergeImported(
-            cur.reminderState(),
-            hour = s.optIntValue("reminderHour"),
-            minute = s.optIntValue("reminderMinute"),
-            sound = s.optBoolValue("reminderSound"),
-            vibrate = s.optBoolValue("reminderVibrate"),
-            pop = s.optBoolValue("reminderPop"),
-        )
-        applySettings(cur, Settings(
-                showPhonetic = s.optBoolean("showPhonetic", cur.showPhonetic),
-                showPos = s.optBoolean("showPos", cur.showPos),
-                showMeaning = s.optBoolean("showMeaning", cur.showMeaning),
-                showExample = s.optBoolean("showExample", cur.showExample),
-                showMnemonic = s.optBoolean("showMnemonic", cur.showMnemonic),
-                showPersonalNote = s.optBoolean("showPersonalNote", cur.showPersonalNote),
-                hideMeaningFirst = s.optBoolean("hideMeaningFirst", cur.hideMeaningFirst),
-                autoInsertReview = s.optBoolean("autoInsertReview", cur.autoInsertReview),
-                repeatMode = runCatching {
-                    RepeatMode.valueOf(s.optString("repeatMode", cur.repeatMode.name))
-                }.getOrDefault(cur.repeatMode),
-                coreOnly = s.optBoolean("coreOnly", cur.coreOnly),
-                ttsRate = s.optDouble("ttsRate", cur.ttsRate.toDouble()).toFloat(),
-                dailyNewLimit = s.optInt("dailyNewLimit", cur.dailyNewLimit),
-                dailyReviewLimit = s.optInt("dailyReviewLimit", cur.dailyReviewLimit),
-                newReviewMix = StudyMix.fromName(s.optString("newReviewMix", cur.newReviewMix.name)),
-                dailyGoalWords = s.optInt("dailyGoalWords", cur.dailyGoalWords).coerceIn(0, 500),
-                dailyGoalMinutes = s.optInt("dailyGoalMinutes", cur.dailyGoalMinutes).coerceIn(0, 600),
-                dailyGoalMode = GoalMode.fromName(s.optString("dailyGoalMode", cur.dailyGoalMode.name)),
-                dayBoundaryHour = s.optInt("dayBoundaryHour", cur.dayBoundaryHour).coerceIn(0, 23),
-                makeupQuota = s.optInt("makeupQuota", cur.makeupQuota).coerceIn(0, 28),
-                backlogIntensity = s.optInt("backlogIntensity", cur.backlogIntensity).coerceIn(0, Backlog.MAX_INTENSITY),
-                strictMakeup = s.optBoolean("strictMakeup", cur.strictMakeup),
-                challengeEnabled = s.optBoolean("challengeEnabled", cur.challengeEnabled),
-                challengeDays = s.optInt("challengeDays", cur.challengeDays).coerceIn(1, 365),
-                challengeTargetWords = s.optInt("challengeTargetWords", cur.challengeTargetWords).coerceIn(1, 100000),
-                reminderMasterEnabled = reminder.masterEnabled,
-                reminderEnabled = reminder.channelEnabled,
-                reminderHour = reminder.hour,
-                reminderMinute = reminder.minute,
-                reminderSound = reminder.sound,
-                reminderVibrate = reminder.vibrate,
-                reminderPop = reminder.pop,
-                themeMode = cur.themeMode,
-                accentMode = cur.accentMode,
-                algoMode = AlgoMode.valueOf(s.optString("algoMode", cur.algoMode.name)),
-                spellShowLength = s.optBoolean("spellShowLength", cur.spellShowLength),
-                spellShowFirst = s.optBoolean("spellShowFirst", cur.spellShowFirst),
-                spellAutoAdvance = s.optBoolean("spellAutoAdvance", cur.spellAutoAdvance),
-                spellRequireRetry = s.optBoolean("spellRequireRetry", cur.spellRequireRetry),
-                spellUseSystemKeyboard = s.optBoolean("spellUseSystemKeyboard", cur.spellUseSystemKeyboard),
-                spellAutoSpeak = s.optBoolean("spellAutoSpeak", cur.spellAutoSpeak),
-                statistics = StatisticsPreferences.fromJson(s.optJSONObject("statistics"), cur.statistics)
-            ))
-    }
-
-    private fun Settings.reminderState() = ReminderState(
-        masterEnabled = reminderMasterEnabled,
-        channelEnabled = reminderEnabled,
-        hour = reminderHour,
-        minute = reminderMinute,
-        sound = reminderSound,
-        vibrate = reminderVibrate,
-        pop = reminderPop,
-    )
-
-    // optInt / optBoolean 在缺键时返回 0 与 false，会被当成合法值，所以先看键在不在。
-    private fun JSONObject.optIntValue(name: String): Int? = if (has(name)) optInt(name) else null
-
-    private fun JSONObject.optBoolValue(name: String): Boolean? = if (has(name)) optBoolean(name) else null
 
     private fun decodeText(bytes: ByteArray): String = TextDecoding.decode(bytes)
 
