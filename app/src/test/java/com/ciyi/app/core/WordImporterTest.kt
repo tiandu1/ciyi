@@ -108,4 +108,69 @@ class WordImporterTest {
         val r = WordImporter.parse("", "empty.csv")
         assertEquals(0, r.words.size)
     }
+
+    @Test
+    fun jsonWithoutSensesKeepsStructuredListEmpty() {
+        val json = """[{"word":"abandon","meaning":"放弃","example":"He left.","example_zh":"他走了。"}]"""
+        val r = WordImporter.parse(json, "a.json")
+        assertEquals(1, r.words.size)
+        assertTrue(r.words[0].senses.isEmpty())
+        assertEquals("放弃", r.words[0].meaning)
+    }
+
+    @Test
+    fun jsonWithStructuredSensesParsesDefinitionsAndExamples() {
+        val json = """
+            [{"word":"lag","meaning":"落后","senses":[
+              {"pos":"v.","definition":"落后于","source":"牛津","examples":[
+                {"text":"Rural schools lag behind.","translation":"农村学校落后。","source":""},
+                {"translation":"无英文例句应被跳过"}
+              ]},
+              {"pos":"n.","definition":"滞后量"}
+            ]}]
+        """.trimIndent()
+        val r = WordImporter.parse(json, "senses.json")
+        val senses = r.words[0].senses
+        assertEquals(2, senses.size)
+        assertEquals("落后于", senses[0].definition)
+        assertEquals("牛津", senses[0].source)
+        // 无 text 的例句被跳过，仅保留一条。
+        assertEquals(1, senses[0].examples.size)
+        assertEquals("Rural schools lag behind.", senses[0].examples[0].text)
+        assertEquals("农村学校落后。", senses[0].examples[0].translation)
+        assertEquals("滞后量", senses[1].definition)
+        assertTrue(senses[1].examples.isEmpty())
+    }
+
+    @Test
+    fun jsonSenseWithoutDefinitionIsSkipped() {
+        val json = """[{"word":"x","meaning":"m","senses":[{"pos":"n.","examples":[{"text":"e"}]}]}]"""
+        val r = WordImporter.parse(json, "d.json")
+        assertTrue(r.words[0].senses.isEmpty())
+    }
+
+    @Test
+    fun csvImportNeverProducesStructuredSenses() {
+        val r = WordImporter.parse("word,meaning\nabandon,放弃\n", "a.csv")
+        assertTrue(r.words[0].senses.isEmpty())
+    }
+
+    private fun imp(word: String) =
+        WordImporter.Imported(word, "", "", "义", "", "", "")
+
+    @Test
+    fun splitAgainstExistingCountsCaseInsensitiveMembership() {
+        val words = listOf(imp("abandon"), imp("Ability"), imp("zebra"))
+        val existing = setOf("abandon", "ability") // 小写键
+        val (fresh, exist) = WordImporter.splitAgainstExisting(words, existing)
+        assertEquals(1, fresh) // zebra
+        assertEquals(2, exist) // abandon + Ability(忽略大小写)
+    }
+
+    @Test
+    fun splitAgainstExistingEmptyInputs() {
+        assertEquals(0 to 0, WordImporter.splitAgainstExisting(emptyList(), setOf("x")))
+        val (fresh, exist) = WordImporter.splitAgainstExisting(listOf(imp("new")), emptySet())
+        assertEquals(1, fresh); assertEquals(0, exist)
+    }
 }

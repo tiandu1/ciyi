@@ -6,9 +6,10 @@ import com.ciyi.app.core.DailyGoal
 import com.ciyi.app.core.GoalMode
 import com.ciyi.app.core.MixStep
 import com.ciyi.app.core.RepeatMode
-import com.ciyi.app.core.ReminderPolicy
+import com.ciyi.app.core.ReminderPlan
 import com.ciyi.app.core.StudyMix
 import com.ciyi.app.core.StudyTime
+import org.json.JSONObject
 
 data class Word(
     val id: Long,
@@ -21,7 +22,9 @@ data class Word(
     val exampleZh: String,
     val mnemonic: String,
     val ord: Int,
-    val personal: PersonalWordContent? = null
+    val personal: PersonalWordContent? = null,
+    // 语境义项（来自 word_senses/sense_examples）；缺省空表示仅有扁平单义项。
+    val senses: List<Sense> = emptyList()
 ) {
     val displayMeaning: String get() = personal?.meaning ?: meaning
     val displayExample: String get() = personal?.example ?: example
@@ -29,6 +32,26 @@ data class Word(
     val displayMnemonic: String get() = personal?.mnemonic ?: mnemonic
     val personalNote: String get() = personal?.note.orEmpty()
 }
+
+/** 语境例句：某义项下的一条例句。 */
+data class SenseExample(
+    val id: String,
+    val text: String,
+    val translation: String,
+    val source: String,
+    val position: Int
+)
+
+/** 语境义项：一个词的一个稳定义项及其例句、标签。 */
+data class Sense(
+    val id: String,
+    val pos: String,
+    val definition: String,
+    val source: String,
+    val position: Int,
+    val examples: List<SenseExample> = emptyList(),
+    val tags: List<String> = emptyList()
+)
 
 data class BankInfo(
     val id: Long,
@@ -66,6 +89,16 @@ enum class ThemeMode { SYSTEM, LIGHT, DARK }
 /** 调度算法：默认 SM-2，可切换 FSRS-5，随时回滚。 */
 enum class AlgoMode { SM2, FSRS }
 
+/** 1.27.1 回忆方向：正向=看英文忆中文释义；反向=看中文释义忆英文词；混合=逐卡交替。默认正向，行为与历史一致。 */
+enum class RecallDirection {
+    FORWARD, REVERSE, MIXED;
+
+    companion object {
+        fun fromName(name: String?): RecallDirection =
+            values().firstOrNull { it.name == name } ?: FORWARD
+    }
+}
+
 /** 强调色方案：默认鼠尾草绿，另三套低饱和色。只影响本机外观。 */
 enum class AccentMode { SAGE, MIST, CLAY, PLUM }
 
@@ -76,6 +109,8 @@ data class Settings(
     val showMeaning: Boolean = true,
     val showExample: Boolean = true,
     val showMnemonic: Boolean = true,
+    /** 卡面是否用结构化语境义项列表渲染（关闭则回退扁平单义项/单例句） */
+    val showSenses: Boolean = true,
     val hideMeaningFirst: Boolean = true,
     val autoInsertReview: Boolean = true,
     /** 重现强度档：按张数（默认，行为与历史逐字一致）或按分钟（FSRS learning 步长） */
@@ -86,6 +121,8 @@ data class Settings(
     val ttsRate: Float = 1.0f,
     /** 每日新词上限；0 表示不限 */
     val dailyNewLimit: Int = 0,
+    /** 1.26.4 自适应总开关：关闭后不再计算/展示每日队列调整建议，队列完全由手动设置决定。 */
+    val adaptiveSuggestionsEnabled: Boolean = true,
     /** 每日复习上限；0 表示不限 */
     val dailyReviewLimit: Int = 0,
     /** 队列里新词与复习的混合刻度，只改构成，不改算法算出的到期时间 */
@@ -110,22 +147,16 @@ data class Settings(
     val challengeDays: Int = Challenge.DEFAULT_DAYS,
     /** 挑战目标：窗口内累计学习多少个不同单词 */
     val challengeTargetWords: Int = Challenge.DEFAULT_TARGET_WORDS,
-    /** 主动提醒总开关；关闭时任何通知都不发、闹钟也不排。有意不写进备份 */
-    val reminderMasterEnabled: Boolean = false,
-    /** 每日本地提醒（不联网）这一条渠道的开关；有意不写进备份 */
-    val reminderEnabled: Boolean = false,
-    val reminderHour: Int = ReminderPolicy.DEFAULT_HOUR,
-    val reminderMinute: Int = ReminderPolicy.DEFAULT_MINUTE,
-    /** 通知表现方式：声音默认开，震动与横幅默认关（最轻的一档）。 */
-    val reminderSound: Boolean = true,
-    val reminderVibrate: Boolean = false,
-    val reminderPop: Boolean = false,
+    /** 本地提醒总开关与规则；总开关和规则开关都不写入应用备份。 */
+    val reminders: ReminderPlan = ReminderPlan(),
     /** 只影响本机外观，不写入备份 */
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
     /** 只影响本机外观，不写入备份 */
     val accentMode: AccentMode = AccentMode.SAGE,
     /** 调度算法；切换时重算排期，不重置进度 */
     val algoMode: AlgoMode = AlgoMode.SM2,
+    /** 1.27.1 回忆方向；默认 FORWARD 与历史逐字一致 */
+    val recallDirection: RecallDirection = RecallDirection.FORWARD,
     val spellShowLength: Boolean = true,
     val spellShowFirst: Boolean = false,
     val spellAutoAdvance: Boolean = true,
@@ -135,8 +166,52 @@ data class Settings(
     /** 进入拼写页自动朗读一次单词 */
     val spellAutoSpeak: Boolean = true,
     val statistics: StatisticsPreferences = StatisticsPreferences(),
-    val showPersonalNote: Boolean = true
-)
+    val showPersonalNote: Boolean = true,
+    val cardDisplay: CardDisplayPreferences = CardDisplayPreferences(),
+    val autoBackup: AutoBackupPreferences = AutoBackupPreferences(),
+    val activityGoal: ActivityGoalPreferences = ActivityGoalPreferences()
+) {
+    fun backupSettingsJson(algorithm: String = algoMode.name): JSONObject = JSONObject()
+        .put("showPhonetic", showPhonetic)
+        .put("showPos", showPos)
+        .put("showMeaning", showMeaning)
+        .put("showExample", showExample)
+        .put("showMnemonic", showMnemonic)
+        .put("showSenses", showSenses)
+        .put("showPersonalNote", showPersonalNote)
+        .put("hideMeaningFirst", hideMeaningFirst)
+        .put("autoInsertReview", autoInsertReview)
+        .put("repeatMode", repeatMode.name)
+        .put("coreOnly", coreOnly)
+        .put("ttsRate", ttsRate.toDouble())
+        .put("dailyNewLimit", dailyNewLimit)
+        .put("adaptiveSuggestionsEnabled", adaptiveSuggestionsEnabled)
+        .put("dailyReviewLimit", dailyReviewLimit)
+        .put("newReviewMix", newReviewMix.name)
+        .put("dailyGoalWords", dailyGoalWords)
+        .put("dailyGoalMinutes", dailyGoalMinutes)
+        .put("dailyGoalMode", dailyGoalMode.name)
+        .put("dayBoundaryHour", dayBoundaryHour)
+        .put("makeupQuota", makeupQuota)
+        .put("backlogIntensity", backlogIntensity)
+        .put("strictMakeup", strictMakeup)
+        .put("challengeEnabled", challengeEnabled)
+        .put("challengeDays", challengeDays)
+        .put("challengeTargetWords", challengeTargetWords)
+        .put("algoMode", algorithm)
+        .put("recallDirection", recallDirection.name)
+        .put("spellShowLength", spellShowLength)
+        .put("spellShowFirst", spellShowFirst)
+        .put("spellAutoAdvance", spellAutoAdvance)
+        .put("spellRequireRetry", spellRequireRetry)
+        .put("spellUseSystemKeyboard", spellUseSystemKeyboard)
+        .put("spellAutoSpeak", spellAutoSpeak)
+        .put("reminders", ReminderPreferences.backupJson(reminders))
+        .put("statistics", statistics.toJson())
+        .put("cardDisplay", cardDisplay.toJson())
+        .put("autoBackup", autoBackup.toJson())
+        .put("activityGoal", activityGoal.toJson())
+}
 
 data class DayCount(val dayStart: Long, val count: Int)
 
@@ -192,8 +267,17 @@ data class WordDetail(
     val banks: List<Pair<Long, String>> = emptyList(),
     val logs: List<WordLog> = emptyList(),
     /** 所在卡片夹 id；空集表示没放进任何夹 */
-    val folderIds: Set<Long> = emptySet()
+    val folderIds: Set<Long> = emptySet(),
+    /** 每个义项的独立回忆统计（次数 + 最近一次时间），来自 sense_recall_events 非撤销行 */
+    val senseRecalls: List<SenseRecallStat> = emptyList(),
+    /** 手动标记的回忆事件明细（带 event_key 供删除），与评分自动记录区分 */
+    val manualRecalls: List<SenseRecall> = emptyList(),
+    /** 词级标签（1.28.1），按字母序 */
+    val tags: List<String> = emptyList()
 )
+
+/** 某义项的独立回忆聚合：有效次数与最近一次时间。 */
+data class SenseRecallStat(val senseId: String, val count: Int, val lastAt: Long)
 
 data class CardFolder(
     val id: Long,

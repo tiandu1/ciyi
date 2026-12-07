@@ -4,6 +4,9 @@ import android.content.ContentValues
 import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
+import com.ciyi.app.core.AchievementProgress
+import com.ciyi.app.core.ActivityCounts
+import com.ciyi.app.core.Challenge
 import com.ciyi.app.core.Csv
 import com.ciyi.app.core.DailyGoal
 import com.ciyi.app.core.SearchText
@@ -12,8 +15,19 @@ import com.ciyi.app.core.Sm2
 import java.io.BufferedReader
 import java.io.InputStreamReader
 
+/** 提醒判定所需的一次数据库快照；只暴露给同模块的只读入口。 */
+internal data class ReminderDatabaseSnapshot(
+    val dueCount: Int,
+    val unlearnedWordCount: Int,
+    val todayCounts: Pair<Int, Int>,
+    val wordIdsByDay: Map<Long, Set<Long>>,
+    val activityCountsByDay: Map<Long, ActivityCounts>,
+    val activeSecondsByDay: Map<Long, Int>,
+    val makeups: Set<Long>,
+)
+
 /**
- * 本地 SQLite 持久化（schema v10）。
+ * 本地 SQLite 持久化（schema v11）。
  *
  * 一个单词在 lexicon 中全局只有一条；bank_words 只负责“这个词属于哪些词库、顺序如何”。
  * progress 与 review_log 都按 lexicon_id 记录，因此同一个词在不同词库共享学习进度。
@@ -341,6 +355,52 @@ class WordRepository(context: Context) {
         return null
     }
 
+    /** 1.28.4：返回待导入词中"库里已存在同名（忽略大小写）"的那批词头（小写键）。分块查询避 SQLite 变量上限。 */
+    fun headwordKeysPresent(headwords: List<String>): Set<String> {
+        val keys = headwords.map { it.lowercase().trim() }.filter { it.isNotEmpty() }.distinct()
+        if (keys.isEmpty()) return emptySet()
+        val found = HashSet<String>()
+        val db = helper.readableDatabase
+        keys.chunked(400).forEach { chunk ->
+            val placeholders = chunk.joinToString(",") { "?" }
+            // 走 headword 列的 COLLATE NOCASE（命中 idx_lexicon_head），不在列上套 lower() 触发全表扫。
+            db.rawQuery(
+                "SELECT headword FROM lexicon WHERE headword IN ($placeholders)",
+                chunk.toTypedArray()
+            ).use { c -> while (c.moveToNext()) found += c.getString(0).lowercase() }
+        }
+        return found
+    }
+
+    /**
+     * 结构化语境导入：仅当该词当前无语义项时写入，避免覆盖迁移回填或用户已有语境。
+     * 义项／例句用随机 UUID 作稳定身份，position 从 0 递增。
+     */
+    private fun writeStructuredSenses(
+        db: SQLiteDatabase,
+        lexiconId: Long,
+        senses: List<com.ciyi.app.core.WordImporter.ImportedSense>
+    ) {
+        val hasSenses = db.rawQuery(
+            "SELECT 1 FROM word_senses WHERE lexicon_id=? LIMIT 1", arrayOf(lexiconId.toString())
+        ).use { it.moveToFirst() }
+        if (hasSenses) return
+        senses.forEachIndexed { position, s ->
+            val senseId = java.util.UUID.randomUUID().toString()
+            db.execSQL(
+                "INSERT INTO word_senses(id,lexicon_id,position,pos,definition,source,created_at) VALUES(?,?,?,?,?,?,?)",
+                arrayOf(senseId, lexiconId, position, s.pos, s.definition, s.source,
+                    System.currentTimeMillis() / 1000)
+            )
+            s.examples.forEachIndexed { exPos, e ->
+                db.execSQL(
+                    "INSERT INTO sense_examples(id,sense_id,position,text,translation,source) VALUES(?,?,?,?,?,?)",
+                    arrayOf(java.util.UUID.randomUUID().toString(), senseId, exPos, e.text, e.translation, e.source)
+                )
+            }
+        }
+    }
+
     private fun countBanks(db: SQLiteDatabase): Long =
         db.rawQuery("SELECT COUNT(*) FROM banks", null).use { c -> if (c.moveToFirst()) c.getLong(0) else 0L }
 
@@ -454,7 +514,8 @@ class WordRepository(context: Context) {
         db.rawQuery(sql, arrayOf(bankId.toString(), now.toString(), limit.toString())).use { c ->
             while (c.moveToNext()) out += readWord(c) to c.getLong(10)
         }
-        return attachPersonalContent(db, out, { it.first }) { row, word -> word to row.second }
+        val withPersonal = attachPersonalContent(db, out, { it.first }) { row, word -> word to row.second }
+        return attachSenses(db, withPersonal, { it.first }) { row, word -> word to row.second }
     }
 
     fun dueCount(bankId: Long, now: Long, coreOnly: Boolean = false): Int {
@@ -465,6 +526,109 @@ class WordRepository(context: Context) {
                 "WHERE bw.bank_id=? AND p.state>0 AND p.due_at<=?$core",
             arrayOf(bankId.toString(), now.toString())
         ).use { c -> if (c.moveToFirst()) c.getInt(0) else 0 }
+    }
+
+    /** 1.28.2 智能集合：按当前学习状态实时算出的动态视图（只读、不入库、不进备份）。 */
+    fun smartCollections(bankId: Long, coreOnly: Boolean, now: Long): List<com.ciyi.app.core.SmartCollectionView> =
+        smartCollection(helper.readableDatabase).views(bankId, coreOnly, now)
+
+    /** 某智能集合命中的词 id（供点开列表）。 */
+    fun smartCollectionWordIds(kind: com.ciyi.app.core.SmartCollectionKind, bankId: Long, coreOnly: Boolean, now: Long): List<Long> =
+        smartCollection(helper.readableDatabase).wordIds(kind, bankId, coreOnly, now)
+
+    /** 1.28.5：按 id 批量取词（分块 IN + 复用批量 personal/sense attach），替掉逐词 wordById 的 N+1。 */
+    fun wordsByIds(ids: List<Long>, bankId: Long): List<Word> {
+        if (ids.isEmpty()) return emptyList()
+        val db = helper.readableDatabase
+        val out = ArrayList<Word>(ids.size)
+        ids.chunked(500).forEach { chunk ->
+            val placeholders = chunk.joinToString(",") { "?" }
+            val sql = "SELECT l.id,?,l.headword,l.phonetic,l.pos,l.meaning,l.example,l.example_zh,l.mnemonic,0 " +
+                "FROM lexicon l WHERE l.id IN ($placeholders)"
+            out += queryWords(db, sql, (listOf(bankId.toString()) + chunk.map { it.toString() }).toTypedArray())
+        }
+        val byId = out.associateBy { it.id }
+        return ids.mapNotNull { byId[it] }
+    }
+
+    // ------------------------------------------------------------------ 批量编辑（1.28.3）
+
+    /** 执行一次批量编辑（单事务），返回实际改动词数；同时落一份单步撤销快照。 */
+    fun batchApply(request: com.ciyi.app.core.BatchRequest): Int {
+        val db = helper.writableDatabase
+        db.beginTransaction()
+        try {
+            val changed = batchEdit(db).apply(request)
+            db.setTransactionSuccessful()
+            return changed
+        } finally { db.endTransaction() }
+    }
+
+    /** 是否存在可撤销的上一次批量操作。 */
+    fun batchHasPendingUndo(): Boolean = batchEdit(helper.readableDatabase).hasPendingUndo()
+
+    /** 整步撤销上一次批量操作，返回回退词数；无则 null。 */
+    fun batchUndoLast(): Int? {
+        val db = helper.writableDatabase
+        db.beginTransaction()
+        try {
+            val reverted = batchEdit(db).undoLast()
+            db.setTransactionSuccessful()
+            return reverted
+        } finally { db.endTransaction() }
+    }
+
+    /**
+     * 1.26.2 自适应指标聚合：近 ADAPTIVE_WINDOW_DAYS 天本词库的 review_log grade 分布 → 正确率/遗忘率/日均完成/信号充足，
+     * 叠加当前到期积压。当前新词/复习上限由调用方（ViewModel）从设置传入，便于引擎产出对照建议。
+     */
+    fun adaptiveMetrics(
+        bankId: Long, coreOnly: Boolean, now: Long, currentNewLimit: Int, currentReviewLimit: Int
+    ): com.ciyi.app.core.LearningMetrics {
+        val since = now - ADAPTIVE_WINDOW_DAYS * 86_400_000L
+        val core = if (coreOnly) " AND l.tier=1" else ""
+        var again = 0; var hard = 0; var good = 0
+        helper.readableDatabase.rawQuery(
+            "SELECT CASE WHEN r.grade<=2 THEN 'a' WHEN r.grade<=4 THEN 'h' ELSE 'g' END AS bucket, COUNT(*) AS n " +
+                "FROM review_log r JOIN lexicon l ON l.id=r.lexicon_id " +
+                "WHERE r.bank_id=? AND r.at>=?$core GROUP BY bucket",
+            arrayOf(bankId.toString(), since.toString())
+        ).use { c ->
+            while (c.moveToNext()) when (c.getString(0)) {
+                "a" -> again = c.getInt(1); "h" -> hard = c.getInt(1); "g" -> good = c.getInt(1)
+            }
+        }
+        val total = again + hard + good
+        val accuracy = if (total > 0) (hard + good).toDouble() / total else 1.0
+        val lapseRate = if (total > 0) again.toDouble() / total else 0.0
+        val distinctCompleted = helper.readableDatabase.rawQuery(
+            "SELECT COUNT(DISTINCT r.lexicon_id) FROM review_log r JOIN lexicon l ON l.id=r.lexicon_id " +
+                "WHERE r.bank_id=? AND r.at>=?$core",
+            arrayOf(bankId.toString(), since.toString())
+        ).use { c -> if (c.moveToFirst()) c.getInt(0) else 0 }
+        val avgDailyCompleted = distinctCompleted / ADAPTIVE_WINDOW_DAYS
+        // 弱词信号：本词库内已学(state>0)词数与其中 lapses 达阈值的难词数。
+        val learnedCount = helper.readableDatabase.rawQuery(
+            "SELECT COUNT(*) FROM bank_words bw JOIN progress p ON p.lexicon_id=bw.lexicon_id " +
+                "JOIN lexicon l ON l.id=bw.lexicon_id WHERE bw.bank_id=? AND p.state>0$core",
+            arrayOf(bankId.toString())
+        ).use { c -> if (c.moveToFirst()) c.getInt(0) else 0 }
+        val leechCount = helper.readableDatabase.rawQuery(
+            "SELECT COUNT(*) FROM bank_words bw JOIN progress p ON p.lexicon_id=bw.lexicon_id " +
+                "JOIN lexicon l ON l.id=bw.lexicon_id WHERE bw.bank_id=? AND p.state>0 AND p.lapses>=? $core",
+            arrayOf(bankId.toString(), ADAPTIVE_LEECH_MIN_LAPSES.toString())
+        ).use { c -> if (c.moveToFirst()) c.getInt(0) else 0 }
+        return com.ciyi.app.core.LearningMetrics(
+            recentAccuracy = accuracy,
+            lapseRate = lapseRate,
+            overdueBacklog = dueCount(bankId, now, coreOnly),
+            avgDailyCompleted = avgDailyCompleted,
+            hasEnoughSignal = total >= ADAPTIVE_MIN_SIGNAL,
+            currentNewLimit = currentNewLimit,
+            currentReviewLimit = currentReviewLimit,
+            leechCount = leechCount,
+            learnedCount = learnedCount,
+        )
     }
 
     fun wordById(lexiconId: Long, bankId: Long): Word? {
@@ -484,7 +648,8 @@ class WordRepository(context: Context) {
         db.rawQuery(sql, args).use { c ->
             while (c.moveToNext()) out += readWord(c)
         }
-        return attachPersonalContent(db, out, { it }) { _, word -> word }
+        val withPersonal = attachPersonalContent(db, out, { it }) { _, word -> word }
+        return attachSenses(db, withPersonal, { it }) { _, word -> word }
     }
 
     private fun personalContentStore(db: SQLiteDatabase) = PersonalContentStore(AndroidJournalDatabase(db))
@@ -531,6 +696,66 @@ class WordRepository(context: Context) {
         ord = c.getInt(9)
     )
 
+    /** 按 lexicon_id 读取语境义项（含例句、标签），position 升序；无语境时返回空表。 */
+    fun sensesOf(lexiconId: Long): List<Sense> =
+        sensesForMany(helper.readableDatabase, listOf(lexiconId))[lexiconId].orEmpty()
+
+    /**
+     * 批量读取多词的语境义项，固定 3 条查询（义项/例句/标签），避免逐词 N+1。
+     * 返回 lexicon_id → 义项列表（position 升序，例句/标签已挂载）。
+     */
+    private fun sensesForMany(db: SQLiteDatabase, lexiconIds: List<Long>): Map<Long, List<Sense>> {
+        if (lexiconIds.isEmpty()) return emptyMap()
+        val placeholders = lexiconIds.joinToString(",") { "?" }
+        val byWord = LinkedHashMap<Long, MutableList<Sense>>()
+        db.rawQuery(
+            "SELECT id,lexicon_id,pos,definition,source,position FROM word_senses " +
+                "WHERE lexicon_id IN ($placeholders) ORDER BY lexicon_id,position",
+            lexiconIds.map { it.toString() }.toTypedArray()
+        ).use { c ->
+            while (c.moveToNext()) {
+                val word = c.getLong(1)
+                byWord.getOrPut(word) { ArrayList() } += Sense(
+                    id = c.getString(0), pos = c.getString(2), definition = c.getString(3),
+                    source = c.getString(4), position = c.getInt(5)
+                )
+            }
+        }
+        if (byWord.isEmpty()) return emptyMap()
+        val allSenseIds = byWord.values.flatten().map { it.id }
+        val sensePlaceholders = allSenseIds.joinToString(",") { "?" }
+        val examples = HashMap<String, MutableList<SenseExample>>()
+        val tags = HashMap<String, MutableList<String>>()
+        db.rawQuery(
+            "SELECT id,sense_id,text,translation,source,position FROM sense_examples " +
+                "WHERE sense_id IN ($sensePlaceholders) ORDER BY position",
+            allSenseIds.toTypedArray()
+        ).use { c ->
+            while (c.moveToNext()) {
+                examples.getOrPut(c.getString(1)) { ArrayList() } += SenseExample(
+                    id = c.getString(0), text = c.getString(2), translation = c.getString(3),
+                    source = c.getString(4), position = c.getInt(5)
+                )
+            }
+        }
+        db.rawQuery(
+            "SELECT sense_id,tag FROM sense_tags WHERE sense_id IN ($sensePlaceholders) ORDER BY tag",
+            allSenseIds.toTypedArray()
+        ).use { c ->
+            while (c.moveToNext()) tags.getOrPut(c.getString(0)) { ArrayList() } += c.getString(1)
+        }
+        return byWord.mapValues { (_, list) ->
+            list.map { it.copy(examples = examples[it.id].orEmpty(), tags = tags[it.id].orEmpty()) }
+        }
+    }
+
+    /** 批量把语境挂到 Word 列表上（与 attachPersonalContent 同构，固定 3 条查询）。 */
+    private fun <T> attachSenses(db: SQLiteDatabase, rows: List<T>, wordOf: (T) -> Word, withWord: (T, Word) -> T): List<T> {
+        if (rows.isEmpty()) return rows
+        val senses = sensesForMany(db, rows.map { wordOf(it).id })
+        return rows.map { row -> withWord(row, wordOf(row).copy(senses = senses[wordOf(row).id].orEmpty())) }
+    }
+
     // ------------------------------------------------------------------ 记忆进度
 
     private fun readMemory(c: android.database.Cursor): Sm2.Memory =
@@ -576,6 +801,77 @@ class WordRepository(context: Context) {
         })
 
     private fun undo(db: SQLiteDatabase) = UndoStack(AndroidJournalDatabase(db))
+
+    private fun senseRecall(db: SQLiteDatabase) = SenseRecallStore(AndroidJournalDatabase(db))
+
+    private fun smartCollection(db: SQLiteDatabase) = SmartCollectionStore(AndroidJournalDatabase(db))
+
+    private fun batchEdit(db: SQLiteDatabase) = BatchEditStore(AndroidJournalDatabase(db))
+
+    /** 记录一次对某义项的独立回忆；与整词排期无关，eventKey 幂等。 */
+    fun recordSenseRecall(recall: SenseRecall) {
+        val db = helper.writableDatabase
+        db.beginTransaction()
+        try {
+            senseRecall(db).record(recall)
+            db.setTransactionSuccessful()
+        } finally { db.endTransaction() }
+    }
+
+    /** 批量记录义项回忆（独立事务；与整词排期解耦，eventKey 幂等）。 */
+    fun recordSenseRecalls(recalls: List<SenseRecall>) {
+        if (recalls.isEmpty()) return
+        val db = helper.writableDatabase
+        db.beginTransaction()
+        try {
+            senseRecall(db).recordAll(recalls)
+            db.setTransactionSuccessful()
+        } finally { db.endTransaction() }
+    }
+
+    /** 手动标记某义项回忆过：source=MANUAL，eventKey 由调用方生成（每次一条，可独立删除）。 */
+    fun recordManualSenseRecall(senseId: String, lexiconId: Long, grade: Int, eventKey: String) {
+        val db = helper.writableDatabase
+        db.beginTransaction()
+        try {
+            senseRecall(db).record(SenseRecall(eventKey, senseId, lexiconId, grade,
+                System.currentTimeMillis(), 0, RecallSource.MANUAL))
+            db.setTransactionSuccessful()
+        } finally { db.endTransaction() }
+    }
+
+    /** 删除一条手动回忆记录（仅 MANUAL 可删）。返回删除行数。 */
+    fun deleteManualSenseRecall(eventKey: String): Int {
+        val db = helper.writableDatabase
+        db.beginTransaction()
+        try {
+            val n = senseRecall(db).deleteManual(eventKey)
+            db.setTransactionSuccessful()
+            return n
+        } finally { db.endTransaction() }
+    }
+
+    /** 按会话+卡前缀撤销义项回忆（独立事务）。 */
+    fun revokeSenseRecalls(keyPrefix: String) {
+        val db = helper.writableDatabase
+        db.beginTransaction()
+        try {
+            senseRecall(db).revokePrefix(keyPrefix)
+            db.setTransactionSuccessful()
+        } finally { db.endTransaction() }
+    }
+
+    fun revokeSenseRecall(eventKey: String) {
+        val db = helper.writableDatabase
+        db.beginTransaction()
+        try {
+            senseRecall(db).revoke(eventKey)
+            db.setTransactionSuccessful()
+        } finally { db.endTransaction() }
+    }
+
+    fun senseRecalls(senseId: String, lexiconId: Long): List<SenseRecall> =
+        senseRecall(helper.readableDatabase).recallsForSense(senseId, lexiconId)
 
     /** 撤销凭据与评分提交同事务落库；栈顶容量由 UndoStack 控制。同档重复提交没写库，不再另发凭据。 */
     fun saveStudy(scope: String, state: String, marks: List<CardMark> = emptyList()): List<ReviewHistory.Event> {
@@ -769,18 +1065,19 @@ class WordRepository(context: Context) {
     // ------------------------------------------------------------------ 统计明细
 
     /** 今日 [新学, 复习] 次数；按首次评分估算，重复卡可能计入复习。日切与每日目标同用 `boundaryHour`。 */
-    fun todayCounts(bankId: Long, coreOnly: Boolean, boundaryHour: Int): Pair<Int, Int> {
-        val core = if (coreOnly) " AND l.tier=1" else ""
-        val from = if (coreOnly) {
-            "FROM review_log r JOIN lexicon l ON l.id=r.lexicon_id " +
-                "WHERE r.bank_id=? AND r.at>=?$core"
-        } else {
-            "FROM review_log r WHERE r.bank_id=? AND r.at>=?"
-        }
-        return helper.readableDatabase.rawQuery(
-            "SELECT SUM(CASE WHEN r.prev_state=0 THEN 1 ELSE 0 END), " +
-                "SUM(CASE WHEN r.prev_state>0 THEN 1 ELSE 0 END) $from",
-            arrayOf(bankId.toString(), DailyGoal.todayStart(System.currentTimeMillis(), boundaryHour).toString())
+    fun todayCounts(bankId: Long, coreOnly: Boolean, boundaryHour: Int): Pair<Int, Int> =
+        todayCountsAt(helper.readableDatabase, bankId, coreOnly, boundaryHour, System.currentTimeMillis())
+
+    private fun todayCountsAt(
+        db: SQLiteDatabase,
+        bankId: Long,
+        coreOnly: Boolean,
+        boundaryHour: Int,
+        now: Long,
+    ): Pair<Int, Int> {
+        return db.rawQuery(
+            TodayCountsQuery.sql(coreOnly),
+            TodayCountsQuery.args(bankId, boundaryHour, now),
         ).use { c ->
             if (c.moveToFirst()) c.getInt(0) to c.getInt(1) else 0 to 0
         }
@@ -802,12 +1099,73 @@ class WordRepository(context: Context) {
     fun wordIdsByDay(boundaryHour: Int, sinceAt: Long, untilAt: Long): Map<Long, Set<Long>> =
         DailyGoalStore(AndroidJournalDatabase(helper.readableDatabase)).wordIdsByDay(boundaryHour, sinceAt, untilAt)
 
+    /** 原始活动分类读数；是否计入目标由本机权重策略决定，不改变挑战使用的词 id 并集。 */
+    fun activityCountsByDay(boundaryHour: Int, sinceAt: Long, untilAt: Long): Map<Long, ActivityCounts> =
+        DailyGoalStore(AndroidJournalDatabase(helper.readableDatabase)).activityCountsByDay(boundaryHour, sinceAt, untilAt)
+
     /** 每日有效学习秒数（逐条封顶后求和）；只返回至少记到一条时长的日子，拼写时长不参与。 */
     fun activeSecondsByDay(boundaryHour: Int, sinceAt: Long, untilAt: Long): Map<Long, Int> =
         DailyGoalStore(AndroidJournalDatabase(helper.readableDatabase)).activeSecondsByDay(boundaryHour, sinceAt, untilAt)
 
     /** 已补签的业务日集合。 */
     fun makeups(): Set<Long> = DailyGoalStore(AndroidJournalDatabase(helper.readableDatabase)).makeups()
+
+    /** 提醒到点判定的一次只读快照；词库读数与全局目标读数共享同一个 SQLite 事务。 */
+    internal fun reminderSnapshot(
+        bankId: Long,
+        coreOnly: Boolean,
+        boundaryHour: Int,
+        now: Long,
+    ): ReminderDatabaseSnapshot {
+        val db = helper.readableDatabase
+        val journal = AndroidJournalDatabase(db)
+        return journal.readSnapshot {
+            val goals = DailyGoalStore(journal)
+            val bankCounts = if (bankId >= 0L) {
+                reminderBankCounts(db, bankId, coreOnly, now)
+            } else {
+                0 to 0
+            }
+            ReminderDatabaseSnapshot(
+                dueCount = bankCounts.first,
+                unlearnedWordCount = bankCounts.second,
+                todayCounts = if (bankId >= 0L) {
+                    todayCountsAt(db, bankId, coreOnly, boundaryHour, now)
+                } else {
+                    0 to 0
+                },
+                wordIdsByDay = goals.wordIdsByDay(boundaryHour, sinceAt = 0L, untilAt = now),
+                activityCountsByDay = goals.activityCountsByDay(boundaryHour, sinceAt = 0L, untilAt = now),
+                activeSecondsByDay = goals.activeSecondsByDay(boundaryHour, sinceAt = 0L, untilAt = now),
+                makeups = goals.makeups(),
+            )
+        }
+    }
+
+    private fun reminderBankCounts(
+        db: SQLiteDatabase,
+        bankId: Long,
+        coreOnly: Boolean,
+        now: Long,
+    ): Pair<Int, Int> {
+        val core = if (coreOnly) " AND l.tier=1" else ""
+        val sql = """
+            SELECT
+              (SELECT COUNT(*)
+                 FROM bank_words bw
+                 JOIN progress p ON p.lexicon_id=bw.lexicon_id
+                 JOIN lexicon l ON l.id=bw.lexicon_id
+                WHERE bw.bank_id=? AND p.state>0 AND p.due_at<=?$core) AS due_count,
+              (SELECT COUNT(*)
+                 FROM bank_words bw
+                 JOIN lexicon l ON l.id=bw.lexicon_id
+                 LEFT JOIN progress p ON p.lexicon_id=l.id
+                WHERE bw.bank_id=? AND (p.lexicon_id IS NULL OR p.state=0)$core) AS unlearned_count
+        """.trimIndent()
+        return db.rawQuery(sql, arrayOf(bankId.toString(), now.toString(), bankId.toString())).use { c ->
+            if (c.moveToFirst()) c.getInt(0) to c.getInt(1) else 0 to 0
+        }
+    }
 
     /** 给某天补一次打卡展示；该日已有打卡记录或补过则返回 false，不写任何学习记录。 */
     fun addMakeup(day: Long): Boolean {
@@ -981,10 +1339,17 @@ class WordRepository(context: Context) {
         ).use { c ->
             while (c.moveToNext()) logs += WordLog(c.getInt(0), c.getLong(1))
         }
+        val senseRecalls = senseRecall(db).statsForWord(lexiconId)
+        val tags = ArrayList<String>()
+        db.rawQuery(
+            "SELECT tag FROM word_tags WHERE lexicon_id=? ORDER BY tag", arrayOf(lexiconId.toString())
+        ).use { c -> while (c.moveToNext()) tags += c.getString(0) }
         return WordDetail(
             word = word, state = state, intervalDays = interval, reps = reps, lapses = lapses,
             ease = ease, dueAt = dueAt, lastReviewAt = lastReviewAt, lastGrade = lastGrade,
-            banks = banks, logs = logs, folderIds = foldersOf(lexiconId)
+            banks = banks, logs = logs, folderIds = foldersOf(lexiconId), senseRecalls = senseRecalls,
+            manualRecalls = senseRecall(db).manualEventsForWord(lexiconId),
+            tags = tags
         )
     }
 
@@ -1072,6 +1437,82 @@ class WordRepository(context: Context) {
             "SELECT folder_id FROM folder_items WHERE lexicon_id=?", arrayOf(lexiconId.toString())
         ).use { c -> while (c.moveToNext()) out += c.getLong(0) }
         return out
+    }
+
+    // ------------------------------------------------------------------ 词级标签（1.28.1）
+
+    /** @return true 新增标签；false 该词已有此标签。空/纯空白标签拒绝。 */
+    fun addWordTag(lexiconId: Long, tag: String): Boolean {
+        val t = tag.trim()
+        require(t.isNotEmpty()) { "标签不能为空" }
+        val db = helper.writableDatabase
+        db.beginTransaction()
+        try {
+            val inserted = db.insertWithOnConflict(
+                "word_tags", null,
+                android.content.ContentValues().apply { put("lexicon_id", lexiconId); put("tag", t) },
+                SQLiteDatabase.CONFLICT_IGNORE
+            ) != -1L
+            db.setTransactionSuccessful()
+            return inserted
+        } finally { db.endTransaction() }
+    }
+
+    fun removeWordTag(lexiconId: Long, tag: String) {
+        val db = helper.writableDatabase
+        db.beginTransaction()
+        try {
+            db.delete("word_tags", "lexicon_id=? AND tag=?", arrayOf(lexiconId.toString(), tag.trim()))
+            db.setTransactionSuccessful()
+        } finally { db.endTransaction() }
+    }
+
+    fun tagsForWord(lexiconId: Long): List<String> {
+        val out = ArrayList<String>()
+        helper.readableDatabase.rawQuery(
+            "SELECT tag FROM word_tags WHERE lexicon_id=? ORDER BY tag", arrayOf(lexiconId.toString())
+        ).use { c -> while (c.moveToNext()) out += c.getString(0) }
+        return out
+    }
+
+    /** 全部去重标签（按使用频次降序、再按字母）。供筛选与智能集合候选。 */
+    fun allTags(): List<String> {
+        val out = ArrayList<String>()
+        helper.readableDatabase.rawQuery(
+            "SELECT tag FROM word_tags GROUP BY tag ORDER BY COUNT(*) DESC, tag", null
+        ).use { c -> while (c.moveToNext()) out += c.getString(0) }
+        return out
+    }
+
+    /** 某标签下的词 id（按词头序）。 */
+    fun lexiconIdsByTag(tag: String): List<Long> {
+        val out = ArrayList<Long>()
+        helper.readableDatabase.rawQuery(
+            "SELECT wt.lexicon_id FROM word_tags wt JOIN lexicon l ON l.id=wt.lexicon_id " +
+                "WHERE wt.tag=? ORDER BY l.headword", arrayOf(tag.trim())
+        ).use { c -> while (c.moveToNext()) out += c.getLong(0) }
+        return out
+    }
+
+    /** 给一批词批量加同一标签（1.28.3 批量编辑底座），返回新增数。 */
+    fun addTagToWords(lexiconIds: List<Long>, tag: String): Int {
+        val t = tag.trim()
+        if (t.isEmpty() || lexiconIds.isEmpty()) return 0
+        val db = helper.writableDatabase
+        db.beginTransaction()
+        try {
+            var added = 0
+            for (id in lexiconIds) {
+                val r = db.insertWithOnConflict(
+                    "word_tags", null,
+                    android.content.ContentValues().apply { put("lexicon_id", id); put("tag", t) },
+                    SQLiteDatabase.CONFLICT_IGNORE
+                )
+                if (r != -1L) added++
+            }
+            db.setTransactionSuccessful()
+            return added
+        } finally { db.endTransaction() }
     }
 
     /** @return true 新放入；false 之前就在这个夹里。 */
@@ -1329,6 +1770,7 @@ class WordRepository(context: Context) {
                     w.word, w.phonetic, w.pos, w.meaning, w.example, w.exampleZh, w.mnemonic
                 )
                 val lexiconId = upsertLexicon(db, seed)
+                if (w.senses.isNotEmpty()) writeStructuredSenses(db, lexiconId, w.senses)
                 val link = ContentValues().apply {
                     put("bank_id", bankId)
                     put("lexicon_id", lexiconId)
@@ -1375,6 +1817,11 @@ class WordRepository(context: Context) {
 
     fun isEmpty(): Boolean = countBanks(helper.readableDatabase) == 0L
 
+    fun hasUserData(): Boolean {
+        val db = helper.readableDatabase
+        return db.rawQuery(USER_DATA_EXISTS_SQL, null).use { it.moveToFirst() && it.getInt(0) != 0 }
+    }
+
     // ------------------------------------------------------------------ 导出与恢复
 
     enum class RestoreMode { MERGE, REPLACE }
@@ -1384,47 +1831,23 @@ class WordRepository(context: Context) {
         val bookmarks: Int = 0
     )
 
+    fun refreshAchievements(
+        boundaryHour: Int,
+        challengeMet: Boolean,
+        now: Long = System.currentTimeMillis()
+    ): List<AchievementProgress> {
+        val db = helper.writableDatabase
+        db.beginTransaction()
+        try {
+            val result = AchievementStore(AndroidJournalDatabase(db)).project(boundaryHour, now, challengeMet)
+            db.setTransactionSuccessful()
+            return result
+        } finally { db.endTransaction() }
+    }
+
     fun exportJson(settings: Settings): String {
         val db = helper.readableDatabase
-        val settingsJson = org.json.JSONObject()
-            .put("showPhonetic", settings.showPhonetic)
-            .put("showPos", settings.showPos)
-            .put("showMeaning", settings.showMeaning)
-            .put("showExample", settings.showExample)
-            .put("showMnemonic", settings.showMnemonic)
-            .put("showPersonalNote", settings.showPersonalNote)
-            .put("hideMeaningFirst", settings.hideMeaningFirst)
-            .put("autoInsertReview", settings.autoInsertReview)
-            .put("repeatMode", settings.repeatMode.name)
-            .put("coreOnly", settings.coreOnly)
-            .put("ttsRate", settings.ttsRate.toDouble())
-            .put("dailyNewLimit", settings.dailyNewLimit)
-            .put("dailyReviewLimit", settings.dailyReviewLimit)
-            .put("newReviewMix", settings.newReviewMix.name)
-            .put("dailyGoalWords", settings.dailyGoalWords)
-            .put("dailyGoalMinutes", settings.dailyGoalMinutes)
-            .put("dailyGoalMode", settings.dailyGoalMode.name)
-            .put("dayBoundaryHour", settings.dayBoundaryHour)
-            .put("makeupQuota", settings.makeupQuota)
-            .put("backlogIntensity", settings.backlogIntensity)
-            .put("strictMakeup", settings.strictMakeup)
-            .put("challengeEnabled", settings.challengeEnabled)
-            .put("challengeDays", settings.challengeDays)
-            .put("challengeTargetWords", settings.challengeTargetWords)
-            .put("algoMode", settings.algoMode.name)
-            .put("spellShowLength", settings.spellShowLength)
-            .put("spellShowFirst", settings.spellShowFirst)
-            .put("spellAutoAdvance", settings.spellAutoAdvance)
-            .put("spellRequireRetry", settings.spellRequireRetry)
-            .put("spellUseSystemKeyboard", settings.spellUseSystemKeyboard)
-            .put("spellAutoSpeak", settings.spellAutoSpeak)
-            // 提醒的参数跟着备份走；两级开关有意不导出，换机后仍是零打扰。
-            .put("reminderHour", settings.reminderHour)
-            .put("reminderMinute", settings.reminderMinute)
-            .put("reminderSound", settings.reminderSound)
-            .put("reminderVibrate", settings.reminderVibrate)
-            .put("reminderPop", settings.reminderPop)
-            .put("statistics", settings.statistics.toJson())
+        val settingsJson = settings.backupSettingsJson()
         db.beginTransactionNonExclusive()
         try {
         val result = BackupCodec.build(
@@ -1440,7 +1863,13 @@ class WordRepository(context: Context) {
             learningEvents = AutoBackup.dumpTable(db, "learning_events"),
             spellLog = AutoBackup.dumpTable(db, "spell_log"),
             makeups = AutoBackup.dumpTable(db, "streak_makeups"),
-            personalContent = AutoBackup.dumpTable(db, "personal_word_content")
+            personalContent = AutoBackup.dumpTable(db, "personal_word_content"),
+            achievements = AutoBackup.dumpTable(db, "achievement_unlocks"),
+            senses = AutoBackup.dumpTable(db, "word_senses"),
+            examples = AutoBackup.dumpTable(db, "sense_examples"),
+            senseTags = AutoBackup.dumpTable(db, "sense_tags"),
+            senseRecalls = AutoBackup.dumpTable(db, "sense_recall_events"),
+            wordTags = AutoBackup.dumpTable(db, "word_tags")
         )
         db.setTransactionSuccessful()
         return result
@@ -1480,6 +1909,12 @@ class WordRepository(context: Context) {
             db.execSQL("INSERT OR REPLACE INTO learning_meta(key,value) VALUES('algorithm',?)", arrayOf(importedAlgorithm.name))
             db.delete("study_resume", null, null)
             if (mode == RestoreMode.REPLACE) {
+                db.delete("word_tags", null, null)
+                db.delete("sense_recall_events", null, null)
+                db.delete("sense_tags", null, null)
+                db.delete("sense_examples", null, null)
+                db.delete("word_senses", null, null)
+                db.delete("achievement_unlocks", null, null)
                 db.delete("learning_events", null, null)
                 db.delete("spell_log", null, null)
                 db.delete("streak_makeups", null, null)
@@ -1735,6 +2170,26 @@ class WordRepository(context: Context) {
                     if (inserted != -1L) bookmarksAdded++
                 }
             }
+            val projectedAt = System.currentTimeMillis()
+            val prefs = appContext.getSharedPreferences("ciyi_prefs", Context.MODE_PRIVATE)
+            val restoredSettings = ImportedSettings.merge(LocalSettingsStore.read(prefs), pending.settings)
+            val challengeStart = pending.challengeStartDay.takeIf { it >= 0L }
+                ?: prefs.getLong("challenge_start_day", -1L)
+            val wordIds = DailyGoalStore(AndroidJournalDatabase(db)).wordIdsByDay(
+                restoredSettings.dayBoundaryHour, sinceAt = 0L, untilAt = projectedAt
+            )
+            val challenge = Challenge.progress(
+                wordIdsByDay = wordIds,
+                enabled = restoredSettings.challengeEnabled,
+                startDay = challengeStart,
+                days = restoredSettings.challengeDays,
+                targetWords = restoredSettings.challengeTargetWords,
+                today = DailyGoal.epochDay(projectedAt, restoredSettings.dayBoundaryHour)
+            )
+            val achievements = AchievementStore(AndroidJournalDatabase(db))
+            achievements.restore(backup.achievements, replace = mode == RestoreMode.REPLACE)
+            achievements.project(restoredSettings.dayBoundaryHour, projectedAt, challenge.met)
+            restoreContexts(db, backup, lexMap)
             undo(db).clear()
             PendingSettingsStore(AndroidJournalDatabase(db)).stage(pending)
             db.setTransactionSuccessful()
@@ -1744,6 +2199,53 @@ class WordRepository(context: Context) {
         return RestoreResult(
             banksAdded, wordsAdded, linksAdded, progressAdded, logsAdded, bookmarksAdded
         )
+    }
+
+    private fun restoreContexts(db: SQLiteDatabase, backup: BackupCodec.Backup, lexMap: HashMap<Long, Long>) {
+        for (i in 0 until backup.senses.length()) {
+            val row = backup.senses.getJSONObject(i)
+            val localLex = lexMap[row.optLong("lexicon_id", -1)] ?: continue
+            db.execSQL(
+                "INSERT OR IGNORE INTO word_senses(id,lexicon_id,position,pos,definition,source,created_at) VALUES(?,?,?,?,?,?,?)",
+                arrayOf(row.getString("id"), localLex, row.optInt("position", 0),
+                    row.optString("pos", ""), row.optString("definition", ""),
+                    row.optString("source", ""), row.optLong("created_at", 0))
+            )
+        }
+        for (i in 0 until backup.examples.length()) {
+            val row = backup.examples.getJSONObject(i)
+            db.execSQL(
+                "INSERT OR IGNORE INTO sense_examples(id,sense_id,position,text,translation,source) VALUES(?,?,?,?,?,?)",
+                arrayOf(row.getString("id"), row.getString("sense_id"), row.optInt("position", 0),
+                    row.optString("text", ""), row.optString("translation", ""), row.optString("source", ""))
+            )
+        }
+        for (i in 0 until backup.senseTags.length()) {
+            val row = backup.senseTags.getJSONObject(i)
+            db.execSQL(
+                "INSERT OR IGNORE INTO sense_tags(sense_id,tag) VALUES(?,?)",
+                arrayOf(row.getString("sense_id"), row.getString("tag"))
+            )
+        }
+        for (i in 0 until backup.senseRecalls.length()) {
+            val row = backup.senseRecalls.getJSONObject(i)
+            val localLex = lexMap[row.optLong("lexicon_id", -1)] ?: continue
+            db.execSQL(
+                "INSERT OR IGNORE INTO sense_recall_events(event_key,sense_id,lexicon_id,grade,at,duration_ms,revoked) " +
+                    "VALUES(?,?,?,?,?,?,?)",
+                arrayOf(row.getString("event_key"), row.getString("sense_id"), localLex,
+                    row.optInt("grade", 0), row.optLong("at", 0), row.optLong("duration_ms", 0),
+                    row.optInt("revoked", 0))
+            )
+        }
+        for (i in 0 until backup.wordTags.length()) {
+            val row = backup.wordTags.getJSONObject(i)
+            val localLex = lexMap[row.optLong("lexicon_id", -1)] ?: continue
+            db.execSQL(
+                "INSERT OR IGNORE INTO word_tags(lexicon_id,tag) VALUES(?,?)",
+                arrayOf(localLex, row.getString("tag"))
+            )
+        }
     }
 
     internal fun pendingSettingsRecovery(appliedId: String?): PendingSettingsStore.Recovery =
@@ -1856,6 +2358,11 @@ class WordRepository(context: Context) {
             MigrationV8.CREATE_V8.forEach { db.execSQL(it) }
             MigrationV9.CREATE_V9.forEach { db.execSQL(it) }
             MigrationV10.CREATE_V10.forEach { db.execSQL(it) }
+            MigrationV11.CREATE_V11.forEach { db.execSQL(it) }
+            MigrationV12.CREATE_V12.forEach { db.execSQL(it) }
+            MigrationV13.CREATE_V13.forEach { db.execSQL(it) }
+            MigrationV14.CREATE_V14.forEach { db.execSQL(it) }
+            MigrationV15.CREATE_V15.forEach { db.execSQL(it) }
         }
 
         override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
@@ -1888,6 +2395,21 @@ class WordRepository(context: Context) {
             if (oldVersion < 10) {
                 MigrationV10.CREATE_V10.forEach { db.execSQL(it) }
             }
+            if (oldVersion < 11) {
+                MigrationV11.CREATE_V11.forEach { db.execSQL(it) }
+            }
+            if (oldVersion < 12) {
+                MigrationV12.CREATE_V12.forEach { db.execSQL(it) }
+            }
+            if (oldVersion < 13) {
+                MigrationV13.CREATE_V13.forEach { db.execSQL(it) }
+            }
+            if (oldVersion < 14) {
+                MigrationV14.CREATE_V14.forEach { db.execSQL(it) }
+            }
+            if (oldVersion < 15) {
+                MigrationV15.CREATE_V15.forEach { db.execSQL(it) }
+            }
         }
 
         override fun onDowngrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
@@ -1896,7 +2418,10 @@ class WordRepository(context: Context) {
     }
 
     companion object {
-        private const val DATABASE_VERSION = 10
+        private const val DATABASE_VERSION = 15
+        private const val ADAPTIVE_WINDOW_DAYS = 30
+        private const val ADAPTIVE_MIN_SIGNAL = 20
+        private const val ADAPTIVE_LEECH_MIN_LAPSES = 8
 
         @Volatile
         private var sharedDbHelper: DbHelper? = null
@@ -1911,3 +2436,18 @@ class WordRepository(context: Context) {
             }
     }
 }
+
+internal val USER_DATA_EXISTS_SQL = """
+    SELECT
+      EXISTS(SELECT 1 FROM banks WHERE builtin=0) OR
+      EXISTS(SELECT 1 FROM progress) OR
+      EXISTS(SELECT 1 FROM review_log) OR
+      EXISTS(SELECT 1 FROM learning_events) OR
+      EXISTS(SELECT 1 FROM spell_log) OR
+      EXISTS(SELECT 1 FROM folder_items) OR
+      EXISTS(SELECT 1 FROM personal_word_content) OR
+      EXISTS(SELECT 1 FROM achievement_unlocks) OR
+      EXISTS(SELECT 1 FROM streak_makeups) OR
+      EXISTS(SELECT 1 FROM undo_stack) OR
+      EXISTS(SELECT 1 FROM card_folders WHERE is_default=0 OR name != '${MigrationV5.DEFAULT_FOLDER_NAME}')
+"""

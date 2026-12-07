@@ -1,5 +1,6 @@
 package com.ciyi.app.ui
 
+import com.ciyi.app.core.QuizMode
 import com.ciyi.app.core.QuizPrompt
 import com.ciyi.app.core.QuizRecall
 import kotlinx.coroutines.CancellationException
@@ -530,6 +531,56 @@ class RecallQuizStateTest {
         assertFalse(state.round!!.revealed)
         awaitLoadJobs(scope)
         assertEquals(2, requests.size)
+    }
+
+    @Test
+    fun listenModeHidesAnswerUntilReveal() = withQuizScope { scope ->
+        val state = RecallQuizState(scope) { _, _ -> listOf(prompt(1), prompt(2)) }
+        state.toggle(prompt(1))
+        state.selectMode(QuizMode.LISTEN)
+        state.start()
+        val round = state.round!!
+        assertEquals(QuizMode.LISTEN, round.mode)
+        assertFalse(round.showsAnswer()) // LISTEN 揭示前隐藏词头/释义
+        state.reveal()
+        assertTrue(state.round!!.showsAnswer())
+        awaitLoadJobs(scope)
+    }
+
+    @Test
+    fun visualModeAlwaysShowsAnswer() = withQuizScope { scope ->
+        val state = RecallQuizState(scope) { _, _ -> listOf(prompt(1)) }
+        state.toggle(prompt(1))
+        state.start()
+        assertTrue(state.round!!.showsAnswer()) // VISUAL 默认即显
+        assertEquals(QuizMode.VISUAL, state.round!!.mode)
+        awaitLoadJobs(scope)
+    }
+
+    @Test
+    fun selectModeIgnoredAfterStart() = withQuizScope { scope ->
+        val state = RecallQuizState(scope) { _, _ -> listOf(prompt(1)) }
+        state.toggle(prompt(1))
+        state.start()
+        state.selectMode(QuizMode.LISTEN) // 已开局，忽略
+        assertEquals(QuizMode.VISUAL, state.round!!.mode)
+        awaitLoadJobs(scope)
+    }
+
+    @Test
+    fun retryPreservesListenMode() = withQuizScope { scope ->
+        val state = RecallQuizState(scope) { _, _ -> listOf(prompt(1), prompt(2)) }
+        state.toggle(prompt(1))
+        state.selectMode(QuizMode.LISTEN)
+        state.start()
+        state.reveal()
+        state.respond(1, QuizRecall.PRACTICE) // 完成后 practice 重练
+        state.reveal()
+        state.respond(2, QuizRecall.RECALLED)
+        val next = state.round!!.retry()
+        assertNotNull(next)
+        assertEquals(QuizMode.LISTEN, next!!.mode)
+        awaitLoadJobs(scope)
     }
 
     private fun prompt(id: Long) = QuizPrompt(id, "word$id", "n.", "释义$id")

@@ -1,5 +1,6 @@
 package com.ciyi.app.data
 
+import com.ciyi.app.core.ActivityCounts
 import com.ciyi.app.core.DailyGoal
 import com.ciyi.app.core.DayMark
 import com.ciyi.app.core.GoalMode
@@ -49,6 +50,7 @@ class DailyGoalStoreTest {
                     } }
                 }
         }
+        MigrationV2.CREATE_V2.forEach { db.execute(it) }
         MigrationV6.CREATE_V6.forEach { db.execute(it) }
         MigrationV8.CREATE_V8.forEach { db.execute(it) }
         MigrationV9.CREATE_V9.forEach { db.execute(it) }
@@ -65,13 +67,23 @@ class DailyGoalStoreTest {
         at: Long,
         revoked: Int = 0,
         durationMs: Long? = null,
+        prevState: Int? = null,
+        beforeJson: String = "null",
     ) {
         seq++
         val duration = durationMs?.toString() ?: "NULL"
+        val logId = if (prevState != null) seq else null
+        if (logId != null) {
+            db.execute(
+                "INSERT INTO review_log(id,lexicon_id,bank_id,grade,prev_state,prev_interval,new_interval,ease,at)" +
+                    " VALUES($logId,$lexiconId,$bankId,5,$prevState,0,1,2.5,$at)"
+            )
+        }
         db.execute(
             "INSERT INTO learning_events(id,event_key,lexicon_id,bank_id,kind,grade,at,use_fsrs,log_id," +
                 "before_json,after_json,audit,revoked,duration_ms) VALUES($seq,'k$seq',$lexiconId,$bankId,'$kind',5,$at,0," +
-                "NULL,'null','null','[]',$revoked,$duration)"
+                "?,?, 'null','[]',$revoked,$duration)",
+            listOf(logId, beforeJson)
         )
     }
 
@@ -117,6 +129,48 @@ class DailyGoalStoreTest {
         db.execute("INSERT INTO spell_log(attempt_key,lexicon_id,bank_id,correct,revealed,elapsed_ms,at) " +
             "VALUES('s1',30,1,1,0,1200,${at(day, 9)})")
         assertEquals(0, store.distinctWordsByDay(0, at(day, 0)).size)
+    }
+
+    @Test fun activityCountsSeparateCategoriesAndDeduplicateWithinEachDay() {
+        event(10, 1, at = at(day, 9), prevState = 0)
+        event(10, 2, at = at(day, 10), prevState = 0)
+        event(11, 2, at = at(day, 11), prevState = 2)
+        event(10, 1, kind = "PRACTICE", at = at(day, 12))
+        event(12, 1, kind = "PRACTICE", at = at(day, 13))
+        event(13, 1, at = at(day, 14), prevState = 0, revoked = 1)
+        db.execute("INSERT INTO spell_log(attempt_key,lexicon_id,bank_id,correct,revealed,elapsed_ms,at) " +
+            "VALUES('s-activity-1',30,1,1,0,1200,${at(day, 9)})")
+        db.execute("INSERT INTO spell_log(attempt_key,lexicon_id,bank_id,correct,revealed,elapsed_ms,at) " +
+            "VALUES('s-activity-2',30,2,0,0,1500,${at(day, 10)})")
+        event(14, 1, at = at(day, 18), prevState = 0)
+        val now = at(day, 15)
+        assertEquals(
+            mapOf(day.toEpochDay() to ActivityCounts(newWords = 1, reviews = 1, practices = 2, spellings = 1)),
+            store.activityCountsByDay(0, at(day, 0), now),
+        )
+        assertEquals(3, store.distinctWordsByDay(0, at(day, 0), now).getValue(day.toEpochDay()))
+    }
+
+    @Test fun activityClassificationFallsBackToBeforeSnapshotAndTreatsMissingStateAsReview() {
+        val newBefore = ReviewHistory.encode(ProgressSnapshot(0, 2.5, 0, 0, 0, 0, 0, -1))
+        val reviewBefore = ReviewHistory.encode(ProgressSnapshot(2, 2.5, 3, 4, 1, 0, 0, 4))
+        event(20, 1, at = at(day, 9), beforeJson = newBefore)
+        event(21, 1, at = at(day, 10), beforeJson = reviewBefore)
+        event(22, 1, at = at(day, 11))
+        assertEquals(
+            ActivityCounts(newWords = 1, reviews = 2),
+            store.activityCountsByDay(0, at(day, 0)).getValue(day.toEpochDay()),
+        )
+    }
+
+    @Test fun activityCountsUseTheSameBusinessDayBoundaryAsWords() {
+        event(40, 1, at = at(day, 2), prevState = 0)
+        event(41, 1, at = at(day, 5), prevState = 2)
+        db.execute("INSERT INTO spell_log(attempt_key,lexicon_id,bank_id,correct,revealed,elapsed_ms,at) " +
+            "VALUES('s-boundary',42,1,1,0,1000,${at(day, 2)})")
+        val counts = store.activityCountsByDay(4, at(day.minusDays(1), 0))
+        assertEquals(ActivityCounts(newWords = 1, spellings = 1), counts.getValue(day.minusDays(1).toEpochDay()))
+        assertEquals(ActivityCounts(reviews = 1), counts.getValue(day.toEpochDay()))
     }
 
     @Test fun boundaryHourMovesEarlyMorningIntoYesterday() {

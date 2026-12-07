@@ -3,6 +3,7 @@ package com.ciyi.app.ui
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import com.ciyi.app.core.QuizMode
 import com.ciyi.app.core.QuizPrompt
 import com.ciyi.app.core.QuizRecall
 import com.ciyi.app.core.QuizRound
@@ -19,6 +20,7 @@ class RecallQuizState(
 ) {
     var query by mutableStateOf(""); private set
     var folderId by mutableStateOf<Long?>(null); private set
+    var mode by mutableStateOf(QuizMode.VISUAL); private set
     var candidates by mutableStateOf<List<QuizPrompt>>(emptyList()); private set
     var selected by mutableStateOf<List<QuizPrompt>>(emptyList()); private set
     var round by mutableStateOf<QuizRound?>(null); private set
@@ -69,9 +71,14 @@ class RecallQuizState(
         if (round == null) selected = QuizSelection.toggle(selected, prompt)
     }
 
+    /** 切换出题模态；仅在未开局时允许（开局后 mode 固定于本轮）。 */
+    fun selectMode(value: QuizMode) {
+        if (round == null) mode = value
+    }
+
     fun start() {
         if (round != null) return
-        round = QuizRound.start(selected)
+        round = QuizRound.start(selected, mode)
         requestId++
         job?.cancel()
         loading = false
@@ -87,6 +94,7 @@ class RecallQuizState(
         job?.cancel()
         query = ""
         folderId = null
+        mode = QuizMode.VISUAL
         candidates = emptyList()
         selected = emptyList()
         round = null

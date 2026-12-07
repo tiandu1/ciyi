@@ -28,6 +28,19 @@ fun MenuIcon(modifier: Modifier = Modifier, tint: Color = CiyiInk) {
 }
 
 @Composable
+fun SettingsIcon(modifier: Modifier = Modifier, tint: Color = CiyiInk) {
+    Canvas(modifier) {
+        val w = size.width
+        val h = size.height
+        val stroke = 1.5.dp.toPx()
+        listOf(0.28f to 0.34f, 0.52f to 0.67f, 0.76f to 0.43f).forEach { (fy, fx) ->
+            drawLine(tint, Offset(w * 0.16f, h * fy), Offset(w * 0.84f, h * fy), stroke, StrokeCap.Round)
+            drawCircle(tint, radius = w * 0.075f, center = Offset(w * fx, h * fy))
+        }
+    }
+}
+
+@Composable
 fun PlusIcon(modifier: Modifier = Modifier, tint: Color = CiyiInk) {
     Canvas(modifier) {
         val c = Offset(size.width / 2f, size.height / 2f)

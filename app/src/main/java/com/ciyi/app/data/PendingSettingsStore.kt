@@ -43,7 +43,8 @@ internal object PendingSettingsCommit {
     data class Snapshot(
         val settings: Settings,
         val appliedId: String?,
-        val challengeStartDay: Long
+        val challengeStartDay: Long,
+        val activityGoalTimeline: String? = null
     )
 
     fun apply(previous: Snapshot, commit: () -> Boolean, rollback: (Snapshot) -> Unit): Boolean {

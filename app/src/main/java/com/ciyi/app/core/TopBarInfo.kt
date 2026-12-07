@@ -22,19 +22,29 @@ object TopBarInfo {
                   goal: DailyProgress?): List<String> {
         val lines = mutableListOf("词库进度：已学 $learned / $total 词")
         if (goal == null) return lines + "今日目标读数尚未载入"
-        lines += if (goal.goalOff) "每日目标已关闭 · 今天已学 ${goal.todayDistinct} 个"
+        lines += if (goal.activityGoalEnabled) {
+            if (goal.goalOff) "每日目标已关闭 · 原始 ${goal.todayDistinct} 词 · 活动 ${goal.todayActivity.total} 次"
+            else "${goal.goalTitle} · 加权 ${goal.todayGoalUnits} 单位 · 原始 ${goal.todayDistinct} 词"
+        } else if (goal.goalOff) "每日目标已关闭 · 今天已学 ${goal.todayDistinct} 个"
         else "${goal.goalTitle} · 今天已学 ${goal.todayDistinct} 个"
         lines += "连续打卡 ${goal.streak} 天 · 最长 ${goal.bestStreak} 天"
         lines += "待复习 $due 词"
         return lines
     }
 
-    fun spellLines(index: Int, totalWords: Int, blockCorrect: Int, blockWords: Int): List<String> {
+    fun spellLines(
+        index: Int,
+        totalWords: Int,
+        blockCorrect: Int,
+        blockWords: Int,
+        spellingCountsTowardGoal: Boolean = false,
+    ): List<String> {
         if (totalWords <= 0) return listOf("这个词库没有可拼写的单词")
         return listOf(
             "本轮第 ${index + 1} / $totalWords 词 · 十词一组",
             "本组首次拼对 $blockCorrect / $blockWords · 重拼不覆盖第一次结果",
-            "拼写不计入每日目标与连续天数"
+            if (spellingCountsTowardGoal) "拼写按当天不同单词计入每日目标加权 · 不计入有效学习时长"
+            else "拼写不计入每日目标与连续天数"
         )
     }
 }

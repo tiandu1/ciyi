@@ -12,6 +12,10 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
+    <!-- 1.27.5 口语回忆：仅本地录音供用户回放自评；不联网、不上传、不转文字、不进备份；
+         录音写入 cacheDir、回放后即弃。运行时按需请求，拒绝则降级为不录音的自评。 -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+
     <application
         android:name=".CiyiApp"
         android:allowBackup="true"
@@ -44,6 +48,8 @@
             android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
             </intent-filter>
         </receiver>
 

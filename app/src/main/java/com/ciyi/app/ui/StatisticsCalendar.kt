@@ -32,7 +32,6 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.ciyi.app.core.DailyGoal
 import com.ciyi.app.data.CalendarMetric
@@ -78,19 +77,19 @@ internal fun StatisticsCalendar(
                 val gridWidth = cellWidth * 7 + 24.dp
                 Column(
                     Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                    verticalArrangement = Arrangement.spacedBy(CiyiTokens.Spacing.xs)
                 ) {
-                    Row(Modifier.width(gridWidth), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Row(Modifier.width(gridWidth), horizontalArrangement = Arrangement.spacedBy(CiyiTokens.Spacing.xs)) {
                         val weekdays = if (preferences.weekStartsMonday) listOf("一", "二", "三", "四", "五", "六", "日")
                         else listOf("日", "一", "二", "三", "四", "五", "六")
                         weekdays.forEach { label ->
-                            Box(Modifier.width(cellWidth).padding(vertical = 8.dp), contentAlignment = Alignment.Center) {
+                            Box(Modifier.width(cellWidth).padding(vertical = CiyiTokens.Spacing.sm), contentAlignment = Alignment.Center) {
                                 Text("周$label", color = CiyiInkSoft, style = MaterialTheme.typography.bodySmall)
                             }
                         }
                     }
                     dates.chunked(7).forEach { week ->
-                        Row(Modifier.width(gridWidth), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Row(Modifier.width(gridWidth), horizontalArrangement = Arrangement.spacedBy(CiyiTokens.Spacing.xs)) {
                             week.forEach { epochDay ->
                                 androidx.compose.runtime.key(epochDay) {
                                     StatisticsCalendarCell(
@@ -163,15 +162,15 @@ private fun StatisticsCalendarCell(
         else -> "$date，有效时长${statisticsTimeLabel(day.activeSeconds)}"
     } + if (epochDay == today) "，今天" else ""
     Column(
-        modifier.clip(RoundedCornerShape(8.dp))
+        modifier.clip(RoundedCornerShape(CiyiTokens.Radius.small))
             .background(fill)
-            .border(1.dp, if (epochDay == today) CiyiAccent else CiyiHairline, RoundedCornerShape(8.dp))
+            .border(CiyiTokens.Size.hairline, if (epochDay == today) CiyiAccent else CiyiHairline, RoundedCornerShape(CiyiTokens.Radius.small))
             .clickable(enabled = enabled, role = Role.Button, onClickLabel = "查看当天学习明细", onClick = onClick)
             .semantics(mergeDescendants = true) { contentDescription = description }
             .heightIn(min = 56.dp)
-            .padding(horizontal = 2.dp, vertical = 8.dp),
+            .padding(horizontal = CiyiTokens.Spacing.xxs, vertical = CiyiTokens.Spacing.sm),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(4.dp)
+        verticalArrangement = Arrangement.spacedBy(CiyiTokens.Spacing.xs)
     ) {
         Text(
             "${date.monthValue}/${date.dayOfMonth}",
@@ -184,8 +183,7 @@ private fun StatisticsCalendarCell(
             compactValue,
             color = if (future) CiyiMuted else CiyiInkSoft,
             style = MaterialTheme.typography.bodySmall,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
+            textAlign = TextAlign.Center,
             modifier = Modifier.clearAndSetSemantics { }
         )
     }
@@ -220,7 +218,7 @@ internal fun StatisticsDayDialog(
         text = {
             Column(
                 Modifier.fillMaxWidth().heightIn(max = 440.dp).verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
+                verticalArrangement = Arrangement.spacedBy(CiyiTokens.Spacing.md)
             ) {
                 StatisticsNote("当前词库 · $bankName" + if (coreOnly) " · 仅核心词" else "")
                 StatisticsHeading("业务日区间")
@@ -254,7 +252,7 @@ internal fun StatisticsDayDialog(
         },
         confirmButton = {
             TextButton(
-                modifier = Modifier.heightIn(min = 48.dp),
+                modifier = Modifier.heightIn(min = CiyiTokens.Size.touchTarget),
                 onClick = {
                     onDismiss()
                     onOpenHistoryDay(day.epochDay)
@@ -262,7 +260,7 @@ internal fun StatisticsDayDialog(
             ) { Text("查看当天学习记录", color = CiyiAccent) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 48.dp)) {
+            TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = CiyiTokens.Size.touchTarget)) {
                 Text("关闭", color = CiyiInkSoft)
             }
         }

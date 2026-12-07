@@ -1,5 +1,7 @@
 package com.ciyi.app.data
 
+import com.ciyi.app.core.ReminderKind
+import com.ciyi.app.core.ReminderPlan
 import com.ciyi.app.core.RepeatMode
 import org.json.JSONObject
 import org.junit.Assert.*
@@ -13,15 +15,32 @@ class ImportedSettingsTest {
         ttsRate = 0.7f,
         dailyGoalWords = 42,
         dayBoundaryHour = 3,
-        reminderMasterEnabled = true,
-        reminderEnabled = false,
-        reminderHour = 7,
-        reminderMinute = 11,
-        reminderSound = false,
+        reminders = ReminderPlan(
+            enabled = true,
+            rules = ReminderPlan.defaultRules().map {
+                if (it.kind == ReminderKind.DUE) it.copy(minuteOfDay = 7 * 60 + 11) else it
+            },
+            sound = false,
+        ),
         themeMode = ThemeMode.DARK,
         accentMode = AccentMode.PLUM,
         algoMode = AlgoMode.FSRS,
-        statistics = StatisticsPreferences(todayNew = false, todayReview = false, calendarWeeks = 26)
+        statistics = StatisticsPreferences(todayNew = false, todayReview = false, calendarWeeks = 26),
+        cardDisplay = CardDisplayPreferences(
+            order = listOf(CardField.MNEMONIC, CardField.MEANING, CardField.PHONETIC,
+                CardField.PART_OF_SPEECH, CardField.EXAMPLE, CardField.PERSONAL_NOTE),
+            density = CardDensity.ROOMY,
+            autoSpeak = true
+        ),
+        autoBackup = AutoBackupPreferences(enabled = false, keepCount = 8),
+        activityGoal = ActivityGoalPreferences(
+            enabled = true,
+            newWordWeight = 2,
+            reviewWeight = 3,
+            practiceWeight = 4,
+            includeSpelling = true,
+            spellingWeight = 5,
+        )
     )
 
     @Test fun missingKeysKeepCurrentValuesAndEmptySettingsAreNoOp() {
@@ -31,6 +50,23 @@ class ImportedSettingsTest {
         assertFalse(merged.showPos)
         assertEquals(42, merged.dailyGoalWords)
         assertEquals(current.statistics, merged.statistics)
+        assertEquals(current.cardDisplay, merged.cardDisplay)
+        assertEquals(current.autoBackup, merged.autoBackup)
+        assertEquals(current.activityGoal, merged.activityGoal)
+    }
+
+    @Test fun displayAndBackupPreferencesMergeAndNormalizeImportedValues() {
+        val imported = CardDisplayPreferences(
+            order = listOf(CardField.EXAMPLE, CardField.EXAMPLE),
+            density = CardDensity.COMPACT,
+            autoSpeak = false
+        )
+        val merged = ImportedSettings.merge(current, JSONObject()
+            .put("cardDisplay", imported.toJson())
+            .put("autoBackup", JSONObject().put("enabled", true).put("keepCount", 999)))
+        assertEquals(imported.normalized(), merged.cardDisplay)
+        assertEquals(AutoBackupPreferences(enabled = true, keepCount = 20), merged.autoBackup)
+        assertEquals(AlgoMode.FSRS, merged.algoMode)
     }
 
     @Test fun localReminderSwitchesThemeAndAccentAreNeverImported() {
@@ -43,13 +79,27 @@ class ImportedSettingsTest {
             .put("themeMode", "LIGHT")
             .put("accentMode", "SAGE")
         )
-        assertTrue(merged.reminderMasterEnabled)
-        assertFalse(merged.reminderEnabled)
-        assertEquals(21, merged.reminderHour)
-        assertEquals(34, merged.reminderMinute)
-        assertTrue(merged.reminderSound)
+        assertTrue(merged.reminders.enabled)
+        assertTrue(merged.reminders.rules.none { it.enabled })
+        assertEquals(21 * 60 + 34, merged.reminders.ruleFor(ReminderKind.DUE).minuteOfDay)
+        assertTrue(merged.reminders.sound)
         assertEquals(ThemeMode.DARK, merged.themeMode)
         assertEquals(AccentMode.PLUM, merged.accentMode)
+    }
+
+    @Test fun structuredReminderBackupAlsoKeepsLocalSwitches() {
+        val imported = ReminderPlan(
+            enabled = true,
+            rules = ReminderPlan.defaultRules().map { it.copy(enabled = true, minuteOfDay = 9 * 60) },
+            vibrate = true,
+        )
+        val merged = ImportedSettings.merge(current, JSONObject()
+            .put("reminders", ReminderPreferences.backupJson(imported))
+        )
+        assertTrue(merged.reminders.enabled)
+        assertTrue(merged.reminders.rules.none { it.enabled })
+        assertEquals(9 * 60, merged.reminders.ruleFor(ReminderKind.NEW_WORDS).minuteOfDay)
+        assertTrue(merged.reminders.vibrate)
     }
 
     @Test fun recoveryKeepsTheDatabaseAlgorithmWhileApplyingOtherSettings() {
@@ -92,8 +142,7 @@ class ImportedSettingsTest {
         assertEquals(0, merged.makeupQuota)
         assertEquals(1, merged.challengeDays)
         assertEquals(100000, merged.challengeTargetWords)
-        assertEquals(23, merged.reminderHour)
-        assertEquals(0, merged.reminderMinute)
+        assertEquals(23 * 60, merged.reminders.ruleFor(ReminderKind.DUE).minuteOfDay)
     }
 
     @Test fun partialLegacyStatisticsKeepUnmentionedCurrentChoices() {

@@ -22,7 +22,6 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -31,7 +30,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
@@ -70,7 +68,10 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.disabled
+import androidx.compose.ui.semantics.onLongClick
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.text.SpanStyle
@@ -93,9 +94,15 @@ import com.ciyi.app.core.MeaningLayout
 import com.ciyi.app.core.Sm2
 import com.ciyi.app.core.StudyTime
 import com.ciyi.app.core.TopBarInfo
+import com.ciyi.app.core.QueueSuggestion
+import com.ciyi.app.data.CardDensity
+import com.ciyi.app.data.CardField
+import com.ciyi.app.data.PersonalWordContent
+import com.ciyi.app.data.RecallDirection
 import com.ciyi.app.data.SessionCard
 import com.ciyi.app.data.Settings
 import com.ciyi.app.data.Word
+import com.ciyi.app.data.Sense
 import com.ciyi.app.data.TtsSpeaker
 import kotlinx.coroutines.delay
 import kotlin.math.abs
@@ -175,9 +182,10 @@ private fun FeedPager(
         val pagerState = rememberPagerState(initialPage = vm.currentPage, pageCount = { CardFlow.pageCount(vm.cards.size) })
         val density = LocalDensity.current
         var headerHeight by remember { mutableStateOf(0.dp) }
+        var bottomBarHeight by remember { mutableStateOf(0.dp) }
         val haptic = LocalHapticFeedback.current
-        val statusTop = WindowInsets.statusBars.getTop(density)
         var pickup by remember { mutableStateOf<Pickup?>(null) }
+        var pickupPanelRect by remember { mutableStateOf<FanLayout.Bounds?>(null) }
         var lastHand by rememberSaveable { mutableStateOf(0) }
         var resetTarget by remember { mutableStateOf<SessionCard?>(null) }
         var folderTarget by remember { mutableStateOf<SessionCard?>(null) }
@@ -196,21 +204,34 @@ private fun FeedPager(
         val fanPx = with(density) { 118.dp.toPx() }
         val subPx = with(density) { 198.dp.toPx() }
         val marginPx = with(density) { 44.dp.toPx() }
-        val topInsetPx = statusTop + with(density) { 62.dp.toPx() }
+        val topInsetPx = with(density) { headerHeight.toPx() }
+        val currentTopInsetPx by rememberUpdatedState(topInsetPx)
 
         fun startPickup(card: SessionCard, at: Offset) {
+            if (pickup != null) return
             val w = boxSize.width.toFloat()
             val h = boxSize.height.toFloat()
             if (w <= 0f || h <= 0f) return
             val leftHand = FanLayout.pickHand(at.x, w, if (lastHand == 0) null else lastHand == 1)
             lastHand = if (leftHand) 1 else 2
             val origin = FanLayout.Point(at.x, at.y)
-            val zones = FanLayout.mainZones(PickupZones.MAIN, origin, w, h, topInsetPx, fanPx, marginPx, leftHand)
+            val zones = FanLayout.mainZones(PickupZones.MAIN, origin, w, h, currentTopInsetPx, fanPx, marginPx, leftHand)
             pickup = Pickup(card, at, at, leftHand, zones)
+            pickupPanelRect = null
             haptic.performHapticFeedback(HapticFeedbackType.LongPress)
             vm.foldersOfWord(card.word.id) { ids ->
                 pickup = pickup?.let { if (it.card.uid == card.uid) it.copy(inFolders = ids) else it }
             }
+        }
+
+        LaunchedEffect(pickupPanelRect, pickup?.card?.uid) {
+            val p = pickup ?: return@LaunchedEffect
+            val rect = pickupPanelRect ?: return@LaunchedEffect
+            val rw = boxSize.width.toFloat()
+            val rh = boxSize.height.toFloat()
+            val refit = FanLayout.mainZones(PickupZones.MAIN, FanLayout.Point(p.origin.x, p.origin.y),
+                rw, rh, currentTopInsetPx, fanPx, marginPx, p.leftHand, obstacle = rect, clearance = hitPx)
+            pickup = p.copy(zones = refit)
         }
 
         fun expandPickup() {
@@ -224,28 +245,32 @@ private fun FeedPager(
             val subs = FanLayout.subZones(
                 ids,
                 FanLayout.Point(p.origin.x, p.origin.y), anchor,
-                boxSize.width.toFloat(), boxSize.height.toFloat(), topInsetPx, subPx, marginPx
+                boxSize.width.toFloat(), boxSize.height.toFloat(), currentTopInsetPx, subPx, marginPx
             )
             pickup = p.copy(expanded = true, subZones = subs)
+        }
+
+        fun performPickup(p: Pickup, zoneId: String) {
+            val word = p.card.word
+            when {
+                zoneId.startsWith(PickupZones.SUB_PREFIX) -> {
+                    val fid = zoneId.removePrefix(PickupZones.SUB_PREFIX).toLongOrNull() ?: return
+                    vm.addToFolder(word.id, word.headword, fid)
+                }
+                zoneId == PickupZones.FOLDER -> vm.addToFolder(word.id, word.headword)
+                zoneId == PickupZones.ALL_FOLDERS -> folderTarget = p.card
+                zoneId == PickupZones.DETAIL -> onOpenWord(word.id)
+                zoneId == PickupZones.EDIT -> vm.openPersonalEditor(word.id)
+                zoneId == PickupZones.SPEAK -> vm.speakWord(word.headword)
+                zoneId == PickupZones.RESET -> resetTarget = p.card
+            }
         }
 
         fun endPickup() {
             val p = pickup ?: return
             pickup = null
             val zone = p.hitZone(hitPx) ?: return
-            val word = p.card.word
-            when {
-                zone.id.startsWith(PickupZones.SUB_PREFIX) -> {
-                    val fid = zone.id.removePrefix(PickupZones.SUB_PREFIX).toLongOrNull() ?: return
-                    vm.addToFolder(word.id, word.headword, fid)
-                }
-                zone.id == PickupZones.FOLDER -> vm.addToFolder(word.id, word.headword)
-                zone.id == PickupZones.ALL_FOLDERS -> folderTarget = p.card
-                zone.id == PickupZones.DETAIL -> onOpenWord(word.id)
-                zone.id == PickupZones.EDIT -> vm.openPersonalEditor(word.id)
-                zone.id == PickupZones.SPEAK -> vm.speakWord(word.headword)
-                zone.id == PickupZones.RESET -> resetTarget = p.card
-            }
+            performPickup(p, zone.id)
         }
 
         LaunchedEffect(pagerState) {
@@ -253,6 +278,16 @@ private fun FeedPager(
                 vm.onPageChanged(page)
                 if (page >= vm.cards.size - 4) vm.loadMore()
             }
+        }
+        LaunchedEffect(
+            pagerState.settledPage,
+            timingActive,
+            vm.settings.cardDisplay.autoSpeak,
+            vm.tts.status,
+            vm.automaticSpeech
+        ) {
+            if (!timingActive) return@LaunchedEffect
+            vm.cards.getOrNull(pagerState.settledPage)?.let(vm::speakCardAutomatically)
         }
 
         VerticalPager(
@@ -293,14 +328,16 @@ private fun FeedPager(
                 onFlip = { back -> vm.setFace(card, back) },
                 onOpenDrawer = onOpenDrawer,
                 onStage = { grade -> vm.stageGrade(card, grade) },
+                onMarkSenseRecalled = { senseId -> vm.markSenseRecalled(card, senseId) },
                 onPickupStart = { at -> startPickup(card, at) },
                 onPickupMove = { at -> pickup = pickup?.copy(pos = at) },
                 onPickupEnd = { endPickup() },
                 onPickupCancel = { pickup = null },
-                pickedUp = pickup?.card?.uid == card.uid,
+                interactive = pickup == null,
                 // 有续读会话时首屏不是第一张卡，所以条件不能绑「第一张」：首次提交之前显示，提交后永不再现。
                 showGestureLegend = vm.gestureHint,
-                headerHeight = headerHeight
+                headerHeight = headerHeight,
+                bottomBarHeight = bottomBarHeight
             )
         }
 
@@ -324,14 +361,26 @@ private fun FeedPager(
             onOpenDrawer = onOpenDrawer,
             onImport = onImport,
             onOpenSearch = onOpenSearch,
-            onOpenStats = onOpenStats
+            onOpenStats = onOpenStats,
+            actionsEnabled = pickup == null
         )
+
+        // 1.26.2 自适应每日队列建议：非模态横幅，落在顶栏下方、卡片区顶部；用户确认才生效，可忽略。
+        vm.adaptiveSuggestion?.let { suggestion ->
+            AdaptiveSuggestionBanner(
+                suggestion = suggestion,
+                modifier = Modifier.align(Alignment.TopCenter).padding(top = headerHeight + 8.dp),
+                onApply = vm::applyAdaptiveSuggestion,
+                onDismiss = vm::dismissAdaptiveSuggestion
+            )
+        }
 
         val current = vm.cards.getOrNull(pagerState.currentPage)
         // 底部不再放常驻提示与提交反馈（用户裁定）：只保留全局 message 通道（改判、补签、撤销结果、失败原因）。
         BottomBar(
             modifier = Modifier.align(Alignment.BottomCenter),
-            message = vm.message
+            message = vm.message,
+            onScrimHeightChanged = { bottomBarHeight = it }
         )
 
         pickup?.let { p ->
@@ -340,7 +389,13 @@ private fun FeedPager(
                 folders = vm.folders,
                 defaultFolderId = vm.defaultFolder?.id,
                 hitRadius = hitRadius,
-                onExpand = { expandPickup() }
+                onExpand = { expandPickup() },
+                onSelect = { zoneId ->
+                    pickup = null
+                    performPickup(p, zoneId)
+                },
+                onPanelRect = { rect -> if (pickupPanelRect != rect) pickupPanelRect = rect },
+                onCancel = { pickup = null }
             )
         }
 
@@ -408,59 +463,45 @@ private fun FeedPager(
 @Composable
 private fun BottomBar(
     modifier: Modifier = Modifier,
-    message: String?
+    message: String?,
+    onScrimHeightChanged: (Dp) -> Unit = {}
 ) {
+    val density = LocalDensity.current
     Column(
         modifier
             .fillMaxWidth()
             .navigationBarsPadding()
-            .background(
-                Brush.verticalGradient(
-                    listOf(Color.Transparent, CiyiBg.copy(alpha = 0.94f), CiyiBg)
-                )
-            )
-            .padding(top = 30.dp, bottom = 18.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Box(Modifier.heightIn(min = 18.dp), contentAlignment = Alignment.Center) {
-            val caption = message
-            if (caption != null) {
-                Text(
-                    text = caption,
-                    style = TextStyle(
-                        fontSize = 11.5.sp,
-                        lineHeight = 13.sp,
-                        letterSpacing = 0.6.sp,
-                        platformStyle = PlatformTextStyle(includeFontPadding = false)
-                    ),
-                    // 底部只剩 message 通道，配色固定用强调色（原来还要区分提示与消息）。
-                    color = CiyiAccent
+        // 测高放在 navigationBarsPadding 内层：报出去的是 scrim 本体高，卡面底留白另自带 nav padding，避免双扣。
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .onSizeChanged { onScrimHeightChanged(with(density) { it.height.toDp() }) }
+                .background(
+                    Brush.verticalGradient(
+                        listOf(Color.Transparent, CiyiBg.copy(alpha = 0.94f), CiyiBg)
+                    )
                 )
+                .padding(top = 30.dp, bottom = 18.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Box(Modifier.heightIn(min = 18.dp), contentAlignment = Alignment.Center) {
+                val caption = message
+                if (caption != null) {
+                    Text(
+                        text = caption,
+                        style = TextStyle(
+                            fontSize = 11.5.sp,
+                            lineHeight = 13.sp,
+                            letterSpacing = 0.6.sp,
+                            platformStyle = PlatformTextStyle(includeFontPadding = false)
+                        ),
+                        // 底部只剩 message 通道，配色固定用强调色（原来还要区分提示与消息）。
+                        color = CiyiAccent
+                    )
+                }
             }
         }
-    }
-}
-
-@Composable
-private fun GradeChip(label: String, selected: Boolean, onClick: () -> Unit) {
-    Box(
-        Modifier
-            .clip(RoundedCornerShape(100.dp))
-            .background(if (selected) CiyiAccent.copy(alpha = 0.16f) else Color.Transparent)
-            .border(
-                0.8.dp,
-                if (selected) CiyiAccent.copy(alpha = 0.7f) else CiyiHairline,
-                RoundedCornerShape(100.dp)
-            )
-            .clickable(onClick = onClick)
-            .padding(horizontal = 22.dp, vertical = 10.dp)
-    ) {
-        Text(
-            text = label,
-            fontSize = 14.sp,
-            color = if (selected) CiyiAccent else CiyiInkSoft,
-            letterSpacing = 1.sp
-        )
     }
 }
 
@@ -485,13 +526,15 @@ private fun WordPage(
     onFlip: (Boolean) -> Unit,
     onOpenDrawer: () -> Unit,
     onStage: (Int) -> Unit,
+    onMarkSenseRecalled: (String) -> Unit,
     onPickupStart: (Offset) -> Unit,
     onPickupMove: (Offset) -> Unit,
     onPickupEnd: () -> Unit,
     onPickupCancel: () -> Unit,
-    pickedUp: Boolean,
+    interactive: Boolean,
     showGestureLegend: Boolean,
-    headerHeight: Dp
+    headerHeight: Dp,
+    bottomBarHeight: Dp
 ) {
     val word = card.word
     var chooserOpen by rememberSaveable(card.uid) { mutableStateOf(false) }
@@ -501,11 +544,12 @@ private fun WordPage(
     var halfTurns by rememberSaveable(card.uid) { mutableIntStateOf(if (draft.back) 1 else 0) }
     val rotation by animateFloatAsState(
         targetValue = halfTurns * 180f,
-        animationSpec = tween(320),
+        animationSpec = tween(CiyiTokens.Motion.slow),
         label = "flip"
     )
     val showingBack = CardGestures.showsBack(kotlin.math.round(rotation / 180f).toInt())
     val density = LocalDensity.current
+    var pageSize by remember(card.uid) { mutableStateOf(IntSize.Zero) }
     val isBack by rememberUpdatedState(draft.back)
     val flip by rememberUpdatedState(onFlip)
     val openDrawer by rememberUpdatedState(onOpenDrawer)
@@ -519,6 +563,7 @@ private fun WordPage(
     BoxWithConstraints(
         Modifier
             .fillMaxSize()
+            .onSizeChanged { pageSize = it }
             .pointerInput(card.uid) {
                 var total = 0f
                 detectHorizontalDragGestures(
@@ -562,6 +607,7 @@ private fun WordPage(
                 }
             }
             .clickable(
+                enabled = interactive,
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null
             ) {
@@ -571,6 +617,18 @@ private fun WordPage(
             .semantics {
                 contentDescription = if (draft.back) "单词卡片背面 ${word.headword}"
                 else "单词卡片 ${word.headword}，轻点选档位，左滑看释义，右滑打开抽屉"
+                if (interactive) {
+                    onLongClick(label = "打开卡片操作") {
+                        if (pageSize.width > 0 && pageSize.height > 0) {
+                            pickStart(Offset(pageSize.width / 2f, pageSize.height / 2f))
+                            true
+                        } else {
+                            false
+                        }
+                    }
+                } else {
+                    disabled()
+                }
             }
             .graphicsLayer {
                 rotationY = rotation
@@ -578,22 +636,58 @@ private fun WordPage(
             }
     ) {
         val landscape = maxWidth > maxHeight
+        // 矮视口里顶栏已吃掉大半屏，留白必须让位给卡面，否则词头整段落在视口外（自测报告 70 节 dev42）。
+        val shortViewport = maxHeight < CiyiTokens.Size.shortViewportHeight
+        // 卡面可用高度装不下「词头 + 音标行 + 档位 + 提示」时进入拥挤态：常驻手势说明与音标行让位，
+        // 档位改单行紧凑片。否则大字号小屏上轻点卡片后档位只有几十像素高，既看不见也点不到
+        // （自测报告 70 节 dev44~dev46 设备探针：720x1280 + fontScale 2.0）。
+        // sp 渲染出来的 dp 高度 = sp 值 × fontScale；toDp() 会抹掉 fontScale，直接用原始值算，
+        // 否则 2 倍字号下算出的预算只有实际的一半，拥挤态永远判不出来（dev45 探针实测）。
+        val headwordBlock = wordSize(word.headword).value * density.fontScale * 1.12f
+        val crowdedFace = !landscape &&
+            (maxHeight - headerHeight - bottomBarHeight) < headwordBlock.dp + CiyiTokens.Size.touchTarget * 2 + CiyiTokens.Spacing.xxl
+        // 横屏背面把档位行与提示放在内容 Row 之外（不随内容滚动，避免吃掉上滑手势）。矮视口 + 大字号时
+        // 这页脚会吃掉大半高度，weight(1f) 的内容 Row 被压到装不下词头，词头与义项整段不可见（dev63 实测：
+        // 横屏 fontScale 2.0 下内容区只剩约 77px）。此时进入横屏拥挤态：去背面常驻提示、档位紧凑，并给内容 Row 保底高度。
+        val landscapeCrowded = landscape &&
+            (maxHeight - headerHeight - bottomBarHeight) <
+                headwordBlock.dp + CiyiTokens.Size.touchTarget + 24.dp + CiyiTokens.Spacing.md * 2
+        val backCrowded = crowdedFace || landscapeCrowded
+        // 1.27.1 反向回忆：该卡是否看中文忆英文。
+        val reverse = recallReverseFor(settings.recallDirection, card.uid)
         val faceModifier = Modifier
             .fillMaxSize()
-            .padding(horizontal = 30.dp)
-            .padding(top = headerHeight + 16.dp, bottom = if (landscape) 72.dp else 0.dp)
+            .padding(horizontal = CiyiTokens.Spacing.xxl)
+            .padding(
+                // 拥挤态的 16 dp 顶留白也让给卡面：窄屏 2 倍字号下这 16 dp 决定词头是否被裁。
+            top = headerHeight + if (shortViewport || crowdedFace) 0.dp else CiyiTokens.Spacing.lg,
+                // 底留白必须罩住 BottomBar scrim 实测高：否则背面短提示落进渐变不透明段，对比掉到 1.05（§70.30 F2）。
+                bottom = if (!landscape) bottomBarHeight
+                else if (shortViewport) maxOf(bottomBarHeight, 44.dp) else maxOf(bottomBarHeight, 72.dp)
+            )
+            .navigationBarsPadding()
             .graphicsLayer { if (showingBack) rotationY = 180f }
         if (!showingBack) {
-            FrontFace(card, settings, ttsStatus, speaking, onSpeak, landscape, chooserOpen, faceModifier) { grade ->
+            FrontFace(
+                card, settings, ttsStatus, speaking, onSpeak, landscape, chooserOpen, interactive, crowdedFace,
+                reverse, faceModifier
+            ) { grade ->
                 chooserOpen = false
                 onStage(grade)
                 onFlip(true)
             }
         } else {
-            BackFace(card, draft, settings, ttsStatus, speaking, onSpeak, landscape, faceModifier, onStage, !pickedUp)
+            BackFace(
+                card, draft, settings, ttsStatus, speaking, onSpeak, landscape, backCrowded, faceModifier, onStage,
+                onMarkSenseRecalled, interactive
+            )
         }
         // 手势说明放在卡片层：续读会话可能恢复在背面，只挂在正面会让人以为功能没了。
-        if (showGestureLegend) {
+        // 拥挤态不再叠画：它会压在词头与档位之上（自测报告 70 节 dev44 PNG 实证），短提示改由卡面内承担。
+        // 正面展开档位选择器时同样不再叠画：常驻说明会压在两片档位之上（同节 dev46 PNG 实证）。
+        // 背面也改由卡面内承接：卡片外层带 rotationY=180，这条说明在背面会被镜像成反字，
+        // 又因它是后画的兄弟节点，会把档位片的无障碍边界裁掉上半（dev50 实测动作节点只剩 66px＝24dp）。
+        if (showGestureLegend && !crowdedFace && !showingBack && !chooserOpen) {
             Box(
                 Modifier.align(Alignment.BottomCenter).padding(bottom = 96.dp),
                 contentAlignment = Alignment.Center
@@ -613,18 +707,27 @@ private fun OverflowColumn(
     content: @Composable ColumnScope.() -> Unit
 ) {
     val state = rememberScrollState()
+    val density = LocalDensity.current
     var box by remember { mutableIntStateOf(0) }
     var inner by remember { mutableIntStateOf(0) }
     Column(
         modifier
             .onSizeChanged { box = it.height }
             .verticalScroll(state, enabled = scrollEnabled && inner > box),
-        verticalArrangement = verticalArrangement
+        // 溢出时必须顶对齐：Center 会把词头整段推出裁切盒且滚动救不回来（§70.30 补账 D）。
+        verticalArrangement = if (inner > box) Arrangement.Top else verticalArrangement
     ) {
-        Column(Modifier.fillMaxWidth().onSizeChanged { inner = it.height }, content = content)
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .heightIn(min = with(density) { box.toDp() })
+                .onSizeChanged { inner = it.height },
+            content = content
+        )
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun FrontFace(
     card: SessionCard,
@@ -634,6 +737,9 @@ private fun FrontFace(
     onSpeak: () -> Unit,
     landscape: Boolean,
     chooserOpen: Boolean,
+    interactive: Boolean,
+    crowded: Boolean,
+    reverse: Boolean,
     modifier: Modifier,
     onPick: (Int) -> Unit
 ) {
@@ -641,51 +747,105 @@ private fun FrontFace(
     val chooser: @Composable () -> Unit = {
         AnimatedVisibility(
             visible = chooserOpen,
-            enter = fadeIn(tween(160)) + expandVertically(tween(180)),
-            exit = fadeOut(tween(120)) + shrinkVertically(tween(140))
+            enter = fadeIn(tween(CiyiTokens.Motion.quick)) + expandVertically(tween(CiyiTokens.Motion.standard)),
+            exit = fadeOut(tween(CiyiTokens.Motion.quick)) + shrinkVertically(tween(CiyiTokens.Motion.quick))
         ) {
             Column {
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    GradeChip("模糊", selected = false) { onPick(Sm2.GRADE_HARD) }
-                    GradeChip("生词", selected = false) { onPick(Sm2.GRADE_AGAIN) }
+                if (crowded) {
+                    // 拥挤态两个档位并排一行：FlowRow 在 2x 字号下会折成两行，把词头挤出卡面。
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(CiyiTokens.Spacing.sm)
+                    ) {
+                        CiyiChoiceChip(
+                            "模糊", selected = false, modifier = Modifier.weight(1f),
+                            selectable = false, enabled = interactive, compact = true
+                        ) { onPick(Sm2.GRADE_HARD) }
+                        CiyiChoiceChip(
+                            "生词", selected = false, modifier = Modifier.weight(1f),
+                            selectable = false, enabled = interactive, compact = true
+                        ) { onPick(Sm2.GRADE_AGAIN) }
+                    }
+                } else {
+                    FlowRow(
+                        // 必须显式占满宽度：wrap 内容的 FlowRow 在 2 倍字号下会把自身宽度报成 6px，
+                        // 第二个档位片因此落在父级边界外、被 accessibility 树整节点丢掉（TalkBack 读不到，
+                        // 设备探针与核心矩阵的「生词」等待同时超时；自测报告 70 节 dev46）。背面三档一直是对的，
+                        // 因为它就是这么写的。
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(CiyiTokens.Spacing.md),
+                        verticalArrangement = Arrangement.spacedBy(CiyiTokens.Spacing.sm)
+                    ) {
+                        CiyiChoiceChip("模糊", selected = false, selectable = false, enabled = interactive) { onPick(Sm2.GRADE_HARD) }
+                        CiyiChoiceChip("生词", selected = false, selectable = false, enabled = interactive) { onPick(Sm2.GRADE_AGAIN) }
+                    }
                 }
-                Spacer(Modifier.height(12.dp))
-                FaintHint("认识 · 直接上滑")
+                // 拥挤态展开档位后不再补这句：窄屏 2 倍字号整个卡面只有 172 dp，多一行小字就把词头挤出视口。
+                if (!crowded) {
+                    Spacer(Modifier.height(CiyiTokens.Spacing.md))
+                    FaintHint("认识 · 直接上滑")
+                }
             }
         }
-        // 常驻手势提示已撤掉；只在首次提交之前显示一次说明（提交后写本机偏好，永不再现）。
     }
     if (landscape) {
-        // 横屏卡面在 2.08× 只有 531 px 高：单栏竖叠必然把词头切掉，而给词头加滚动列又会吃掉「上滑提交」
-        // 的手势（自测报告 32.3 / 32.5），所以左右分栏、谁都不滚。
         Row(modifier, verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(0.55f)) {
+            OverflowColumn(
+                Modifier.weight(0.55f).fillMaxHeight(),
+                scrollEnabled = interactive,
+                verticalArrangement = Arrangement.Center
+            ) {
                 if (card.review) {
                     ReviewPill(if (card.repeat) "重现" else "复习")
-                    Spacer(Modifier.height(12.dp))
+                    Spacer(Modifier.height(CiyiTokens.Spacing.md))
                 }
-                WordHeadword(word, settings, compact = true)
+                if (reverse) ReversePrompt(word, settings, compact = true) else WordHeadword(word, settings, compact = true)
             }
-            Spacer(Modifier.width(26.dp))
-            Column(Modifier.weight(0.45f)) {
-                WordPhonetic(word, settings, ttsStatus, speaking, onSpeak, compact = true)
-                Spacer(Modifier.height(22.dp))
+            Spacer(Modifier.width(CiyiTokens.Spacing.xl))
+            OverflowColumn(
+                Modifier.weight(0.45f).fillMaxHeight(),
+                scrollEnabled = interactive,
+                verticalArrangement = Arrangement.Center
+            ) {
+                if (!reverse) WordPhonetic(word, settings, ttsStatus, speaking, onSpeak, compact = true, speakEnabled = interactive)
+                Spacer(Modifier.height(CiyiTokens.Spacing.xl))
                 chooser()
             }
         }
     } else {
         Column(modifier) {
-            Spacer(Modifier.weight(0.86f))
-            Column(Modifier.fillMaxWidth()) {
+            OverflowColumn(
+                Modifier.weight(1f).fillMaxWidth(),
+                scrollEnabled = interactive,
+                verticalArrangement = Arrangement.Center
+            ) {
                 if (card.review) {
                     ReviewPill(if (card.repeat) "重现" else "复习")
-                    Spacer(Modifier.height(16.dp))
+                    Spacer(Modifier.height(if (crowded) CiyiTokens.Spacing.sm else CiyiTokens.Spacing.lg))
                 }
-                WordTitle(word, settings, ttsStatus, speaking, onSpeak)
-                Spacer(Modifier.height(30.dp))
-                chooser()
+                // 拥挤态正面只留词头（再缩一档）：音标与朗读在背面照旧，正面先保词头和档位都能点到。
+                if (reverse) {
+                    ReversePrompt(word, settings, compact = crowded)
+                    AnimatedVisibility(
+                        visible = !chooserOpen,
+                        enter = fadeIn(tween(CiyiTokens.Motion.quick)),
+                        exit = fadeOut(tween(CiyiTokens.Motion.quick))
+                    ) { FaintHint("轻点选档位 · 上滑提交", compact = true) }
+                } else if (crowded) {
+                    WordHeadword(word, settings, compact = true)
+                    // affordance 小字必须留在滚动列内：列外固定预算会把词头整段挤出裁切盒（§70.30 补账 D）。
+                    AnimatedVisibility(
+                        visible = !chooserOpen,
+                        enter = fadeIn(tween(CiyiTokens.Motion.quick)),
+                        exit = fadeOut(tween(CiyiTokens.Motion.quick))
+                    ) { FaintHint("轻点选档位 · 上滑提交", compact = true) }
+                } else {
+                    WordTitle(word, settings, ttsStatus, speaking, onSpeak, speakEnabled = interactive)
+                }
             }
-            Spacer(Modifier.weight(1f))
+            // 评分档位留在溢出滚动列之外：窄屏大字号时列内剩余高度只有几像素，档位会被压成 5px 高，
+            // 轻点卡片后既看不见也点不到（自测报告 70 节 dev44 设备探针）。
+            chooser()
         }
     }
 }
@@ -700,57 +860,59 @@ private fun BackFace(
     speaking: Boolean,
     onSpeak: () -> Unit,
     landscape: Boolean,
+    crowded: Boolean,
     modifier: Modifier,
     onStage: (Int) -> Unit,
-    scrollEnabled: Boolean
+    onMarkSenseRecalled: (String) -> Unit,
+    interactive: Boolean
 ) {
     val word = card.word
     val pending = CardFlow.effectiveGrade(draft)
     val grades: @Composable () -> Unit = {
         FlowRow(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = if (landscape) Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally)
-            else Arrangement.spacedBy(10.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+            horizontalArrangement = if (landscape) Arrangement.spacedBy(CiyiTokens.Spacing.md, Alignment.CenterHorizontally)
+            else Arrangement.spacedBy(CiyiTokens.Spacing.md),
+            verticalArrangement = Arrangement.spacedBy(CiyiTokens.Spacing.sm)
         ) {
             GRADES.forEach { (g, label) ->
-                GradeChip(label, selected = g == pending) { onStage(g) }
+                CiyiChoiceChip(label, selected = g == pending, enabled = interactive, compact = crowded) { onStage(g) }
             }
         }
     }
-    val meaning: @Composable () -> Unit = {
-        if (settings.showMeaning) MeaningBlock(word, settings) else FaintHint("释义显示已关闭 · 可在设置中开启")
-        if (settings.showPersonalNote && word.personalNote.isNotBlank()) {
-            Spacer(Modifier.height(22.dp))
-            Text("个人笔记", fontSize = 11.sp, color = CiyiAccent)
-            Spacer(Modifier.height(6.dp))
-            Text(word.personalNote, fontSize = 14.sp, lineHeight = 22.sp, color = CiyiInkSoft)
-        }
-    }
+    val details: @Composable () -> Unit = { CardDetails(word, settings, onMarkSenseRecalled) }
     if (landscape) {
         Column(modifier) {
-            Row(Modifier.weight(1f).fillMaxWidth()) {
+            Row(
+                Modifier.weight(1f, fill = !crowded).fillMaxWidth()
+                    .then(if (crowded) Modifier.heightIn(min = 120.dp) else Modifier)
+            ) {
                 OverflowColumn(
                     Modifier.weight(0.42f).fillMaxHeight(),
-                    scrollEnabled = scrollEnabled,
+                    scrollEnabled = interactive,
                     verticalArrangement = Arrangement.Center
                 ) {
                     if (card.review) {
                         ReviewPill(if (card.repeat) "重现" else "复习")
-                        Spacer(Modifier.height(12.dp))
+                        Spacer(Modifier.height(CiyiTokens.Spacing.md))
                     }
-                    WordTitle(word, settings, ttsStatus, speaking, onSpeak, compact = true)
+                    WordTitle(word, settings, ttsStatus, speaking, onSpeak, compact = true, speakEnabled = interactive)
                 }
-                Spacer(Modifier.width(26.dp))
+                Spacer(Modifier.width(CiyiTokens.Spacing.xl))
                 OverflowColumn(
                     Modifier.weight(0.58f).fillMaxHeight(),
-                    scrollEnabled = scrollEnabled,
+                    scrollEnabled = interactive,
                     verticalArrangement = Arrangement.Center
-                ) { meaning() }
+                ) { details() }
             }
             // 评分行不再进滚动列：它一被卷进去，横屏就只剩 19 px 的一条标签，且滚一滚就把上滑手势吃掉。
-            Spacer(Modifier.height(14.dp))
+            Spacer(Modifier.height(CiyiTokens.Spacing.md))
             grades()
+            // 横屏背面同样不再叠画常驻说明，短提示改在流内；矮视口拥挤态下连短提示也让位给内容 Row。
+            if (!crowded) {
+                Spacer(Modifier.height(CiyiTokens.Spacing.md))
+                FaintHint("轻点选档位 · 上滑提交 · 右滑回正面")
+            }
         }
     } else {
         Column(modifier) {
@@ -758,59 +920,51 @@ private fun BackFace(
             // 会先吃掉竖向拖拽，导致背面「上滑提交」的行程明显比正面长（用户实测反馈）。
             OverflowColumn(
                 Modifier.weight(1f).fillMaxWidth(),
-                scrollEnabled = scrollEnabled,
+                scrollEnabled = interactive,
                 verticalArrangement = Arrangement.Center
             ) {
                 if (card.review) {
                     ReviewPill(if (card.repeat) "重现" else "复习")
-                    Spacer(Modifier.height(14.dp))
+                    Spacer(Modifier.height(CiyiTokens.Spacing.md))
                 }
-                WordTitle(word, settings, ttsStatus, speaking, onSpeak, compact = true)
-                Spacer(Modifier.height(24.dp))
-                meaning()
+                // 拥挤态背面也要给释义和档位腾地方：音标行与正面一样先让位。
+                if (crowded) {
+                    WordHeadword(word, settings, compact = true)
+                } else {
+                    WordTitle(word, settings, ttsStatus, speaking, onSpeak, compact = true, speakEnabled = interactive)
+                }
+                Spacer(Modifier.height(cardSpacing(settings.cardDisplay.density).title))
+                details()
             }
-            Spacer(Modifier.height(18.dp))
+            Spacer(Modifier.height(if (crowded) CiyiTokens.Spacing.sm else CiyiTokens.Spacing.lg))
             grades()
-            // 底部原来给常驻提示与撤销条留的 92 dp 空档撤掉：两者都不在了，卡面可以多用这段高度。
-            Spacer(Modifier.height(24.dp))
+            // 背面短提示顶掉原来的 24 dp 空档：卡片层的常驻说明已退出背面（反字＋压片），改在流内补一条；
+            // 拥挤态照旧让位给词头与档位，不新增行高。
+            if (!crowded) {
+                Spacer(Modifier.height(CiyiTokens.Spacing.md))
+                FaintHint("轻点选档位 · 上滑提交 · 右滑回正面")
+            }
         }
     }
 }
 
-@Composable
-private fun FaintHint(text: String) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Box(
-            Modifier
-                .width(22.dp)
-                .height(1.dp)
-                .background(CiyiMuted.copy(alpha = 0.45f))
-        )
-        Spacer(Modifier.width(10.dp))
-        Text(
-            text = text,
-            fontSize = 12.sp,
-            color = CiyiMuted,
-            letterSpacing = 1.sp
-        )
-    }
-}
 
 @Composable
-private fun WordTitle(
+internal fun WordTitle(
     word: Word,
     settings: Settings,
     ttsStatus: TtsSpeaker.Status,
     speaking: Boolean,
     onSpeak: () -> Unit,
-    compact: Boolean = false
+    compact: Boolean = false,
+    speakEnabled: Boolean = true
 ) {
     WordHeadword(word, settings, compact)
-    WordPhonetic(word, settings, ttsStatus, speaking, onSpeak, compact)
+    WordPhonetic(word, settings, ttsStatus, speaking, onSpeak, compact, speakEnabled)
 }
 
 @Composable
-private fun WordHeadword(word: Word, settings: Settings, compact: Boolean = false) {
+internal fun WordHeadword(word: Word, settings: Settings, compact: Boolean = false) {
     // 词性不再单独占一行（它挪到音标那一行），卡面正面只剩「词头 + 一行小字」两层。
     val size = if (compact) (wordSize(word.headword) * 0.62f) else wordSize(word.headword)
     Text(
@@ -824,57 +978,90 @@ private fun WordHeadword(word: Word, settings: Settings, compact: Boolean = fals
     )
 }
 
+/** 1.27.1 该卡是否反向提问（看中文忆英文）。MIXED 用 uid 哈希奇偶稳定交替，跨重建一致。 */
+internal fun recallReverseFor(direction: RecallDirection, uid: String): Boolean = when (direction) {
+    RecallDirection.FORWARD -> false
+    RecallDirection.REVERSE -> true
+    RecallDirection.MIXED -> (uid.hashCode() and 1) == 1
+}
+
+/** 反向卡正面提示：显示中文释义（有结构化义项时取首义项），不泄露英文词头。 */
 @Composable
-private fun WordPhonetic(
+private fun ReversePrompt(word: Word, settings: Settings, compact: Boolean = false) {
+    val prompt = word.senses.firstOrNull { it.definition.isNotBlank() }?.definition
+        ?.let { if (it.isNotBlank()) it else null } ?: word.displayMeaning
+    val size = if (compact) 18.sp else 24.sp
+    Text(
+        text = prompt,
+        fontSize = size,
+        lineHeight = size * 1.4f,
+        color = CiyiInk,
+        modifier = Modifier.semantics { contentDescription = "中文释义提示" }
+    )
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun WordPhonetic(
     word: Word,
     settings: Settings,
     ttsStatus: TtsSpeaker.Status,
     speaking: Boolean,
     onSpeak: () -> Unit,
-    compact: Boolean = false
+    compact: Boolean = false,
+    speakEnabled: Boolean = true
 ) {
-    val showPhonetic = settings.showPhonetic && word.phonetic.isNotBlank()
-    val showPos = settings.showPos && word.pos.isNotBlank()
+    val spacing = cardSpacing(settings.cardDisplay.density)
+    val fields = settings.cardDisplay.normalized().order.filter { field ->
+        when (field) {
+            CardField.PART_OF_SPEECH -> settings.showPos && word.pos.isNotBlank()
+            CardField.PHONETIC -> settings.showPhonetic && word.phonetic.isNotBlank()
+            else -> false
+        }
+    }
     val speakAvailable = ttsStatus != TtsSpeaker.Status.UNAVAILABLE
-    if (showPos || showPhonetic || speakAvailable) {
-        Spacer(Modifier.height(if (compact) 6.dp else 10.dp))
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            if (showPos) {
-                Text(
-                    text = word.pos,
-                    fontSize = 12.sp,
-                    color = CiyiAccent,
-                    letterSpacing = 1.sp
-                )
-                if (showPhonetic || speakAvailable) {
+    if (fields.isNotEmpty() || speakAvailable) {
+        Spacer(Modifier.height(if (compact) spacing.compactMeta else spacing.meta))
+        FlowRow(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(CiyiTokens.Spacing.sm),
+            verticalArrangement = Arrangement.spacedBy(CiyiTokens.Spacing.sm)
+        ) {
+            fields.forEachIndexed { index, field ->
+                if (index > 0) {
                     Text(
                         text = "·",
                         fontSize = 12.sp,
                         color = CiyiMuted,
-                        modifier = Modifier.padding(horizontal = 8.dp)
+                        modifier = Modifier.padding(horizontal = CiyiTokens.Spacing.sm)
                     )
                 }
-            }
-            if (showPhonetic) {
                 Text(
-                    text = word.phonetic,
-                    fontSize = if (compact) 14.sp else 16.sp,
-                    color = CiyiMuted,
-                    letterSpacing = 0.4.sp
+                    text = if (field == CardField.PART_OF_SPEECH) word.pos else word.phonetic,
+                    fontSize = when {
+                        field == CardField.PART_OF_SPEECH -> 12.sp
+                        compact -> 14.sp
+                        else -> 16.sp
+                    },
+                    color = if (field == CardField.PART_OF_SPEECH) CiyiAccent else CiyiMuted,
+                    letterSpacing = if (field == CardField.PART_OF_SPEECH) 1.sp else 0.4.sp
                 )
             }
             if (speakAvailable) {
-                if (showPhonetic) Spacer(Modifier.width(10.dp))
+                if (fields.isNotEmpty()) Spacer(Modifier.width(CiyiTokens.Spacing.md))
                 Box(
                     Modifier
-                        .size(30.dp)
+                        .size(CiyiTokens.Size.touchTarget)
                         .clip(CircleShape)
-                        .clickable { onSpeak() }
-                        .semantics { contentDescription = "朗读 ${word.headword}" },
+                        .clickable(enabled = speakEnabled) { onSpeak() }
+                        .semantics {
+                            contentDescription = "朗读 ${word.headword}"
+                            if (!speakEnabled) disabled()
+                        },
                     contentAlignment = Alignment.Center
                 ) {
                     SpeakerIcon(
-                        Modifier.size(19.dp),
+                        Modifier.size(CiyiTokens.Size.icon),
                         tint = when {
                             speaking -> CiyiAccent
                             ttsStatus == TtsSpeaker.Status.READY -> CiyiMuted
@@ -887,68 +1074,198 @@ private fun WordPhonetic(
     }
 }
 
+private data class CardSpacing(
+    val meta: Dp,
+    val compactMeta: Dp,
+    val title: Dp,
+    val section: Dp,
+    val example: Dp,
+    val detail: Dp,
+    val inline: Dp
+)
+
+private fun cardSpacing(density: CardDensity): CardSpacing = when (density) {
+    CardDensity.COMPACT -> CardSpacing(6.dp, 4.dp, 18.dp, 14.dp, 18.dp, 14.dp, 4.dp)
+    CardDensity.COMFORTABLE -> CardSpacing(10.dp, 6.dp, 24.dp, 22.dp, 26.dp, 22.dp, 6.dp)
+    CardDensity.ROOMY -> CardSpacing(14.dp, 10.dp, 32.dp, 30.dp, 34.dp, 30.dp, 10.dp)
+}
+
 @Composable
-private fun MeaningBlock(word: Word, settings: Settings) {
+internal fun CardDetails(word: Word, settings: Settings, onMarkSenseRecalled: ((String) -> Unit)? = null) {
+    val spacing = cardSpacing(settings.cardDisplay.density)
+    // 语境卡片：有结构化义项且开关开启时按义项列表渲染；否则回退到扁平单义项/单例句字段（向后兼容）。
+    if (settings.showSenses && word.senses.isNotEmpty()) {
+        SenseDetails(word.senses, settings, spacing, onMarkSenseRecalled)
+        return
+    }
+    var shown = false
     Column {
-        if (!settings.showPos && word.pos.isNotBlank()) {
-            Text(
-                text = word.pos,
-                fontSize = 12.sp,
-                color = CiyiAccent,
-                letterSpacing = 1.sp
-            )
-            Spacer(Modifier.height(7.dp))
+        settings.cardDisplay.normalized().order.forEach { field ->
+            val visible = when (field) {
+                CardField.MEANING -> settings.showMeaning && word.displayMeaning.isNotBlank()
+                CardField.EXAMPLE -> settings.showExample &&
+                    (word.displayExample.isNotBlank() || word.displayExampleZh.isNotBlank())
+                CardField.MNEMONIC -> settings.showMnemonic && word.displayMnemonic.isNotBlank()
+                CardField.PERSONAL_NOTE -> settings.showPersonalNote && word.personalNote.isNotBlank()
+                else -> false
+            }
+            if (!visible) return@forEach
+            if (shown) {
+                Spacer(Modifier.height(when (field) {
+                    CardField.EXAMPLE -> spacing.example
+                    CardField.MNEMONIC, CardField.PERSONAL_NOTE -> spacing.detail
+                    else -> spacing.section
+                }))
+            }
+            when (field) {
+                CardField.MEANING -> Text(
+                    text = remember(word.displayMeaning) { MeaningLayout.format(word.displayMeaning) },
+                    fontSize = 20.sp,
+                    lineHeight = 31.sp,
+                    color = CiyiInk.copy(alpha = 0.92f),
+                    letterSpacing = 0.2.sp
+                )
+                CardField.EXAMPLE -> Column {
+                    if (word.displayExample.isNotBlank()) {
+                        Text(
+                            text = word.displayExample,
+                            fontSize = 14.5.sp,
+                            lineHeight = 23.sp,
+                            color = CiyiInkSoft
+                        )
+                    }
+                    if (word.displayExampleZh.isNotBlank()) {
+                        if (word.displayExample.isNotBlank()) Spacer(Modifier.height(spacing.inline))
+                        Text(
+                            text = word.displayExampleZh,
+                            fontSize = 13.sp,
+                            lineHeight = 20.sp,
+                            color = CiyiMuted
+                        )
+                    }
+                }
+                CardField.MNEMONIC -> Row(verticalAlignment = Alignment.Top) {
+                    Text(
+                        text = "助记",
+                        fontSize = 10.sp,
+                        color = CiyiAccent,
+                        letterSpacing = 1.sp,
+                        modifier = Modifier
+                            .border(0.7.dp, CiyiAccent.copy(alpha = 0.35f), RoundedCornerShape(4.dp))
+                            .padding(horizontal = 5.dp, vertical = 2.dp)
+                    )
+                    Spacer(Modifier.width(9.dp))
+                    Text(
+                        text = word.displayMnemonic,
+                        fontSize = 12.5.sp,
+                        lineHeight = 19.sp,
+                        color = CiyiMuted
+                    )
+                }
+                CardField.PERSONAL_NOTE -> Column {
+                    Text("个人笔记", fontSize = 11.sp, color = CiyiAccent)
+                    Spacer(Modifier.height(spacing.inline))
+                    Text(word.personalNote, fontSize = 14.sp, lineHeight = 22.sp, color = CiyiInkSoft)
+                }
+                else -> Unit
+            }
+            shown = true
         }
-        if (word.displayMeaning.isNotBlank()) {
-            Text(
-                text = remember(word.displayMeaning) { MeaningLayout.format(word.displayMeaning) },
-                fontSize = 20.sp,
-                lineHeight = 31.sp,
-                color = CiyiInk.copy(alpha = 0.92f),
-                letterSpacing = 0.2.sp
-            )
-        }
-        if (settings.showExample) {
-            if (word.displayExample.isNotBlank()) {
-                Spacer(Modifier.height(26.dp))
+        if (!shown) FaintHint("详细内容已关闭 · 可在设置中调整")
+    }
+}
+
+/** 语境义项列表渲染：逐义项显示「词性+释义」，其下显示例句（中英）。受 showMeaning/showExample 控制。
+ *  onMarkSenseRecalled 非空时（卡背）每个义项附一个「标记回忆」按钮，记录一次手动独立回忆。 */
+@Composable
+private fun SenseDetails(
+    senses: List<Sense>,
+    settings: Settings,
+    spacing: CardSpacing,
+    onMarkSenseRecalled: ((String) -> Unit)? = null
+) {
+    Column {
+        senses.forEachIndexed { index, sense ->
+            if (index > 0) Spacer(Modifier.height(spacing.section))
+            if (settings.showMeaning && sense.definition.isNotBlank()) {
+                val head = if (sense.pos.isNotBlank()) "${sense.pos} ${sense.definition}" else sense.definition
                 Text(
-                    text = word.displayExample,
-                    fontSize = 14.5.sp,
-                    lineHeight = 23.sp,
-                    color = CiyiInkSoft
+                    text = remember(head) { MeaningLayout.format(head) },
+                    fontSize = 20.sp,
+                    lineHeight = 31.sp,
+                    color = CiyiInk.copy(alpha = 0.92f),
+                    letterSpacing = 0.2.sp
                 )
             }
-            if (word.displayExampleZh.isNotBlank()) {
-                Spacer(Modifier.height(if (word.displayExample.isNotBlank()) 6.dp else 26.dp))
-                Text(
-                    text = word.displayExampleZh,
-                    fontSize = 13.sp,
-                    lineHeight = 20.sp,
-                    color = CiyiMuted
-                )
+            if (settings.showExample) {
+                sense.examples.forEach { ex ->
+                    Spacer(Modifier.height(spacing.example))
+                    if (ex.text.isNotBlank()) {
+                        Text(text = ex.text, fontSize = 14.5.sp, lineHeight = 23.sp, color = CiyiInkSoft)
+                    }
+                    if (ex.translation.isNotBlank()) {
+                        if (ex.text.isNotBlank()) Spacer(Modifier.height(spacing.inline))
+                        Text(text = ex.translation, fontSize = 13.sp, lineHeight = 20.sp, color = CiyiMuted)
+                    }
+                }
+            }
+            if (onMarkSenseRecalled != null) {
+                Spacer(Modifier.height(spacing.inline))
+                MarkRecallChip(senseId = sense.id, definition = sense.definition, onMark = onMarkSenseRecalled)
             }
         }
-        if (settings.showMnemonic && word.displayMnemonic.isNotBlank()) {
-            Spacer(Modifier.height(22.dp))
-            Row(verticalAlignment = Alignment.Top) {
-                Text(
-                    text = "助记",
-                    fontSize = 10.sp,
-                    color = CiyiAccent,
-                    letterSpacing = 1.sp,
-                    modifier = Modifier
-                        .border(0.7.dp, CiyiAccent.copy(alpha = 0.35f), RoundedCornerShape(4.dp))
-                        .padding(horizontal = 5.dp, vertical = 2.dp)
-                )
-                Spacer(Modifier.width(9.dp))
-                Text(
-                    text = word.displayMnemonic,
-                    fontSize = 12.5.sp,
-                    lineHeight = 19.sp,
-                    color = CiyiMuted
-                )
-            }
-        }
+    }
+}
+
+/** 卡背「标记回忆」按钮：48dp 触控下限 + 无障碍名称，点击记一次手动独立回忆。 */
+@Composable
+private fun MarkRecallChip(senseId: String, definition: String, onMark: (String) -> Unit) {
+    TextButton(
+        onClick = { onMark(senseId) },
+        modifier = Modifier.heightIn(min = CiyiTokens.Size.touchTarget)
+            .semantics { contentDescription = "标记回忆过：${definition.take(20)}" },
+        shape = RoundedCornerShape(CiyiTokens.Radius.small)
+    ) {
+        Text("标记回忆", fontSize = CiyiTokens.Text.control, color = CiyiAccent)
+    }
+}
+
+@Composable
+internal fun CardDisplayPreview(
+    settings: Settings,
+    ttsStatus: TtsSpeaker.Status,
+    speaking: Boolean,
+    onSpeak: () -> Unit
+) {
+    val word = remember {
+        Word(
+            id = 0L,
+            bankId = 0L,
+            headword = "serendipity",
+            phonetic = "/ˌser.ənˈdɪp.ə.ti/",
+            pos = "n.",
+            meaning = "意外发现美好事物的运气；机缘巧合",
+            example = "Finding that little bookshop was pure serendipity.",
+            exampleZh = "发现那家小书店，完全是一次美好的巧合。",
+            mnemonic = "把 serendipity 拆成“偶然遇见美好”的画面。",
+            ord = 0,
+            personal = PersonalWordContent(note = "在旧书页里发现这个词，记住了那次意外的喜悦。")
+        )
+    }
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(CiyiTokens.Radius.large))
+            .background(CiyiSurface)
+            .border(0.8.dp, CiyiHairline, RoundedCornerShape(CiyiTokens.Radius.large))
+            .padding(CiyiTokens.Spacing.lg)
+    ) {
+        Text("卡片实时预览", fontSize = 11.sp, color = CiyiAccent, letterSpacing = 0.8.sp)
+        Spacer(Modifier.height(CiyiTokens.Spacing.md))
+        WordHeadword(word, settings)
+        WordPhonetic(word, settings, ttsStatus, speaking, onSpeak)
+        Spacer(Modifier.height(cardSpacing(settings.cardDisplay.density).title))
+        CardDetails(word, settings)
     }
 }
 @Composable
@@ -981,25 +1298,27 @@ private fun wordSize(word: String): TextUnit = when {
 
 @Composable
 private fun UndoBar(text: String, onUndo: () -> Unit, modifier: Modifier = Modifier) {
+    val contentColor = CiyiBg
     Row(
         modifier
-            .clip(RoundedCornerShape(100.dp))
-            .background(CiyiInk.copy(alpha = 0.92f))
-            .clickable(onClick = onUndo)
-            .padding(horizontal = 18.dp, vertical = 11.dp),
+            .heightIn(min = CiyiTokens.Size.touchTarget)
+            .clip(RoundedCornerShape(CiyiTokens.Radius.pill))
+            .background(CiyiInk.copy(alpha = CiyiTokens.Alpha.undoSurface))
+            .clickable(role = Role.Button, onClick = onUndo)
+            .padding(horizontal = CiyiTokens.Spacing.lg, vertical = CiyiTokens.Spacing.sm),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
             text = text,
             fontSize = 12.sp,
-            color = CiyiBg,
+            color = contentColor,
             letterSpacing = 0.3.sp
         )
-        Spacer(Modifier.width(8.dp))
+        Spacer(Modifier.width(CiyiTokens.Spacing.sm))
         Text(
             text = "撤销",
             fontSize = 12.sp,
-            color = Color(0xFFB6CDBB),
+            color = contentColor,
             fontWeight = FontWeight.Medium,
             letterSpacing = 0.5.sp
         )
@@ -1010,14 +1329,19 @@ private fun UndoBar(text: String, onUndo: () -> Unit, modifier: Modifier = Modif
 internal fun IconTap(
     onClick: () -> Unit,
     label: String,
+    enabled: Boolean = true,
     content: @Composable () -> Unit
 ) {
     Box(
         Modifier
-            .size(46.dp)
-            .clip(RoundedCornerShape(12.dp))
-            .clickable(onClick = onClick)
-            .semantics { contentDescription = label },
+            .size(CiyiTokens.Size.touchTarget)
+            .clip(RoundedCornerShape(CiyiTokens.Radius.medium))
+            .clickable(enabled = enabled, onClick = onClick)
+            .graphicsLayer { alpha = if (enabled) 1f else CiyiTokens.Alpha.disabled }
+            .semantics {
+                contentDescription = label
+                if (!enabled) disabled()
+            },
         contentAlignment = Alignment.Center
     ) {
         content()
@@ -1121,6 +1445,43 @@ private fun EmptyFeed(vm: MainViewModel, onOpenDrawer: () -> Unit) {
             TextButton(onClick = onOpenDrawer) {
                 Text("选择词库", color = CiyiInkSoft, fontSize = 14.sp)
             }
+        }
+    }
+}
+
+/**
+ * 1.26.2 自适应每日队列建议横幅：非模态，展示引擎给出的调整理由与目标值，提供「采纳/忽略」。
+ * 采纳才写入设置；忽略仅收起本次。按钮保持 48dp 触控与无障碍名称。
+ */
+@Composable
+internal fun AdaptiveSuggestionBanner(
+    suggestion: QueueSuggestion,
+    modifier: Modifier = Modifier,
+    onApply: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    Column(
+        modifier.fillMaxWidth().padding(horizontal = CiyiTokens.Spacing.gutter)
+            .clip(RoundedCornerShape(CiyiTokens.Radius.card))
+            .background(CiyiAccent.copy(alpha = 0.12f))
+            .padding(CiyiTokens.Spacing.md)
+            .semantics { contentDescription = "每日队列自适应建议：${suggestion.reason}" }
+    ) {
+        Text("自适应建议", fontSize = CiyiTokens.Text.label, color = CiyiAccent, letterSpacing = 1.sp)
+        Spacer(Modifier.height(6.dp))
+        Text(suggestion.reason, fontSize = CiyiTokens.Text.control, lineHeight = 20.sp, color = CiyiInk)
+        Spacer(Modifier.height(10.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(CiyiTokens.Spacing.sm)) {
+            TextButton(
+                onClick = onApply,
+                modifier = Modifier.heightIn(min = CiyiTokens.Size.touchTarget),
+                shape = RoundedCornerShape(CiyiTokens.Radius.small)
+            ) { Text("采纳", fontSize = CiyiTokens.Text.control, color = CiyiAccent) }
+            TextButton(
+                onClick = onDismiss,
+                modifier = Modifier.heightIn(min = CiyiTokens.Size.touchTarget),
+                shape = RoundedCornerShape(CiyiTokens.Radius.small)
+            ) { Text("忽略", fontSize = CiyiTokens.Text.control, color = CiyiInkSoft) }
         }
     }
 }

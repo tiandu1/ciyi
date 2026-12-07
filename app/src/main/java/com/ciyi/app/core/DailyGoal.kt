@@ -210,6 +210,9 @@ object DailyGoal {
         todayTarget: Int = goalWords,
         seconds: Map<Long, Int> = emptyMap(),
         time: TimeGoal = TimeGoal.OFF,
+        rawCounts: Map<Long, Int> = counts,
+        activities: Map<Long, ActivityCounts> = emptyMap(),
+        activityGoalEnabled: Boolean = false,
     ): DailyProgress {
         val month = monthOf(today)
         val used = makeupsUsedThisMonth(makeups, month)
@@ -218,17 +221,29 @@ object DailyGoal {
         val cells = DayMarks.marks(from, today, counts, goalWords, policySinceDay, makeups, today, target, seconds, time)
             .mapIndexed { index, mark ->
                 val day = from + index
-                DayCell(day, mark, counts[day] ?: 0, seconds[day] ?: 0)
+                DayCell(
+                    epochDay = day,
+                    mark = mark,
+                    distinctWords = rawCounts[day] ?: 0,
+                    activeSeconds = seconds[day] ?: 0,
+                    goalUnits = counts[day] ?: 0,
+                    activityCount = activities[day]?.total ?: 0,
+                )
             }
-        val todayDistinct = counts[today] ?: 0
+        val todayDistinct = rawCounts[today] ?: 0
+        val todayActivity = activities[today] ?: ActivityCounts()
+        val todayGoalUnits = counts[today] ?: 0
         val todaySeconds = seconds[today] ?: 0
         val todayHasTime = seconds.containsKey(today)
-        val met = metByLearning(today, todayDistinct, target, policySinceDay, todaySeconds, todayHasTime, time)
+        val met = metByLearning(today, todayGoalUnits, target, policySinceDay, todaySeconds, todayHasTime, time)
         return DailyProgress(
             goalWords = goalWords,
             todayTargetWords = target,
             policySinceDay = policySinceDay,
             todayDistinct = todayDistinct,
+            todayActivity = todayActivity,
+            todayGoalUnits = todayGoalUnits,
+            activityGoalEnabled = activityGoalEnabled,
             todayMet = met,
             todayChecked = met || today in makeups,
             streak = currentStreak(counts, goalWords, policySinceDay, makeups, today, target, seconds, time),
@@ -247,7 +262,14 @@ object DailyGoal {
     }
 }
 
-data class DayCell(val epochDay: Long, val mark: DayMark, val distinctWords: Int, val activeSeconds: Int = 0)
+data class DayCell(
+    val epochDay: Long,
+    val mark: DayMark,
+    val distinctWords: Int,
+    val activeSeconds: Int = 0,
+    val goalUnits: Int = distinctWords,
+    val activityCount: Int = 0,
+)
 
 /** 统计页「今日目标」与「连续天数」两个模块的一次性读数。 */
 data class DailyProgress(
@@ -260,6 +282,9 @@ data class DailyProgress(
     /** 目标口径的启用日（业务日序号），之前的日子按「学过就算」。 */
     val policySinceDay: Long,
     val todayDistinct: Int,
+    val todayActivity: ActivityCounts = ActivityCounts(),
+    val todayGoalUnits: Int = todayDistinct,
+    val activityGoalEnabled: Boolean = false,
     /** 今天靠真实学习达标；目标关闭时等于「今天学过」。 */
     val todayMet: Boolean,
     /** 达标或被补签抵消。 */
@@ -281,10 +306,10 @@ data class DailyProgress(
     /** 时长口径的启用日；之前的日子照旧承认。 */
     val timeSinceDay: Long = 0,
 ) {
-    /** 还差多少个不同单词达标；已达标或目标关闭时为 0。 */
+    /** 还差多少个目标单位达标；已达标或目标关闭时为 0。 */
     val remaining: Int
         get() = if (todayTargetWords <= 0 || todayMet) 0
-        else (todayTargetWords - todayDistinct).coerceAtLeast(0)
+        else (todayTargetWords - todayGoalUnits).coerceAtLeast(0)
 
     /** 时长这一维今天是否已被承认：只看词数 / 关闭 / 启用前的日子 / 没有时长数据 / 已学满。 */
     val timeMet: Boolean
@@ -314,19 +339,25 @@ data class DailyProgress(
         get() = when {
             goalOff -> "每日目标已关闭"
             goalMode == GoalMode.MINUTES || todayTargetWords <= 0 -> "今日目标 $goalMinutes 分钟有效学习"
-            goalMode == GoalMode.BOTH && goalMinutes > 0 -> "今日目标 $todayTargetWords 个词 + $goalMinutes 分钟"
-            else -> "今日目标 $todayTargetWords 个不同单词"
+            goalMode == GoalMode.BOTH && goalMinutes > 0 ->
+                if (activityGoalEnabled) "今日目标 $todayTargetWords 个单位 + $goalMinutes 分钟"
+                else "今日目标 $todayTargetWords 个词 + $goalMinutes 分钟"
+            else -> if (activityGoalEnabled) "今日目标 $todayTargetWords 个单位" else "今日目标 $todayTargetWords 个不同单词"
         }
 
     /** 进度环旁的一行说明：按口径说清还差什么，没有时长数据时不谎报「还差分钟」。 */
     val goalNote: String
         get() {
-            val learned = "今天已学 $todayDistinct 个"
+            val learned = if (activityGoalEnabled) {
+                "原始 $todayDistinct 词 · 活动 ${todayActivity.total} 次 · 加权 $todayGoalUnits"
+            } else "今天已学 $todayDistinct 个"
             val spent = "有效学习 ${StudyTime.label(todaySeconds)}"
+            val unit = if (activityGoalEnabled) "单位" else "个"
+            val combinedUnit = if (activityGoalEnabled) "单位" else "个词"
             return when {
                 goalOff -> "今天学过 $todayDistinct 个词，按旧口径算打卡"
                 goalMode == GoalMode.WORDS ->
-                    if (todayMet) "已达标 · $learned" else "还差 $remaining 个 · $learned"
+                    if (todayMet) "已达标 · $learned" else "还差 $remaining $unit · $learned"
                 goalMode == GoalMode.MINUTES -> when {
                     !todayHasTime -> if (todayMet) "已达标 · $learned · 还没有时长记录"
                         else "今天还没有时长记录 · 学过就算打卡"
@@ -335,7 +366,7 @@ data class DailyProgress(
                 }
                 else -> {
                     val need = listOfNotNull(
-                        if (remaining > 0) "差 $remaining 个词" else null,
+                        if (remaining > 0) "差 $remaining $combinedUnit" else null,
                         if (remainingSeconds > 0) "差 ${StudyTime.label(remainingSeconds)}" else null
                     )
                     val tail = if (todayHasTime) "$learned · $spent" else "$learned · 还没有时长记录"
@@ -352,11 +383,12 @@ data class DailyProgress(
     val goalBanner: String
         get() {
             val minutesDone = StudyTime.minutesOf(todaySeconds)
-            val wordsPart = "今日 $todayDistinct / $todayTargetWords"
+            val wordsPart = if (activityGoalEnabled) "今日 $todayGoalUnits / $todayTargetWords 单位" else "今日 $todayDistinct / $todayTargetWords"
             val timePart = "有效学习 $minutesDone / $goalMinutes 分"
+            val completedWords = if (activityGoalEnabled) "今日目标已完成 · 加权 $todayGoalUnits（原始 $todayDistinct 词）" else "今日目标已完成 · $todayDistinct 个"
             return when {
                 goalMode == GoalMode.WORDS ->
-                    if (todayMet) "今日目标已完成 · $todayDistinct 个" else wordsPart
+                    if (todayMet) completedWords else wordsPart
                 !todayHasTime -> when {
                     todayMet -> "今日目标已完成 · 学过就算"
                     goalMode == GoalMode.BOTH && todayTargetWords > 0 -> wordsPart
@@ -364,7 +396,9 @@ data class DailyProgress(
                 }
                 todayMet -> when (goalMode) {
                     GoalMode.MINUTES -> "今日目标已完成 · ${StudyTime.label(todaySeconds)}"
-                    else -> "今日目标已完成 · $todayDistinct 个 + ${StudyTime.label(todaySeconds)}"
+                    else -> if (activityGoalEnabled) {
+                        "今日目标已完成 · 加权 $todayGoalUnits + ${StudyTime.label(todaySeconds)}"
+                    } else "今日目标已完成 · $todayDistinct 个 + ${StudyTime.label(todaySeconds)}"
                 }
                 goalMode == GoalMode.MINUTES -> timePart
                 todayTargetWords > 0 -> "$wordsPart · $timePart"
@@ -376,14 +410,14 @@ data class DailyProgress(
 
     private val wordsFraction: Float
         get() = if (todayTargetWords <= 0) {
-            if (todayDistinct > 0) 1f else 0f
+            if (todayGoalUnits > 0) 1f else 0f
         } else {
-            (todayDistinct.toFloat() / todayTargetWords).coerceIn(0f, 1f)
+            (todayGoalUnits.toFloat() / todayTargetWords).coerceIn(0f, 1f)
         }
 
     private val minutesFraction: Float
         get() = if (goalMinutes <= 0 || timeMet) {
-            if (todaySeconds > 0 || todayDistinct > 0) 1f else 0f
+            if (todaySeconds > 0 || todayGoalUnits > 0) 1f else 0f
         } else {
             (todaySeconds.toFloat() / (goalMinutes * 60)).coerceIn(0f, 1f)
         }

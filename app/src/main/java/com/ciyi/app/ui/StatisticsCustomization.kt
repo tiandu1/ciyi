@@ -1,6 +1,5 @@
 package com.ciyi.app.ui
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -11,14 +10,17 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import androidx.core.view.WindowCompat
 import com.ciyi.app.data.CalendarMetric
 import com.ciyi.app.data.CoveragePreset
 import com.ciyi.app.data.StatisticsModule
@@ -42,14 +44,26 @@ internal fun StatisticsCustomization(
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(
         usePlatformDefaultWidth = false, decorFitsSystemWindows = false
     )) {
+        val dialogView = LocalView.current
+        val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
+        SideEffect {
+            val dialogWindow = (dialogView.parent as? android.view.Window)
+                ?: (dialogView.context as? android.app.Activity)?.window
+            dialogWindow?.let { w ->
+                WindowCompat.getInsetsController(w, dialogView).apply {
+                    isAppearanceLightStatusBars = !dark
+                    isAppearanceLightNavigationBars = !dark
+                }
+            }
+        }
         Box(Modifier.fillMaxSize().background(CiyiBg).safeDrawingPadding(), Alignment.Center) {
             Surface(Modifier.widthIn(max = 640.dp).fillMaxSize(), color = CiyiBg, contentColor = CiyiInk) {
                 Column {
-                    Text("自定义统计", Modifier.padding(16.dp), style = MaterialTheme.typography.titleLarge)
+                    Text("自定义统计", Modifier.padding(CiyiTokens.Spacing.lg), style = MaterialTheme.typography.titleLarge)
                     PrimaryScrollableTabRow(tab, containerColor = CiyiBg, contentColor = CiyiInk, edgePadding = 8.dp) {
                         tabs.forEachIndexed { index, title ->
                             Tab(selected = tab == index, onClick = { tab = index },
-                                modifier = Modifier.heightIn(min = 48.dp), text = { Text(title) })
+                                modifier = Modifier.heightIn(min = CiyiTokens.Size.touchTarget), text = { Text(title) })
                         }
                     }
                     key(tab) {
@@ -57,13 +71,13 @@ internal fun StatisticsCustomization(
                         var viewport by remember { mutableStateOf(Rect.Zero) }
                         Column(Modifier.weight(1f).fillMaxWidth()
                             .onGloballyPositioned { viewport = it.boundsInRoot() }
-                            .verticalScroll(scroll).padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            .verticalScroll(scroll).padding(CiyiTokens.Spacing.lg), verticalArrangement = Arrangement.spacedBy(CiyiTokens.Spacing.sm)) {
                             Text("仅保存后生效；取消或返回将放弃修改。", color = CiyiInkSoft,
                                 style = MaterialTheme.typography.bodyMedium)
                             if (tab == 0) {
                                 StatisticsLayoutEditor(draft, scroll, viewport) { draft = it }
                                 TextButton(onClick = { draft = StatisticsPreferences() },
-                                    modifier = Modifier.heightIn(min = 48.dp)) {
+                                    modifier = Modifier.heightIn(min = CiyiTokens.Size.touchTarget)) {
                                     Text("恢复默认布局", color = CiyiInk)
                                 }
                                 Text("重置模块顺序、显隐与各项设置，不更改一天分界。", color = CiyiInkSoft,
@@ -76,13 +90,13 @@ internal fun StatisticsCustomization(
                         }
                     }
                     HorizontalDivider(color = CiyiHairline)
-                    Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+                    Row(Modifier.fillMaxWidth().padding(horizontal = CiyiTokens.Spacing.lg, vertical = CiyiTokens.Spacing.sm),
                         horizontalArrangement = Arrangement.End) {
-                        TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 48.dp)) {
+                        TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = CiyiTokens.Size.touchTarget)) {
                             Text("取消", color = CiyiInkSoft)
                         }
                         Spacer(Modifier.width(8.dp))
-                        TextButton(enabled = !submitted, modifier = Modifier.heightIn(min = 48.dp), onClick = {
+                        TextButton(enabled = !submitted, modifier = Modifier.heightIn(min = CiyiTokens.Size.touchTarget), onClick = {
                             if (!submitted) {
                                 submitted = true
                                 onSave(draft, dayBoundary)
@@ -159,12 +173,12 @@ private fun StatisticsModuleOptions(
 
 @Composable
 private fun StatisticsToggle(label: String, checked: Boolean, change: (Boolean) -> Unit) {
-    Row(Modifier.fillMaxWidth().heightIn(min = 48.dp)
+    Row(Modifier.fillMaxWidth().heightIn(min = CiyiTokens.Size.touchTarget)
         .toggleable(value = checked, role = Role.Checkbox, onValueChange = change),
         verticalAlignment = Alignment.CenterVertically) {
-        Checkbox(checked, onCheckedChange = null, modifier = Modifier.size(48.dp),
+        Checkbox(checked, onCheckedChange = null, modifier = Modifier.size(CiyiTokens.Size.touchTarget),
             colors = CheckboxDefaults.colors(checkedColor = CiyiAccent, uncheckedColor = CiyiInkSoft, checkmarkColor = CiyiBg))
-        Text(label, Modifier.weight(1f).padding(vertical = 8.dp), color = CiyiInk)
+        Text(label, Modifier.weight(1f).padding(vertical = CiyiTokens.Spacing.sm), color = CiyiInk)
     }
 }
 
@@ -172,14 +186,12 @@ private fun StatisticsToggle(label: String, checked: Boolean, change: (Boolean) 
 @Composable
 private fun <T> StatisticsChoices(title: String, selected: T, options: List<Pair<T, String>>, choose: (T) -> Unit) {
     Text(title, color = CiyiInk, style = MaterialTheme.typography.titleMedium)
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(CiyiTokens.Spacing.sm),
+        verticalArrangement = Arrangement.spacedBy(CiyiTokens.Spacing.xs)
+    ) {
         options.forEach { (value, label) ->
-            FilterChip(selected = selected == value, onClick = { choose(value) },
-                modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp),
-                label = { Text(if (selected == value) "✓ $label" else label) },
-                border = BorderStroke(1.dp, if (selected == value) CiyiAccent else CiyiHairline),
-                colors = FilterChipDefaults.filterChipColors(containerColor = CiyiBg, labelColor = CiyiInk,
-                    selectedContainerColor = CiyiSurface, selectedLabelColor = CiyiInk))
+            CiyiChoiceChip(label, selected = selected == value) { choose(value) }
         }
     }
 }

@@ -1,5 +1,6 @@
 package com.ciyi.app
 
+import android.content.res.Configuration
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -7,6 +8,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.runtime.SideEffect
 import androidx.core.view.WindowCompat
+import com.ciyi.app.data.ThemeMode
 import com.ciyi.app.ui.AppRoot
 import com.ciyi.app.ui.CiyiTheme
 import com.ciyi.app.ui.MainViewModel
@@ -21,13 +23,9 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             val mode = vm.settings.themeMode
-            // 系统栏图标颜色要跟随应用主题，而不是系统深色开关
             val dark = mode.resolveDark()
             SideEffect {
-                WindowCompat.getInsetsController(window, window.decorView).apply {
-                    isAppearanceLightStatusBars = !dark
-                    isAppearanceLightNavigationBars = !dark
-                }
+                applySystemBarAppearance(dark)
             }
             CiyiTheme(mode, vm.settings.accentMode) {
                 AppRoot(vm)
@@ -38,5 +36,23 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         vm.refreshLight()
+    }
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        applySystemBarAppearance(isDarkMode())
+    }
+
+    private fun isDarkMode(): Boolean = when (vm.settings.themeMode) {
+        ThemeMode.DARK -> true
+        ThemeMode.LIGHT -> false
+        ThemeMode.SYSTEM -> resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
+    }
+
+    private fun applySystemBarAppearance(dark: Boolean) {
+        WindowCompat.getInsetsController(window, window.decorView).apply {
+            isAppearanceLightStatusBars = !dark
+            isAppearanceLightNavigationBars = !dark
+        }
     }
 }

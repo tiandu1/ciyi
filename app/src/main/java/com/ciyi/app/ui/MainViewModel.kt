@@ -14,7 +14,9 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.ciyi.app.CiyiApp
+import com.ciyi.app.core.AchievementProgress
 import com.ciyi.app.core.Backlog
+import com.ciyi.app.core.AutomaticSpeechState
 import com.ciyi.app.core.CardFlow
 import com.ciyi.app.core.Challenge
 import com.ciyi.app.core.Congratulations
@@ -23,6 +25,7 @@ import com.ciyi.app.core.resultUnlessCancelled
 import com.ciyi.app.core.withLockAndCleanup
 import com.ciyi.app.core.BackupReading
 import com.ciyi.app.core.Compensation
+import com.ciyi.app.core.AdaptiveEngine
 import com.ciyi.app.core.DailyGoal
 import com.ciyi.app.core.DrawerSections
 import com.ciyi.app.core.DailyProgress
@@ -30,27 +33,37 @@ import com.ciyi.app.core.MakeupGuard
 import com.ciyi.app.core.GoalMode
 import com.ciyi.app.core.MixItem
 import com.ciyi.app.core.MixStep
+import com.ciyi.app.core.QueueSuggestion
 import com.ciyi.app.core.RepeatPlan
 import com.ciyi.app.core.RepeatMode
-import com.ciyi.app.core.ReminderPolicy
 import com.ciyi.app.core.Sm2
 import com.ciyi.app.core.StudyMix
-import com.ciyi.app.core.StudyTime
+import com.ciyi.app.core.VoiceRecallController
+import com.ciyi.app.core.VoiceStage
 import com.ciyi.app.core.TimedRepeat
 import com.ciyi.app.core.TimeGoal
 import com.ciyi.app.core.SpellCheck
 import com.ciyi.app.core.TextDecoding
+import com.ciyi.app.core.SmartCollectionKind
+import com.ciyi.app.core.SmartCollectionView
+import com.ciyi.app.core.BatchKind
+import com.ciyi.app.core.BatchRequest
 import com.ciyi.app.core.WordImporter
 import com.ciyi.app.data.BackupCodec
+import com.ciyi.app.data.SenseRecall
 import com.ciyi.app.data.AlgoMode
-import com.ciyi.app.data.AccentMode
+import com.ciyi.app.data.AudioRecorder
+import com.ciyi.app.data.CacheFileAudioRecorder
 import com.ciyi.app.data.ApkgReader
+import com.ciyi.app.data.ActivityGoalTimeline
 import com.ciyi.app.data.BankInfo
 import com.ciyi.app.data.CardFolder
 import com.ciyi.app.data.CiyiWidget
 import com.ciyi.app.data.HistoryRow
 import com.ciyi.app.data.ImportedSettings
 import com.ciyi.app.data.LeechWord
+import com.ciyi.app.data.LearningPreferences
+import com.ciyi.app.data.LocalSettingsStore
 import com.ciyi.app.data.PackExchange
 import com.ciyi.app.data.PendingImportedSettings
 import com.ciyi.app.data.PendingSettingsCommit
@@ -63,16 +76,15 @@ import com.ciyi.app.data.ResumeCounts
 import com.ciyi.app.data.ResumeSummary
 import com.ciyi.app.data.SearchHit
 import com.ciyi.app.data.SessionCard
+import com.ciyi.app.data.SetupGuidePolicy
 import com.ciyi.app.data.StudySession
 import com.ciyi.app.data.ReviewHistory
 import java.util.UUID
 import kotlinx.coroutines.CancellationException
 import com.ciyi.app.data.Settings
-import com.ciyi.app.data.ThemeMode
 import com.ciyi.app.data.Stats
 import com.ciyi.app.data.StatisticsReport
 import com.ciyi.app.data.StatisticsCoverage
-import com.ciyi.app.data.StatisticsPreferences
 import com.ciyi.app.data.TtsSpeaker
 import com.ciyi.app.data.UndoEntry
 import com.ciyi.app.data.Word
@@ -85,6 +97,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.flow.collect
 import org.json.JSONObject
 
 class MainViewModel(app: Application) : AndroidViewModel(app) {
@@ -104,6 +117,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     var currentBankId by mutableStateOf(-1L); private set
     val cards = mutableStateListOf<SessionCard>()
     var settings by mutableStateOf(loadSettings()); private set
+    var automaticSpeech by mutableStateOf(AutomaticSpeechState()); private set
+    var setupGuideVisible by mutableStateOf(false); private set
     var stats by mutableStateOf(Stats()); private set
     var message by mutableStateOf<String?>(null); private set
     var generation by mutableStateOf(0); private set
@@ -147,6 +162,10 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     var statsLoading by mutableStateOf(false); private set
     var statsError by mutableStateOf<String?>(null); private set
     private var statsJob: Job? = null
+    /** 1.26.2 自适应建议：引擎产出的每日队列调整建议，等待用户确认；null=无建议。 */
+    var adaptiveSuggestion by mutableStateOf<QueueSuggestion?>(null); private set
+    /** 本次会话是否已就当前建议做过展示，避免反复弹。 */
+    var adaptiveSuggestionDismissed by mutableStateOf(false); private set
     var searchQuery by mutableStateOf(""); private set
     var searchResults by mutableStateOf<List<SearchHit>>(emptyList()); private set
     var searching by mutableStateOf(false); private set
@@ -162,12 +181,26 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     var leechLoading by mutableStateOf(false); private set
     var ignoredLeechCount by mutableStateOf(0); private set
 
+    // 1.28.2 智能集合：按当前学习状态实时算的动态视图（只读、不入库、不进备份）
+    var smartCollections by mutableStateOf<List<SmartCollectionView>>(emptyList()); private set
+    var smartCollectionsLoading by mutableStateOf(false); private set
+    var openSmartCollection by mutableStateOf<SmartCollectionKind?>(null); private set
+    var smartCollectionWords by mutableStateOf<List<Word>>(emptyList()); private set
+    var smartCollectionWordsLoading by mutableStateOf(false); private set
+    /** 当前打开集合的完整命中数（列表按显示上限截断，此值给"共 N · 仅列前 M"用）。 */
+    var smartCollectionTotal by mutableStateOf(0); private set
+    /** 全词库去重标签（供批量加/移标签的快捷候选）。 */
+    var allWordTags by mutableStateOf<List<String>>(emptyList()); private set
+    /** 批量操作后的一次性撤销提示（"已… · 撤销"）；撤销或换操作后清空。 */
+    var batchUndoHint by mutableStateOf<String?>(null); private set
+
     // v1.10：每日目标与连续天数（跨词库去重口径，与统计页其余模块的单词库口径不同）
     var dailyProgress by mutableStateOf<DailyProgress?>(null); private set
     // v1.19：个人挑战进度（只读派生，不影响上面任何一块口径）
     var challengeProgress by mutableStateOf<Challenge.Progress?>(null); private set
     /** 达成时待恭喜的那份挑战；用户点「知道了」后清空并按身份记住，不再重复弹。 */
     var challengeCongrats by mutableStateOf<Challenge.Progress?>(null); private set
+    var achievements by mutableStateOf<List<AchievementProgress>>(emptyList()); private set
     /** 手势说明：首次提交之前显示，提交后置位，之后永不再现（本机偏好，不进备份）。 */
     var gestureHint by mutableStateOf(false); private set
     /** 抽屉里当前展开的分组（本机偏好，不进备份：这是界面习惯，不是学习数据）。 */
@@ -235,9 +268,38 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             }.take(80)
             hits.map { hit ->
                 val word = hit.word
-                com.ciyi.app.core.QuizPrompt(word.id, word.headword, word.pos, word.displayMeaning)
+                val example = word.senses.firstOrNull { s -> s.examples.any { it.text.isNotBlank() } }
+                    ?.examples?.firstOrNull { it.text.isNotBlank() }?.text ?: word.displayExample
+                com.ciyi.app.core.QuizPrompt(word.id, word.headword, word.pos, word.displayMeaning, example)
             }
         }
+    }
+
+    // 1.27.5 口语回忆：纯状态机 + cacheDir 临时录音；不联网/不上传/不转文字/不进备份/不写学习记录。
+    val voiceRecall = VoiceRecallController()
+    private val audioRecorder: AudioRecorder by lazy { CacheFileAudioRecorder(getApplication()) }
+
+    /** 运行时权限结果回调（UI 的权限启动器返回后调用）。 */
+    fun onVoicePermissionResult(granted: Boolean) = voiceRecall.onPermissionResult(granted)
+
+    fun startVoiceRecording(): Boolean = voiceRecall.startRecording() && audioRecorder.start().also {
+        if (!it) voiceRecall.discard() // 硬件/权限异常回退，不卡在 RECORDING
+    }
+
+    fun stopVoiceRecording() {
+        if (voiceRecall.stage == VoiceStage.RECORDING) voiceRecall.stopRecording(audioRecorder.stop())
+    }
+
+    fun playVoiceRecording(onEnded: () -> Unit) {
+        if (voiceRecall.play()) {
+            if (!audioRecorder.play(onEnded)) { voiceRecall.onPlaybackEnded() }
+        }
+    }
+
+    /** 回放后即弃：删临时文件并复位状态。 */
+    fun discardVoiceRecording() {
+        audioRecorder.discard()
+        voiceRecall.discard()
     }
 
     // v1.4：搜索历史与最近查看
@@ -276,6 +338,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         val format: String,
         val count: Int,
         val skipped: Int,
+        /** 1.28.4：这批词里已在当前词库存量（按全局 lexicon 判同名）的词数，将走保守合并而非新建。 */
+        val existingCount: Int = 0,
         val sample: List<WordImporter.Imported>,
         val words: List<WordImporter.Imported>,
         val suggestedName: String
@@ -287,7 +351,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         gestureHint = !prefs.getBoolean("gesture_hint_seen", false)
         drawerSections = DrawerSections.decode(prefs.getString("drawer_sections", null))
         ignoredLeechCount = ignoredLeechIds.size
-        Reminder.ensure(getApplication(), Reminder.stateOf(getApplication()))
+        Reminder.ensure(getApplication(), Reminder.planOf(getApplication()))
+        viewModelScope.launch { tts.completions.collect(::onAutomaticSpeechFinished) }
         viewModelScope.launch {
             val start = System.currentTimeMillis()
             try {
@@ -341,6 +406,10 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 val bank = list.firstOrNull { it.id == saved } ?: list.firstOrNull()
                 Log.i(TAG, "prepare finished in ${System.currentTimeMillis() - start} ms, banks=${list.size}")
                 if (bank != null) selectBank(bank.id, restore = true) else rebuildFeed()
+                val hasUserData = withContext(Dispatchers.IO) { repo.hasUserData() }
+                val guideSeen = prefs.getBoolean(SetupGuidePolicy.SEEN_KEY, false)
+                setupGuideVisible = SetupGuidePolicy.shouldShow(guideSeen, hasUserData, settings)
+                if (!guideSeen && !setupGuideVisible) markSetupGuideSeen()
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -389,6 +458,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         CiyiWidget.updateAll(getApplication())
         cards.clear()
         shownWordIds.clear()
+        automaticSpeech = AutomaticSpeechState()
         drafts.clear()
         submitted.clear()
         submittedEntries.clear()
@@ -444,6 +514,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 if (persistInitial) persistStudy()
                 refreshStats()
                 refreshBanks()
+                // 自适应建议只在初次进入词流时计算一次，避免每次重建重复计算或把已忽略的建议再次弹出。
+                if (persistInitial && !adaptiveSuggestionDismissed) computeAdaptiveSuggestion()
             } catch (e: CancellationException) { throw e }
             catch (e: Exception) {
                 feedLoading = false
@@ -739,6 +811,13 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                             message = if (folderSession != null) "已记录专项练习，不改变长期排期"
                                 else if (previous != null) "已更正原记录并重算后续排期" else "已记录${gradeLabel(event.grade)}"
                             syncRepeat(card, previous, event.grade)
+                            // 语境独立回忆：多义项卡按义项各记一条，与整词排期解耦；单义项词由整词评分覆盖，不重复记。
+                            if (card.word.senses.size > 1) {
+                                val prefix = "${snapshot.key}/${card.uid}/"
+                                repo.recordSenseRecalls(card.word.senses.map { sense ->
+                                    SenseRecall(prefix + sense.id, sense.id, card.word.id, event.grade, event.at)
+                                })
+                            }
                         }
                     }
                     if (stackChanged) {
@@ -799,6 +878,17 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     /** 当前卡片上滑后会记成什么。 */
     fun pendingGrade(card: SessionCard): Int = CardFlow.effectiveGrade(draftOf(card))
 
+    /** 手动标记某义项回忆过：source=MANUAL，每次一条独立事件（UUID 键），与评分自动记录区分，不改整词排期。 */
+    fun markSenseRecalled(card: SessionCard, senseId: String) {
+        if (studyFailed || feedLoading) return
+        viewModelScope.launch {
+            withContext(Dispatchers.IO) {
+                repo.recordManualSenseRecall(senseId, card.word.id, pendingGrade(card), java.util.UUID.randomUUID().toString())
+            }
+            message = "已手动标记该义项回忆过"
+        }
+    }
+
     /** 生词/模糊会在几张之后重现一次；更正成熟词则撤掉还没刷到的重现卡。决策逻辑在 core/RepeatPlan。 */
     private fun syncRepeat(card: SessionCard, prevGrade: Int?, grade: Int) {
         if (card.repeat || !settings.autoInsertReview) return
@@ -848,6 +938,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                             submittedEntries.remove(it)
                             submitted.remove(it)
                         }
+                        // 整条学习记录撤回时，该卡本次会话的义项回忆一并作废（独立于排期，按 event_key 前缀）。
+                        withContext(Dispatchers.IO) { repo.revokeSenseRecalls("${entry.eventKey}/") }
                         message = "已撤销「${entry.headword}」并重算后续排期"
                     } else {
                         // 撤回的是那次改判，不是整条学习记录：档位回到当初那一档，这张卡仍可再撤一次。
@@ -896,6 +988,44 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             stats = withContext(Dispatchers.IO) { repo.stats(bankId, core, boundary) }
         }
         refreshDailyProgress()
+    }
+
+    /** 计算自适应建议：聚合近况指标→引擎产出建议。仅刷新建议状态，不自动改队列。 */
+    fun computeAdaptiveSuggestion() {
+        if (!settings.adaptiveSuggestionsEnabled) { adaptiveSuggestion = null; return }
+        val bankId = currentBankId
+        if (bankId < 0) return
+        val core = settings.coreOnly
+        val newLimit = settings.dailyNewLimit
+        val reviewLimit = settings.dailyReviewLimit
+        viewModelScope.launch {
+            val suggestion = withContext(Dispatchers.IO) {
+                val metrics = repo.adaptiveMetrics(bankId, core, System.currentTimeMillis(), newLimit, reviewLimit)
+                AdaptiveEngine.suggest(metrics)
+            }
+            adaptiveSuggestion = suggestion
+        }
+    }
+
+    /** 用户确认采纳建议：把建议的新词/复习上限写入设置（走正常 updateSettings，触发队列重建），并收起建议。 */
+    fun applyAdaptiveSuggestion() {
+        val s = adaptiveSuggestion ?: return
+        updateSettings { settings ->
+            settings.copy(
+                dailyNewLimit = s.proposedNewLimit ?: settings.dailyNewLimit,
+                dailyReviewLimit = s.proposedReviewLimit ?: settings.dailyReviewLimit,
+            )
+        }
+        adaptiveSuggestion = null
+        // 采纳后本会话不再重复建议，避免改设置触发重建后引擎就同一历史再次建议、级联下调。
+        adaptiveSuggestionDismissed = true
+        message = "已按建议调整每日队列"
+    }
+
+    /** 用户忽略本次建议：仅收起，不改任何设置。 */
+    fun dismissAdaptiveSuggestion() {
+        adaptiveSuggestion = null
+        adaptiveSuggestionDismissed = true
     }
 
     fun refreshBanks() {
@@ -979,7 +1109,12 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     /** 打卡日历与进度环显示的天数。 */
     private fun dailyWindow(): Int = 14
 
-    private data class GoalView(val progress: DailyProgress, val compensation: Compensation, val challenge: Challenge.Progress)
+    private data class GoalView(
+        val progress: DailyProgress,
+        val compensation: Compensation,
+        val challenge: Challenge.Progress,
+        val achievements: List<AchievementProgress>
+    )
 
     private fun computeGoalView(): GoalView {
         val boundary = settings.dayBoundaryHour
@@ -990,9 +1125,15 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         // untilAt 与统计页的 at <= now 对齐，按备份原样导入的未来时刻不会凭空进今天的桶。
         val wordIds = repo.wordIdsByDay(boundary, sinceAt = 0L, untilAt = now)
         val counts = wordIds.mapValues { it.value.size }
+        val activities = repo.activityCountsByDay(boundary, sinceAt = 0L, untilAt = now)
+        var timeline = ActivityGoalTimeline.decode(prefs.getString(ActivityGoalTimeline.PREFS_KEY, null))
+        if (timeline.preferencesFor(today) != settings.activityGoal.normalized()) {
+            timeline = timeline.with(settings.activityGoal, today)
+        }
+        val goalCounts = timeline.unitsByDay(counts, activities)
         val policy = goalPolicyDay()
         val plan = Backlog.plan(
-            counts = counts,
+            counts = goalCounts,
             goalWords = settings.dailyGoalWords,
             policySinceDay = policy,
             today = today,
@@ -1005,7 +1146,10 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         else TimeGoal(settings.dailyGoalMode, settings.dailyGoalMinutes, timeGoalDay())
         val seconds = repo.activeSecondsByDay(boundary, sinceAt = 0L, untilAt = now)
         val progress = DailyGoal.progress(
-            counts = counts,
+            counts = goalCounts,
+            rawCounts = counts,
+            activities = activities,
+            activityGoalEnabled = settings.activityGoal.enabled,
             makeups = repo.makeups(),
             goalWords = settings.dailyGoalWords,
             makeupQuota = settings.makeupQuota,
@@ -1025,7 +1169,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             targetWords = settings.challengeTargetWords,
             today = today
         )
-        return GoalView(progress, plan, challenge)
+        val achievements = repo.refreshAchievements(boundary, challenge.met, now)
+        return GoalView(progress, plan, challenge, achievements)
     }
 
     /**
@@ -1046,6 +1191,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         dailyProgress = view.progress
         compensation = view.compensation
         challengeProgress = view.challenge
+        achievements = view.achievements
         val identity = Congratulations.identity(view.challenge)
         val seen = prefs.getString("challenge_congrats_seen", null)
         challengeCongrats = if (Congratulations.shouldShow(identity, view.challenge.met, seen) != null) view.challenge else null
@@ -1150,6 +1296,48 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         detailLoading = false
     }
 
+    /** 删除一条手动回忆记录（仅 MANUAL），刷新当前词详情。 */
+    fun deleteManualRecall(eventKey: String) {
+        val lexiconId = wordDetail?.word?.id ?: return
+        viewModelScope.launch {
+            withContext(Dispatchers.IO) {
+                markMutex.withLock {
+                    repo.deleteManualSenseRecall(eventKey)
+                    wordDetail = repo.wordDetail(lexiconId, currentBankId)
+                }
+            }
+            message = "已删除该手动回忆记录"
+        }
+    }
+
+    /** 给当前词加一个词级标签（1.28.1），空/重复则忽略。 */
+    fun addWordTag(tag: String) {
+        val lexiconId = wordDetail?.word?.id ?: return
+        val t = tag.trim()
+        if (t.isEmpty()) return
+        viewModelScope.launch {
+            withContext(Dispatchers.IO) {
+                markMutex.withLock {
+                    val added = repo.addWordTag(lexiconId, t)
+                    if (added) wordDetail = repo.wordDetail(lexiconId, currentBankId)
+                    added
+                }
+            }.let { if (!it) message = "该标签已存在" }
+        }
+    }
+
+    fun removeWordTag(tag: String) {
+        val lexiconId = wordDetail?.word?.id ?: return
+        viewModelScope.launch {
+            withContext(Dispatchers.IO) {
+                markMutex.withLock {
+                    repo.removeWordTag(lexiconId, tag)
+                    wordDetail = repo.wordDetail(lexiconId, currentBankId)
+                }
+            }
+        }
+    }
+
     fun openPersonalEditor(wordId: Long) {
         if (personalEditorSaving || restoring) return
         if (spellingMode && spellQueue.getOrNull(spellIndex)?.id == wordId) previewSpell()
@@ -1229,6 +1417,107 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             }
         }
     }
+
+    /** 1.28.2：刷新当前词库/核心口径下的智能集合命中数。 */
+    fun loadSmartCollections() {
+        val bankId = currentBankId
+        if (bankId < 0) {
+            smartCollections = emptyList()
+            return
+        }
+        smartCollectionsLoading = true
+        val core = settings.coreOnly
+        val now = System.currentTimeMillis()
+        viewModelScope.launch {
+            markMutex.withLock {
+                smartCollections = withContext(Dispatchers.IO) { repo.smartCollections(bankId, core, now) }
+                allWordTags = withContext(Dispatchers.IO) { repo.allTags() }
+                smartCollectionsLoading = false
+            }
+        }
+    }
+
+    /** 打开某智能集合，加载命中词（按词头序）。 */
+    fun openCollection(kind: SmartCollectionKind) {
+        val bankId = currentBankId
+        openSmartCollection = kind
+        smartCollectionWords = emptyList()
+        if (bankId < 0) return
+        smartCollectionWordsLoading = true
+        val core = settings.coreOnly
+        val now = System.currentTimeMillis()
+        viewModelScope.launch {
+            val result = withContext(Dispatchers.IO) {
+                val ids = repo.smartCollectionWordIds(kind, bankId, core, now)
+                ids.size to repo.wordsByIds(ids.take(COLLECTION_DISPLAY_CAP), bankId)
+            }
+            markMutex.withLock {
+                smartCollectionTotal = result.first
+                smartCollectionWords = result.second
+                smartCollectionWordsLoading = false
+            }
+        }
+    }
+
+    fun closeCollection() {
+        openSmartCollection = null
+        smartCollectionWords = emptyList()
+        smartCollectionTotal = 0
+        batchUndoHint = null
+    }
+
+    /** 1.28.3 对选中的词执行一类批量操作，给出可撤销提示并刷新当前集合视图。 */
+    fun runBatch(kind: BatchKind, ids: List<Long>, tag: String? = null, folderId: Long? = null, bankId: Long? = null) {
+        if (ids.isEmpty()) return
+        viewModelScope.launch {
+            val changed = withContext(Dispatchers.IO) {
+                markMutex.withLock {
+                    try { repo.batchApply(BatchRequest(kind, ids, tag, folderId, bankId)) }
+                    catch (e: CancellationException) { throw e }
+                    catch (e: Exception) { null }
+                }
+            }
+            if (changed == null) { message = "批量操作失败"; return@launch }
+            batchUndoHint = "已${com.ciyi.app.core.BatchEdit.verb(kind)} $changed 个词"
+            message = null
+            reloadCollections()
+        }
+    }
+
+    fun undoBatch() {
+        viewModelScope.launch {
+            val outcome = withContext(Dispatchers.IO) {
+                markMutex.withLock {
+                    try { repo.batchUndoLast() to true }
+                    catch (e: CancellationException) { throw e }
+                    catch (e: Exception) { null to false }
+                }
+            }
+            val (reverted, ok) = outcome
+            if (!ok) message = "撤销失败"
+            else if (reverted == null) { message = "没有可撤销的操作"; batchUndoHint = null }
+            else { message = null; batchUndoHint = null }
+            reloadCollections()
+        }
+    }
+
+    /** 重新按当前词库/核心口径拉集合命中与打开中的集合词表（主线程赋值，IO 取数）。 */
+    private suspend fun reloadCollections() {
+        val bankId = currentBankId
+        if (bankId < 0) return
+        val core = settings.coreOnly
+        val now = System.currentTimeMillis()
+        val views = withContext(Dispatchers.IO) { repo.smartCollections(bankId, core, now) }
+        val kind = openSmartCollection
+        val (total, words) = if (kind == null) 0 to emptyList() else withContext(Dispatchers.IO) {
+            val ids = repo.smartCollectionWordIds(kind, bankId, core, now)
+            ids.size to repo.wordsByIds(ids.take(COLLECTION_DISPLAY_CAP), bankId)
+        }
+        smartCollections = views
+        if (kind != null) { smartCollectionTotal = total; smartCollectionWords = words }
+    }
+
+    fun clearBatchUndoHint() { batchUndoHint = null }
 
     fun softenLeech(item: LeechWord) {
         viewModelScope.launch {
@@ -1657,7 +1946,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 try {
                     if (state.key in failedSessions) return@withLockAndCleanup
                     withContext(Dispatchers.IO) { repo.saveSpelling(scope, state, attempt) }
-                    if (attempt != null && (statisticsReport != null || statsLoading)) loadStats()
+                    if (attempt != null) refreshDailyProgress()
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
@@ -1824,72 +2113,42 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     // ------------------------------------------------------------------ 设置
 
-    private fun loadSettings(): Settings {
-        // 提醒七项一律走 Reminder.stateOf，升级迁移的规则因此只存在一处。
-        val reminder = Reminder.stateOf(getApplication())
-        return Settings(
-            showPhonetic = prefs.getBoolean("show_phonetic", true),
-            showPos = prefs.getBoolean("show_pos", true),
-            showMeaning = prefs.getBoolean("show_meaning", true),
-            showExample = prefs.getBoolean("show_example", true),
-            showMnemonic = prefs.getBoolean("show_mnemonic", true),
-            showPersonalNote = prefs.getBoolean("show_personal_note", true),
-            hideMeaningFirst = prefs.getBoolean("hide_meaning_first", true),
-            autoInsertReview = prefs.getBoolean("auto_review", true),
-            repeatMode = runCatching {
-                RepeatMode.valueOf(prefs.getString("repeat_mode", RepeatMode.COUNTS.name)!!)
-            }.getOrDefault(RepeatMode.COUNTS),
-            coreOnly = prefs.getBoolean("core_only", false),
-            ttsRate = prefs.getFloat("tts_rate", 1.0f),
-            dailyNewLimit = prefs.getInt("daily_new_limit", 0),
-            dailyReviewLimit = prefs.getInt("daily_review_limit", 0),
-            newReviewMix = StudyMix.fromName(prefs.getString("study_mix", null)),
-            dailyGoalWords = prefs.getInt("daily_goal_words", DailyGoal.DEFAULT_WORDS).coerceIn(0, 500),
-            dailyGoalMinutes = prefs.getInt("daily_goal_minutes", StudyTime.DEFAULT_MINUTES).coerceIn(0, 600),
-            dailyGoalMode = GoalMode.fromName(prefs.getString("daily_goal_mode", null)),
-            dayBoundaryHour = prefs.getInt("day_boundary_hour", DailyGoal.DEFAULT_BOUNDARY_HOUR).coerceIn(0, 23),
-            makeupQuota = prefs.getInt("makeup_quota", DailyGoal.DEFAULT_MAKEUP_QUOTA).coerceIn(0, 28),
-            backlogIntensity = prefs.getInt("backlog_intensity", Backlog.DEFAULT_INTENSITY).coerceIn(0, Backlog.MAX_INTENSITY),
-            strictMakeup = prefs.getBoolean("strict_makeup", false),
-            challengeEnabled = prefs.getBoolean("challenge_enabled", false),
-            challengeDays = prefs.getInt("challenge_days", Challenge.DEFAULT_DAYS).coerceIn(1, 365),
-            challengeTargetWords = prefs.getInt("challenge_target_words", Challenge.DEFAULT_TARGET_WORDS).coerceIn(1, 100000),
-            reminderMasterEnabled = reminder.masterEnabled,
-            reminderEnabled = reminder.channelEnabled,
-            reminderHour = reminder.hour,
-            reminderMinute = reminder.minute,
-            reminderSound = reminder.sound,
-            reminderVibrate = reminder.vibrate,
-            reminderPop = reminder.pop,
-            themeMode = runCatching {
-                ThemeMode.valueOf(prefs.getString("theme_mode", ThemeMode.SYSTEM.name)!!)
-            }.getOrDefault(ThemeMode.SYSTEM),
-            accentMode = runCatching {
-                AccentMode.valueOf(prefs.getString("accent_mode", AccentMode.SAGE.name)!!)
-            }.getOrDefault(AccentMode.SAGE),
-            algoMode = runCatching {
-                AlgoMode.valueOf(prefs.getString("algo_mode", AlgoMode.SM2.name)!!)
-            }.getOrDefault(AlgoMode.SM2),
-            spellShowLength = prefs.getBoolean("spell_show_length", true),
-            spellShowFirst = prefs.getBoolean("spell_show_first", false),
-            spellAutoAdvance = prefs.getBoolean("spell_auto_advance", true),
-            spellRequireRetry = prefs.getBoolean("spell_require_retry", true),
-            spellUseSystemKeyboard = prefs.getBoolean("spell_use_system_keyboard", false),
-            spellAutoSpeak = prefs.getBoolean("spell_auto_speak", true),
-            statistics = StatisticsPreferences.decode(prefs.getString("statistics", null))
-        )
+    private fun loadSettings(): Settings = LocalSettingsStore.read(prefs)
+
+    private fun enqueueWordSpeech(headword: String, quiet: Boolean): String? {
+        if (headword.isBlank()) return null
+        return when (tts.status) {
+            TtsSpeaker.Status.UNAVAILABLE -> {
+                if (!quiet) message = tts.error ?: "当前设备暂不支持离线朗读"
+                null
+            }
+            TtsSpeaker.Status.INIT -> {
+                if (!quiet) message = "语音引擎还在初始化，请稍后再试"
+                null
+            }
+            TtsSpeaker.Status.READY -> tts.speak(headword, settings.ttsRate).also { utteranceId ->
+                if (utteranceId == null && !quiet) message = tts.error ?: "朗读失败"
+            }
+        }
     }
 
     /** quiet=true 用于进页自动朗读：没有引擎时不该在界面上刷错误提示。 */
-    fun speakWord(headword: String, quiet: Boolean = false) {
-        if (headword.isBlank()) return
-        when (tts.status) {
-            TtsSpeaker.Status.UNAVAILABLE -> if (!quiet) message = tts.error ?: "当前设备暂不支持离线朗读"
-            TtsSpeaker.Status.INIT -> if (!quiet) message = "语音引擎还在初始化，请稍后再试"
-            TtsSpeaker.Status.READY -> if (!tts.speak(headword, settings.ttsRate)) {
-                if (!quiet) message = tts.error ?: "朗读失败"
-            }
+    fun speakWord(headword: String, quiet: Boolean = false): Boolean =
+        enqueueWordSpeech(headword, quiet) != null
+
+    fun speakCardAutomatically(card: SessionCard) {
+        if (!settings.cardDisplay.autoSpeak || !automaticSpeech.canSpeak(card.uid)) return
+        if (tts.status != TtsSpeaker.Status.READY || card.word.headword.isBlank()) return
+        val utteranceId = enqueueWordSpeech(card.word.headword, quiet = true)
+        if (utteranceId == null) {
+            automaticSpeech = automaticSpeech.rejected(card.uid)
+        } else {
+            automaticSpeech = automaticSpeech.enqueued(card.uid, utteranceId)
         }
+    }
+
+    fun onAutomaticSpeechFinished(result: TtsSpeaker.UtteranceResult) {
+        automaticSpeech = automaticSpeech.finished(result.utteranceId, result.outcome)
     }
 
     override fun onCleared() {
@@ -1899,11 +2158,11 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     private var changingAlgorithm = false
 
-    fun updateSettings(transform: (Settings) -> Settings) {
-        if (changingAlgorithm) return
+    fun updateSettings(transform: (Settings) -> Settings): Boolean {
+        if (changingAlgorithm) return false
         val prev = settings
         val next = transform(prev)
-        if (next == prev) return
+        if (next == prev) return true
         if (next.algoMode != prev.algoMode) {
             changingAlgorithm = true
             feedLoading = true
@@ -1922,51 +2181,31 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                     }
                 }
             }
-        } else applySettings(prev, next)
+        } else return applySettings(prev, next)
+        return true
     }
 
-    private fun settingsEditor(next: Settings): android.content.SharedPreferences.Editor = prefs.edit()
-        .putBoolean("show_phonetic", next.showPhonetic)
-        .putBoolean("show_pos", next.showPos)
-        .putBoolean("show_meaning", next.showMeaning)
-        .putBoolean("show_example", next.showExample)
-        .putBoolean("show_mnemonic", next.showMnemonic)
-        .putBoolean("show_personal_note", next.showPersonalNote)
-        .putBoolean("hide_meaning_first", next.hideMeaningFirst)
-        .putBoolean("auto_review", next.autoInsertReview)
-        .putString("repeat_mode", next.repeatMode.name)
-        .putBoolean("core_only", next.coreOnly)
-        .putFloat("tts_rate", next.ttsRate)
-        .putInt("daily_new_limit", next.dailyNewLimit)
-        .putInt("daily_review_limit", next.dailyReviewLimit)
-        .putString("study_mix", next.newReviewMix.name)
-        .putInt("daily_goal_words", next.dailyGoalWords)
-        .putInt("daily_goal_minutes", next.dailyGoalMinutes.coerceIn(0, 600))
-        .putString("daily_goal_mode", next.dailyGoalMode.name)
-        .putInt("day_boundary_hour", next.dayBoundaryHour)
-        .putInt("makeup_quota", next.makeupQuota)
-        .putInt("backlog_intensity", next.backlogIntensity.coerceIn(0, Backlog.MAX_INTENSITY))
-        .putBoolean("strict_makeup", next.strictMakeup)
-        .putBoolean("challenge_enabled", next.challengeEnabled)
-        .putInt("challenge_days", next.challengeDays.coerceIn(1, 365))
-        .putInt("challenge_target_words", next.challengeTargetWords.coerceIn(1, 100000))
-        .putBoolean(Reminder.KEY_MASTER, next.reminderMasterEnabled)
-        .putBoolean(Reminder.KEY_ENABLED, next.reminderEnabled)
-        .putInt(Reminder.KEY_HOUR, ReminderPolicy.clampHour(next.reminderHour))
-        .putInt(Reminder.KEY_MINUTE, ReminderPolicy.clampMinute(next.reminderMinute))
-        .putBoolean(Reminder.KEY_SOUND, next.reminderSound)
-        .putBoolean(Reminder.KEY_VIBRATE, next.reminderVibrate)
-        .putBoolean(Reminder.KEY_POP, next.reminderPop)
-        .putString("theme_mode", next.themeMode.name)
-        .putString("accent_mode", next.accentMode.name)
-        .putString("algo_mode", next.algoMode.name)
-        .putBoolean("spell_show_length", next.spellShowLength)
-        .putBoolean("spell_show_first", next.spellShowFirst)
-        .putBoolean("spell_auto_advance", next.spellAutoAdvance)
-        .putBoolean("spell_require_retry", next.spellRequireRetry)
-        .putBoolean("spell_use_system_keyboard", next.spellUseSystemKeyboard)
-        .putBoolean("spell_auto_speak", next.spellAutoSpeak)
-        .putString("statistics", next.statistics.encode())
+    fun completeSetupGuide(preferences: LearningPreferences, strictMakeup: Boolean): Boolean {
+        if (!updateSettings { preferences.applyTo(it).copy(strictMakeup = strictMakeup) }) {
+            message = "算法切换中，请稍后再保存"
+            return false
+        }
+        markSetupGuideSeen()
+        setupGuideVisible = false
+        return true
+    }
+
+    fun skipSetupGuide() {
+        markSetupGuideSeen()
+        setupGuideVisible = false
+    }
+
+    private fun markSetupGuideSeen() {
+        prefs.edit().putBoolean(SetupGuidePolicy.SEEN_KEY, true).apply()
+    }
+
+    private fun settingsEditor(next: Settings): android.content.SharedPreferences.Editor =
+        LocalSettingsStore.editor(prefs, next)
 
     private fun applySettings(
         prev: Settings,
@@ -1982,6 +2221,11 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 if (challengeStartDay >= 0L) challengeStartDay else DailyGoal.today(boundaryHour = next.dayBoundaryHour)
             )
         }
+        if (next.activityGoal != prev.activityGoal) {
+            val timeline = ActivityGoalTimeline.decode(prefs.getString(ActivityGoalTimeline.PREFS_KEY, null))
+                .with(next.activityGoal, DailyGoal.today(boundaryHour = next.dayBoundaryHour))
+            editor.putString(ActivityGoalTimeline.PREFS_KEY, timeline.encode())
+        }
         if (pending == null) {
             settings = next
             editor.apply()
@@ -1989,7 +2233,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             val previous = PendingSettingsCommit.Snapshot(
                 settings = prev,
                 appliedId = prefs.getString(PendingSettingsStore.APPLIED_KEY, null),
-                challengeStartDay = prefs.getLong("challenge_start_day", -1L)
+                challengeStartDay = prefs.getLong("challenge_start_day", -1L),
+                activityGoalTimeline = prefs.getString(ActivityGoalTimeline.PREFS_KEY, null)
             )
             val committed = PendingSettingsCommit.apply(
                 previous = previous,
@@ -2003,6 +2248,11 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                         rollback.putLong("challenge_start_day", snapshot.challengeStartDay)
                     } else {
                         rollback.remove("challenge_start_day")
+                    }
+                    if (snapshot.activityGoalTimeline == null) {
+                        rollback.remove(ActivityGoalTimeline.PREFS_KEY)
+                    } else {
+                        rollback.putString(ActivityGoalTimeline.PREFS_KEY, snapshot.activityGoalTimeline)
                     }
                     rollback.commit()
                 }
@@ -2019,13 +2269,13 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         if (next.dailyGoalWords != prev.dailyGoalWords || next.dayBoundaryHour != prev.dayBoundaryHour ||
             next.makeupQuota != prev.makeupQuota || next.backlogIntensity != prev.backlogIntensity ||
             next.strictMakeup != prev.strictMakeup || next.dailyGoalMinutes != prev.dailyGoalMinutes ||
-            next.dailyGoalMode != prev.dailyGoalMode
+            next.dailyGoalMode != prev.dailyGoalMode || next.activityGoal != prev.activityGoal
         ) {
             // 目标、分界与补偿只改展示口径，不动学习记录，也不影响排期，因此不重建队列。
             refreshDailyProgress()
         }
         if (next.challengeEnabled != prev.challengeEnabled || next.challengeDays != prev.challengeDays ||
-            next.challengeTargetWords != prev.challengeTargetWords
+            next.challengeTargetWords != prev.challengeTargetWords || next.algoMode != prev.algoMode
         ) {
             refreshDailyProgress()
         }
@@ -2039,17 +2289,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             // 分界档一变，挂件的「今日已复习」就换了日切线，不重推会停在旧口径上。
             CiyiWidget.updateAll(getApplication())
         }
-        if (next.reminderMasterEnabled != prev.reminderMasterEnabled ||
-            next.reminderEnabled != prev.reminderEnabled ||
-            next.reminderHour != prev.reminderHour ||
-            next.reminderMinute != prev.reminderMinute ||
-            next.reminderSound != prev.reminderSound ||
-            next.reminderVibrate != prev.reminderVibrate ||
-            next.reminderPop != prev.reminderPop
-        ) {
-            // 两级开关、时刻、表现方式任一项变化都重登记一次：渠道改不了已建好的项，只能重建。
-            val state = Reminder.stateOf(getApplication())
-            Reminder.ensure(getApplication(), state)
+        if (next.reminders != prev.reminders) {
+            Reminder.ensure(getApplication(), next.reminders)
         }
         return true
     }
@@ -2069,11 +2310,16 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 message = "未识别到有效单词，请检查格式"
                 return@launch
             }
+            val existingKeys = withContext(Dispatchers.IO) {
+                repo.headwordKeysPresent(result.words.map { it.word })
+            }
+            val existingCount = WordImporter.splitAgainstExisting(result.words, existingKeys).second
             importPreview = ImportPreview(
                 fileName = name,
                 format = result.detectedFormat,
                 count = result.words.size,
                 skipped = result.skipped,
+                existingCount = existingCount,
                 sample = result.words.take(3),
                 words = result.words,
                 suggestedName = name.substringBeforeLast('.').take(24).ifBlank { "自定义词本" }
@@ -2498,6 +2744,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         private const val NEW_CHUNK = 80
         private const val REVIEW_ONLY_CHUNK = 60
         const val LEECH_MIN_LAPSES = 8
+        /** 智能集合词表显示上限（计数不受限，仅列表截断，避免大词库一次性取全量）。 */
+        const val COLLECTION_DISPLAY_CAP = 400
         private const val SPELL_COUNT = 10
         private const val HISTORY_MAX = 8
         private const val RECENT_MAX = 8

@@ -47,7 +47,8 @@ class StatisticsSnapshotTest {
                 }
             }
         }
-        (MigrationV2.CREATE_V2 + MigrationV6.CREATE_V6 + MigrationV9.CREATE_V9).forEach { db.execute(it) }
+        (MigrationV2.CREATE_V2 + MigrationV6.CREATE_V6 + MigrationV9.CREATE_V9 +
+            MigrationV13.CREATE_V13 + MigrationV14.CREATE_V14).forEach { db.execute(it) }
         db.execute("INSERT INTO banks(id,code,name,created_at) VALUES(1,'b','B',1)")
         db.execute("INSERT INTO lexicon(id,headword,tier) VALUES(7,'apple',1)")
         db.execute("INSERT INTO bank_words(bank_id,lexicon_id,ord) VALUES(1,7,1)")

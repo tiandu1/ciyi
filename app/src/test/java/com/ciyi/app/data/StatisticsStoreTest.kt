@@ -45,7 +45,8 @@ class StatisticsStoreTest {
                     } }
                 }
         }
-        (MigrationV2.CREATE_V2 + MigrationV6.CREATE_V6 + MigrationV9.CREATE_V9).forEach { db.execute(it) }
+        (MigrationV2.CREATE_V2 + MigrationV6.CREATE_V6 + MigrationV9.CREATE_V9 +
+            MigrationV13.CREATE_V13 + MigrationV14.CREATE_V14).forEach { db.execute(it) }
         db.execute("INSERT INTO banks(id,code,name,created_at) VALUES(1,'a','Alpha',1),(2,'b','Beta',1),(3,'c','Empty',1)")
         store = StatisticsStore(db)
     }
@@ -70,6 +71,34 @@ class StatisticsStoreTest {
         banks.forEach { bank ->
             db.execute("INSERT INTO bank_words(bank_id,lexicon_id,ord) VALUES(?,?,?)", listOf(bank, id, id))
         }
+    }
+
+    private fun recall(senseId: String, wordId: Long, source: String = RecallSource.AUTO, revoked: Int = 0, key: String = senseId) {
+        db.execute("INSERT INTO sense_recall_events(event_key,sense_id,lexicon_id,grade,at,source,revoked) VALUES(?,?,?,5,?,?,?)",
+            listOf("k-$key", senseId, wordId, 1000L, source, revoked))
+    }
+
+    @Test fun contextRecallSummaryAggregatesScopedAndExcludesRevoked() {
+        word(1, tier = 1, banks = listOf(1))
+        word(2, tier = 1, banks = listOf(1))
+        word(3, tier = 1, banks = listOf(2)) // 别的词库
+        recall("s1", 1)
+        recall("s2", 1)
+        recall("s3", 2, source = RecallSource.MANUAL)
+        recall("s4", 3) // 不在 bank 1
+        recall("s5", 2, revoked = 1) // 已撤销
+        val summary = store.report(1L, false, 0, now = at(hour = 12), zone = utc).contextRecall
+        // bank 1 内有效：s1,s2,s3 = 3 事件、3 义项、2 词；手动 1（s3）。s4 越库、s5 撤销都不计。
+        assertEquals(3, summary.events)
+        assertEquals(3, summary.senses)
+        assertEquals(2, summary.words)
+        assertEquals(1, summary.manualEvents)
+    }
+
+    @Test fun contextRecallSummaryZeroWhenNoEvents() {
+        word(1)
+        val summary = store.report(1L, false, 0, now = at(hour = 12), zone = utc).contextRecall
+        assertEquals(0, summary.events)
     }
 
     private fun progress(id: Long, state: Int = 2, interval: Int = 1, due: Long = 0, lapses: Int = 0) {

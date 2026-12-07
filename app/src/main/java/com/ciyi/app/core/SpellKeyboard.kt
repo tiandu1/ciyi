@@ -18,9 +18,13 @@ object SpellKeyboard {
     /** 26 个键，顺序固定、不重复。 */
     val KEYS: List<String> = ROWS.flatten()
 
-    /** 按键是否合法：单个小写字母，或空格（词组类词条归一化后带空格，没空格键就拼不出来）。 */
+    /** 宽屏按容量重排；窄屏仍可用原始三行横向滚动。 */
+    fun rows(keysPerRow: Int): List<List<String>> =
+        KEYS.chunked(keysPerRow.coerceIn(1, KEYS.size))
+
+    /** 按键是否合法：单个小写字母、空格（词组类）、或连字符（by-product、CD-ROM 等含 - 的词，没连字符键就拼不出来）。 */
     fun accepts(key: String): Boolean =
-        key.length == 1 && (key[0] in 'a'..'z' || key[0] == ' ')
+        key.length == 1 && (key[0] in 'a'..'z' || key[0] == ' ' || key[0] == '-')
 
     /**
      * 在已有输入后追加一个键。非法输入原样返回；

@@ -7,6 +7,9 @@ import android.speech.tts.UtteranceProgressListener
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import com.ciyi.app.core.AutomaticSpeechOutcome
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.receiveAsFlow
 import java.util.Locale
 
 /**
@@ -17,6 +20,8 @@ class TtsSpeaker(context: Context) {
 
     enum class Status { INIT, READY, UNAVAILABLE }
 
+    data class UtteranceResult(val utteranceId: String, val outcome: AutomaticSpeechOutcome)
+
     var status by mutableStateOf(Status.INIT)
         private set
     var error by mutableStateOf<String?>(null)
@@ -24,7 +29,10 @@ class TtsSpeaker(context: Context) {
     var speaking by mutableStateOf(false)
         private set
 
+    private val completionEvents = Channel<UtteranceResult>(Channel.UNLIMITED)
+    val completions = completionEvents.receiveAsFlow()
     private var engine: TextToSpeech? = null
+    private var activeUtteranceId: String? = null
     private var seq = 0
 
     init {
@@ -67,42 +75,67 @@ class TtsSpeaker(context: Context) {
         )
         t.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
             override fun onStart(utteranceId: String?) {
+                if (utteranceId != activeUtteranceId) return
                 speaking = true
             }
 
             override fun onDone(utteranceId: String?) {
-                speaking = false
+                finish(utteranceId, AutomaticSpeechOutcome.COMPLETED)
             }
 
             @Suppress("OVERRIDE_DEPRECATION")
             override fun onError(utteranceId: String?) {
-                speaking = false
+                finish(utteranceId, AutomaticSpeechOutcome.FAILED)
             }
 
             override fun onError(utteranceId: String?, errorCode: Int) {
-                speaking = false
-                error = "朗读失败（错误码 $errorCode）"
+                finish(utteranceId, AutomaticSpeechOutcome.FAILED, errorCode)
+            }
+
+            override fun onStop(utteranceId: String?, interrupted: Boolean) {
+                finish(utteranceId ?: activeUtteranceId, AutomaticSpeechOutcome.INTERRUPTED)
             }
         })
         status = Status.READY
     }
 
-    /** 返回是否成功交给引擎；失败原因可从 [error] 读取。 */
-    fun speak(text: String, rate: Float): Boolean {
-        val t = engine ?: return false
-        if (status != Status.READY) return false
+    private fun finish(utteranceId: String?, outcome: AutomaticSpeechOutcome, errorCode: Int? = null) {
+        if (utteranceId == null || utteranceId != activeUtteranceId) return
+        activeUtteranceId = null
+        speaking = false
+        completionEvents.trySend(UtteranceResult(utteranceId, outcome))
+        if (outcome == AutomaticSpeechOutcome.FAILED) {
+            error = if (errorCode == null) "朗读失败" else "朗读失败（错误码 $errorCode）"
+        }
+    }
+
+    private fun interruptActive() {
+        val id = activeUtteranceId ?: return
+        activeUtteranceId = null
+        speaking = false
+        completionEvents.trySend(UtteranceResult(id, AutomaticSpeechOutcome.INTERRUPTED))
+    }
+
+    /** 返回已交给引擎的 utterance id；失败原因可从 [error] 读取。 */
+    fun speak(text: String, rate: Float): String? {
+        val t = engine ?: return null
+        if (status != Status.READY) return null
+        interruptActive()
         t.setSpeechRate(rate.coerceIn(0.5f, 1.5f))
         val id = "ciyi-${++seq}"
-        return t.speak(text, TextToSpeech.QUEUE_FLUSH, null, id) == TextToSpeech.SUCCESS
+        if (t.speak(text, TextToSpeech.QUEUE_FLUSH, null, id) != TextToSpeech.SUCCESS) return null
+        activeUtteranceId = id
+        return id
     }
 
     fun stop() {
         engine?.stop()
-        speaking = false
+        interruptActive()
     }
 
     fun shutdown() {
         engine?.stop()
+        interruptActive()
         engine?.shutdown()
         engine = null
         speaking = false

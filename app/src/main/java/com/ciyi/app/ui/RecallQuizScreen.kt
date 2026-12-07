@@ -1,6 +1,11 @@
 package com.ciyi.app.ui
 
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import android.Manifest
+import android.content.pm.PackageManager
+import androidx.core.content.ContextCompat
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -9,7 +14,9 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -37,6 +44,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -46,16 +54,31 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ciyi.app.core.MeaningLayout
+import com.ciyi.app.core.ClozeDeletion
+import com.ciyi.app.core.QuizMode
+import com.ciyi.app.data.TtsSpeaker
 import com.ciyi.app.core.QuizPrompt
 import com.ciyi.app.core.QuizRecall
 import com.ciyi.app.core.QuizRound
+import com.ciyi.app.core.VoicePermission
+import com.ciyi.app.core.VoiceStage
 
 @Composable
 fun RecallQuizScreen(vm: MainViewModel, onBack: () -> Unit) {
     val state = vm.quiz
     val round = state.round
     var confirmExit by rememberSaveable { mutableStateOf(false) }
+    val context = LocalContext.current
+    val permissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) { granted -> vm.onVoicePermissionResult(granted) }
+    val requestRecordPermission = {
+        if (ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO)
+            == PackageManager.PERMISSION_GRANTED
+        ) vm.onVoicePermissionResult(true) else permissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
+    }
     val leave = {
+        vm.discardVoiceRecording() // 回放后即弃：离开小测清掉临时录音
         if (round != null || state.selected.isNotEmpty()) confirmExit = true else onBack()
     }
     BackHandler { leave() }
@@ -64,7 +87,7 @@ fun RecallQuizScreen(vm: MainViewModel, onBack: () -> Unit) {
         when {
             round == null -> QuizPicker(vm)
             round.finished -> QuizResults(state, round)
-            else -> QuizQuestion(state, round)
+            else -> QuizQuestion(vm, state, round, requestRecordPermission)
         }
     }
     if (confirmExit) AlertDialog(
@@ -114,6 +137,20 @@ private fun QuizPicker(vm: MainViewModel) {
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                 keyboardActions = KeyboardActions(onSearch = { focus.clearFocus(); state.refresh() })
             )
+        }
+        item {
+            // 1.27.2 出题模态：看词回忆（默认）或听音回忆（提示阶段只播放读音、隐藏词头）。
+            Text("出题方式", color = CiyiInkSoft, fontSize = 13.sp)
+            Spacer(Modifier.height(6.dp))
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf(QuizMode.VISUAL to "看词回忆", QuizMode.LISTEN to "听音回忆", QuizMode.CLOZE to "例句挖空", QuizMode.SPEAK to "口语回忆").forEach { (m, label) ->
+                    CiyiChoiceChip(label, selected = state.mode == m, selectable = true, enabled = true) { state.selectMode(m) }
+                }
+            }
+            if (state.mode == QuizMode.LISTEN && vm.tts.status == TtsSpeaker.Status.UNAVAILABLE) {
+                Text("本设备无离线朗读引擎，听音模式暂不可用。", color = CiyiWarn, fontSize = 13.sp,
+                    modifier = Modifier.padding(top = 6.dp))
+            }
         }
         item {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -168,15 +205,48 @@ private fun QuizSelectionRow(prompt: QuizPrompt, selected: Boolean, room: Boolea
 }
 
 @Composable
-private fun QuizQuestion(state: RecallQuizState, round: QuizRound) {
+private fun QuizQuestion(vm: MainViewModel, state: RecallQuizState, round: QuizRound, requestRecordPermission: () -> Unit) {
     val prompt = round.current ?: return
     val scroll = rememberLazyListState()
     LaunchedEffect(prompt.id) { scroll.scrollToItem(0) }
     LazyColumn(state = scroll, contentPadding = PaddingValues(24.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {
         item { Text("第 ${round.answers.size + 1} / ${round.prompts.size} 词", color = CiyiInkSoft) }
         item {
-            Text(prompt.headword, color = CiyiInk, fontSize = 34.sp, lineHeight = 44.sp, fontWeight = FontWeight.Medium)
-            if (prompt.pos.isNotBlank()) Text(prompt.pos, color = CiyiInkSoft, modifier = Modifier.padding(top = 8.dp))
+            if (round.mode == QuizMode.SPEAK) {
+                // 口语回忆：词头常显（作为要口头说出释义的提示），下方录音面板。
+                Text(prompt.headword, color = CiyiInk, fontSize = 34.sp, lineHeight = 44.sp, fontWeight = FontWeight.Medium)
+                if (prompt.pos.isNotBlank()) Text(prompt.pos, color = CiyiInkSoft, modifier = Modifier.padding(top = 8.dp))
+            } else if (round.showsAnswer()) {
+                Text(prompt.headword, color = CiyiInk, fontSize = 34.sp, lineHeight = 44.sp, fontWeight = FontWeight.Medium)
+                if (prompt.pos.isNotBlank()) Text(prompt.pos, color = CiyiInkSoft, modifier = Modifier.padding(top = 8.dp))
+            } else when (round.mode) {
+                QuizMode.LISTEN -> {
+                    Text("听读音，回忆是哪个词", color = CiyiInkSoft, fontSize = 16.sp)
+                    Spacer(Modifier.height(10.dp))
+                    if (vm.tts.status == TtsSpeaker.Status.READY) {
+                        Button(onClick = { vm.speakWord(prompt.headword) }) { Text("播放读音") }
+                    } else {
+                        Text("本设备无离线朗读引擎，听音模式暂不可用。", color = CiyiWarn, fontSize = 14.sp)
+                    }
+                }
+                else -> {
+                    // CLOZE 提示阶段：显示把目标词挖空的例句。
+                    val cloze = ClozeDeletion.sentence(prompt.example, prompt.headword)
+                    if (cloze != null) {
+                        Text("根据例句回忆被挖空的词", color = CiyiInkSoft, fontSize = 16.sp)
+                        Spacer(Modifier.height(10.dp))
+                        Text(cloze, color = CiyiInk, fontSize = 22.sp, lineHeight = 32.sp,
+                            modifier = Modifier.semantics { contentDescription = "例句挖空提示" })
+                    } else {
+                        Text("该词暂无可挖空的例句，按看词方式回忆。", color = CiyiInkSoft, fontSize = 14.sp)
+                        Spacer(Modifier.height(8.dp))
+                        Text(prompt.meaning, color = CiyiInk, fontSize = 20.sp, lineHeight = 30.sp)
+                    }
+                }
+            }
+        }
+        if (round.mode == QuizMode.SPEAK) {
+            item { VoiceRecallPanel(vm, requestRecordPermission) }
         }
         if (round.revealed) {
             item {
@@ -223,6 +293,43 @@ private fun QuizResults(state: RecallQuizState, round: QuizRound) {
                     QuizRecall.SKIPPED -> "本轮跳过"
                 }, color = CiyiInkSoft, modifier = Modifier.padding(vertical = 8.dp))
                 Text(remember(answer.prompt) { MeaningLayout.format(answer.prompt.meaning) }, color = CiyiInk, fontSize = 17.sp, lineHeight = 26.sp)
+            }
+        }
+    }
+}
+
+/**
+ * 1.27.5 口语回忆录音面板：权限请求（含用途说明）、录音/回放/丢弃、拒绝时降级为不录音自评。
+ * 录音仅本地 cacheDir、回放后即弃，不写学习记录、不进备份、不上传、不转文字。
+ */
+@Composable
+private fun VoiceRecallPanel(vm: MainViewModel, requestPermission: () -> Unit) {
+    val controller = vm.voiceRecall
+    // 控制器为纯逻辑类，用本地态镜像其阶段以驱动重组。
+    var permission by remember { mutableStateOf(controller.permission) }
+    var stage by remember { mutableStateOf(controller.stage) }
+    var duration by remember { mutableStateOf(controller.lastDurationMs) }
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text("口头说出释义，可录音回放自评（仅本机、不留存、不上传）", color = CiyiInkSoft, fontSize = 14.sp)
+        when {
+            permission == VoicePermission.UNDECIDED -> {
+                Button(onClick = { requestPermission(); permission = controller.permission }) { Text("允许麦克风以录音") }
+            }
+            permission == VoicePermission.DENIED -> {
+                Text("未授权麦克风，已降级为不录音的口头自评；可直接下方自评或去系统设置开启。", color = CiyiWarn, fontSize = 14.sp)
+            }
+            permission == VoicePermission.GRANTED -> when (stage) {
+                VoiceStage.IDLE -> Button(onClick = { if (vm.startVoiceRecording()) stage = controller.stage }) { Text("开始录音") }
+                VoiceStage.RECORDING -> Button(onClick = { vm.stopVoiceRecording(); stage = controller.stage; duration = controller.lastDurationMs }) { Text("停止录音") }
+                VoiceStage.RECORDED -> FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("录音 ${duration}ms", color = CiyiInkSoft)
+                    OutlinedButton(onClick = {
+                        vm.playVoiceRecording { vm.discardVoiceRecording(); stage = controller.stage }
+                        stage = controller.stage
+                    }) { Text("回放") }
+                    OutlinedButton(onClick = { vm.discardVoiceRecording(); stage = controller.stage }) { Text("重录") }
+                }
+                VoiceStage.PLAYING -> OutlinedButton(onClick = { vm.discardVoiceRecording(); stage = controller.stage }) { Text("播放中…停止") }
             }
         }
     }

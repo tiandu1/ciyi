@@ -49,4 +49,22 @@ class TopBarInfoTest {
         assertTrue(lines[2].contains("不计入每日目标"))
         assertEquals(listOf("这个词库没有可拼写的单词"), TopBarInfo.spellLines(0, 0, 0, 0))
     }
+
+    @Test fun feedLinesShowRawAndWeightedReadingsInActivityMode() {
+        val goal = progress().copy(
+            todayDistinct = 3,
+            todayGoalUnits = 12,
+            todayActivity = ActivityCounts(newWords = 1, reviews = 1, practices = 1),
+            activityGoalEnabled = true,
+        )
+        val lines = TopBarInfo.feedLines("四级", 120, 3846, 90, goal)
+        assertTrue(lines[1].contains("加权 12 单位"))
+        assertTrue(lines[1].contains("原始 3 词"))
+    }
+
+    @Test fun spellLinesExplainOptInGoalCreditWithoutClaimingTimeCredit() {
+        val lines = TopBarInfo.spellLines(0, 10, 0, 1, spellingCountsTowardGoal = true)
+        assertTrue(lines[2].contains("计入每日目标加权"))
+        assertTrue(lines[2].contains("不计入有效学习时长"))
+    }
 }

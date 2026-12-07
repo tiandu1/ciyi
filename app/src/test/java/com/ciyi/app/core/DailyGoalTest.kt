@@ -409,15 +409,73 @@ class DailyGoalTest {
         assertEquals(listOf(DayMark.MET, DayMark.PARTIAL), marks)
     }
 
+    @Test
+    fun readings_activityModeKeepsRawCountsAndUsesWeightedUnits() {
+        val today = day16.toEpochDay()
+        val raw = mapOf(today to 3)
+        val weighted = mapOf(today to 12)
+        val activities = mapOf(today to ActivityCounts(newWords = 1, reviews = 2))
+        val actual = DailyGoal.progress(
+            counts = weighted,
+            rawCounts = raw,
+            activities = activities,
+            activityGoalEnabled = true,
+            makeups = emptySet(),
+            goalWords = 10,
+            makeupQuota = 2,
+            policySinceDay = today,
+            today = today,
+            windowDays = 1,
+        )
+        assertEquals(3, actual.todayDistinct)
+        assertEquals(12, actual.todayGoalUnits)
+        assertEquals(3, actual.todayActivity.total)
+        assertTrue(actual.todayMet)
+        assertEquals(0, actual.remaining)
+        assertEquals(1f, actual.fraction, 0.001f)
+        assertEquals("今日目标 10 个单位", actual.goalTitle)
+        assertEquals("已达标 · 原始 3 词 · 活动 3 次 · 加权 12", actual.goalNote)
+        assertEquals(3, actual.cells.single().distinctWords)
+        assertEquals(12, actual.cells.single().goalUnits)
+        assertEquals(3, actual.cells.single().activityCount)
+    }
+
+    @Test
+    fun readings_weightedWordsDoNotEraseTimeShortfall() {
+        val today = day16.toEpochDay()
+        val progress = DailyGoal.progress(
+            counts = mapOf(today to 10),
+            rawCounts = mapOf(today to 1),
+            activities = mapOf(today to ActivityCounts(reviews = 1)),
+            activityGoalEnabled = true,
+            makeups = emptySet(),
+            goalWords = 10,
+            makeupQuota = 2,
+            policySinceDay = today,
+            today = today,
+            seconds = mapOf(today to 600),
+            time = TimeGoal(GoalMode.BOTH, 20, today),
+        )
+        assertFalse(progress.todayMet)
+        assertEquals(0, progress.remaining)
+        assertEquals(600, progress.remainingSeconds)
+        assertEquals(0.5f, progress.fraction, 0.001f)
+        assertEquals("差 10 分钟 · 原始 1 词 · 活动 1 次 · 加权 10 · 有效学习 10 分钟", progress.goalNote)
+    }
+
     private fun reading(
         counts: Map<Long, Int>,
         seconds: Map<Long, Int> = emptyMap(),
         goalWords: Int = 10,
         time: TimeGoal = TimeGoal.OFF,
         today: Long = day16.toEpochDay(),
+        rawCounts: Map<Long, Int> = counts,
+        activities: Map<Long, ActivityCounts> = emptyMap(),
+        activityGoalEnabled: Boolean = false,
     ): DailyProgress = DailyGoal.progress(
         counts, emptySet(), goalWords, 2, today, today, windowDays = 1,
-        seconds = seconds, time = time,
+        seconds = seconds, time = time, rawCounts = rawCounts, activities = activities,
+        activityGoalEnabled = activityGoalEnabled,
     )
 
     /** 词数档的标题 / 说明 / 顶栏文案必须与 1.12 逐字一致，时长读数只作展示。 */

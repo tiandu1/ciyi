@@ -32,6 +32,7 @@ data class CiyiPalette(
     val accent: Color,
     val accentSoft: Color,
     val warn: Color,
+    val hard: Color,
     val switchThumb: Color,
     val switchTrack: Color,
     val switchBorder: Color,
@@ -48,6 +49,7 @@ val CiyiLightPalette = CiyiPalette(
     accent = Color(0xFF6E8B74),
     accentSoft = Color(0xFFEDF1EC),
     warn = Color(0xFFA8625A),
+    hard = Color(0xFFA8863F),
     switchThumb = Color(0xFFFDFCF9),
     switchTrack = Color(0xFFE9E4D9),
     switchBorder = Color(0xFFDDD7CB),
@@ -64,6 +66,7 @@ val CiyiDarkPalette = CiyiPalette(
     accent = Color(0xFF93B19A),
     accentSoft = Color(0xFF24301F),
     warn = Color(0xFFD08B83),
+    hard = Color(0xFFCBA85C),
     switchThumb = Color(0xFFD9D5CA),
     switchTrack = Color(0xFF2C2A24),
     switchBorder = Color(0xFF3C3931),
@@ -96,6 +99,7 @@ val CiyiHairline: Color @Composable @ReadOnlyComposable get() = LocalCiyiPalette
 val CiyiAccent: Color @Composable @ReadOnlyComposable get() = LocalCiyiPalette.current.accent
 val CiyiAccentSoft: Color @Composable @ReadOnlyComposable get() = LocalCiyiPalette.current.accentSoft
 val CiyiWarn: Color @Composable @ReadOnlyComposable get() = LocalCiyiPalette.current.warn
+val CiyiHard: Color @Composable @ReadOnlyComposable get() = LocalCiyiPalette.current.hard
 
 @Composable
 fun CiyiPalette.toMaterialScheme() = if (dark) darkColorScheme(

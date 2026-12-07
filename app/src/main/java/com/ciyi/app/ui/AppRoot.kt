@@ -4,6 +4,8 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -35,9 +37,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -45,6 +49,7 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.DialogProperties
+import com.ciyi.app.core.ReminderKind
 import com.ciyi.app.core.StudyTime
 import com.ciyi.app.data.BankInfo
 import com.ciyi.app.data.WordRepository
@@ -55,16 +60,16 @@ import java.util.Locale
 
 /** 横屏 / 平板：把单列内容限制在 600dp 内居中，两侧仍铺满背景色。 */
 @Composable
-private fun ScreenFrame(content: @Composable () -> Unit) {
+private fun ScreenFrame(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     Box(
-        Modifier
+        modifier
             .fillMaxSize()
             .background(CiyiBg),
         contentAlignment = Alignment.TopCenter
     ) {
         Box(
             Modifier
-                .widthIn(max = 600.dp)
+                .widthIn(max = CiyiTokens.Size.contentMaxWidth)
                 .fillMaxWidth()
                 .fillMaxHeight()
         ) {
@@ -93,7 +98,14 @@ fun AppRoot(vm: MainViewModel) {
     var bankToRename by remember { mutableStateOf<BankInfo?>(null) }
     var screen by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf("feed") }
     var historyReturn by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf("feed") }
+    var statsReturn by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf("feed") }
+    var achievementsReturn by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf("feed") }
     var detailId by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf<Long?>(null) }
+    val snapshotNotice = if (vm.settings.autoBackup.enabled) {
+        "操作前会保存自动快照。"
+    } else {
+        "自动快照已关闭，本次不会保存快照。"
+    }
 
     val picker = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.OpenDocument()
@@ -119,30 +131,74 @@ fun AppRoot(vm: MainViewModel) {
         contract = ActivityResultContracts.OpenDocument()
     ) { uri -> if (uri != null) vm.pickRestore(uri) }
 
+    var pendingReminderKind by rememberSaveable { mutableStateOf<String?>(null) }
+    var pendingReminderMaster by rememberSaveable { mutableStateOf(false) }
     val notifyPermission = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission()
     ) { granted ->
-        if (granted) {
-            vm.updateSettings { it.copy(reminderEnabled = true) }
-        } else {
+        val kind = runCatching {
+            ReminderKind.valueOf(pendingReminderKind.orEmpty())
+        }.getOrNull()
+        val master = pendingReminderMaster
+        pendingReminderKind = null
+        pendingReminderMaster = false
+        if (granted && master) {
+            vm.updateSettings { it.copy(reminders = it.reminders.copy(enabled = true)) }
+        } else if (granted && kind != null) {
+            vm.updateSettings { settings ->
+                val current = settings.reminders.ruleFor(kind)
+                settings.copy(reminders = settings.reminders.withRule(current.copy(enabled = true)))
+            }
+        } else if (!granted) {
             vm.showMessage("未授予通知权限，提醒无法显示")
         }
     }
+    val setReminderRuleEnabled: (ReminderKind, Boolean) -> Unit = { kind, enabled ->
+        if (enabled && vm.reminderPermissionNeeded()) {
+            pendingReminderMaster = false
+            pendingReminderKind = kind.name
+            notifyPermission.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+        } else {
+            vm.updateSettings { settings ->
+                val current = settings.reminders.ruleFor(kind)
+                settings.copy(reminders = settings.reminders.withRule(current.copy(enabled = enabled)))
+            }
+        }
+    }
+    val setRemindersMasterEnabled: (Boolean) -> Unit = { enabled ->
+        if (enabled && vm.settings.reminders.rules.any { it.enabled } && vm.reminderPermissionNeeded()) {
+            pendingReminderKind = null
+            pendingReminderMaster = true
+            notifyPermission.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+        } else {
+            vm.updateSettings { it.copy(reminders = it.reminders.copy(enabled = enabled)) }
+        }
+    }
 
-    BackHandler(enabled = screen != "quiz" && vm.personalEditorId == null && (detailId != null || screen != "feed" || drawerState.isOpen)) {
+    BackHandler(enabled = screen != "quiz" && vm.personalEditorId == null && (detailId != null || screen != "feed" || drawerState.isOpen || vm.setupGuideVisible)) {
         when {
+            vm.setupGuideVisible -> vm.skipSetupGuide()
             detailId != null -> { detailId = null; vm.closeWord() }
             screen == "folder" -> screen = "folders"
             screen == "history" -> screen = historyReturn
+            screen == "stats" -> screen = statsReturn
+            screen == "achievements" -> screen = achievementsReturn
+            screen in setOf("settings-presets", "settings-custom", "settings-guide") -> screen = "settings"
             screen != "feed" -> screen = "feed"
             else -> scope.launch { drawerState.close() }
         }
     }
 
+    // 整屏覆盖页与刷卡页同层叠加：被盖住的那一页原本仍把顶栏动作和卡面手势留在无障碍树里
+    // （dev48 的 stats-long-bank-font2.xml 实证被盖分支 27 个节点、7 个可交互），TalkBack 会朗读并激活视觉不可见的按钮。
+    // 抽屉不在判定内：ModalNavigationDrawer 打开时自己把底屏摘出树（dev48 的 drawer-bank-actions.xml 里「单词卡片」计数为 0）。
+    val feedHiddenFromAccessibility = detailId != null || screen != "feed" ||
+        vm.setupGuideVisible || vm.personalEditorId != null
+
     Box(Modifier.fillMaxSize()) {
         ModalNavigationDrawer(
             drawerState = drawerState,
-            gesturesEnabled = screen != "quiz",
+            gesturesEnabled = screen != "quiz" && !vm.setupGuideVisible,
             drawerContent = {
                 CiyiDrawer(
                     vm = vm,
@@ -174,33 +230,35 @@ fun AppRoot(vm: MainViewModel) {
                     onRestore = { restoreLauncher.launch(arrayOf("*/*")) },
                     onUndo = { vm.undoLastMark() },
                     onDiscardUndo = { vm.discardLatestUndo() },
-                    onOpenStats = { screen = "stats" },
+                    onOpenStats = { statsReturn = "feed"; screen = "stats" },
+                    onOpenAchievements = { achievementsReturn = "feed"; screen = "achievements" },
                     onOpenSearch = { screen = "search" },
                     onOpenSpell = { vm.selectSpellingMode(true); screen = "feed" },
                     onOpenQuiz = { vm.refreshFolders(); screen = "quiz" },
                     onOpenBookmarks = { screen = "folders" },
                     onOpenLeech = { screen = "leech" },
+                    onOpenSmartCollections = { vm.closeCollection(); screen = "smart-collections" },
                     onOpenHistory = {
                         historyReturn = "feed"
                         vm.selectHistoryWindow(vm.historyWindow)
                         screen = "history"
                     },
-                    onReminderToggle = { enabled ->
-                        if (!enabled) {
-                            vm.updateSettings { it.copy(reminderEnabled = false) }
-                        } else if (vm.reminderPermissionNeeded()) {
-                            notifyPermission.launch(android.Manifest.permission.POST_NOTIFICATIONS)
-                        } else {
-                            vm.updateSettings { it.copy(reminderEnabled = true) }
+                    onOpenSettings = {
+                        scope.launch {
+                            drawerState.close()
+                            screen = "settings"
                         }
                     },
-                    onRemindersMasterToggle = { enabled ->
-                        vm.updateSettings { it.copy(reminderMasterEnabled = enabled) }
-                    }
+                    onReminderToggle = { enabled ->
+                        setReminderRuleEnabled(ReminderKind.DUE, enabled)
+                    },
+                    onRemindersMasterToggle = setRemindersMasterEnabled
                 )
             }
         ) {
-            ScreenFrame {
+            ScreenFrame(
+                modifier = if (feedHiddenFromAccessibility) Modifier.clearAndSetSemantics { } else Modifier
+            ) {
                 // 刷词与拼写共用同一条前台活跃判定，计时口径因此只有一处。
                 val active = StudyTime.foregroundLearningActive(
                     resumed = resumed,
@@ -211,7 +269,8 @@ fun AppRoot(vm: MainViewModel) {
                     progressDetailOpen = showProgressDetail,
                     challengeCongratsOpen = vm.challengeCongrats != null,
                     otherBlockingUi = showTemplate || showReset || bankToDelete != null || bankToRename != null ||
-                        vm.importPreview != null || vm.restorePreview != null || vm.packPreview != null || vm.restoring
+                        vm.importPreview != null || vm.restorePreview != null || vm.packPreview != null || vm.restoring ||
+                        vm.setupGuideVisible
                 )
                 if (vm.spellingMode) SpellingScreen(
                     vm,
@@ -221,7 +280,7 @@ fun AppRoot(vm: MainViewModel) {
                     onOpenDrawer = { scope.launch { drawerState.open() } },
                     onImport = { picker.launch(arrayOf("*/*")) },
                     onOpenSearch = { screen = "search" },
-                    onOpenStats = { screen = "stats" },
+                    onOpenStats = { statsReturn = "feed"; screen = "stats" },
                     onOpenWord = { detailId = it }
                 ) else FeedScreen(
                     vm = vm,
@@ -231,7 +290,7 @@ fun AppRoot(vm: MainViewModel) {
                     onOpenDrawer = { scope.launch { drawerState.open() } },
                     onImport = { picker.launch(arrayOf("*/*")) },
                     onOpenSearch = { screen = "search" },
-                    onOpenStats = { screen = "stats" },
+                    onOpenStats = { statsReturn = "feed"; screen = "stats" },
                     onOpenWord = { detailId = it }
                 )
             }
@@ -253,12 +312,51 @@ fun AppRoot(vm: MainViewModel) {
                     RecallQuizScreen(vm, onBack = { vm.quiz.close(); screen = "feed" })
                 }
             }
+            screen == "settings" -> ScreenFrame {
+                SettingsScreen(
+                    vm = vm,
+                    onBack = { screen = "feed" },
+                    onOpenStats = { statsReturn = "settings"; screen = "stats" },
+                    onOpenPresets = { screen = "settings-presets" },
+                    onOpenGuide = { screen = "settings-guide" },
+                    onReminderToggle = { kind, enabled ->
+                        setReminderRuleEnabled(kind, enabled)
+                    },
+                    onRemindersMasterToggle = setRemindersMasterEnabled,
+                    onExportBackup = {
+                        val stamp = SimpleDateFormat("yyyyMMdd-HHmm", Locale.US).format(Date())
+                        exportLauncher.launch("ciyi-backup-$stamp.json")
+                    },
+                    onRestoreBackup = { restoreLauncher.launch(arrayOf("*/*")) },
+                )
+            }
+            screen == "settings-presets" -> ScreenFrame {
+                SettingsPresetsScreen(
+                    vm = vm,
+                    onBack = { screen = "settings" },
+                    onCustomize = { screen = "settings-custom" },
+                )
+            }
+            screen == "settings-custom" -> ScreenFrame {
+                SettingsCustomizeScreen(vm = vm, onBack = { screen = "settings" })
+            }
+            screen == "settings-guide" -> ScreenFrame {
+                SettingsGuideScreen(vm = vm, onDone = { screen = "settings" })
+            }
             screen == "stats" -> ScreenFrame {
-                StatisticsScreen(vm, onBack = { screen = "feed" }, onOpenHistoryDay = { day ->
-                    vm.openHistoryDay(day)
-                    historyReturn = "stats"
-                    screen = "history"
-                })
+                StatisticsScreen(
+                    vm = vm,
+                    onBack = { screen = statsReturn },
+                    onOpenHistoryDay = { day ->
+                        vm.openHistoryDay(day)
+                        historyReturn = "stats"
+                        screen = "history"
+                    },
+                    onOpenAchievements = { achievementsReturn = "stats"; screen = "achievements" },
+                )
+            }
+            screen == "achievements" -> ScreenFrame {
+                AchievementWallScreen(vm = vm, onBack = { screen = achievementsReturn })
             }
             screen == "search" -> ScreenFrame {
                 SearchScreen(
@@ -296,12 +394,37 @@ fun AppRoot(vm: MainViewModel) {
             screen == "leech" -> ScreenFrame {
                 LeechScreen(vm, onBack = { screen = "feed" })
             }
+            screen == "smart-collections" -> ScreenFrame {
+                SmartCollectionsScreen(
+                    vm = vm,
+                    onBack = { vm.closeCollection(); screen = "feed" },
+                    onOpenWord = { detailId = it }
+                )
+            }
             screen == "history" -> ScreenFrame {
                 HistoryScreen(
                     vm = vm,
                     onBack = { screen = historyReturn },
                     onOpenWord = { detailId = it }
                 )
+            }
+        }
+        if (!vm.loading && vm.setupGuideVisible) {
+            val interactionSource = remember { MutableInteractionSource() }
+            Surface(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .clickable(
+                        indication = null,
+                        interactionSource = interactionSource,
+                        onClickLabel = "学习设置引导",
+                        onClick = {},
+                    ),
+                color = CiyiBg,
+            ) {
+                ScreenFrame {
+                    SettingsGuideScreen(vm = vm, onDone = {})
+                }
             }
         }
         vm.personalEditorId?.let { wordId ->
@@ -368,7 +491,7 @@ fun AppRoot(vm: MainViewModel) {
     if (showReset) {
         ConfirmDialog(
             title = "重置当前词库？",
-            message = "将重置「${vm.currentBank?.name ?: "当前词库"}」中单词的共享学习进度和刷卡记录，其他词库中的同词也会受影响。词库、卡片夹和拼写记录保留；操作前会保存自动快照。此操作不可撤销。",
+            message = "将重置「${vm.currentBank?.name ?: "当前词库"}」中单词的共享学习进度和刷卡记录，其他词库中的同词也会受影响。词库、卡片夹和拼写记录保留；${snapshotNotice}此操作不可撤销。",
             confirmLabel = "重置",
             onConfirm = {
                 showReset = false
@@ -381,7 +504,7 @@ fun AppRoot(vm: MainViewModel) {
     bankToDelete?.let { bank ->
         ConfirmDialog(
             title = "删除词本？",
-            message = "将删除「${bank.name}」的词库入口；单词、卡片夹和学习记录保留。操作前会保存自动快照。",
+            message = "将删除「${bank.name}」的词库入口；单词、卡片夹和学习记录保留。${snapshotNotice}",
             confirmLabel = "删除",
             onConfirm = {
                 bankToDelete = null
@@ -476,8 +599,16 @@ private fun ImportDialog(
                     )
                     Spacer(Modifier.height(10.dp))
                     Text(
-                        text = "识别到 ${preview.count} 个单词" +
-                            if (preview.skipped > 0) "，跳过 ${preview.skipped} 行" else "",
+                        text = buildString {
+                            append("识别到 ${preview.count} 个单词")
+                            if (preview.skipped > 0) append("，跳过 ${preview.skipped} 行")
+                            append("\n")
+                            append(
+                                if (preview.existingCount > 0)
+                                    "${preview.existingCount} 个已在词库中，只补空字段、不覆盖已有内容；其余 ${preview.count - preview.existingCount} 个为新增。"
+                                else "全部为新增词条。"
+                            )
+                        },
                         fontSize = 14.sp,
                         color = CiyiInk
                     )
@@ -542,6 +673,11 @@ private fun RestoreDialog(vm: MainViewModel, preview: MainViewModel.RestorePrevi
         return
     }
     val backup = preview.backup
+    val snapshotNotice = if (vm.settings.autoBackup.enabled) {
+        "操作前会保存自动快照。"
+    } else {
+        "自动快照已关闭，本次不会保存快照。"
+    }
     var choosingPersonalContent by androidx.compose.runtime.saveable.rememberSaveable(preview.fileName) { mutableStateOf(false) }
     var confirmingReplace by remember(preview) { mutableStateOf(false) }
     if (choosingPersonalContent) {
@@ -557,7 +693,7 @@ private fun RestoreDialog(vm: MainViewModel, preview: MainViewModel.RestorePrevi
     if (confirmingReplace) {
         ConfirmDialog(
             title = "替换全部数据？",
-            message = "将以备份替换本机词库、学习记录、个人修订与笔记。旧版备份不含个人内容，替换后个人修订与笔记将被清空。恢复前会保存本地快照。",
+            message = "将以备份替换本机词库、学习记录、个人修订与笔记。旧版备份不含个人内容，替换后个人修订与笔记将被清空。${snapshotNotice}",
             confirmLabel = "确认替换",
             onConfirm = {
                 confirmingReplace = false
@@ -611,7 +747,7 @@ private fun RestoreDialog(vm: MainViewModel, preview: MainViewModel.RestorePrevi
                     )
                     Spacer(Modifier.height(8.dp))
                     Text(
-                        "恢复前会自动生成一份本地快照。",
+                        snapshotNotice,
                         fontSize = 10.5.sp,
                         color = CiyiMuted
                     )
@@ -802,7 +938,7 @@ private fun Mono(text: String) {
 }
 
 @Composable
-private fun ConfirmDialog(
+internal fun ConfirmDialog(
     title: String,
     message: String,
     confirmLabel: String,

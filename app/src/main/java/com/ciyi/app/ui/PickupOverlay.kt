@@ -2,6 +2,7 @@ package com.ciyi.app.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -14,12 +15,30 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.dismiss
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntOffset
@@ -77,12 +96,19 @@ fun PickupOverlay(
     defaultFolderId: Long?,
     hitRadius: androidx.compose.ui.unit.Dp,
     onExpand: () -> Unit,
-    concealHeadword: Boolean = false
+    onSelect: (String) -> Unit,
+    onCancel: () -> Unit,
+    concealHeadword: Boolean = false,
+    viewport: FanLayout.Bounds? = null,
+    onPanelRect: (FanLayout.Bounds) -> Unit = {}
 ) {
     val density = LocalDensity.current
+    val panelRectReport = rememberUpdatedState(onPanelRect)
     val hitPx = with(density) { hitRadius.toPx() }
     val hovered = pickup.hitZone(hitPx)
-    val expand = androidx.compose.runtime.rememberUpdatedState(onExpand)
+    val expand = rememberUpdatedState(onExpand)
+    val select = rememberUpdatedState(onSelect)
+    val cancel = rememberUpdatedState(onCancel)
 
     LaunchedEffect(hovered?.id, pickup.expanded) {
         if (hovered?.id == PickupZones.FOLDER && !pickup.expanded && folders.size > 1) {
@@ -95,6 +121,19 @@ fun PickupOverlay(
         Modifier
             .fillMaxSize()
             .background(CiyiBg.copy(alpha = 0.62f))
+            .semantics {
+                testTagsAsResourceId = true
+                contentDescription = "卡片操作"
+                dismiss("取消") { cancel.value(); true }
+            }
+            .focusable()
+            .pointerInput(Unit) {
+                awaitPointerEventScope {
+                    while (true) {
+                        awaitPointerEvent().changes.forEach { it.consume() }
+                    }
+                }
+            }
     ) {
         val zoneSize = hitRadius * 2
         (pickup.zones + pickup.subZones).forEach { zone ->
@@ -126,7 +165,14 @@ fun PickupOverlay(
                         0.8.dp,
                         if (active) CiyiAccent else CiyiHairline,
                         CircleShape
-                    ),
+                    )
+                    .semantics(mergeDescendants = true) {
+                        contentDescription = label
+                        selected = active
+                        role = Role.Button
+                        onClick(label) { select.value(zone.id); true }
+                    }
+                    .focusable(),
                 contentAlignment = Alignment.Center
             ) {
                 Text(
@@ -143,18 +189,30 @@ fun PickupOverlay(
         }
 
         val cardW = 132.dp
-        val cardH = 76.dp
+        val cardWPx = with(density) { cardW.toPx() }
+        var cardH by remember { mutableStateOf(76.dp) }
         val lift = with(density) { 58.dp.toPx() }
         Column(
             Modifier
+                .testTag("pickupPanel")
                 .offset {
+                    val heightPx = with(density) { cardH.toPx() }
+                    val x = pickup.pos.x - cardWPx / 2
+                    val y = pickup.pos.y - heightPx / 2 - lift
                     IntOffset(
-                        (pickup.pos.x - cardW.toPx() / 2).toInt(),
-                        (pickup.pos.y - cardH.toPx() / 2 - lift).toInt()
+                        (viewport?.let { x.coerceIn(it.left, (it.right - cardWPx).coerceAtLeast(it.left)) } ?: x).toInt(),
+                        (viewport?.let { y.coerceIn(it.top, (it.bottom - heightPx).coerceAtLeast(it.top)) } ?: y).toInt()
                     )
                 }
                 .width(cardW)
-                .clip(RoundedCornerShape(12.dp))
+                .onSizeChanged { cardH = with(density) { it.height.toDp() } }
+                .onGloballyPositioned { coords ->
+                    val rect = coords.boundsInWindow()
+                    if (rect.right > rect.left && rect.bottom > rect.top) {
+                        panelRectReport.value(FanLayout.Bounds(rect.left, rect.top, rect.right, rect.bottom))
+                    }
+                }
+                .clip(RoundedCornerShape(CiyiTokens.Radius.medium))
                 .background(CiyiSurface)
                 .border(0.8.dp, CiyiAccent.copy(alpha = 0.5f), RoundedCornerShape(12.dp))
                 .padding(horizontal = 12.dp, vertical = 10.dp),
@@ -164,8 +222,7 @@ fun PickupOverlay(
                 if (concealHeadword) "拼写练习" else pickup.card.word.headword,
                 fontSize = 17.sp,
                 fontWeight = FontWeight.Medium,
-                color = CiyiInk,
-                maxLines = 1
+                color = CiyiInk
             )
             Text(
                 hovered?.let { z ->

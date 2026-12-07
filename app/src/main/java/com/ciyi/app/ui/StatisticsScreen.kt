@@ -2,20 +2,15 @@ package com.ciyi.app.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -25,11 +20,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.ciyi.app.data.StatisticsModule
 
@@ -37,7 +28,8 @@ import com.ciyi.app.data.StatisticsModule
 internal fun StatisticsScreen(
     vm: MainViewModel,
     onBack: () -> Unit,
-    onOpenHistoryDay: (Long) -> Unit
+    onOpenHistoryDay: (Long) -> Unit,
+    onOpenAchievements: () -> Unit,
 ) {
     val settings = vm.settings
     val preferences = remember(settings.statistics) { settings.statistics.normalized() }
@@ -65,9 +57,15 @@ internal fun StatisticsScreen(
             title = "学习统计",
             subtitle = (bank?.name ?: "未选择词库") + if (settings.coreOnly) " · 仅核心词" else "",
             onBack = onBack,
+            responsiveTrailing = true,
             trailing = {
-                TextButton(onClick = { customizing = true }, modifier = Modifier.heightIn(min = 48.dp)) {
-                    Text("自定义", color = CiyiAccent)
+                Row {
+                    TextButton(onClick = onOpenAchievements, modifier = Modifier.heightIn(min = CiyiTokens.Size.touchTarget)) {
+                        Text("徽章", color = CiyiAccent)
+                    }
+                    TextButton(onClick = { customizing = true }, modifier = Modifier.heightIn(min = CiyiTokens.Size.touchTarget)) {
+                        Text("自定义", color = CiyiAccent)
+                    }
                 }
             }
         )
@@ -108,7 +106,7 @@ internal fun StatisticsScreen(
             )
             else -> LazyColumn(
                 modifier = Modifier.weight(1f).fillMaxWidth(),
-                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 20.dp),
+                contentPadding = PaddingValues(horizontal = CiyiTokens.Spacing.lg, vertical = 20.dp),
                 verticalArrangement = Arrangement.spacedBy(24.dp)
             ) {
                 items(modules, key = { "statistics-${it.name}" }) { module ->
@@ -148,6 +146,10 @@ internal fun StatisticsScreen(
                 if (vm.challengeProgress?.inactive == false) {
                     item(key = "statistics-challenge") { StatisticsChallenge(vm.challengeProgress) }
                 }
+                // 语境回忆汇总同样不进可自定义模块系统（避免牵动 6 模块的 order/hidden 序列化断言）；有数据才追加一张卡。
+                if (report.contextRecall.events > 0) {
+                    item(key = "statistics-context-recall") { StatisticsContextRecall(report.contextRecall) }
+                }
             }
         }
     }
@@ -186,21 +188,12 @@ private fun StatisticsState(
     actionLabel: String? = null,
     onAction: () -> Unit = {}
 ) {
-    Box(modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-        Column(
-            Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(24.dp)
-                .semantics { liveRegion = LiveRegionMode.Polite },
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            if (loading) CircularProgressIndicator(color = CiyiAccent, trackColor = CiyiHairline)
-            Text(title, color = CiyiInk, style = MaterialTheme.typography.titleMedium)
-            StatisticsNote(detail)
-            if (actionLabel != null) {
-                TextButton(onClick = onAction, modifier = Modifier.heightIn(min = 48.dp)) {
-                    Text(actionLabel, color = CiyiAccent)
-                }
-            }
-        }
-    }
+    CiyiState(
+        title = title,
+        detail = detail,
+        modifier = modifier,
+        loading = loading,
+        actionLabel = actionLabel,
+        onAction = onAction
+    )
 }

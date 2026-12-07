@@ -1,9 +1,12 @@
 package com.ciyi.app.data
 
+import com.ciyi.app.core.AchievementSource
+import com.ciyi.app.core.AchievementUnlock
 import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Test
@@ -211,6 +214,22 @@ class BackupCodecTest {
     @Test fun oldBackupDoesNotReplaceStatisticsOptions() {
         val current = StatisticsPreferences(calendarWeeks = 8, qualityDays = 7, todayForecast = false)
         assertEquals(current, StatisticsPreferences.fromJson(sample().settings.optJSONObject("statistics"), current))
+    }
+
+    @Test fun cardDisplayAndBackupPolicySurviveSignedBackup() {
+        val b = sample()
+        val display = CardDisplayPreferences(
+            order = listOf(CardField.EXAMPLE, CardField.PHONETIC),
+            density = CardDensity.COMPACT,
+            autoSpeak = true
+        )
+        val backup = AutoBackupPreferences(enabled = false, keepCount = 8)
+        val restored = BackupCodec.parse(BackupCodec.build(
+            b.banks, b.lexicon, b.bankWords, b.progress, b.reviewLog,
+            JSONObject().put("cardDisplay", display.toJson()).put("autoBackup", backup.toJson()), 1L
+        ))
+        assertEquals(display.normalized(), CardDisplayPreferences.fromJson(restored.settings.getJSONObject("cardDisplay")))
+        assertEquals(backup, AutoBackupPreferences.fromJson(restored.settings.getJSONObject("autoBackup")))
     }
 
     @Test
@@ -434,8 +453,8 @@ class BackupCodecTest {
         }
     }
 
-    @Test fun schemaIsNineAndSevenStillParses() {
-        assertEquals(9, BackupCodec.SCHEMA_VERSION)
+    @Test fun schemaIsThirteenAndSevenStillParses() {
+        assertEquals(13, BackupCodec.SCHEMA_VERSION)
         val b = sample()
         val root = JSONObject(BackupCodec.build(b.banks, b.lexicon, b.bankWords, b.progress, b.reviewLog,
             b.settings, 1L)).apply {
@@ -444,6 +463,47 @@ class BackupCodecTest {
         }
         root.put("sha256", BackupCodec.sha256(BackupCodec.canonical(root)))
         assertEquals(7, BackupCodec.parse(root.toString()).schemaVersion)
+    }
+
+    private fun wordTagRow(lex: Long, tag: String): JSONObject =
+        JSONObject().put("lexicon_id", lex).put("tag", tag)
+
+    private fun parseWordTags(rows: JSONArray): BackupCodec.Backup {
+        val b = sample()
+        return BackupCodec.parse(BackupCodec.build(b.banks, b.lexicon, b.bankWords, b.progress, b.reviewLog,
+            b.settings, 1, wordTags = rows))
+    }
+
+    @Test fun wordTagsRoundTrip() {
+        val restored = parseWordTags(JSONArray()
+            .put(wordTagRow(10, "高频")).put(wordTagRow(10, "易混")).put(wordTagRow(11, "高频")))
+        assertEquals(3, restored.wordTags.length())
+        assertEquals(10, restored.wordTags.getJSONObject(0).optLong("lexicon_id"))
+        assertEquals("高频", restored.wordTags.getJSONObject(0).optString("tag"))
+    }
+
+    @Test fun wordTagsRejectDanglingBlankAndDuplicate() {
+        assertThrows(BackupCodec.InvalidBackup::class.java) {
+            parseWordTags(JSONArray().put(wordTagRow(999, "x")))
+        }
+        assertThrows(BackupCodec.InvalidBackup::class.java) {
+            parseWordTags(JSONArray().put(wordTagRow(10, "   ")))
+        }
+        assertThrows(BackupCodec.InvalidBackup::class.java) {
+            parseWordTags(JSONArray().put(wordTagRow(10, "a")).put(wordTagRow(10, "a")))
+        }
+    }
+
+    @Test fun legacyV12HasNoWordTagsAndParsesEmpty() {
+        val b = sample()
+        val root = JSONObject(BackupCodec.build(b.banks, b.lexicon, b.bankWords, b.progress, b.reviewLog,
+            b.settings, 1, wordTags = JSONArray().put(wordTagRow(10, "旧版不该有")))).apply {
+            put("schemaVersion", 12)
+            remove("word_tags")
+            remove("sha256")
+        }
+        root.put("sha256", BackupCodec.sha256(BackupCodec.canonical(root)))
+        assertEquals(0, BackupCodec.parse(root.toString()).wordTags.length())
     }
 
     private fun personalRow(id: Long = 10, content: PersonalWordContent = PersonalWordContent()): JSONObject =
@@ -471,7 +531,7 @@ class BackupCodecTest {
         val rows = JSONArray().put(personalRow(content = content)).put(personalRow(11))
         val text = personalText(rows)
         val restored = BackupCodec.parse(text)
-        assertEquals(9, restored.schemaVersion)
+        assertEquals(13, restored.schemaVersion)
         assertEquals(2, restored.personalContent.length())
         assertEquals(content, PersonalContentCodec.decode(restored.personalContent.getJSONObject(0)).content)
         assertEquals(PersonalWordContent(), PersonalContentCodec.decode(restored.personalContent.getJSONObject(1)).content)
@@ -514,6 +574,85 @@ class BackupCodecTest {
         // An extension field in an old-version payload must not become a personal revision.
         root.put("personal_word_content", JSONArray().put(personalRow()))
         assertEquals(0, BackupCodec.parse(signed(root)).personalContent.length())
+    }
+
+    private fun achievementText(rows: JSONArray): String {
+        val b = sample()
+        return BackupCodec.build(b.banks, b.lexicon, b.bankWords, b.progress, b.reviewLog,
+            b.settings, 1L, achievements = rows)
+    }
+
+    private fun parseAchievementRows(rows: JSONArray): BackupCodec.Backup =
+        BackupCodec.parse(signed(JSONObject(achievementText(JSONArray())).put("achievements", rows)))
+
+    @Test fun achievementsRoundTripKnownAndUnknownIdsWithOriginalTimeAndSource() {
+        val rows = JSONArray()
+            .put(AchievementCodec.encode(AchievementUnlock("words.first", 0L, AchievementSource.LEARNING_HISTORY)))
+            .put(AchievementCodec.encode(AchievementUnlock("future.category.badge", Long.MAX_VALUE,
+                AchievementSource.PERSONAL_CHALLENGE)))
+        val restored = BackupCodec.parse(achievementText(rows))
+        assertEquals(13, restored.schemaVersion)
+        assertEquals(listOf(
+            AchievementUnlock("words.first", 0L, AchievementSource.LEARNING_HISTORY),
+            AchievementUnlock("future.category.badge", Long.MAX_VALUE, AchievementSource.PERSONAL_CHALLENGE)
+        ), AchievementCodec.decodeRows(restored.achievements))
+    }
+
+    @Test fun schemaTenRequiresAchievementsWhileTwoThroughNineIgnoreMissingOrExtensionRows() {
+        val valid = JSONArray().put(AchievementCodec.encode(
+            AchievementUnlock("words.first", 123L, AchievementSource.LEARNING_HISTORY)))
+        val root = JSONObject(achievementText(valid))
+        root.remove("achievements")
+        assertThrows(BackupCodec.InvalidBackup::class.java) { BackupCodec.parse(signed(root)) }
+        listOf(JSONObject.NULL, JSONObject(), "[]", 1).forEach { invalid ->
+            root.put("achievements", invalid)
+            assertThrows(BackupCodec.InvalidBackup::class.java) { BackupCodec.parse(signed(root)) }
+        }
+        root.remove("achievements")
+        (2..9).forEach { version ->
+            root.put("schemaVersion", version)
+            assertEquals(0, BackupCodec.parse(signed(root)).achievements.length())
+        }
+        root.put("achievements", valid)
+        assertEquals(0, BackupCodec.parse(signed(root)).achievements.length())
+    }
+
+    @Test fun malformedAchievementRowsAreRejectedAtBuildAndParseBoundaries() {
+        val valid = AchievementCodec.encode(AchievementUnlock("words.first", 123L, AchievementSource.LEARNING_HISTORY))
+        val invalidRows = mutableListOf(
+            JSONArray().put(JSONObject.NULL), JSONArray().put("row"), JSONArray().put(JSONArray()),
+            JSONArray().put(JSONObject(valid.toString()).put("badge_id", "")),
+            JSONArray().put(JSONObject(valid.toString()).put("badge_id", "  ")),
+            JSONArray().put(JSONObject(valid.toString()).put("badge_id", 1)),
+            JSONArray().put(valid).put(valid),
+            JSONArray().put(JSONObject(valid.toString()).put("source", "UNKNOWN")),
+            JSONArray().put(JSONObject(valid.toString()).put("source", 1)),
+            JSONArray().put(JSONObject(valid.toString()).apply { remove("source") }),
+            JSONArray().put(JSONObject(valid.toString()).apply { remove("badge_id") }),
+            JSONArray().put(JSONObject(valid.toString()).apply { remove("unlocked_at") })
+        )
+        listOf(-1, 1.5, "123", true, JSONObject.NULL, JSONObject(), JSONArray(),
+            java.math.BigInteger("9223372036854775808")).forEach { value ->
+            invalidRows.add(JSONArray().put(JSONObject(valid.toString()).put("unlocked_at", value)))
+        }
+        invalidRows.forEach { rows ->
+            assertThrows(BackupCodec.InvalidBackup::class.java) { achievementText(rows) }
+            assertThrows(BackupCodec.InvalidBackup::class.java) { parseAchievementRows(rows) }
+        }
+    }
+
+    @Test fun checksumCoversEveryAchievementFieldAndRowPresence() {
+        val text = achievementText(JSONArray().put(AchievementCodec.encode(
+            AchievementUnlock("words.first", 123L, AchievementSource.LEARNING_HISTORY))))
+        listOf("badge_id", "unlocked_at", "source").forEach { key ->
+            val root = JSONObject(text)
+            root.getJSONArray("achievements").getJSONObject(0).put(key,
+                if (key == "unlocked_at") 999 else "tampered")
+            val error = assertThrows(BackupCodec.InvalidBackup::class.java) { BackupCodec.parse(root.toString()) }
+            assertTrue(error.message!!.contains("sha256"))
+        }
+        val root = JSONObject(text).put("achievements", JSONArray())
+        assertThrows(BackupCodec.InvalidBackup::class.java) { BackupCodec.parse(root.toString()) }
     }
 
     @Test fun duplicateOrphanAndInvalidPersonalIdsAreRejectedAtBothBackupBoundaries() {
@@ -589,5 +728,146 @@ class BackupCodecTest {
         val root = JSONObject(personalText(JSONArray().put(personalRow())))
         root.getJSONArray("lexicon").getJSONObject(1).put("id", 10)
         org.junit.Assert.assertThrows(BackupCodec.InvalidBackup::class.java) { BackupCodec.parse(signed(root)) }
+    }
+
+    private fun contextText(senses: JSONArray, examples: JSONArray, tags: JSONArray, recalls: JSONArray = JSONArray()): String {
+        val b = sample()
+        return BackupCodec.build(b.banks, b.lexicon, b.bankWords, b.progress, b.reviewLog,
+            b.settings, 1L, senses = senses, examples = examples, senseTags = tags, senseRecalls = recalls)
+    }
+
+    private val senseUuid = "0000000a-0000-4000-8000-00000000000a"
+    private val exampleUuid = "0000000a-0000-4001-8000-00000000000a"
+    private fun recallRow(key: String = "recall-1", senseId: String = senseUuid, lexiconId: Int = 10, grade: Int = 5) =
+        JSONObject().put("event_key", key).put("sense_id", senseId).put("lexicon_id", lexiconId)
+            .put("grade", grade).put("at", 1000).put("duration_ms", 200).put("revoked", 0)
+    private fun senseRow(id: String = senseUuid, lexiconId: Int = 10, definition: String = "放弃") =
+        JSONObject().put("id", id).put("lexicon_id", lexiconId).put("position", 0)
+            .put("pos", "v.").put("definition", definition).put("source", "").put("created_at", 0)
+    private fun exampleRow(id: String = exampleUuid, senseId: String = senseUuid) =
+        JSONObject().put("id", id).put("sense_id", senseId).put("position", 0)
+            .put("text", "They abandoned it.").put("translation", "他们放弃了。").put("source", "")
+    private fun tagRow(senseId: String = senseUuid, tag: String = "法律") =
+        JSONObject().put("sense_id", senseId).put("tag", tag)
+
+    @Test fun contextsRoundTripWithStableIdentities() {
+        val restored = BackupCodec.parse(contextText(
+            JSONArray().put(senseRow()), JSONArray().put(exampleRow()), JSONArray().put(tagRow())))
+        assertEquals(13, restored.schemaVersion)
+        assertEquals(1, restored.senses.length())
+        assertEquals(senseUuid, restored.senses.getJSONObject(0).getString("id"))
+        assertEquals(1, restored.examples.length())
+        assertEquals(senseUuid, restored.examples.getJSONObject(0).getString("sense_id"))
+        assertEquals(1, restored.senseTags.length())
+        assertEquals("法律", restored.senseTags.getJSONObject(0).getString("tag"))
+    }
+
+    @Test fun schemaTenBackupWithoutContextsStillParses() {
+        val b = sample()
+        val root = JSONObject(BackupCodec.build(b.banks, b.lexicon, b.bankWords, b.progress, b.reviewLog,
+            b.settings, 1L))
+        root.put("schemaVersion", 10)
+        val restored = BackupCodec.parse(signed(root))
+        assertEquals(10, restored.schemaVersion)
+        assertEquals(0, restored.senses.length())
+    }
+
+    @Test fun contextDanglingLexiconIsRejected() {
+        assertThrows(BackupCodec.InvalidBackup::class.java) {
+            BackupCodec.parse(contextText(JSONArray().put(senseRow(lexiconId = 999)), JSONArray(), JSONArray()))
+        }
+    }
+
+    @Test fun contextDanglingSenseInExampleIsRejected() {
+        assertThrows(BackupCodec.InvalidBackup::class.java) {
+            BackupCodec.parse(contextText(JSONArray().put(senseRow()),
+                JSONArray().put(exampleRow(senseId = "missing-sense-uuid-00000000000")), JSONArray()))
+        }
+    }
+
+    @Test fun contextDanglingSenseInTagIsRejected() {
+        assertThrows(BackupCodec.InvalidBackup::class.java) {
+            BackupCodec.parse(contextText(JSONArray().put(senseRow()), JSONArray(),
+                JSONArray().put(tagRow(senseId = "0000000b-0000-4000-8000-00000000000b")))
+            )
+        }
+    }
+
+    @Test fun contextDuplicateSenseIdIsRejected() {
+        assertThrows(BackupCodec.InvalidBackup::class.java) {
+            BackupCodec.parse(contextText(JSONArray().put(senseRow()).put(senseRow(lexiconId = 11)),
+                JSONArray(), JSONArray()))
+        }
+    }
+
+    @Test fun contextNonUuidSenseIdIsRejected() {
+        assertThrows(BackupCodec.InvalidBackup::class.java) {
+            BackupCodec.parse(contextText(JSONArray().put(senseRow(id = "short-id")), JSONArray(), JSONArray()))
+        }
+    }
+
+    @Test fun contextBlankTagIsRejected() {
+        assertThrows(BackupCodec.InvalidBackup::class.java) {
+            BackupCodec.parse(contextText(JSONArray().put(senseRow()), JSONArray(),
+                JSONArray().put(tagRow(tag = "   "))))
+        }
+    }
+
+    @Test fun schemaElevenRequiresContextArrays() {
+        val root = JSONObject(contextText(JSONArray(), JSONArray(), JSONArray()))
+        root.remove("word_senses")
+        assertThrows(BackupCodec.InvalidBackup::class.java) { BackupCodec.parse(signed(root)) }
+    }
+
+    @Test fun recallsRoundTripWithStableKey() {
+        val restored = BackupCodec.parse(contextText(
+            JSONArray().put(senseRow()), JSONArray(), JSONArray(),
+            JSONArray().put(recallRow("recall-1"))))
+        assertEquals(13, restored.schemaVersion)
+        assertEquals(1, restored.senseRecalls.length())
+        assertEquals("recall-1", restored.senseRecalls.getJSONObject(0).getString("event_key"))
+        assertEquals(senseUuid, restored.senseRecalls.getJSONObject(0).getString("sense_id"))
+    }
+
+    @Test fun schemaElevenBackupWithoutRecallsStillParses() {
+        val root = JSONObject(contextText(JSONArray(), JSONArray(), JSONArray()))
+        root.put("schemaVersion", 11)
+        val restored = BackupCodec.parse(signed(root))
+        assertEquals(11, restored.schemaVersion)
+        assertEquals(0, restored.senseRecalls.length())
+    }
+
+    @Test fun schemaTwelveRequiresRecallArray() {
+        val root = JSONObject(contextText(JSONArray(), JSONArray(), JSONArray(), JSONArray()))
+        root.remove("sense_recall_events")
+        assertThrows(BackupCodec.InvalidBackup::class.java) { BackupCodec.parse(signed(root)) }
+    }
+
+    @Test fun recallDanglingSenseIsRejected() {
+        assertThrows(BackupCodec.InvalidBackup::class.java) {
+            BackupCodec.parse(contextText(JSONArray().put(senseRow()), JSONArray(), JSONArray(),
+                JSONArray().put(recallRow(senseId = "nonexistent-sense-uuid-0000000000"))))
+        }
+    }
+
+    @Test fun recallDanglingLexiconIsRejected() {
+        assertThrows(BackupCodec.InvalidBackup::class.java) {
+            BackupCodec.parse(contextText(JSONArray().put(senseRow()), JSONArray(), JSONArray(),
+                JSONArray().put(recallRow(lexiconId = 999))))
+        }
+    }
+
+    @Test fun recallDuplicateEventKeyIsRejected() {
+        assertThrows(BackupCodec.InvalidBackup::class.java) {
+            BackupCodec.parse(contextText(JSONArray().put(senseRow()), JSONArray(), JSONArray(),
+                JSONArray().put(recallRow("dup")).put(recallRow("dup", grade = 3))))
+        }
+    }
+
+    @Test fun recallBlankEventKeyIsRejected() {
+        assertThrows(BackupCodec.InvalidBackup::class.java) {
+            BackupCodec.parse(contextText(JSONArray().put(senseRow()), JSONArray(), JSONArray(),
+                JSONArray().put(recallRow(""))))
+        }
     }
 }

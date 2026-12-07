@@ -47,6 +47,16 @@ data class StatisticsReport(
     val leechCount: Int,
     /** Distinct historical recognition/practice words, independent of range and current scope. */
     val lifetimeWords: Int = 0,
+    /** 语境独立回忆汇总（与整词排期解耦）。 */
+    val contextRecall: ContextRecallSummary = ContextRecallSummary(),
+)
+
+/** 语境回忆汇总：有效事件数、涉及义项数、涉及词数、手动标记数。 */
+data class ContextRecallSummary(
+    val events: Int = 0,
+    val senses: Int = 0,
+    val words: Int = 0,
+    val manualEvents: Int = 0,
 )
 
 /** Read-only statistics. Historical actions use their recorded bank, not today's membership. */
@@ -142,6 +152,26 @@ internal class StatisticsStore(private val db: JournalDatabase) {
             forecast = dueCounts.mapIndexed { index, count -> DayCount(starts[index], count) },
             leechCount = scheduled.count { it.int("lapses") >= LEECH_MIN_LAPSES },
             lifetimeWords = lifetimeWords(now),
+            contextRecall = contextRecallSummary(bankId, coreOnly),
+        )
+    }
+
+    /** 语境回忆汇总：按当前词库范围统计有效事件/义项/词数与手动标记数。 */
+    private fun contextRecallSummary(bankId: Long?, coreOnly: Boolean): ContextRecallSummary {
+        val scope = if (bankId == null) "" else
+            " AND EXISTS(SELECT 1 FROM bank_words bw WHERE bw.lexicon_id = r.lexicon_id AND bw.bank_id = $bankId)" +
+                (if (coreOnly) " AND EXISTS(SELECT 1 FROM lexicon l WHERE l.id = r.lexicon_id AND l.tier = 1)" else "")
+        val row = db.query(
+            "SELECT COUNT(*) AS events, COUNT(DISTINCT r.sense_id) AS senses, " +
+                "COUNT(DISTINCT r.lexicon_id) AS words, " +
+                "SUM(CASE WHEN r.source='MANUAL' THEN 1 ELSE 0 END) AS manual " +
+                "FROM sense_recall_events r WHERE r.revoked = 0$scope"
+        ).singleOrNull() ?: return ContextRecallSummary()
+        return ContextRecallSummary(
+            events = (row["events"] as? Number)?.toInt() ?: 0,
+            senses = (row["senses"] as? Number)?.toInt() ?: 0,
+            words = (row["words"] as? Number)?.toInt() ?: 0,
+            manualEvents = (row["manual"] as? Number)?.toInt() ?: 0,
         )
     }
 

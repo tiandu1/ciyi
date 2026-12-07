@@ -8,7 +8,7 @@ import java.util.Locale
 // 校验和覆盖完整载荷；旧备份的缺失扩展字段按所属版本解释。
 object BackupCodec {
 
-    const val SCHEMA_VERSION = 9
+    const val SCHEMA_VERSION = 13
     const val MIN_SCHEMA_VERSION = 2
     private const val CHECKSUM_KEY = "sha256"
 
@@ -29,7 +29,13 @@ object BackupCodec {
         val learningEvents: JSONArray = JSONArray(),
         val spellLog: JSONArray = JSONArray(),
         val makeups: JSONArray = JSONArray(),
-        val personalContent: JSONArray = JSONArray()
+        val personalContent: JSONArray = JSONArray(),
+        val achievements: JSONArray = JSONArray(),
+        val senses: JSONArray = JSONArray(),
+        val examples: JSONArray = JSONArray(),
+        val senseTags: JSONArray = JSONArray(),
+        val senseRecalls: JSONArray = JSONArray(),
+        val wordTags: JSONArray = JSONArray()
     ) {
         val wordCount: Int get() = lexicon.length()
         val linkCount: Int get() = bankWords.length()
@@ -51,9 +57,16 @@ object BackupCodec {
         learningEvents: JSONArray = JSONArray(),
         spellLog: JSONArray = JSONArray(),
         makeups: JSONArray = JSONArray(),
-        personalContent: JSONArray = JSONArray()
+        personalContent: JSONArray = JSONArray(),
+        achievements: JSONArray = JSONArray(),
+        senses: JSONArray = JSONArray(),
+        examples: JSONArray = JSONArray(),
+        senseTags: JSONArray = JSONArray(),
+        senseRecalls: JSONArray = JSONArray(),
+        wordTags: JSONArray = JSONArray()
     ): String {
         validatePersonalContent(personalContent, lexicon)
+        validateAchievements(achievements)
         val payload = JSONObject()
             .put("app", "ciyi")
             .put("schemaVersion", SCHEMA_VERSION)
@@ -70,6 +83,12 @@ object BackupCodec {
             .put("spell_log", spellLog)
             .put("streak_makeups", makeups)
             .put("personal_word_content", personalContent)
+            .put("achievements", achievements)
+            .put("word_senses", senses)
+            .put("sense_examples", examples)
+            .put("sense_tags", senseTags)
+            .put("sense_recall_events", senseRecalls)
+            .put("word_tags", wordTags)
             .put("settings", settings)
         val body = canonical(payload)
         payload.put(CHECKSUM_KEY, sha256(body))
@@ -157,6 +176,16 @@ object BackupCodec {
         val makeups = if (version >= 7) requireArray(root, "streak_makeups") else JSONArray()
         val personalContent = if (version >= 9) requireArray(root, "personal_word_content") else JSONArray()
         if (version >= 9) validatePersonalContent(personalContent, lexicon)
+        val achievements = if (version >= 10) requireArray(root, "achievements") else JSONArray()
+        if (version >= 10) validateAchievements(achievements)
+        val senses = if (version >= 11) requireArray(root, "word_senses") else JSONArray()
+        val examples = if (version >= 11) requireArray(root, "sense_examples") else JSONArray()
+        val senseTags = if (version >= 11) requireArray(root, "sense_tags") else JSONArray()
+        if (version >= 11) validateContexts(senses, examples, senseTags, lexicon)
+        val senseRecalls = if (version >= 12) requireArray(root, "sense_recall_events") else JSONArray()
+        if (version >= 12) validateRecalls(senseRecalls, senses, lexicon)
+        val wordTags = if (version >= 13) requireArray(root, "word_tags") else JSONArray()
+        if (version >= 13) validateWordTags(wordTags, lexicon)
         // id 必须为正整数且唯一：否则 WordRepository 用 optLong 建 map 时重复 id 会静默折叠，
         // 把后一个词的 progress/事件错挂到前一个词，引用被丢弃 id 的行被静默 continue —— 数据错乱而非拒绝。
         val bankIdSet = HashSet<Long>()
@@ -308,7 +337,13 @@ object BackupCodec {
             learningEvents = learningEvents,
             spellLog = spellLog,
             makeups = makeups,
-            personalContent = personalContent
+            personalContent = personalContent,
+            achievements = achievements,
+            senses = senses,
+            examples = examples,
+            senseTags = senseTags,
+            senseRecalls = senseRecalls,
+            wordTags = wordTags
         )
     }
 
@@ -317,6 +352,71 @@ object BackupCodec {
             PersonalContentCodec.decodeRows(rows, PersonalContentCodec.lexiconIds(lexicon))
         } catch (e: Exception) {
             throw InvalidBackup("个人内容无效：${e.message}")
+        }
+    }
+
+    private fun validateAchievements(rows: JSONArray) {
+        try {
+            AchievementCodec.decodeRows(rows)
+        } catch (e: Exception) {
+            throw InvalidBackup("徽章记录无效：${e.message}")
+        }
+    }
+
+    private fun validateContexts(senses: JSONArray, examples: JSONArray, senseTags: JSONArray, lexicon: JSONArray) {
+        val lexIds = HashSet<Long>()
+        for (i in 0 until lexicon.length()) lexIds.add(lexicon.getJSONObject(i).optLong("id", -1))
+        val senseIds = HashSet<String>()
+        for (i in 0 until senses.length()) {
+            val s = senses.getJSONObject(i)
+            val id = s.optString("id", "")
+            if (id.length != 36) throw InvalidBackup("语境义项 id 非 UUID：$id")
+            if (!lexIds.contains(s.optLong("lexicon_id", -1))) throw InvalidBackup("义项悬空引用 lexicon_id=${s.optLong("lexicon_id")}")
+            if (!senseIds.add(id)) throw InvalidBackup("义项 id 重复：$id")
+        }
+        for (i in 0 until examples.length()) {
+            val e = examples.getJSONObject(i)
+            if (e.optString("id", "").length != 36) throw InvalidBackup("例句 id 非 UUID")
+            if (!senseIds.contains(e.optString("sense_id", ""))) throw InvalidBackup("例句悬空引用 sense_id=${e.optString("sense_id")}")
+        }
+        for (i in 0 until senseTags.length()) {
+            val t = senseTags.getJSONObject(i)
+            if (!senseIds.contains(t.optString("sense_id", ""))) throw InvalidBackup("标签悬空引用 sense_id=${t.optString("sense_id")}")
+            if (t.optString("tag", "").isBlank()) throw InvalidBackup("标签为空")
+        }
+    }
+
+    /** 独立回忆事件：event_key 唯一、sense_id 必须引用已存在的义项、lexicon_id 必须存在。 */
+    private fun validateRecalls(recalls: JSONArray, senses: JSONArray, lexicon: JSONArray) {
+        val senseIds = HashSet<String>()
+        for (i in 0 until senses.length()) senseIds.add(senses.getJSONObject(i).optString("id", ""))
+        val lexIds = HashSet<Long>()
+        for (i in 0 until lexicon.length()) lexIds.add(lexicon.getJSONObject(i).optLong("id", -1))
+        val keys = HashSet<String>()
+        for (i in 0 until recalls.length()) {
+            val r = recalls.getJSONObject(i)
+            val key = r.optString("event_key", "")
+            if (key.isBlank()) throw InvalidBackup("回忆事件缺少 event_key")
+            if (!keys.add(key)) throw InvalidBackup("回忆事件 event_key 重复：$key")
+            if (!senseIds.contains(r.optString("sense_id", ""))) throw InvalidBackup("回忆悬空引用 sense_id=${r.optString("sense_id")}")
+            if (!lexIds.contains(r.optLong("lexicon_id", -1))) throw InvalidBackup("回忆悬空引用 lexicon_id=${r.optLong("lexicon_id")}")
+            val src = r.optString("source", RecallSource.AUTO)
+            if (src !in RecallSource.ALL) throw InvalidBackup("回忆来源非法：$src")
+        }
+    }
+
+    /** 词级标签：lexicon_id 必须存在、tag 非空、(lexicon_id,tag) 组合唯一。 */
+    private fun validateWordTags(rows: JSONArray, lexicon: JSONArray) {
+        val lexIds = HashSet<Long>()
+        for (i in 0 until lexicon.length()) lexIds.add(lexicon.getJSONObject(i).optLong("id", -1))
+        val keys = HashSet<String>()
+        for (i in 0 until rows.length()) {
+            val t = rows.getJSONObject(i)
+            val lex = t.optLong("lexicon_id", -1)
+            val tag = t.optString("tag", "").trim()
+            if (!lexIds.contains(lex)) throw InvalidBackup("词级标签悬空引用 lexicon_id=$lex")
+            if (tag.isBlank()) throw InvalidBackup("词级标签为空")
+            if (!keys.add("$lex:$tag")) throw InvalidBackup("词级标签重复：lexicon_id=$lex tag=$tag")
         }
     }
 

@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.text.KeyboardOptions
@@ -29,9 +30,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalDrawerSheet
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Slider
-import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.animation.AnimatedVisibility
@@ -45,9 +43,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -63,6 +61,7 @@ import com.ciyi.app.core.DailyGoal
 import com.ciyi.app.core.GoalMode
 import com.ciyi.app.core.MixStep
 import com.ciyi.app.core.RepeatMode
+import com.ciyi.app.core.ReminderKind
 import com.ciyi.app.core.ReminderPolicy
 import com.ciyi.app.core.StudyMix
 import com.ciyi.app.core.StudyTime
@@ -71,7 +70,6 @@ import com.ciyi.app.data.AlgoMode
 import com.ciyi.app.data.BankInfo
 import com.ciyi.app.data.ThemeMode
 import com.ciyi.app.data.TtsSpeaker
-import kotlin.math.roundToInt
 
 @Composable
 fun CiyiDrawer(
@@ -90,12 +88,15 @@ fun CiyiDrawer(
     onUndo: () -> Unit,
     onDiscardUndo: () -> Unit,
     onOpenStats: () -> Unit,
+    onOpenAchievements: () -> Unit,
     onOpenSearch: () -> Unit,
     onOpenSpell: () -> Unit,
     onOpenQuiz: () -> Unit,
     onOpenBookmarks: () -> Unit,
     onOpenLeech: () -> Unit,
+    onOpenSmartCollections: () -> Unit,
     onOpenHistory: () -> Unit,
+    onOpenSettings: () -> Unit,
     onReminderToggle: (Boolean) -> Unit,
     onRemindersMasterToggle: (Boolean) -> Unit
 ) {
@@ -143,7 +144,17 @@ fun CiyiDrawer(
                 letterSpacing = 0.6.sp
             )
 
-            Spacer(Modifier.height(30.dp))
+            Spacer(Modifier.height(22.dp))
+            ActionRow(
+                title = "设置",
+                subtitle = "搜索设置项 · 分组折叠 · 恢复默认",
+                onClick = {
+                    onClose()
+                    onOpenSettings()
+                }
+            ) { SettingsIcon(Modifier.size(19.dp), CiyiAccent) }
+
+            Spacer(Modifier.height(14.dp))
             DrawerSection(title = "词库", expanded = vm.isSectionExpanded("词库"), onToggle = { vm.toggleSection("词库") }) {
             vm.banks.forEach { bank ->
                 BankRow(
@@ -212,6 +223,15 @@ fun CiyiDrawer(
             ) { StatsIcon(Modifier.size(18.dp), CiyiAccent) }
 
             ActionRow(
+                title = "徽章墙",
+                subtitle = "学习成就 · 分类进度 · 解锁时间",
+                onClick = {
+                    onClose()
+                    onOpenAchievements()
+                }
+            ) { StarIcon(Modifier.size(18.dp), CiyiAccent) }
+
+            ActionRow(
                 title = "搜索词条",
                 subtitle = "单词或中文释义",
                 onClick = {
@@ -222,7 +242,11 @@ fun CiyiDrawer(
 
             ActionRow(
                 title = "拼写练习",
-                subtitle = "看释义拼单词 · 不影响进度",
+                subtitle = if (vm.settings.activityGoal.enabled && vm.settings.activityGoal.includeSpelling) {
+                    "看释义拼单词 · 已计入每日目标加权"
+                } else {
+                    "看释义拼单词 · 不计入每日目标"
+                },
                 onClick = {
                     onClose()
                     onOpenSpell()
@@ -250,6 +274,15 @@ fun CiyiDrawer(
                     onOpenBookmarks()
                 }
             ) { StarIcon(Modifier.size(18.dp), CiyiAccent, filled = vm.folderItemCount > 0) }
+
+            ActionRow(
+                title = "智能集合",
+                subtitle = "到期 · 薄弱 · 最近出错 · 新词 · 回炉 · 多义",
+                onClick = {
+                    onClose()
+                    onOpenSmartCollections()
+                }
+            ) { Text("集", fontSize = 12.sp, color = CiyiInkSoft) }
 
             ActionRow(
                 title = "难词处理",
@@ -383,19 +416,31 @@ fun CiyiDrawer(
             Spacer(Modifier.height(14.dp))
             }
             DrawerSection(title = "每日目标", expanded = vm.isSectionExpanded("每日目标"), onToggle = { vm.toggleSection("每日目标") }) {
+            val activityGoal = vm.settings.activityGoal
             GoalModeRow(vm.settings.dailyGoalMode) { mode ->
                 vm.updateSettings { s -> s.copy(dailyGoalMode = mode) }
             }
-            ChoiceRow(
-                title = "今日达标词数",
-                subtitle = if (vm.settings.dailyGoalMode == GoalMode.MINUTES) {
-                    "时长档下词数不参与打卡 · 仍用于漏学补偿"
+            SettingSwitch(
+                label = "按活动次数加权",
+                checked = activityGoal.enabled,
+                subtitle = if (activityGoal.enabled) {
+                    val spelling = if (activityGoal.includeSpelling) "${activityGoal.spellingWeight}×" else "关闭"
+                    "新词 ${activityGoal.newWordWeight}× · 复习 ${activityGoal.reviewWeight}× · 专项 ${activityGoal.practiceWeight}× · 拼写 $spelling；完整权重在设置页"
                 } else {
-                    "当天学过多少个不同单词算打卡 · 跨词库去重"
+                    "关闭时按跨库去重词数；完整权重在设置页"
+                }
+            ) { vm.updateSettings { s -> s.copy(activityGoal = s.activityGoal.copy(enabled = it)) } }
+            ChoiceRow(
+                title = if (activityGoal.enabled) "今日达标单位数" else "今日达标词数",
+                subtitle = when {
+                    activityGoal.enabled && vm.settings.dailyGoalMode == GoalMode.MINUTES -> "活动加权单位不参与时长档打卡 · 仍用于漏学补偿"
+                    activityGoal.enabled -> "按当天活动次数加权 · 同类跨词库去重"
+                    vm.settings.dailyGoalMode == GoalMode.MINUTES -> "时长档下词数不参与打卡 · 仍用于漏学补偿"
+                    else -> "当天学过多少个不同单词算打卡 · 跨词库去重"
                 },
                 current = vm.settings.dailyGoalWords,
                 options = DailyGoal.WORD_PRESETS,
-                label = { if (it == 0) "关闭" else "$it 个" },
+                label = { if (it == 0) "关闭" else if (activityGoal.enabled) "$it 单位" else "$it 个" },
                 customLabel = "自定义",
                 onCustom = { goalDialogOpen = true }
             ) { vm.updateSettings { s -> s.copy(dailyGoalWords = it) } }
@@ -434,6 +479,7 @@ fun CiyiDrawer(
                 goalWords = vm.settings.dailyGoalWords,
                 goalMode = vm.settings.dailyGoalMode,
                 plan = vm.compensation,
+                activityGoalEnabled = vm.settings.activityGoal.enabled,
                 onSelect = { value -> vm.updateSettings { s -> s.copy(backlogIntensity = value) } },
                 onStrict = { value -> vm.updateSettings { s -> s.copy(strictMakeup = value) } }
             )
@@ -476,27 +522,29 @@ fun CiyiDrawer(
             Spacer(Modifier.height(14.dp))
             }
             DrawerSection(title = "提醒", expanded = vm.isSectionExpanded("提醒"), onToggle = { vm.toggleSection("提醒") }) {
+            val reminders = vm.settings.reminders
+            val due = reminders.ruleFor(ReminderKind.DUE)
             SettingSwitch(
                 "主动提醒",
-                vm.settings.reminderMasterEnabled,
+                reminders.enabled,
                 subtitle = "关闭时不发送任何通知 · 正常进度与小组件不受影响"
             ) { onRemindersMasterToggle(it) }
 
             SettingSwitch(
-                "每日复习提醒",
-                vm.settings.reminderEnabled,
-                subtitle = if (vm.settings.reminderMasterEnabled) {
-                    "本地通知 · 不需要联网"
+                "到期复习提醒",
+                due.enabled,
+                subtitle = if (reminders.enabled) {
+                    "有到期卡时才发送本地通知 · 不需要联网"
                 } else {
                     "先打开「主动提醒」"
                 },
-                enabled = vm.settings.reminderMasterEnabled
+                enabled = reminders.enabled
             ) { onReminderToggle(it) }
 
-            if (vm.settings.reminderMasterEnabled && vm.settings.reminderEnabled) {
-                val minutes = ReminderPolicy.minutesOf(vm.settings.reminderHour, vm.settings.reminderMinute)
+            if (reminders.enabled && due.enabled) {
+                val minutes = due.minuteOfDay
                 ChoiceRow(
-                    title = "提醒时间",
+                    title = "到期复习时间",
                     subtitle = if (minutes in ReminderPolicy.TIME_PRESETS) {
                         "系统省电策略可能让通知略有延迟"
                     } else {
@@ -506,16 +554,18 @@ fun CiyiDrawer(
                     options = ReminderPolicy.TIME_PRESETS,
                     label = { ReminderPolicy.label(it / 60, it % 60) }
                 ) { value ->
-                    val (hour, minute) = ReminderPolicy.splitMinutes(value)
-                    vm.updateSettings { s -> s.copy(reminderHour = hour, reminderMinute = minute) }
+                    vm.updateSettings { s ->
+                        val current = s.reminders.ruleFor(ReminderKind.DUE)
+                        s.copy(reminders = s.reminders.withRule(current.copy(minuteOfDay = value)))
+                    }
                 }
                 ReminderStyleRow(
-                    sound = vm.settings.reminderSound,
-                    vibrate = vm.settings.reminderVibrate,
-                    pop = vm.settings.reminderPop,
+                    sound = reminders.sound,
+                    vibrate = reminders.vibrate,
+                    pop = reminders.pop,
                     onChange = { sound, vibrate, pop ->
                         vm.updateSettings { s ->
-                            s.copy(reminderSound = sound, reminderVibrate = vibrate, reminderPop = pop)
+                            s.copy(reminders = s.reminders.copy(sound = sound, vibrate = vibrate, pop = pop))
                         }
                     }
                 )
@@ -568,7 +618,7 @@ fun CiyiDrawer(
 
             ActionRow(
                 title = "导出数据备份",
-                subtitle = "JSON · 含词库、进度与复习记录",
+                subtitle = "JSON · 含词库、进度与记录；不含主题和提醒开关",
                 onClick = {
                     onClose()
                     onExport()
@@ -604,7 +654,7 @@ fun CiyiDrawer(
 
             ActionRow(
                 title = "从备份恢复",
-                subtitle = "JSON · 合并或替换",
+                subtitle = "JSON · 合并或替换；保留本机主题与提醒开关",
                 onClick = {
                     onClose()
                     onRestore()
@@ -631,7 +681,7 @@ fun CiyiDrawer(
             if (goalDialogOpen) NumberDialog(
                 title = "自定义每日目标",
                 current = vm.settings.dailyGoalWords,
-                hint = "0 到 500 之间的单词数，0 表示关闭目标",
+                hint = if (vm.settings.activityGoal.enabled) "0 到 500 之间的目标单位数，0 表示关闭目标" else "0 到 500 之间的单词数，0 表示关闭目标",
                 onDismiss = { goalDialogOpen = false },
                 onConfirm = { n ->
                     vm.updateSettings { s -> s.copy(dailyGoalWords = n) }
@@ -655,11 +705,12 @@ fun CiyiDrawer(
 }
 
 @Composable
-private fun NumberDialog(
+internal fun NumberDialog(
     title: String,
     current: Int,
     hint: String,
     max: Int = 500,
+    min: Int = 0,
     onDismiss: () -> Unit,
     onConfirm: (Int) -> Unit
 ) {
@@ -684,7 +735,7 @@ private fun NumberDialog(
             }
         },
         confirmButton = {
-            TextButton(enabled = value != null && value in 0..max, onClick = { onConfirm(value ?: 0) }) {
+            TextButton(enabled = value != null && value in min..max, onClick = { onConfirm(value ?: min) }) {
                 Text("保存", color = CiyiAccent, fontSize = 14.sp)
             }
         },
@@ -699,7 +750,7 @@ private fun NumberDialog(
  * 段内内容原样搬进来（不改任何控件与文案），只是不再永远占着高度。
  */
 @Composable
-private fun DrawerSection(
+internal fun DrawerSection(
     title: String,
     expanded: Boolean,
     onToggle: () -> Unit,
@@ -708,6 +759,8 @@ private fun DrawerSection(
     Row(
         Modifier
             .fillMaxWidth()
+            // 分组头只有 10.5sp 的「收起」和标题，量出来 36dp，够不到 48dp 触控底线（自测报告 70 节 dev50）
+            .heightIn(min = CiyiTokens.Size.touchTarget)
             .clickable(onClickLabel = if (expanded) "收起 $title" else "展开 $title") { onToggle() }
             .semantics { contentDescription = "$title 分组，${if (expanded) "已展开" else "已收起"}" },
         verticalAlignment = Alignment.CenterVertically
@@ -742,7 +795,7 @@ private fun DrawerSection(
 }
 
 @Composable
-private fun BankRow(
+internal fun BankRow(
     bank: BankInfo,
     selected: Boolean,
     onClick: () -> Unit,
@@ -784,8 +837,8 @@ private fun BankRow(
             Spacer(Modifier.width(2.dp))
             Box(
                 Modifier
-                    .size(34.dp)
-                    .clip(RoundedCornerShape(9.dp))
+                    .size(CiyiTokens.Size.touchTarget)
+                    .clip(RoundedCornerShape(CiyiTokens.Radius.small))
                     .semantics { contentDescription = "重命名词库 ${bank.name}" }
                     .clickable(onClick = onRename),
                 contentAlignment = Alignment.Center
@@ -794,8 +847,8 @@ private fun BankRow(
             }
             Box(
                 Modifier
-                    .size(34.dp)
-                    .clip(RoundedCornerShape(9.dp))
+                    .size(CiyiTokens.Size.touchTarget)
+                    .clip(RoundedCornerShape(CiyiTokens.Radius.small))
                     .semantics { contentDescription = "删除词库 ${bank.name}" }
                     .clickable(onClick = onDelete),
                 contentAlignment = Alignment.Center
@@ -807,7 +860,7 @@ private fun BankRow(
 }
 
 @Composable
-private fun ActionRow(
+internal fun ActionRow(
     title: String,
     subtitle: String,
     accent: Boolean = false,
@@ -818,7 +871,8 @@ private fun ActionRow(
     Row(
         Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(10.dp))
+            .heightIn(min = CiyiTokens.Size.touchTarget)
+            .clip(RoundedCornerShape(CiyiTokens.Radius.small))
             .clickable(onClick = onClick)
             .padding(vertical = 10.dp, horizontal = 2.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -846,51 +900,49 @@ private fun ActionRow(
 }
 
 @Composable
-private fun MixRow(current: MixStep, onSelect: (MixStep) -> Unit) {
-    val steps = StudyMix.STEPS
-    val index = steps.indexOf(current).coerceAtLeast(0)
+@OptIn(ExperimentalLayoutApi::class)
+internal fun MixRow(current: MixStep, onSelect: (MixStep) -> Unit) {
     Column(Modifier.padding(vertical = 6.dp)) {
         Text("新词与复习配比", fontSize = 14.5.sp, color = CiyiInk)
         Spacer(Modifier.height(1.dp))
         Text("只决定队列里两者的多少，不改算法算出的复习时间", fontSize = 10.5.sp, color = CiyiMuted)
         Spacer(Modifier.height(8.dp))
-        Text(
-            current.label + if (current.recommended) "（推荐）" else "",
-            fontSize = 12.sp,
-            color = CiyiAccent
-        )
-        Slider(
-            value = index.toFloat(),
-            onValueChange = { onSelect(steps[it.roundToInt().coerceIn(0, steps.lastIndex)]) },
-            valueRange = 0f..steps.lastIndex.toFloat(),
-            steps = steps.size - 2,
-            modifier = Modifier.fillMaxWidth()
-        )
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text(steps.first().label, fontSize = 10.5.sp, color = CiyiMuted)
-            Text(steps.last().label, fontSize = 10.5.sp, color = CiyiMuted)
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(CiyiTokens.Spacing.sm),
+            verticalArrangement = Arrangement.spacedBy(CiyiTokens.Spacing.xs)
+        ) {
+            StudyMix.STEPS.forEach { step ->
+                CiyiChoiceChip(
+                    label = if (step.recommended) "${step.label} · 推荐" else step.label,
+                    selected = step == current,
+                ) { onSelect(step) }
+            }
         }
     }
 }
 
 /**
- * 漏学补偿强度。滑块改的是「今天建议多学几个词」，不改复习时间、不动历史记录，
+ * 漏学补偿强度。滑块改的是「今天建议多学几个目标单位」，不改复习时间、不动历史记录，
  * 追加量还会被实际欠账裁一次，所以读数里始终给出待补总量。
  */
 @Composable
-private fun BacklogRow(
+@OptIn(ExperimentalLayoutApi::class)
+internal fun BacklogRow(
     intensity: Int,
     strict: Boolean,
     goalWords: Int,
     goalMode: GoalMode,
     plan: Compensation?,
+    preview: Boolean = false,
+    activityGoalEnabled: Boolean = false,
     onSelect: (Int) -> Unit,
     onStrict: (Boolean) -> Unit,
 ) {
     val steps = Backlog.INTENSITY_PRESETS
-    val index = steps.indexOf(intensity.coerceIn(0, Backlog.MAX_INTENSITY)).coerceAtLeast(0)
     val perStop = steps.map { Backlog.addFor(goalWords, it) }
-    val add = plan?.todayAdd ?: perStop[index]
+    val add = plan?.todayAdd ?: perStop[steps.indexOf(intensity.coerceIn(0, Backlog.MAX_INTENSITY)).coerceAtLeast(0)]
+    val unit = if (activityGoalEnabled) "单位" else "个"
+    val threshold = if (activityGoalEnabled) "单位门槛" else "词数门槛"
     Column(Modifier.padding(vertical = 6.dp)) {
         Text("漏学补偿", fontSize = 14.5.sp, color = CiyiInk)
         Spacer(Modifier.height(1.dp))
@@ -898,42 +950,46 @@ private fun BacklogRow(
         Spacer(Modifier.height(8.dp))
         Text(
             text = when {
-                goalWords <= 0 -> "词数门槛已关闭，补偿暂不生效"
-                plan == null -> "正在读取学习记录…"
+                goalWords <= 0 -> "$threshold 已关闭，补偿暂不生效"
+                plan == null && !preview -> "正在读取学习记录…"
+                plan == null && add <= 0 -> "当前选择不追加 · 保存后按近 30 天记录校准"
+                plan == null -> "按当前目标估算：每天多学 $add $unit，保存后按记录校准"
                 plan.backlogWords <= 0 && goalMode != GoalMode.WORDS -> "最近没有欠下的进度 · 打卡按所选口径判定"
-                plan.backlogWords <= 0 -> "最近没有欠下的进度，今天学满 $goalWords 个就算完成"
-                add <= 0 -> "不追加任务 · 仍欠 ${plan.backlogWords} 个"
-                else -> "今天多学 $add 个 · 近 30 天欠 ${plan.backlogWords} 个（来自 ${plan.owedDays} 天）"
+                plan.backlogWords <= 0 -> "最近没有欠下的进度，今天学满 $goalWords $unit 就算完成"
+                add <= 0 -> "不追加任务 · 仍欠 ${plan.backlogWords} $unit"
+                else -> "今天多学 $add $unit · 近 30 天欠 ${plan.backlogWords} $unit（来自 ${plan.owedDays} 天）"
             },
             fontSize = 12.sp,
             lineHeight = 17.sp,
             color = CiyiAccent
         )
-        Slider(
-            value = index.toFloat(),
-            onValueChange = { onSelect(steps[it.roundToInt().coerceIn(0, steps.lastIndex)]) },
-            valueRange = 0f..steps.lastIndex.toFloat(),
-            steps = steps.size - 2,
-            modifier = Modifier.fillMaxWidth()
-        )
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text("不追加", fontSize = 10.5.sp, color = CiyiMuted)
-            Text(
-                if (goalWords <= 0) "每天多学一个完整目标" else "每天多学 ${perStop.last()} 个",
-                fontSize = 10.5.sp,
-                color = CiyiMuted
-            )
+        Spacer(Modifier.height(8.dp))
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(CiyiTokens.Spacing.sm),
+            verticalArrangement = Arrangement.spacedBy(CiyiTokens.Spacing.xs)
+        ) {
+            steps.forEachIndexed { stepIndex, step ->
+                // 门槛关闭时各档追加量都是 0，档位片退化成强度序号，避免出现四个同文「多学 0 个」
+                CiyiChoiceChip(
+                    label = when {
+                        step == 0 -> "不追加"
+                        goalWords <= 0 -> "强度 $step"
+                        else -> "多学 ${perStop[stepIndex]} $unit"
+                    },
+                    selected = step == intensity.coerceIn(0, Backlog.MAX_INTENSITY),
+                ) { onSelect(step) }
+            }
         }
         Spacer(Modifier.height(4.dp))
         SettingSwitch(
             "补偿计入打卡",
             strict,
             subtitle = when {
-                goalMode == GoalMode.MINUTES -> "时长档下不参与打卡 · 保留词数档的设置"
-                goalMode == GoalMode.BOTH -> "仅调整词数门槛 · 仍须满足时长门槛"
+                goalMode == GoalMode.MINUTES -> "时长档下不参与打卡 · 保留${if (activityGoalEnabled) "单位" else "词数"}档的设置"
+                goalMode == GoalMode.BOTH -> "仅调整${if (activityGoalEnabled) "单位" else "词数"}门槛 · 仍须满足时长门槛"
                 strict && plan != null && plan.todayAdd > 0 ->
-                    "开启后今天要有 ${plan.todayTarget} 个才算打卡"
-                strict -> "开启后达标要看目标加补偿的词数"
+                    "开启后今天要有 ${plan.todayTarget} $unit 才算打卡"
+                strict -> "开启后达标要看目标加补偿的${if (activityGoalEnabled) "加权单位" else "词数"}"
                 else -> "默认关闭 · 学满保底目标就算打卡，补偿单独显示"
             },
             enabled = goalMode != GoalMode.MINUTES
@@ -943,7 +999,7 @@ private fun BacklogRow(
 
 @Composable
 @OptIn(ExperimentalLayoutApi::class)
-private fun ChoiceRow(
+internal fun ChoiceRow(
     title: String,
     subtitle: String,
     current: Int,
@@ -965,14 +1021,15 @@ private fun ChoiceRow(
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             options.forEach { option ->
-                Chip(text = label(option), selected = option == current) { onSelect(option) }
+                CiyiChoiceChip(label(option), selected = option == current) { onSelect(option) }
             }
             // 当前值不在预设档位里时，自定义 chip 顶替它的位置并显示实际数字。
             if (customLabel != null) {
                 val isCustom = current !in options
-                Chip(
-                    text = if (isCustom) "$customLabel $current" else customLabel,
+                CiyiChoiceChip(
+                    label = if (isCustom) "$customLabel $current" else customLabel,
                     selected = isCustom,
+                    selectable = false,
                     onClick = onCustom
                 )
             }
@@ -981,20 +1038,8 @@ private fun ChoiceRow(
 }
 
 @Composable
-private fun Chip(text: String, selected: Boolean, onClick: () -> Unit) {
-    Box(
-        Modifier
-            .clip(RoundedCornerShape(13.dp))
-            .background(if (selected) CiyiAccent.copy(alpha = 0.15f) else CiyiSurface)
-            .clickable(onClick = onClick)
-            .padding(horizontal = 13.dp, vertical = 6.dp)
-    ) {
-        Text(text = text, fontSize = 12.sp, color = if (selected) CiyiAccent else CiyiInkSoft)
-    }
-}
-
-@Composable
-private fun ThemeRow(current: ThemeMode, onSelect: (ThemeMode) -> Unit) {
+@OptIn(ExperimentalLayoutApi::class)
+internal fun ThemeRow(current: ThemeMode, onSelect: (ThemeMode) -> Unit) {
     val options = listOf(
         ThemeMode.SYSTEM to "跟随系统",
         ThemeMode.LIGHT to "浅色",
@@ -1003,29 +1048,20 @@ private fun ThemeRow(current: ThemeMode, onSelect: (ThemeMode) -> Unit) {
     Column(Modifier.padding(vertical = 4.dp)) {
         Text("界面主题", fontSize = 14.sp, color = CiyiInkSoft)
         Spacer(Modifier.height(7.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(CiyiTokens.Spacing.sm),
+            verticalArrangement = Arrangement.spacedBy(CiyiTokens.Spacing.sm)
+        ) {
             options.forEach { (mode, label) ->
-                val selected = mode == current
-                Box(
-                    Modifier
-                        .clip(RoundedCornerShape(13.dp))
-                        .background(if (selected) CiyiAccent.copy(alpha = 0.15f) else CiyiSurface)
-                        .clickable { onSelect(mode) }
-                        .padding(horizontal = 13.dp, vertical = 6.dp)
-                ) {
-                    Text(
-                        text = label,
-                        fontSize = 12.sp,
-                        color = if (selected) CiyiAccent else CiyiInkSoft
-                    )
-                }
+                CiyiChoiceChip(label, selected = mode == current) { onSelect(mode) }
             }
         }
     }
 }
 
 @Composable
-private fun AccentRow(current: AccentMode, onSelect: (AccentMode) -> Unit) {
+@OptIn(ExperimentalLayoutApi::class)
+internal fun AccentRow(current: AccentMode, onSelect: (AccentMode) -> Unit) {
     val options = listOf(
         AccentMode.SAGE to "鼠尾草",
         AccentMode.MIST to "雾蓝",
@@ -1035,27 +1071,32 @@ private fun AccentRow(current: AccentMode, onSelect: (AccentMode) -> Unit) {
     Column(Modifier.padding(vertical = 4.dp)) {
         Text("主题色", fontSize = 14.sp, color = CiyiInkSoft)
         Spacer(Modifier.height(7.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(CiyiTokens.Spacing.sm),
+            verticalArrangement = Arrangement.spacedBy(CiyiTokens.Spacing.sm)
+        ) {
             options.forEach { (mode, label) ->
                 val selected = mode == current
                 Row(
                     modifier = Modifier
-                        .clip(RoundedCornerShape(13.dp))
-                        .background(if (selected) CiyiAccent.copy(alpha = 0.15f) else CiyiSurface)
-                        .clickable { onSelect(mode) }
-                        .padding(horizontal = 11.dp, vertical = 6.dp),
+                        .heightIn(min = CiyiTokens.Size.touchTarget)
+                        .clip(RoundedCornerShape(CiyiTokens.Radius.pill))
+                        .background(if (selected) CiyiAccent.copy(alpha = CiyiTokens.Alpha.choiceFill) else Color.Transparent)
+                        .selectable(selected = selected, role = Role.RadioButton, onClick = { onSelect(mode) })
+                        .padding(horizontal = CiyiTokens.Spacing.md, vertical = CiyiTokens.Spacing.sm),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    horizontalArrangement = Arrangement.spacedBy(CiyiTokens.Spacing.sm)
                 ) {
                     Box(
                         Modifier
-                            .size(8.dp)
+                            .size(CiyiTokens.Spacing.sm)
                             .background(mode.accentColor(LocalCiyiPalette.current.dark), CircleShape)
                     )
                     Text(
-                        text = label,
+                        text = if (selected) "$label ✓" else label,
                         fontSize = 12.sp,
-                        color = if (selected) CiyiAccent else CiyiInkSoft
+                        color = CiyiInk,
+                        fontWeight = if (selected) FontWeight.Medium else FontWeight.Normal
                     )
                 }
             }
@@ -1064,39 +1105,31 @@ private fun AccentRow(current: AccentMode, onSelect: (AccentMode) -> Unit) {
 }
 
 @Composable
-private fun GoalModeRow(current: GoalMode, onSelect: (GoalMode) -> Unit) {
+@OptIn(ExperimentalLayoutApi::class)
+internal fun GoalModeRow(current: GoalMode, onSelect: (GoalMode) -> Unit) {
     Column(Modifier.padding(vertical = 6.dp)) {
         Text("达标口径", fontSize = 14.5.sp, color = CiyiInk)
         Spacer(Modifier.height(1.dp))
         Text("打卡看词数、看有效时长，还是两者都要", fontSize = 10.5.sp, color = CiyiMuted)
         Spacer(Modifier.height(7.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(CiyiTokens.Spacing.sm),
+            verticalArrangement = Arrangement.spacedBy(CiyiTokens.Spacing.sm)
+        ) {
             listOf(
                 GoalMode.WORDS to "词数",
                 GoalMode.MINUTES to "时长",
                 GoalMode.BOTH to "两者都要"
             ).forEach { (mode, label) ->
-                val selected = mode == current
-                Box(
-                    Modifier
-                        .clip(RoundedCornerShape(13.dp))
-                        .background(if (selected) CiyiAccent.copy(alpha = 0.15f) else CiyiSurface)
-                        .clickable { onSelect(mode) }
-                        .padding(horizontal = 13.dp, vertical = 6.dp)
-                ) {
-                    Text(
-                        text = label,
-                        fontSize = 12.sp,
-                        color = if (selected) CiyiAccent else CiyiInkSoft
-                    )
-                }
+                CiyiChoiceChip(label, selected = mode == current) { onSelect(mode) }
             }
         }
     }
 }
 
 @Composable
-private fun AlgoRow(current: AlgoMode, onSelect: (AlgoMode) -> Unit) {
+@OptIn(ExperimentalLayoutApi::class)
+internal fun AlgoRow(current: AlgoMode, onSelect: (AlgoMode) -> Unit) {
     Column(Modifier.padding(vertical = 6.dp)) {
         Text("调度算法", fontSize = 14.5.sp, color = CiyiInk)
         Spacer(Modifier.height(1.dp))
@@ -1106,92 +1139,52 @@ private fun AlgoRow(current: AlgoMode, onSelect: (AlgoMode) -> Unit) {
             color = CiyiMuted
         )
         Spacer(Modifier.height(7.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(CiyiTokens.Spacing.sm),
+            verticalArrangement = Arrangement.spacedBy(CiyiTokens.Spacing.sm)
+        ) {
             listOf(AlgoMode.SM2 to "SM-2", AlgoMode.FSRS to "FSRS").forEach { (mode, label) ->
-                val selected = mode == current
-                Box(
-                    Modifier
-                        .clip(RoundedCornerShape(13.dp))
-                        .background(if (selected) CiyiAccent.copy(alpha = 0.15f) else CiyiSurface)
-                        .clickable { onSelect(mode) }
-                        .padding(horizontal = 13.dp, vertical = 6.dp)
-                ) {
-                    Text(
-                        text = label,
-                        fontSize = 12.sp,
-                        color = if (selected) CiyiAccent else CiyiInkSoft
-                    )
-                }
+                CiyiChoiceChip(label, selected = mode == current) { onSelect(mode) }
             }
         }
     }
 }
 
 @Composable
-private fun RateRow(current: Float, onSelect: (Float) -> Unit) {    Row(
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalAlignment = Alignment.CenterVertically
+@OptIn(ExperimentalLayoutApi::class)
+internal fun RateRow(current: Float, onSelect: (Float) -> Unit) {
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(CiyiTokens.Spacing.sm),
+        verticalArrangement = Arrangement.spacedBy(CiyiTokens.Spacing.sm)
     ) {
         listOf("0.7×" to 0.7f, "1.0×" to 1.0f, "1.2×" to 1.2f).forEach { (label, rate) ->
             val selected = kotlin.math.abs(current - rate) < 0.01f
-            Box(
-                Modifier
-                    .clip(RoundedCornerShape(13.dp))
-                    .background(if (selected) CiyiAccent.copy(alpha = 0.15f) else CiyiSurface)
-                    .clickable { onSelect(rate) }
-                    .padding(horizontal = 15.dp, vertical = 6.dp)
-            ) {
-                Text(
-                    text = label,
-                    fontSize = 12.5.sp,
-                    color = if (selected) CiyiAccent else CiyiInkSoft
-                )
-            }
+            CiyiChoiceChip(label, selected = selected) { onSelect(rate) }
         }
     }
 }
 
 @Composable
-private fun SettingSwitch(
+internal fun SettingSwitch(
     label: String,
     checked: Boolean,
     subtitle: String? = null,
     enabled: Boolean = true,
     onChange: (Boolean) -> Unit
 ) {
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .heightIn(min = 45.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Column(Modifier.weight(1f)) {
-            Text(label, fontSize = 14.sp, color = if (enabled) CiyiInkSoft else CiyiMuted)
-            if (subtitle != null) {
-                Text(subtitle, fontSize = 10.sp, color = CiyiMuted)
-            }
-        }
-        Switch(
-            checked = checked,
-            onCheckedChange = onChange,
-            enabled = enabled,
-            modifier = Modifier.scale(0.82f),
-            colors = SwitchDefaults.colors(
-                checkedThumbColor = Color.White,
-                checkedTrackColor = CiyiAccent,
-                checkedBorderColor = Color.Transparent,
-                uncheckedThumbColor = LocalCiyiPalette.current.switchThumb,
-                uncheckedTrackColor = LocalCiyiPalette.current.switchTrack,
-                uncheckedBorderColor = LocalCiyiPalette.current.switchBorder
-            )
-        )
-    }
+    CiyiSwitchRow(
+        label = label,
+        checked = checked,
+        subtitle = subtitle,
+        enabled = enabled,
+        onChange = onChange
+    )
 }
 
 /** 通知表现方式：三项都是独立开关，勾上即选中。改任一项都会重建通知渠道。 */
 @Composable
 @OptIn(ExperimentalLayoutApi::class)
-private fun ReminderStyleRow(
+internal fun ReminderStyleRow(
     sound: Boolean,
     vibrate: Boolean,
     pop: Boolean,
@@ -1208,7 +1201,7 @@ private fun ReminderStyleRow(
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             listOf("声音", "震动", "顶部横幅").forEachIndexed { index, name ->
-                Chip(text = name, selected = current[index]) {
+                CiyiChoiceChip(name, selected = current[index], role = Role.Checkbox) {
                     val next = booleanArrayOf(sound, vibrate, pop)
                     next[index] = !next[index]
                     onChange(next[0], next[1], next[2])

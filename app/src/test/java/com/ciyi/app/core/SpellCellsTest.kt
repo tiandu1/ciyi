@@ -52,14 +52,36 @@ class SpellKeyboardTest {
         assertEquals(listOf(10, 9, 7), SpellKeyboard.ROWS.map { it.size })
     }
 
-    @Test fun onlyLowercaseLettersAndSpaceAreAccepted() {
+    @Test fun responsiveRowsPreserveEveryKeyInOrder() {
+        val rows = SpellKeyboard.rows(7)
+        assertEquals(listOf(7, 7, 7, 5), rows.map { it.size })
+        assertEquals(SpellKeyboard.KEYS, rows.flatten())
+        assertEquals(SpellKeyboard.KEYS, SpellKeyboard.rows(100).flatten())
+        assertEquals(SpellKeyboard.KEYS.map { listOf(it) }, SpellKeyboard.rows(1))
+    }
+
+    @Test fun lowercaseSpaceAndHyphenAreAccepted() {
         assertTrue(SpellKeyboard.accepts("a"))
         assertTrue(SpellKeyboard.accepts("z"))
         assertTrue(SpellKeyboard.accepts(" "))
+        assertTrue(SpellKeyboard.accepts("-"))
         assertFalse(SpellKeyboard.accepts("A"))
         assertFalse(SpellKeyboard.accepts("1"))
+        assertFalse(SpellKeyboard.accepts("'"))
         assertFalse(SpellKeyboard.accepts("app"))
         assertFalse(SpellKeyboard.accepts(""))
+    }
+
+    @Test fun hyphenatedWordCanBeTypedAndJudged() {
+        // by-product：连字符键必须能拼进去，且 SpellCheck 判定通过。
+        var s = ""
+        "by-product".forEach { c -> s = SpellKeyboard.append(s, c.toString(), SpellKeyboard.cap(true, 10)) }
+        assertEquals("by-product", s)
+        assertTrue(SpellCheck.isCorrect(s, "by-product"))
+        // CD-ROM 归一化后为 cd-rom，逐字符可拼。
+        var t = ""
+        "cd-rom".forEach { c -> t = SpellKeyboard.append(t, c.toString(), SpellKeyboard.cap(true, 6)) }
+        assertTrue(SpellCheck.isCorrect(t, "CD-ROM"))
     }
 
     @Test fun appendStopsAtTargetLengthAndRejectsOtherKeys() {

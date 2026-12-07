@@ -1,5 +1,7 @@
 package com.ciyi.app.data
 
+import com.ciyi.app.core.ActivityCounts
+import com.ciyi.app.core.ActivityKind
 import com.ciyi.app.core.DailyGoal
 import com.ciyi.app.core.StudyTime
 import java.time.LocalDate
@@ -43,6 +45,47 @@ internal class DailyGoalStore(private val db: JournalDatabase) {
      */
     fun distinctWordsByDay(boundaryHour: Int, sinceAt: Long, untilAt: Long = Long.MAX_VALUE): Map<Long, Int> =
         wordIdsByDay(boundaryHour, sinceAt, untilAt).mapValues { it.value.size }
+
+    /** 原始活动读数与去重词数分开：每类按当天不同单词计次，拼写也单独记录，是否计入由上层权重决定。 */
+    fun activityCountsByDay(boundaryHour: Int, sinceAt: Long, untilAt: Long = Long.MAX_VALUE): Map<Long, ActivityCounts> {
+        val offset = boundaryHour.coerceIn(0, 23) * HOUR_MILLIS
+        val sql = "SELECT bucket,kind,lexicon_id,prev_state,before_json FROM (" +
+            "SELECT date((e.at - $offset) / 1000, 'unixepoch', 'localtime') AS bucket," +
+            "e.kind AS kind,e.lexicon_id AS lexicon_id,r.prev_state AS prev_state,e.before_json AS before_json" +
+            " FROM learning_events e LEFT JOIN review_log r ON r.id=e.log_id" +
+            " WHERE e.kind IN ('REVIEW','PRACTICE') AND e.revoked=0 AND e.at >= $sinceAt AND e.at < $untilAt " +
+            "UNION ALL " +
+            "SELECT date((at - $offset) / 1000, 'unixepoch', 'localtime') AS bucket," +
+            "'SPELLING' AS kind,lexicon_id,NULL AS prev_state,NULL AS before_json FROM spell_log" +
+            " WHERE at >= $sinceAt AND at < $untilAt)"
+        val sets = mutableMapOf<Long, MutableMap<ActivityKind, MutableSet<Long>>>()
+        for (row in db.query(sql)) {
+            val bucket = row["bucket"] as? String ?: continue
+            val day = runCatching { LocalDate.parse(bucket).toEpochDay() }.getOrNull() ?: continue
+            val lexiconId = (row["lexicon_id"] as? Number)?.toLong() ?: continue
+            val kind = when (row["kind"] as? String) {
+                "PRACTICE" -> ActivityKind.PRACTICE
+                "SPELLING" -> ActivityKind.SPELLING
+                else -> {
+                    val previousState = (row["prev_state"] as? Number)?.toInt()
+                    val beforeState = if (previousState == null) {
+                        runCatching { ReviewHistory.decode(row["before_json"] as? String ?: "null")?.state }.getOrNull()
+                    } else null
+                    if (previousState == 0 || (previousState == null && beforeState == 0)) ActivityKind.NEW_WORD
+                    else ActivityKind.REVIEW
+                }
+            }
+            sets.getOrPut(day) { mutableMapOf() }.getOrPut(kind) { linkedSetOf() }.add(lexiconId)
+        }
+        return sets.mapValues { (_, kinds) ->
+            ActivityCounts(
+                newWords = kinds[ActivityKind.NEW_WORD]?.size ?: 0,
+                reviews = kinds[ActivityKind.REVIEW]?.size ?: 0,
+                practices = kinds[ActivityKind.PRACTICE]?.size ?: 0,
+                spellings = kinds[ActivityKind.SPELLING]?.size ?: 0,
+            )
+        }
+    }
 
     /**
      * 返回 `sinceAt` 之后每个业务日的有效学习秒数（逐条封顶后求和，每天只截断一次）。

@@ -107,12 +107,12 @@ internal fun StatisticsLayoutEditor(
     val status = drag?.let { "正在拖动${it.module.customizationLabel}，目标第 ${it.target + 1} 位，松手完成" } ?: announcement
     Text(status, Modifier.semantics { liveRegion = LiveRegionMode.Polite },
         color = CiyiInkSoft, style = MaterialTheme.typography.bodyMedium)
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(CiyiTokens.Spacing.sm)) {
         value.order.forEachIndexed { index, module ->
             key(module) {
                 val active = drag?.takeIf { it.module == module }
                 var nameTop by remember { mutableFloatStateOf(0f) }
-                val shape = RoundedCornerShape(12.dp)
+                val shape = RoundedCornerShape(CiyiTokens.Radius.medium)
                 Box(Modifier.fillMaxWidth().zIndex(if (active != null) 1f else 0f)
                     .onGloballyPositioned { coordinates ->
                         bounds[module] = Rect(coordinates.positionInParent(),
@@ -121,14 +121,14 @@ internal fun StatisticsLayoutEditor(
                     Row(Modifier.fillMaxWidth()
                         .graphicsLayer { translationY = active?.let { it.top - it.origin.top } ?: 0f }
                         .background(CiyiSurface, shape)
-                        .border(1.dp, if (active != null || drag?.target == index) CiyiAccent else CiyiHairline, shape)
-                        .padding(horizontal = 4.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                        .border(CiyiTokens.Size.hairline, if (active != null || drag?.target == index) CiyiAccent else CiyiHairline, shape)
+                        .padding(horizontal = CiyiTokens.Spacing.xs, vertical = CiyiTokens.Spacing.xs), verticalAlignment = Alignment.CenterVertically) {
                         Checkbox(checked = module !in value.hidden, onCheckedChange = { visible ->
                             change(current.copy(hidden = if (visible) current.hidden - module else current.hidden + module))
-                        }, modifier = Modifier.size(48.dp).semantics { contentDescription = "显示${module.customizationLabel}" },
+                        }, modifier = Modifier.size(CiyiTokens.Size.touchTarget).semantics { contentDescription = "显示${module.customizationLabel}" },
                             colors = CheckboxDefaults.colors(checkedColor = CiyiAccent,
                                 uncheckedColor = CiyiInkSoft, checkmarkColor = CiyiBg))
-                        Column(Modifier.weight(1f).heightIn(min = 48.dp)
+                        Column(Modifier.weight(1f).heightIn(min = CiyiTokens.Size.touchTarget)
                             .onGloballyPositioned { nameTop = it.positionInRoot().y }
                             .semantics(mergeDescendants = true) {
                                 contentDescription = "${module.customizationLabel}，长按排序"
@@ -187,11 +187,11 @@ internal fun StatisticsLayoutEditor(
 
 @Composable
 private fun StatisticsMoveButton(symbol: String, description: String, enabled: Boolean, onClick: () -> Unit) {
-    // 48.dp 是触摸下限，不是字形上限：IconButton 内部写死 size(48.dp)，外部改 sizeIn 压不住它，
+    // 48dp 是触摸下限，不是字形上限：IconButton 内部写死 size(48.dp)，外部改 sizeIn 压不住它，
     // 2.08× 的 titleLarge 行盒仍被夹成 132px、箭头下缘整片削掉。这里自己摆一个可生长的盒。
     Box(
         modifier = Modifier
-            .sizeIn(minWidth = 48.dp, minHeight = 48.dp)
+            .sizeIn(minWidth = CiyiTokens.Size.touchTarget, minHeight = CiyiTokens.Size.touchTarget)
             .clip(CircleShape)
             .semantics { contentDescription = description; role = Role.Button }
             .clickable(enabled = enabled, onClick = onClick),
@@ -199,6 +199,6 @@ private fun StatisticsMoveButton(symbol: String, description: String, enabled: B
     ) {
         Text(symbol,
             style = MaterialTheme.typography.titleLarge,
-            color = if (enabled) CiyiInk else CiyiInkSoft.copy(alpha = 0.38f))
+            color = if (enabled) CiyiInk else CiyiInkSoft.copy(alpha = CiyiTokens.Alpha.disabled))
     }
 }

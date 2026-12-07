@@ -8,6 +8,19 @@ package com.ciyi.app.core
  */
 object WordImporter {
 
+    data class ImportedExample(
+        val text: String,
+        val translation: String,
+        val source: String
+    )
+
+    data class ImportedSense(
+        val pos: String,
+        val definition: String,
+        val source: String,
+        val examples: List<ImportedExample>
+    )
+
     data class Imported(
         val word: String,
         val phonetic: String,
@@ -15,7 +28,9 @@ object WordImporter {
         val meaning: String,
         val example: String,
         val exampleZh: String,
-        val mnemonic: String
+        val mnemonic: String,
+        // 可选结构化语境；缺省时由扁平七字段派生单义项／单例句（与迁移回填口径一致）。
+        val senses: List<ImportedSense> = emptyList()
     )
 
     data class Result(
@@ -183,11 +198,47 @@ object WordImporter {
                     .ifBlank { "（待补充释义）" },
                 example = item.stringOf("example", "sentence", "例句"),
                 exampleZh = item.stringOf("example_zh", "exampleZh", "example_translation", "例句翻译"),
-                mnemonic = item.stringOf("mnemonic", "root", "助记", "词根")
+                mnemonic = item.stringOf("mnemonic", "root", "助记", "词根"),
+                senses = parseSenses(item)
             )
         }
         val deduped = dedupe(out)
         return Result(deduped, skipped + (out.size - deduped.size), "JSON")
+    }
+
+    /**
+     * 可选结构化语境：仅当 JSON 对象含非空 "senses" 数组时解析；否则返回空表，
+     * 由调用方按扁平七字段派生单义项，保持旧导入行为不变。
+     */
+    private fun parseSenses(item: org.json.JSONObject): List<ImportedSense> {
+        val arr = item.optJSONArray("senses") ?: return emptyList()
+        val senses = ArrayList<ImportedSense>(arr.length())
+        for (i in 0 until arr.length()) {
+            val s = arr.opt(i) as? org.json.JSONObject ?: continue
+            val definition = s.stringOf("definition", "meaning", "释义")
+            if (definition.isBlank()) continue
+            val examples = s.optJSONArray("examples")
+            val parsedExamples = ArrayList<ImportedExample>()
+            if (examples != null) {
+                for (j in 0 until examples.length()) {
+                    val e = examples.opt(j) as? org.json.JSONObject ?: continue
+                    val text = e.stringOf("text", "example", "例句")
+                    if (text.isBlank()) continue
+                    parsedExamples += ImportedExample(
+                        text = text,
+                        translation = e.stringOf("translation", "example_zh", "例句翻译"),
+                        source = e.stringOf("source", "来源")
+                    )
+                }
+            }
+            senses += ImportedSense(
+                pos = s.stringOf("pos", "词性"),
+                definition = definition,
+                source = s.stringOf("source", "来源"),
+                examples = parsedExamples
+            )
+        }
+        return senses
     }
 
     private fun org.json.JSONObject.stringOf(vararg keys: String): String {
@@ -274,5 +325,16 @@ object WordImporter {
         val seen = LinkedHashMap<String, Imported>()
         list.forEach { seen.putIfAbsent(it.word.lowercase(), it) }
         return seen.values.toList()
+    }
+
+    /**
+     * 1.28.4 冲突透明度：把待导入词按"库内是否已有同名（忽略大小写）"分成
+     * (全新词数, 已存在词数)。已存在者走保守合并（仅补空字段），不覆盖既有内容。
+     */
+    fun splitAgainstExisting(words: List<Imported>, existingKeys: Set<String>): Pair<Int, Int> {
+        var fresh = 0
+        var existing = 0
+        words.forEach { if (it.word.lowercase() in existingKeys) existing++ else fresh++ }
+        return fresh to existing
     }
 }

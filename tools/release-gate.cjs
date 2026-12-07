@@ -14,11 +14,16 @@ const lintReport = path.join(root, 'app', 'build', 'reports', 'lint-results-rele
 const wrapperJarSha256 = '3b8a25775a69158b5ad2b1d17a80a88dc7b40a352a73eb27d06c612a7ce68e98';
 const expectedApplicationId = 'com.ciyi.app';
 const notRunReasons = [
-  '本版工具与版本变更的模拟器 UI 回归',
+  '真实设备 TTS 音频输出与 1.22.3 未触达的字段显隐、排序组合（模拟器无可用 TTS 引擎）',
   '真机端到端验收',
+  '本地提醒自然到点、Doze／省电策略与真机通知听感／振感的设备端验证（模拟器广播与冷启动补投已覆盖）',
   '进程被杀与断电故障注入',
   'SharedPreferences 磁盘写入失败注入',
-  '设备端到端恢复故障注入'
+  '设备端到端恢复故障注入',
+  '空自定义夹升级与算法切换并发的设备端注入（真实 SQLite 与源码机械回归已覆盖）',
+  '真实系统时间回拨、时区与夏令时变化的设备端注入',
+  '真实设备 TalkBack 焦点、朗读顺序与触控目标验证（模拟器已检查语义结构）',
+  'Compose 帧率、recomposition 与大词库性能基准（本轮只做稳定 remember 边界与源码机械检查）'
 ];
 
 function fail(message) {
@@ -547,7 +552,7 @@ function negativeControlSelfTest(version, tests, docContents, metadata, corpus, 
     ));
   }
   mustReject('not-run-omitted', () => verifyEvidenceMetadata({ ...metadata, notRun: [] }, version));
-  const marker = `CIYI_NEVER_1_21_6_${crypto.randomBytes(24).toString('hex')}`;
+  const marker = `CIYI_NEVER_1_22_4_${crypto.randomBytes(24).toString('hex')}`;
   if (scanCorpus(corpus, marker) !== 0) fail('随机从没存在过的对照串意外命中');
   if (scanCorpus(corpus, expectedApplicationId) < 1) fail('已知存在串未命中，扫描器负对照无效');
   rejected.push('random-absent-and-known-present-scanner');
@@ -595,7 +600,8 @@ function verifyEvidence(sidecarArgument) {
   verifyBuildLogContents(buildLog);
   const tests = aggregateTests(0, resolveProjectPath(evidence.testResultsDir));
   verifyTestTotals(tests, metadata.tests);
-  if (tests.newestXmlAt !== metadata.tests.newestXmlAt) fail('JUnit 最新修改时间与 sidecar 不一致');
+  // Windows 复制归档时的文件时间量化可能相差 1 毫秒。
+  if (Math.abs(Date.parse(tests.newestXmlAt) - Date.parse(metadata.tests.newestXmlAt)) > 1) fail('JUnit 最新修改时间与 sidecar 不一致');
   const lintXml = fs.readFileSync(resolveProjectPath(evidence.lintReport), 'utf8');
   verifyLintContents(lintXml);
   const docContents = {

@@ -25,7 +25,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.TextMeasurer
@@ -35,38 +34,27 @@ import androidx.compose.ui.unit.dp
 import com.ciyi.app.core.Challenge
 import com.ciyi.app.core.Compensation
 import com.ciyi.app.core.DailyProgress
+import com.ciyi.app.data.ContextRecallSummary
 import com.ciyi.app.data.StatisticsCoverage
 import com.ciyi.app.data.StatisticsDay
 import com.ciyi.app.data.StatisticsPreferences
 import com.ciyi.app.data.StatisticsReport
-import java.util.Locale
 
 @Composable
 internal fun StatisticsHeading(title: String, subtitle: String? = null) {
-    Text(
-        title,
-        color = CiyiInk,
-        style = MaterialTheme.typography.titleMedium,
-        modifier = Modifier.semantics { heading() }
-    )
-    if (subtitle != null) StatisticsNote(subtitle)
+    CiyiSectionHeading(title, subtitle)
 }
 
 @Composable
 internal fun StatisticsNote(text: String, modifier: Modifier = Modifier) {
-    Text(text, modifier = modifier, color = CiyiInkSoft, style = MaterialTheme.typography.bodyMedium)
+    CiyiNote(text, modifier)
 }
 
 @Composable
 internal fun StatisticsPanel(content: @Composable ColumnScope.() -> Unit) {
-    Column(
-        modifier = Modifier.fillMaxWidth()
-            .clip(RoundedCornerShape(14.dp))
-            .background(CiyiSurface)
-            .padding(14.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-        content = content
-    )
+    CiyiPanel {
+        Column(verticalArrangement = Arrangement.spacedBy(CiyiTokens.Spacing.md), content = content)
+    }
 }
 
 internal data class StatisticsMilestone(val words: Int, val reached: Boolean)
@@ -76,16 +64,16 @@ internal fun statisticsMilestones(lifetimeWords: Int): List<StatisticsMilestone>
 
 @Composable
 internal fun StatisticsMilestones(lifetimeWords: Int) {
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(CiyiTokens.Spacing.md)) {
         StatisticsHeading("学习里程碑", "累计学习过 $lifetimeWords 个不同单词")
         StatisticsPanel {
             statisticsMilestones(lifetimeWords).forEach { milestone ->
                 Row(
                     Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp))
                         .background(if (milestone.reached) CiyiAccent.copy(alpha = 0.12f) else CiyiBg)
-                        .padding(12.dp),
+                        .padding(CiyiTokens.Spacing.md),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    horizontalArrangement = Arrangement.spacedBy(CiyiTokens.Spacing.md)
                 ) {
                     Text("${milestone.words} 词", Modifier.weight(1f), color = CiyiInk,
                         style = MaterialTheme.typography.titleMedium)
@@ -100,22 +88,49 @@ internal fun StatisticsMilestones(lifetimeWords: Int) {
     }
 }
 
+/** 语境独立回忆汇总：与整词排期解耦的义项回忆活动。无数据时整块不渲染（克制，不留空卡）。 */
+@Composable
+internal fun StatisticsContextRecall(summary: ContextRecallSummary) {
+    if (summary.events == 0) return
+    Column(verticalArrangement = Arrangement.spacedBy(CiyiTokens.Spacing.md)) {
+        StatisticsHeading("语境回忆", "累计 ${summary.events} 次义项回忆，覆盖 ${summary.words} 个词")
+        StatisticsPanel {
+            ContextRecallStatRow("回忆事件", "${summary.events} 次")
+            ContextRecallStatRow("涉及义项", "${summary.senses} 个")
+            ContextRecallStatRow("涉及单词", "${summary.words} 个")
+            ContextRecallStatRow("手动标记", "${summary.manualEvents} 次")
+        }
+        StatisticsNote("独立于整词评分与排期：评分自动产生与手动标记都计入；手动标记可在词条详情删除。")
+    }
+}
+
+@Composable
+private fun ContextRecallStatRow(label: String, value: String) {
+    Row(
+        Modifier.fillMaxWidth().padding(horizontal = CiyiTokens.Spacing.md, vertical = CiyiTokens.Spacing.sm),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween
+    ) {
+        Text(label, color = CiyiInkSoft, style = MaterialTheme.typography.bodyMedium)
+        Text(value, color = CiyiInk, style = MaterialTheme.typography.titleMedium)
+    }
+}
+
 /** 个人挑战徽章：未开启或无进度时整块不渲染（克制，不留空卡）。 */
 @Composable
-internal fun StatisticsChallenge(progress: Challenge.Progress?) {
-    if (progress == null || progress.inactive) return
+internal fun StatisticsChallenge(progress: Challenge.Progress?) {    if (progress == null || progress.inactive) return
     val state = when {
         progress.met -> "已达成"
         progress.expired -> "已结束"
         else -> "还差 ${progress.remaining} 词"
     }
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(CiyiTokens.Spacing.md)) {
         StatisticsHeading("个人挑战", if (progress.met) "已达成" else if (progress.expired) "未达成（窗口已过）" else "进行中")
         StatisticsPanel {
             Row(
-                Modifier.fillMaxWidth().padding(12.dp),
+                Modifier.fillMaxWidth().padding(CiyiTokens.Spacing.md),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                horizontalArrangement = Arrangement.spacedBy(CiyiTokens.Spacing.md)
             ) {
                 Text("窗口内累计 ${progress.learned} / ${progress.targetWords} 词", Modifier.weight(1f),
                     color = CiyiInk, style = MaterialTheme.typography.titleMedium)
@@ -137,9 +152,15 @@ internal fun StatisticsToday(
     bankName: String
 ) {
     val today = report.days.lastOrNull()
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(CiyiTokens.Spacing.md)) {
         StatisticsHeading("今日学习")
-        StatisticsNote("每日目标 · 跨词库去重词数与有效时长，不是下方的当前词库次数。")
+        StatisticsNote(
+            if (progress?.activityGoalEnabled == true) {
+                "每日目标 · 活动加权单位与有效时长，不是下方的当前词库次数。"
+            } else {
+                "每日目标 · 跨词库去重词数与有效时长，不是下方的当前词库次数。"
+            }
+        )
         if (progress != null) {
             GoalCard(progress, if (preferences.todayCompensation) compensation else null)
         } else {
@@ -149,16 +170,18 @@ internal fun StatisticsToday(
         if (today == null) {
             StatisticsNote("暂无今日明细。")
         } else {
-            val metrics = buildList {
-                if (preferences.todayNew) add(TodayMetric("新学（识词）", "${today.newCount}", "次"))
-                if (preferences.todayReview) {
-                    add(TodayMetric("复习（识词）", "${today.reviewCount}", "次 · 不含专项练习"))
-                    // There is one review preference; practice stays visible but is never relabelled as review.
-                    add(TodayMetric("专项练习", "${today.practiceCount}", "次 · 与识词复习分开"))
-                }
-                if (preferences.todaySpelling) add(TodayMetric("拼写", "${today.spellingCount}", "次 · 独立记录"))
-                if (preferences.todayTime) {
-                    add(TodayMetric("有效学习时长", statisticsTimeLabel(today.activeSeconds), "识词与专项 · 不含拼写"))
+            val metrics = remember(today, preferences.todayNew, preferences.todayReview,
+                preferences.todaySpelling, preferences.todayTime) {
+                buildList {
+                    if (preferences.todayNew) add(TodayMetric("新学（识词）", "${today.newCount}", "次"))
+                    if (preferences.todayReview) {
+                        add(TodayMetric("复习（识词）", "${today.reviewCount}", "次 · 不含专项练习"))
+                        add(TodayMetric("专项练习", "${today.practiceCount}", "次 · 与识词复习分开"))
+                    }
+                    if (preferences.todaySpelling) add(TodayMetric("拼写", "${today.spellingCount}", "次 · 独立记录"))
+                    if (preferences.todayTime) {
+                        add(TodayMetric("有效学习时长", statisticsTimeLabel(today.activeSeconds), "识词与专项 · 不含拼写"))
+                    }
                 }
             }
             if (metrics.isEmpty()) {
@@ -184,13 +207,15 @@ private fun StatisticsTodayMetrics(metrics: List<TodayMetric>) {
         val cellContentPx = with(LocalDensity.current) {
             ((maxWidth - 8.dp) / 2 - MetricHorizontalPadding * 2).toPx()
         }
-        val captionPx = captionWidthPx(metrics, rememberTextMeasurer())
+        val measurer = rememberTextMeasurer()
+        val fontScale = LocalDensity.current.fontScale
+        val captionPx = remember(metrics, measurer, fontScale) { captionWidthPx(metrics, measurer) }
         // CJK breaks anywhere, so a caption that cannot fit one half-width line would split mid-word;
         // the large value may still wrap, exactly as it did before this rule existed.
         val columns = if (maxWidth >= 320.dp && captionPx <= cellContentPx) 2 else 1
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(CiyiTokens.Spacing.sm)) {
             metrics.chunked(columns).forEach { row ->
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(CiyiTokens.Spacing.sm)) {
                     row.forEach { metric ->
                         Metric(metric.label, metric.value, metric.unit, Modifier.weight(1f))
                     }
@@ -220,7 +245,7 @@ internal fun StatisticsStreak(
     onMakeup: (Long) -> Unit,
     onUnmakeup: (Long) -> Unit
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(CiyiTokens.Spacing.md)) {
         StatisticsHeading("连续打卡", "跨词库 · 按每日目标与当前业务日分界计算。")
         if (progress != null) {
             StreakCard(
@@ -244,7 +269,7 @@ internal fun StatisticsCoverageModule(
     preferences: StatisticsPreferences
 ) {
     val threshold = preferences.coveragePreset.days
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(CiyiTokens.Spacing.md)) {
         StatisticsHeading(
             "词库覆盖",
             if (preferences.coverageAllBanks) "全部词库 · 此范围只影响覆盖模块" else "当前词库 · 当前词条归属"
@@ -277,8 +302,8 @@ internal fun StatisticsCoverageModule(
                         }
                         FlowRow(
                             Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(12.dp),
-                            verticalArrangement = Arrangement.spacedBy(4.dp)
+                            horizontalArrangement = Arrangement.spacedBy(CiyiTokens.Spacing.md),
+                            verticalArrangement = Arrangement.spacedBy(CiyiTokens.Spacing.xs)
                         ) {
                             StatisticsNote("未学 ${bank.unlearned} 词")
                             StatisticsNote("学习中 ${bank.learning} 词")
@@ -310,14 +335,14 @@ internal fun StatisticsQuality(
     StatisticsPanel {
         Row(
             Modifier.fillMaxWidth()
-                .clip(RoundedCornerShape(8.dp))
+                .clip(RoundedCornerShape(CiyiTokens.Radius.small))
                 .clickable(role = Role.Button, onClickLabel = if (expanded) "收起记忆质量" else "展开记忆质量") {
                     onExpandedChange(!expanded)
                 }
                 .semantics { stateDescription = if (expanded) "已展开" else "已收起" }
-                .heightIn(min = 48.dp),
+                .heightIn(min = CiyiTokens.Size.touchTarget),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
+            horizontalArrangement = Arrangement.spacedBy(CiyiTokens.Spacing.md)
         ) {
             Column(Modifier.weight(1f)) {
                 StatisticsHeading("记忆质量")
@@ -364,7 +389,7 @@ internal fun StatisticsQuality(
 @Composable
 internal fun StatisticsGradeDistribution(again: Int, hard: Int, good: Int) {
     val total = again + hard + good
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(CiyiTokens.Spacing.sm)) {
         GradeBar("生词", again, total, CiyiWarn)
         GradeBar("模糊", hard, total, CiyiInkSoft)
         GradeBar("熟词", good, total, CiyiAccent)
