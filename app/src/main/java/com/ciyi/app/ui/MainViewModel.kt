@@ -2354,6 +2354,20 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             displayName
         }.getOrDefault("import.txt")
 
+    private fun declaredFileSize(uri: Uri): Long? =
+        resultUnlessCancelled {
+            val resolver = getApplication<Application>().contentResolver
+            var size: Long? = null
+            resolver
+                .query(uri, arrayOf(OpenableColumns.SIZE), null, null, null)?.use { c: Cursor ->
+                    if (c.moveToFirst() && !c.isNull(0)) size = c.getLong(0)
+                }
+            if (size == null) {
+                resolver.openAssetFileDescriptor(uri, "r")?.use { size = it.length }
+            }
+            size?.takeIf { it >= 0L }
+        }.getOrNull()
+
     // ------------------------------------------------------------------ 词库包交换
 
     data class PackPreview(
@@ -2483,7 +2497,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             val result = withContext(Dispatchers.IO) {
                 resultUnlessCancelled {
                     val raw = getApplication<Application>().contentResolver.openInputStream(uri)
-                        ?.use { BackupReading.read(it) } ?: error("无法读取该文件")
+                        ?.use { BackupReading.read(it, declaredSize = declaredFileSize(uri)) }
+                        ?: error("无法读取该文件")
                     val text = if (raw.gzipped) String(raw.bytes, Charsets.UTF_8) else decodeText(raw.bytes)
                     val backup = BackupCodec.parse(text)
                     RestorePreview(
@@ -2496,7 +2511,11 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             result.onSuccess { preview ->
                 restoreError = null
                 restorePreview = preview
-            }.onFailure { message = it.message ?: "无法读取备份" }
+            }.onFailure {
+                val reason = it.message ?: "无法读取备份"
+                restoreError = reason
+                message = reason
+            }
         }
     }
 

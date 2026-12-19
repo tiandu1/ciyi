@@ -1,5 +1,13 @@
 # 更新日志
 
+## 1.28.4 (81) — 2026-12-20
+
+- **DF-03 超大备份读取 OOM 崩溃修复**：`BackupReading.read` 新增 `declaredSize: Long? = null` 可选参数；2 字节 gzip 嗅探后先做声明大小预检（gzip 对 64 MB 源上限、非 gzip 对 128 MB 展开上限），超限立即抛 `TooLarge` 不再读入大块内容。`LimitedStream` 对非 gzip 源改用 128 MB 展开上限（原 `Long.MAX_VALUE` 无界）；以 1 MiB 分块累加器 `BoundedOutput`（写入前判限）替代 `ByteArrayOutputStream`，消除 64→128 MiB 容量翻倍造成的瞬时双倍占用（gzip 路径同批受益）；`TooLarge` 保持 `Exception` 子类透传，不以 catch `OutOfMemoryError` 兜底。`MAX_EXPANDED_BYTES=128 MiB` / `MAX_SOURCE_BYTES=64 MiB` 阈值与「备份内容超过 128 MB，已拒绝读取」/「备份文件超过 64 MB，已拒绝读取」文案不变。
+- **DF-04 设置页恢复失败可见提示**：`MainViewModel.declaredFileSize(uri)` 依次读取 `OpenableColumns.SIZE` 与 `openAssetFileDescriptor().length`（未知则回退流上有界读取）；`pickRestore` 传入声明大小，失败时写入持久 `restoreError`（同时保留 `message`），成功仍清空并弹恢复预览；`SettingsScreen` 的 `SettingsBackupCard` 新增 `restoreError` 参数，在备份按钮下方以 `CiyiWarn` 12sp 持久显示拒绝原因（不受首页底栏 2 秒 `message` 清理影响）。`readAndParse` / `pickPack` 流程与文案不变（自动继承有界读取）。
+- **测试**：`BackupReadingTest` 由 13 例扩至 21 例（声明大小预检非 gzip/gzip、精确边界、1 字节超限、非 gzip 超限流有界不读完、跨 1 MiB 块 plain/gzip 完整、多块 gzip 炸弹）；新增 `RestoreFailureFeedbackWiringTest`(5)（pickRestore 传参/持久错误/声明大小回退/设置页渲染/2 秒定时器不清理，含变异对照）；修复前新增 DF-03 用例编译红（缺 `declaredSize` 参数）、DF-04 接线 4/5 断言红，修复后全绿。全量 JVM **98 套件 / 1060 用例，0 失败、0 错误、0 跳过**（1.28.3 基线 95/1014，含 T4 迁移链 +2 套件 / +33 用例与本次 +13 用例）；`AchievementWallWiringTest` 版本断言同步 1.28.4 (81)。
+- **正式产物**：`dist/ciyi-1.28.4-81-release-04a85430ba77e1a1c2f0fc92309708dbc510aafb3237ef9aac64bc8f7e89f5bc.apk`（**10,865,094 字节**，SHA-256 `04a85430ba77e1a1c2f0fc92309708dbc510aafb3237ef9aac64bc8f7e89f5bc`，非 debuggable、无 `INTERNET`）；本轮唯一离线门禁（1.28.4 (81)）3 项核心任务实际执行（78 actionable tasks: 78 executed，BUILD SUCCESSFUL in 12m 26s），JVM 98 套件 / 1060 用例全绿、Lint 0 Error、Kotlin 零警告、14 项负对照通过。
+- **not-run**：真机/模拟器 130 MiB 样本端到端与设置页错误可见性截图（QA 在 1.28.4(81) 复验 NR-06）；其余 not-run 项沿用前版。
+
 ## 1.28.3 (80) — 2026-12-20
 
 - **DF-01 自动快照补传 `word_tags`**：`AutoBackup.snapshotV2` 与手动导出共用抽取出的 `internal fun v2Payload(dump, settings, exportedAt, kind)`，`BackupCodec.build` 补传 `wordTags = dump("word_tags")`；自动快照载荷现与 `exportJson` 携带同一套 schema-13 的 17 张表（此前漏 `word_tags`，自动快照静默丢词级标签）。`snapshotV2` 的开关判断、算法读取与写盘行为不变；`beforeMigration` 属 schemaVersion=1 旧格式快照，不属本次范围（记录不修）。

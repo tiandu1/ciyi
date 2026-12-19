@@ -1,11 +1,10 @@
 package com.ciyi.app.core
 
-import java.io.ByteArrayOutputStream
 import java.io.BufferedInputStream
-import java.io.FilterInputStream
-import java.io.InputStream
 import java.io.EOFException
+import java.io.FilterInputStream
 import java.io.IOException
+import java.io.InputStream
 import java.util.zip.GZIPInputStream
 import java.util.zip.ZipException
 
@@ -22,7 +21,8 @@ object BackupReading {
     fun read(
         input: InputStream,
         maxExpanded: Long = MAX_EXPANDED_BYTES,
-        maxSource: Long = MAX_SOURCE_BYTES
+        maxSource: Long = MAX_SOURCE_BYTES,
+        declaredSize: Long? = null
     ): Content {
         val buffered = BufferedInputStream(input)
         buffered.mark(2)
@@ -30,20 +30,23 @@ object BackupReading {
         val second = buffered.read()
         buffered.reset()
         val gzipped = first == 0x1F && second == 0x8B
-        val counted = LimitedStream(buffered, if (gzipped) maxSource else Long.MAX_VALUE,
-            { "备份文件超过 ${maxSource / 1024 / 1024} MB，已拒绝读取" })
+        val fileLimitMessage = { "备份文件超过 ${maxSource / 1024 / 1024} MB，已拒绝读取" }
+        val contentLimitMessage = { "备份内容超过 ${maxExpanded / 1024 / 1024} MB，已拒绝读取" }
+        if (declaredSize != null && declaredSize > (if (gzipped) maxSource else maxExpanded)) {
+            throw TooLarge(if (gzipped) fileLimitMessage() else contentLimitMessage())
+        }
+        val counted = LimitedStream(
+            buffered,
+            if (gzipped) maxSource else maxExpanded,
+            if (gzipped) fileLimitMessage else contentLimitMessage
+        )
         try {
             val source = if (gzipped) GZIPInputStream(counted) else counted
-            val out = ByteArrayOutputStream()
+            val out = BoundedOutput(maxExpanded, contentLimitMessage)
             val chunk = ByteArray(16 * 1024)
-            var expanded = 0L
             while (true) {
                 val read = source.read(chunk)
                 if (read < 0) break
-                expanded += read
-                if (expanded > maxExpanded) {
-                    throw TooLarge("备份内容超过 ${maxExpanded / 1024 / 1024} MB，已拒绝读取")
-                }
                 out.write(chunk, 0, read)
             }
             return Content(out.toByteArray(), counted.bytesRead, gzipped)
@@ -72,5 +75,51 @@ object BackupReading {
 
         override fun read(b: ByteArray, off: Int, len: Int): Int =
             super.read(b, off, len).also { if (it > 0) account(it) }
+    }
+
+    /** 分块累加器：写入前判限，按需增长为固定 1 MiB 块，避免 ByteArrayOutputStream 容量翻倍造成的瞬时双倍占用。 */
+    private class BoundedOutput(
+        private val limit: Long,
+        private val failure: () -> String
+    ) {
+        private val chunks = ArrayList<ByteArray>()
+        private var filled = 0
+        private var size = 0L
+
+        fun write(b: ByteArray, off: Int, len: Int) {
+            if (size + len > limit) throw TooLarge(failure())
+            var offset = off
+            var remaining = len
+            while (remaining > 0) {
+                var last = chunks.lastOrNull()
+                if (last == null || filled == last.size) {
+                    last = ByteArray(minOf(CHUNK_SIZE.toLong(), limit - size).toInt())
+                    chunks.add(last)
+                    filled = 0
+                }
+                val take = minOf(last.size - filled, remaining)
+                System.arraycopy(b, offset, last, filled, take)
+                filled += take
+                size += take
+                offset += take
+                remaining -= take
+            }
+        }
+
+        fun toByteArray(): ByteArray {
+            val out = ByteArray(size.toInt())
+            var pos = 0
+            for (chunk in chunks) {
+                val len = minOf(chunk.size, out.size - pos)
+                if (len <= 0) break
+                System.arraycopy(chunk, 0, out, pos, len)
+                pos += len
+            }
+            return out
+        }
+
+        private companion object {
+            const val CHUNK_SIZE = 1024 * 1024
+        }
     }
 }

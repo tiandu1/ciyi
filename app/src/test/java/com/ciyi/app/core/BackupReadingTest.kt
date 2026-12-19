@@ -135,4 +135,122 @@ class BackupReadingTest {
         assertEquals(0, read.bytes.size)
         assertEquals(0L, read.sourceBytes)
     }
+
+    @Test fun declaredOversizedPlainSourceIsRejectedBeforeReadingContent() {
+        val stream = SyntheticStream(total = 7)
+        val error = assertThrows(BackupReading.TooLarge::class.java) {
+            BackupReading.read(stream, declaredSize = BackupReading.MAX_EXPANDED_BYTES + 1)
+        }
+        assertEquals("备份内容超过 128 MB，已拒绝读取", error.message)
+        assertTrue("served=${stream.served}", stream.served <= 8192L)
+    }
+
+    @Test fun declaredOversizedCompressedSourceIsRejectedBeforeExpanding() {
+        val packed = gzip("{\"schemaVersion\":13}".toByteArray())
+        val stream = SyntheticStream(total = packed.size.toLong(), bytes = packed)
+        val error = assertThrows(BackupReading.TooLarge::class.java) {
+            BackupReading.read(stream, declaredSize = BackupReading.MAX_SOURCE_BYTES + 1)
+        }
+        assertEquals("备份文件超过 64 MB，已拒绝读取", error.message)
+        assertTrue("served=${stream.served}", stream.served <= 8192L)
+    }
+
+    @Test fun declaredSizeAtExactLimitIsStillAccepted() {
+        val plain = "backup".toByteArray()
+        val plainRead = BackupReading.read(
+            ByteArrayInputStream(plain),
+            maxExpanded = plain.size.toLong(),
+            maxSource = 1L,
+            declaredSize = plain.size.toLong()
+        )
+        assertArrayEquals(plain, plainRead.bytes)
+        val packed = gzip(plain)
+        val gzipRead = BackupReading.read(
+            ByteArrayInputStream(packed),
+            maxExpanded = plain.size.toLong(),
+            maxSource = packed.size.toLong(),
+            declaredSize = packed.size.toLong()
+        )
+        assertArrayEquals(plain, gzipRead.bytes)
+        assertTrue(gzipRead.gzipped)
+    }
+
+    @Test fun declaredSizeOneByteOverLimitUsesContentMessageForPlain() {
+        val error = assertThrows(BackupReading.TooLarge::class.java) {
+            BackupReading.read(
+                ByteArrayInputStream("backup".toByteArray()),
+                maxExpanded = 6,
+                declaredSize = 7
+            )
+        }
+        assertEquals("备份内容超过 0 MB，已拒绝读取", error.message)
+    }
+
+    @Test fun oversizedPlainStreamStopsAtExpandedLimitWithoutDraining() {
+        val total = 5_000_000L
+        val stream = SyntheticStream(total)
+        val error = assertThrows(BackupReading.TooLarge::class.java) {
+            BackupReading.read(stream, maxExpanded = 40_000)
+        }
+        assertTrue(error.message!!.contains("内容超过"))
+        assertTrue("served=${stream.served}", stream.served <= 40_000L + 16 * 1024)
+        assertTrue("served=${stream.served}", stream.served < total)
+    }
+
+    @Test fun plainPayloadSpanningAccumulatorChunksIsReturnedIntact() {
+        val payload = ByteArray(2_500_000) { (it % 251).toByte() }
+        val read = BackupReading.read(ByteArrayInputStream(payload), maxExpanded = payload.size.toLong())
+        assertArrayEquals(payload, read.bytes)
+        assertEquals(payload.size.toLong(), read.sourceBytes)
+        assertFalse(read.gzipped)
+    }
+
+    @Test fun gzipPayloadSpanningAccumulatorChunksIsReturnedIntact() {
+        val payload = ByteArray(2_200_000) { (it % 241).toByte() }
+        val packed = gzip(payload)
+        val read = BackupReading.read(
+            ByteArrayInputStream(packed),
+            maxExpanded = payload.size.toLong(),
+            maxSource = packed.size.toLong()
+        )
+        assertTrue(read.gzipped)
+        assertArrayEquals(payload, read.bytes)
+        assertEquals(packed.size.toLong(), read.sourceBytes)
+    }
+
+    @Test fun multiChunkGzipBombStopsAtExpandedLimit() {
+        val packed = gzip(ByteArray(3_000_000))
+        val error = assertThrows(BackupReading.TooLarge::class.java) {
+            BackupReading.read(ByteArrayInputStream(packed), maxExpanded = 2_000_000)
+        }
+        assertTrue(error.message!!.contains("内容超过"))
+    }
+
+    private class SyntheticStream(
+        private val total: Long,
+        private val bytes: ByteArray? = null
+    ) : java.io.InputStream() {
+        var served: Long = 0L
+            private set
+        private val prefix = "{}".toByteArray(Charsets.UTF_8)
+
+        private fun byteAt(index: Long): Byte =
+            bytes?.get(index.toInt()) ?: if (index < prefix.size) prefix[index.toInt()] else 'a'.code.toByte()
+
+        override fun read(): Int {
+            if (served >= total) return -1
+            val value = byteAt(served).toInt() and 0xFF
+            served++
+            return value
+        }
+
+        override fun read(b: ByteArray, off: Int, len: Int): Int {
+            if (len == 0) return 0
+            if (served >= total) return -1
+            val count = minOf(len.toLong(), total - served).toInt()
+            for (i in 0 until count) b[off + i] = byteAt(served + i)
+            served += count
+            return count
+        }
+    }
 }
