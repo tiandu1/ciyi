@@ -1,0 +1,103 @@
+{
+  "status": "pass",
+  "checks": [
+    {
+      "name": "source-version",
+      "status": "pass",
+      "detail": "1.28.1(78)"
+    },
+    {
+      "name": "apk-identity",
+      "status": "pass",
+      "detail": "10865094 bytes / df5d3694b48563f7e3f9b2c7ebc2e58b4c4e52d26bbc1a649f66b6bf4abf93b9"
+    },
+    {
+      "name": "archived-evidence-hashes",
+      "status": "pass",
+      "detail": "95 files"
+    },
+    {
+      "name": "build-log",
+      "status": "pass",
+      "detail": "test/lint/assemble executed; BUILD SUCCESSFUL; no Kotlin warnings"
+    },
+    {
+      "name": "junit",
+      "status": "pass",
+      "detail": "93 suites / 1006 tests / 0 failures / 0 errors / 0 skipped"
+    },
+    {
+      "name": "lint",
+      "status": "pass",
+      "detail": "0 Error"
+    },
+    {
+      "name": "documents",
+      "status": "pass",
+      "detail": "README / CHANGELOG / usage version and APK hash anchors"
+    },
+    {
+      "name": "negative-controls",
+      "status": "pass",
+      "detail": [
+        "version-mismatch",
+        "apk-sha256-mismatch",
+        "evidence-sha256-mismatch",
+        "run-id-time-mismatch",
+        "evidence-path-mismatch",
+        "junit-path-traversal",
+        "junit-failure",
+        "junit-second-suite-failure",
+        "lint-error",
+        "lint-single-quote-error",
+        "lint-fatal",
+        "document-version-anchor-missing",
+        "document-apk-hash-missing",
+        "not-run-omitted",
+        "random-absent-and-known-present-scanner"
+      ]
+    }
+  ],
+  "notRun": [
+    {
+      "status": "not-run",
+      "reason": "真实设备 TTS 音频输出与 1.22.3 未触达的字段显隐、排序组合（模拟器无可用 TTS 引擎）"
+    },
+    {
+      "status": "not-run",
+      "reason": "真机端到端验收"
+    },
+    {
+      "status": "not-run",
+      "reason": "本地提醒自然到点、Doze／省电策略与真机通知听感／振感的设备端验证（模拟器广播与冷启动补投已覆盖）"
+    },
+    {
+      "status": "not-run",
+      "reason": "进程被杀与断电故障注入"
+    },
+    {
+      "status": "not-run",
+      "reason": "SharedPreferences 磁盘写入失败注入"
+    },
+    {
+      "status": "not-run",
+      "reason": "设备端到端恢复故障注入"
+    },
+    {
+      "status": "not-run",
+      "reason": "空自定义夹升级与算法切换并发的设备端注入（真实 SQLite 与源码机械回归已覆盖）"
+    },
+    {
+      "status": "not-run",
+      "reason": "真实系统时间回拨、时区与夏令时变化的设备端注入"
+    },
+    {
+      "status": "not-run",
+      "reason": "真实设备 TalkBack 焦点、朗读顺序与触控目标验证（模拟器已检查语义结构）"
+    },
+    {
+      "status": "not-run",
+      "reason": "Compose 帧率、recomposition 与大词库性能基准（本轮只做稳定 remember 边界与源码机械检查）"
+    }
+  ]
+}

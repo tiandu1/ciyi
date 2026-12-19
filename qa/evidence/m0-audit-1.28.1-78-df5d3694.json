@@ -1,0 +1,180 @@
+{
+  "auditAt": "2026-12-19T19:33:33.428Z",
+  "sidecar": "dist/ciyi-1.28.1-78-release-df5d3694b48563f7e3f9b2c7ebc2e58b4c4e52d26bbc1a649f66b6bf4abf93b9.apk.json",
+  "gitHead": "3085114",
+  "summary": {
+    "total": 28,
+    "pass": 28,
+    "fail": 0
+  },
+  "checks": [
+    {
+      "id": "M1",
+      "name": "sidecar 基本字段",
+      "status": "pass",
+      "detail": "schema=2 id=com.ciyi.app v=1.28.1(78) variant=release debuggable=false bytes=10865094"
+    },
+    {
+      "id": "M2",
+      "name": "runId 与 startedAt 绑定",
+      "status": "pass",
+      "detail": "runId=2026-12-19T19-00-03-501Z startedAt=2026-12-19T19:00:03.501Z"
+    },
+    {
+      "id": "M3",
+      "name": "时间戳顺序 startedAt≤builtAt≤completedAt",
+      "status": "pass",
+      "detail": "startedAt=2026-12-19T19:00:03.501Z builtAt=2026-12-19T19:08:44.517Z completedAt=2026-12-19T19:12:37.696Z"
+    },
+    {
+      "id": "A1",
+      "name": "dist APK 存在且文件名=版本+哈希",
+      "status": "pass",
+      "detail": "A:\\projects\\ciyi\\dist\\ciyi-1.28.1-78-release-df5d3694b48563f7e3f9b2c7ebc2e58b4c4e52d26bbc1a649f66b6bf4abf93b9.apk"
+    },
+    {
+      "id": "A2",
+      "name": "dist APK 实际 SHA-256 == sidecar.sha256",
+      "status": "pass",
+      "detail": "actual=df5d3694b48563f7e3f9b2c7ebc2e58b4c4e52d26bbc1a649f66b6bf4abf93b9"
+    },
+    {
+      "id": "A3",
+      "name": "dist APK 实际字节数 == sidecar.bytes",
+      "status": "pass",
+      "detail": "actual=10865094 sidecar=10865094"
+    },
+    {
+      "id": "A4",
+      "name": "dist APK mtime == sidecar.builtAt",
+      "status": "pass",
+      "detail": "mtime=2026-12-19T19:08:44.517Z builtAt=2026-12-19T19:08:44.517Z"
+    },
+    {
+      "id": "A5",
+      "name": "deliveryPath 指向同一 dist 文件",
+      "status": "pass",
+      "detail": "A:\\projects\\ciyi\\dist\\ciyi-1.28.1-78-release-df5d3694b48563f7e3f9b2c7ebc2e58b4c4e52d26bbc1a649f66b6bf4abf93b9.apk"
+    },
+    {
+      "id": "P1",
+      "name": "aapt2 badging: 包名/版本",
+      "status": "pass",
+      "detail": "name=com.ciyi.app versionName=1.28.1 versionCode=78"
+    },
+    {
+      "id": "P2",
+      "name": "aapt2 badging: 无 INTERNET 权限",
+      "status": "pass",
+      "detail": "permissions=[android.permission.POST_NOTIFICATIONS, android.permission.RECEIVE_BOOT_COMPLETED, android.permission.RECORD_AUDIO, com.ciyi.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION]"
+    },
+    {
+      "id": "P3",
+      "name": "aapt2 badging: 非 debuggable（badging 无 application-debuggable 行）",
+      "status": "pass",
+      "detail": "application-debuggable=false"
+    },
+    {
+      "id": "P4",
+      "name": "AndroidManifest.xml 未声明 debuggable=true",
+      "status": "pass",
+      "detail": "no android:debuggable attribute"
+    },
+    {
+      "id": "S1",
+      "name": "apksigner 校验通过且证书 == sidecar.signer.sha256",
+      "status": "pass",
+      "detail": "exit=0 cert=ebafc00a83cfff69a64af8669288e995640d9b266f5e832da0f113053a99b80f sidecar=ebafc00a83cfff69a64af8669288e995640d9b266f5e832da0f113053a99b80f matchesDebugKeystore=true"
+    },
+    {
+      "id": "B1",
+      "name": "3 个核心门禁任务均 executed（非 UP-TO-DATE/SKIPPED/FROM-CACHE）",
+      "status": "pass",
+      "detail": ":app:testDebugUnitTest → > Task :app:testDebugUnitTest | :app:lintRelease → > Task :app:lintRelease | :app:assembleRelease → > Task :app:assembleRelease"
+    },
+    {
+      "id": "B2",
+      "name": "build.log 含 BUILD SUCCESSFUL 且无 Kotlin w:/e: 行",
+      "status": "pass",
+      "detail": "BUILD SUCCESSFUL in 11m 58s | actionable=78 actionable tasks: 78 executed"
+    },
+    {
+      "id": "B3",
+      "name": "sidecar.executedTasks 与 build.log 一致",
+      "status": "pass",
+      "detail": "[\"> Task :app:testDebugUnitTest\",\"> Task :app:lintRelease\",\"> Task :app:assembleRelease\"]"
+    },
+    {
+      "id": "J1",
+      "name": "归档测试 XML 数量=93",
+      "status": "pass",
+      "detail": "xmlFiles=93 dir=output/release-gate/2026-12-19T19-00-03-501Z/reports/test-results"
+    },
+    {
+      "id": "J2",
+      "name": "归档 XML 全部为本轮新产物（mtime ∈ [startedAt, completedAt]，±2s）",
+      "status": "pass",
+      "detail": "min=2026-12-19T19:07:28.476Z max=2026-12-19T19:07:28.552Z outOfWindow=0"
+    },
+    {
+      "id": "J3",
+      "name": "聚合读数 93 套件/1006 用例，0 失败/0 错误/0 跳过",
+      "status": "pass",
+      "detail": "suites=93 total=1006 failures=0 errors=0 skipped=0"
+    },
+    {
+      "id": "J4",
+      "name": "testcase 节点数 == 用例总数，且无 failure/error/skipped 节点",
+      "status": "pass",
+      "detail": "testcaseCount=1006 badNodes=0"
+    },
+    {
+      "id": "J5",
+      "name": "sidecar.tests 与归档聚合一致",
+      "status": "pass",
+      "detail": "{\"sidecar\":{\"suites\":93,\"total\":1006,\"failures\":0,\"errors\":0,\"skipped\":0}}"
+    },
+    {
+      "id": "J6",
+      "name": "newestXmlAt 与 sidecar 一致（±1ms）且 ≤ completedAt+2s",
+      "status": "pass",
+      "detail": "auditMax=2026-12-19T19:07:28.552Z sidecar=2026-12-19T19:07:28.551Z"
+    },
+    {
+      "id": "E1",
+      "name": "证据哈希清单逐条复核一致",
+      "status": "pass",
+      "detail": "entries=95 ok=95 bad=0"
+    },
+    {
+      "id": "E2",
+      "name": "证据清单条数=95（build.log + lint XML + 93 测试 XML）且全部位于本轮 runDir 内",
+      "status": "pass",
+      "detail": "entries=95 outsideRunDir=0 buildLog=true lint=true xml=93"
+    },
+    {
+      "id": "L1",
+      "name": "Lint 归档存在且无 Error/Fatal",
+      "status": "pass",
+      "detail": "severities={\"Warning\":96,\"Hint\":20} sidecar.lint.errors=0"
+    },
+    {
+      "id": "N1",
+      "name": "sidecar.notRun 保留 10 条且与 release-gate.cjs notRunReasons 完全一致",
+      "status": "pass",
+      "detail": "sidecar=10 gate=10 exactMatch=true"
+    },
+    {
+      "id": "W1",
+      "name": "sidecar.wrapper 与当前 gradle wrapper 文件一致",
+      "status": "pass",
+      "detail": "jar=3b8a25775a69… distSum=dce76f55f8e2…"
+    },
+    {
+      "id": "D1",
+      "name": "审计时点 README/使用说明/CHANGELOG 1.28.1(78) 区已含 df5d3694 哈希",
+      "status": "pass",
+      "detail": "README=true usage=true CHANGELOG(1.28.1区)=true"
+    }
+  ]
+}
