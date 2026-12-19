@@ -3,10 +3,10 @@
 离线优先的 Android 背单词应用。整屏拟物单词卡片：认识就上滑，不认识轻点选档，左滑翻面看释义，上滑才记分；内置四级 / 六级 / 考研 / 雅思四个词库（共 7,826 个去重词条，其中 1,500 个核心词全字段完整），SM-2 / FSRS-5 间隔重复，系统离线发音。全部数据保存在本机，应用不申请网络权限。
 
 - 包名：`com.ciyi.app`
-- 当前交付：`1.28.1 (78)`，1.28 词库组织、质量与性能已实现、正在收口：词级标签（`word_tags`，数据库 v15、备份 schema 13）、智能集合（到期/薄弱/最近出错/新入待学/阅读回炉/多义待巩固）、批量编辑与单步撤销、导入冲突透明度（保守合并、只补空不覆盖）、集合查询性能（批量取词替 N+1、headword 走 NOCASE 索引、列表显示上限与虚拟化）。数据库升至 v15、备份升至 schema 13；无新增权限或 `INTERNET`，不改排期算法与评分口径。
-- 正式产物将在本轮唯一离线门禁生成并独立回读后回填；旧版 1.23.3／1.24.4 APK 不代表 1.28 交付。最近一次完整 JVM 为 **93 套件 / 1006 用例，0 失败、0 错误、0 跳过**，26 个任务全部实际执行；1.28 测试范围与一次性真机清单见 [自测报告 补账 R–V](docs/自测报告.md)。
+- 当前交付：`1.28.2 (79)`，在 1.28.1(78) 基础上完成 Lint 机械清理：10 个文件 20 处 Compose 状态由 `mutableStateOf` 自动装箱改为 `mutableIntStateOf` / `mutableLongStateOf` / `mutableFloatStateOf`（AutoboxingStateCreation 20 → 0），只改状态持有方式，不改 UI 结构、文案、算法与阈值。1.28 词库组织、质量与性能继续有效：词级标签（`word_tags`，数据库 v15、备份 schema 13）、智能集合、批量编辑与单步撤销、导入冲突透明度、集合查询性能。无新增权限或 `INTERNET`，不改排期算法与评分口径。
+- 正式产物：本轮唯一离线门禁（1.28.2 (79)）首趟出件后回填 APK 哈希；旧版 1.23.3／1.24.4 APK 不代表 1.28 交付。最近一次完整 JVM 为 **93 套件 / 1006 用例，0 失败、0 错误、0 跳过**；1.28 测试范围与一次性真机清单见 [自测报告 补账 R–V](docs/自测报告.md)。
 - 上一版正式产物 [ciyi-1.23.3-68-release-e55495e1f3954b0df61eaba455fc16a56bc7d3e36f3e0baa37a1a4857989c8e3.apk](dist/ciyi-1.23.3-68-release-e55495e1f3954b0df61eaba455fc16a56bc7d3e36f3e0baa37a1a4857989c8e3.apk)（SHA-256 `e55495e1f3954b0df61eaba455fc16a56bc7d3e36f3e0baa37a1a4857989c8e3`）保留为历史证据。
-- 正式产物：[ciyi-1.28.1-78-release-df5d3694b48563f7e3f9b2c7ebc2e58b4c4e52d26bbc1a649f66b6bf4abf93b9.apk](dist/ciyi-1.28.1-78-release-df5d3694b48563f7e3f9b2c7ebc2e58b4c4e52d26bbc1a649f66b6bf4abf93b9.apk)（**10,865,094 字节**，SHA-256 `df5d3694b48563f7e3f9b2c7ebc2e58b4c4e52d26bbc1a649f66b6bf4abf93b9`，非 debuggable、无 `INTERNET`）。上一趟门禁产物 [ciyi-1.28.1-78-release-0daf6e80d26333225b716ee0f3c39dd753f8da2a71e23a44463cd156c62351ad.apk](dist/ciyi-1.28.1-78-release-0daf6e80d26333225b716ee0f3c39dd753f8da2a71e23a44463cd156c62351ad.apk)（SHA-256 `0daf6e80d26333225b716ee0f3c39dd753f8da2a71e23a44463cd156c62351ad`）保留为上一趟产物。
+- 1.28.1(78) 正式产物：[ciyi-1.28.1-78-release-df5d3694b48563f7e3f9b2c7ebc2e58b4c4e52d26bbc1a649f66b6bf4abf93b9.apk](dist/ciyi-1.28.1-78-release-df5d3694b48563f7e3f9b2c7ebc2e58b4c4e52d26bbc1a649f66b6bf4abf93b9.apk)（**10,865,094 字节**，SHA-256 `df5d3694b48563f7e3f9b2c7ebc2e58b4c4e52d26bbc1a649f66b6bf4abf93b9`，非 debuggable、无 `INTERNET`）；上一趟门禁产物 0daf6e80d26333225b716ee0f3c39dd753f8da2a71e23a44463cd156c62351ad 保留为上一趟产物。
 - 系统要求：Android 8.0（API 26）及以上；手机与平板均可，支持横屏与系统深色模式
 - 技术栈：Kotlin + Jetpack Compose（Material 3）+ 原生 SQLite，无第三方 UI / 词典 / 云服务依赖
 

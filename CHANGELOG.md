@@ -1,5 +1,11 @@
 # 更新日志
 
+## 1.28.2 (79) — 2026-12-20
+
+- **Lint 机械清理 — Compose 状态自动装箱（AutoboxingStateCreation 20 → 0）**：按 `:app:lintRelease` 报告，10 个文件 20 处 `mutableStateOf(0/0L/0f/…)` 换成 `mutableIntStateOf` / `mutableLongStateOf` / `mutableFloatStateOf`（含 import）：`CiyiWidgetConfigureActivity`(1·Long)、`ExtrasScreens`(1·Int)、`FeedScreen`(2·Int/Long)、`MainViewModel`(12·Float/Long/Int)、`RecallQuizScreen`(1·Long)、`SettingsReminderControls`(1·Float)、`SettingsScreen`(1·Float)、`SettingsSetupScreen`(1·Int)。只改状态持有方式，不改 UI 结构、文案、算法与阈值；重跑 `:app:lintRelease` 该类归 0、0 Error。
+- **测试**：全量 JVM **93 套件 / 1006 用例，0 失败、0 错误、0 跳过**（未新增/删除用例，计数与 1.28.1 一致）；`AchievementWallWiringTest` 版本断言同步 1.28.2 (79)。
+- **正式产物**：本轮唯一离线门禁（1.28.2 (79)）首趟出件后回填 APK 链接、字节数与 SHA-256。
+
 ## 1.28.1 (78) — 2026-12-07
 
 - **词库组织、质量与性能阶段**：在 1.22–1.27（设置自由度与本地提醒、徽章成就、界面设计系统、语境化学习、建议式自适应队列、多模态主动回忆）基础上完成词库组织收口。数据库升至 v15、备份 schema 升至 13；无新增权限（仅此前 1.27 的 `RECORD_AUDIO`）、无 `INTERNET`；不改 SM2/FSRS 排期算法与评分口径。
