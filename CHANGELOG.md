@@ -9,7 +9,7 @@
 - **1.28.4 导入冲突透明度**：预览显示「N 已在词库、只补空不覆盖」；去重与保守合并沿用既有正确逻辑，明确不引入覆盖模式。
 - **1.28.5 性能**：集合取词由逐词 `wordById`（N+1）改批量 `wordsByIds`；`headwordKeysPresent` 走 `headword COLLATE NOCASE` 索引；集合列表 LazyColumn 虚拟化 + 400 显示上限。修复 `AndroidJournalDatabase` 文本绑定下「表达式 vs 参数」比较需 `CAST` 的一处隐性缺陷。
 - **可失败回归**：全量 JVM **93 套件 / 1006 用例，0 失败、0 错误、0 跳过**，26 个任务全部实际执行；新增 `MigrationV15Test`(7)/`SmartCollectionStoreTest`(8)/`BatchEditStoreTest`(10) 与 `BackupCodecTest`/`WordImporterTest` 扩充，含可失败负对照。最终 release 门禁读数与 APK 哈希见下方正式产物区。
-- **正式产物**：[ciyi-1.28.1-78-release-0daf6e80d26333225b716ee0f3c39dd753f8da2a71e23a44463cd156c62351ad.apk](dist/ciyi-1.28.1-78-release-0daf6e80d26333225b716ee0f3c39dd753f8da2a71e23a44463cd156c62351ad.apk)，**10,865,094 字节**，SHA-256 `0daf6e80d26333225b716ee0f3c39dd753f8da2a71e23a44463cd156c62351ad`。唯一离线门禁 BUILD SUCCESSFUL，非 debuggable、无 `INTERNET`、签名证书与本机 debug.keystore 一致，证据校验器 14 项负对照通过。
+- **正式产物**：[ciyi-1.28.1-78-release-df5d3694b48563f7e3f9b2c7ebc2e58b4c4e52d26bbc1a649f66b6bf4abf93b9.apk](dist/ciyi-1.28.1-78-release-df5d3694b48563f7e3f9b2c7ebc2e58b4c4e52d26bbc1a649f66b6bf4abf93b9.apk)，**10,865,094 字节**，SHA-256 `df5d3694b48563f7e3f9b2c7ebc2e58b4c4e52d26bbc1a649f66b6bf4abf93b9`（2026-12-20 门禁重跑产物）。唯一离线门禁 BUILD SUCCESSFUL，非 debuggable、无 `INTERNET`、签名证书与本机 debug.keystore 一致，证据校验器 14 项负对照通过。上一趟门禁产物 `0daf6e80d26333225b716ee0f3c39dd753f8da2a71e23a44463cd156c62351ad`（10,865,094 字节）保留为上一趟产物。
 - **证据边界**：1.28 集中真机验收 7 项（迁移 v14→v15、标签增删与备份恢复、集合计数、批量五操作+撤销、导入透明不覆盖、无障碍/响应式、大词库观感）为真机人工验收项；TTS 音频、录音/回放、SAF 导入与部分抽屉导航页设备截图记 **not-run**，未补造证据。设备基线全程逐字节保持。
 
 ## 1.24.4 (72) — 2026-11-29
