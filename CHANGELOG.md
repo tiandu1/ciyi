@@ -1,5 +1,12 @@
 # 更新日志
 
+## 1.28.5 (82) — 2026-12-20
+
+- **DF-05 提醒排程夏令时墙钟偏移修复**：`ReminderSchedule` 新增 `zoneOffsetAt: (Long) -> Long` 重载（`nextOccurrence` / `nextTriggerAt` / `dueOccurrences` / `deliverableOccurrences` / `snoozeAt`），候选时刻按「候选时刻所在时区的实际 offset」解析（`instantOfLocal` 三探针 0/−24h/+12h：有有效解取较早 → 秋拨重叠取第一次；无有效解取较晚 → 春跳跳空 02:30 顺延 03:30 EDT）；静音判断用 `zoneOffsetAt(candidate)`，`deliverableOccurrences` 内 `canDeliver` 仍传 offset-at-now；固定 offset 旧重载签名与语义逐位保留（委托常量 offset）。`Reminder.ensure` / `snooze` / `deliverScheduled` 改用 `TimeZone.getDefault()` 的 offset-at lambda（春跳前夜排程落在切换日 20:30 EDT、秋拨前夜落在切换日 20:30 EST），`deliverSnoozed` 保持 offset-at-now；免打扰窗口、递送窗口、dailyLimit、snooze 口径不变，不改排期算法与评分口径；权限集合不变且无 `INTERNET`，DB v15 / 备份 schema 13 不变。
+- **测试**：`ReminderPlanTest` 13→23 例（新增 America/New_York 2027 春跳（03-14 02:00 EST→03:00 EDT）/秋拨（11-07 02:00 EDT→01:00 EST）回归 10 例：春跳前夜→20:30 EDT、秋拨前夜→20:30 EST、切换后重排不变、多规则 nextTriggerAt、切换日递送同源、秋拨重叠取较早、春跳跳空顺延 03:30 EDT、静音用候选 offset、snooze 跨秋拨落 08:00 EST、固定 −5h 旧重载语义不变）；先红（scratch 复现 got 1805074200000 / 1825633800000 与 QA NR-08 一致 + 新用例编译红 18 errors）后绿；全量 JVM **98 套件 / 1070 用例，0 失败、0 错误、0 跳过**（1.28.4 基线 98/1060，本次 +10 用例）；`AchievementWallWiringTest` 版本断言同步 1.28.5 (82)。
+- **正式产物**：`dist/ciyi-1.28.5-82-release-36d1b363da78c30b637b257e44b32227ae73c8d0f6f305d2dd510599353612cf.apk`（**10,865,094 字节**，SHA-256 `36d1b363da78c30b637b257e44b32227ae73c8d0f6f305d2dd510599353612cf`，非 debuggable、无 `INTERNET`）；本轮唯一离线门禁（1.28.5 (82)）3 项核心任务实际执行（78 actionable tasks: 78 executed，BUILD SUCCESSFUL in 11m 43s），JVM 98 套件 / 1070 用例全绿、Lint 0 Error、Kotlin 零警告、14 项负对照通过。上一版 1.28.4(81) 正式产物 `dist/ciyi-1.28.4-81-release-04a85430ba77e1a1c2f0fc92309708dbc510aafb3237ef9aac64bc8f7e89f5bc.apk`（**10,865,094 字节**，SHA-256 `04a85430ba77e1a1c2f0fc92309708dbc510aafb3237ef9aac64bc8f7e89f5bc`）及更早产物保留为历史证据。
+- **not-run**：夏令时真实设备端到端注入与提醒自然到点（QA 在 1.28.5(82) 定向复验 NR-08）；其余 not-run 项沿用前版（sidecar 10 项不变）。
+
 ## 1.28.4 (81) — 2026-12-20
 
 - **DF-03 超大备份读取 OOM 崩溃修复**：`BackupReading.read` 新增 `declaredSize: Long? = null` 可选参数；2 字节 gzip 嗅探后先做声明大小预检（gzip 对 64 MB 源上限、非 gzip 对 128 MB 展开上限），超限立即抛 `TooLarge` 不再读入大块内容。`LimitedStream` 对非 gzip 源改用 128 MB 展开上限（原 `Long.MAX_VALUE` 无界）；以 1 MiB 分块累加器 `BoundedOutput`（写入前判限）替代 `ByteArrayOutputStream`，消除 64→128 MiB 容量翻倍造成的瞬时双倍占用（gzip 路径同批受益）；`TooLarge` 保持 `Exception` 子类透传，不以 catch `OutOfMemoryError` 兜底。`MAX_EXPANDED_BYTES=128 MiB` / `MAX_SOURCE_BYTES=64 MiB` 阈值与「备份内容超过 128 MB，已拒绝读取」/「备份文件超过 64 MB，已拒绝读取」文案不变。
