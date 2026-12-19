@@ -63,7 +63,8 @@ object Reminder {
     fun ensure(context: Context, plan: ReminderPlan, preserveSnooze: Boolean = true) = synchronized(lock) {
         val normalized = plan.normalized()
         val now = System.currentTimeMillis()
-        val offset = TimeZone.getDefault().getOffset(now).toLong()
+        val zone = TimeZone.getDefault()
+        val offsetAt: (Long) -> Long = { at -> zone.getOffset(at).toLong() }
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val scheduledAt = prefs.getLong(SCHEDULED_AT_KEY, -1L)
         if (normalized.enabled && ReminderSchedule.inDeliveryWindow(scheduledAt, now)) {
@@ -85,7 +86,7 @@ object Reminder {
             }
             ?.triggerAtMillis
             ?.coerceAtLeast(now)
-        val normalTrigger = ReminderSchedule.nextTriggerAt(normalized, now, offset)
+        val normalTrigger = ReminderSchedule.nextTriggerAt(normalized, now, zoneOffsetAt = offsetAt)
         val triggerAt = listOfNotNull(normalTrigger, snoozeTrigger).minOrNull()
         if (triggerAt == null) {
             cancel(context)
@@ -162,9 +163,8 @@ object Reminder {
             context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(ReminderHistory.PREFS_KEY, null)
         )
         if (!ReminderSchedule.canSnooze(history, kind, occurrenceAtMillis, now)) return@synchronized
-        val triggerAt = ReminderSchedule.snoozeAt(
-            plan, now, TimeZone.getDefault().getOffset(now).toLong()
-        )
+        val zone = TimeZone.getDefault()
+        val triggerAt = ReminderSchedule.snoozeAt(plan, now) { at -> zone.getOffset(at).toLong() }
         ensureChannel(context, plan)
         scheduleAt(context, triggerAt, PendingSnooze(kind, occurrenceAtMillis, triggerAt))
         ensure(context, plan)
@@ -172,7 +172,8 @@ object Reminder {
 
     private fun deliverScheduled(context: Context, plan: ReminderPlan, scheduledAt: Long, now: Long) {
         if (!canPost(context)) return
-        val offset = TimeZone.getDefault().getOffset(now).toLong()
+        val zone = TimeZone.getDefault()
+        val offsetAt: (Long) -> Long = { at -> zone.getOffset(at).toLong() }
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val settings = learningSettings(context, plan)
         val snapshot = if (plan.activeRules.any { it.kind != ReminderKind.CUSTOM }) {
@@ -188,7 +189,7 @@ object Reminder {
         )
         val history = ReminderHistory.decode(prefs.getString(ReminderHistory.PREFS_KEY, null))
         val occurrence = ReminderSchedule.deliverableOccurrences(
-            plan, history, scheduledAt, now, offset, conditions
+            plan, history, scheduledAt, now, zoneOffsetAt = offsetAt, conditions = conditions
         ).firstOrNull() ?: return
         post(context, plan, occurrence, snapshot, snoozed = false)
     }

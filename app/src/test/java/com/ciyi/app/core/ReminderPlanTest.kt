@@ -5,6 +5,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.util.TimeZone
 
 class ReminderPlanTest {
     private val east8 = 8L * 60 * 60 * 1000
@@ -176,5 +177,133 @@ class ReminderPlanTest {
         assertEquals(monday + east8 + 20 * 3_600_000L, ReminderSchedule.nextOccurrence(
             value, rule, monday + east8 + 10 * 3_600_000L, 0,
         ))
+    }
+
+    // ---- America/New_York 真实 DST 时区（DF-05）：2027 春跳 03-14 02:00 EST→03:00 EDT；秋拨 11-07 02:00 EDT→01:00 EST ----
+
+    private val newYork = TimeZone.getTimeZone("America/New_York")
+    private val nyOffsets: (Long) -> Long = { atMillis -> newYork.getOffset(atMillis).toLong() }
+    private fun nyMinute(atMillis: Long): Int = ReminderSchedule.minuteOfDay(atMillis, nyOffsets(atMillis))
+
+    private val springEveNow = 1_804_989_600_000L // 2027-03-13 21:00 EST
+    private val springGoalAt = 1_805_070_600_000L // 2027-03-14 20:30 EDT
+    private val springNextDayGoalAt = 1_805_157_000_000L // 2027-03-15 20:30 EDT
+    private val fallEveNow = 1_825_549_200_000L // 2027-11-06 21:00 EDT
+    private val fallGoalAt = 1_825_637_400_000L // 2027-11-07 20:30 EST
+    private val fallNextDayGoalAt = 1_825_723_800_000L // 2027-11-08 20:30 EST
+
+    @Test
+    fun springForwardEveSchedulesLocalWallClockOnTransitionDay() {
+        val value = plan(ReminderKind.DAILY_GOAL)
+        val rule = value.ruleFor(ReminderKind.DAILY_GOAL)
+        val next = ReminderSchedule.nextOccurrence(value, rule, springEveNow, nyOffsets)
+        assertEquals(springGoalAt, next)
+        assertEquals(-4L * 3_600_000L, newYork.getOffset(next!!).toLong())
+        assertEquals(20 * 60 + 30, nyMinute(next))
+        assertEquals(springGoalAt, ReminderSchedule.nextTriggerAt(value, springEveNow, nyOffsets))
+    }
+
+    @Test
+    fun fallBackEveSchedulesLocalWallClockOnTransitionDay() {
+        val value = plan(ReminderKind.DAILY_GOAL)
+        val rule = value.ruleFor(ReminderKind.DAILY_GOAL)
+        val next = ReminderSchedule.nextOccurrence(value, rule, fallEveNow, nyOffsets)
+        assertEquals(fallGoalAt, next)
+        assertEquals(-5L * 3_600_000L, newYork.getOffset(next!!).toLong())
+        assertEquals(20 * 60 + 30, nyMinute(next))
+        assertEquals(fallGoalAt, ReminderSchedule.nextTriggerAt(value, fallEveNow, nyOffsets))
+    }
+
+    @Test
+    fun nextTriggerAtUsesEachRulesCandidateOffsetAcrossTransition() {
+        val allSpring = plan(ReminderKind.DUE, ReminderKind.DAILY_GOAL, ReminderKind.NEW_WORDS, ReminderKind.CUSTOM)
+        // 新词 08:30（切换日 EDT）最早
+        assertEquals(1_805_027_400_000L, ReminderSchedule.nextTriggerAt(allSpring, springEveNow, nyOffsets))
+        assertEquals(1_805_068_800_000L, ReminderSchedule.nextTriggerAt(plan(ReminderKind.DUE), springEveNow, nyOffsets))
+        assertEquals(1_805_072_400_000L, ReminderSchedule.nextTriggerAt(plan(ReminderKind.CUSTOM), springEveNow, nyOffsets))
+        val allFall = plan(ReminderKind.DUE, ReminderKind.DAILY_GOAL, ReminderKind.NEW_WORDS, ReminderKind.CUSTOM)
+        // 新词 08:30（切换日 EST）最早
+        assertEquals(1_825_594_200_000L, ReminderSchedule.nextTriggerAt(allFall, fallEveNow, nyOffsets))
+    }
+
+    @Test
+    fun reschedulingAfterTransitionStaysOnLocalWallClock() {
+        val value = plan(ReminderKind.DAILY_GOAL)
+        val afterSpringTransition = 1_805_007_660_000L // 2027-03-14 03:01 EDT
+        assertEquals(springGoalAt, ReminderSchedule.nextTriggerAt(value, afterSpringTransition, nyOffsets))
+        assertEquals(springNextDayGoalAt, ReminderSchedule.nextTriggerAt(value, springGoalAt + 60_000L, nyOffsets))
+        val afterFallTransition = 1_825_574_400_000L // 2027-11-07 03:00 EST
+        assertEquals(fallGoalAt, ReminderSchedule.nextTriggerAt(value, afterFallTransition, nyOffsets))
+        assertEquals(fallNextDayGoalAt, ReminderSchedule.nextTriggerAt(value, fallGoalAt + 60_000L, nyOffsets))
+    }
+
+    @Test
+    fun deliveryMatchesTheDstAdjustedSchedule() {
+        val value = plan(ReminderKind.DAILY_GOAL)
+        val rule = value.ruleFor(ReminderKind.DAILY_GOAL)
+        val conditions = mapOf(ReminderKind.DAILY_GOAL to ReminderCondition(true))
+        val springAt = ReminderSchedule.nextTriggerAt(value, springEveNow, nyOffsets)!!
+        assertEquals(
+            listOf(ReminderOccurrence(rule, springAt)),
+            ReminderSchedule.deliverableOccurrences(value, emptyList(), springAt, springAt + 3_000L, nyOffsets, conditions),
+        )
+        val fallAt = ReminderSchedule.nextTriggerAt(value, fallEveNow, nyOffsets)!!
+        assertEquals(
+            listOf(ReminderOccurrence(rule, fallAt)),
+            ReminderSchedule.deliverableOccurrences(value, emptyList(), fallAt, fallAt + 3_000L, nyOffsets, conditions),
+        )
+    }
+
+    @Test
+    fun fallBackOverlapResolvesToTheEarlierInstant() {
+        val value = plan(ReminderKind.CUSTOM)
+            .withRule(ReminderRule(ReminderKind.CUSTOM, true, 1 * 60 + 30))
+            .copy(quietStartMinute = 0, quietEndMinute = 0)
+        val rule = value.ruleFor(ReminderKind.CUSTOM)
+        val now = 1_825_561_800_000L // 2027-11-07 00:30 EDT
+        val next = ReminderSchedule.nextOccurrence(value, rule, now, nyOffsets)
+        assertEquals(1_825_565_400_000L, next) // 2027-11-07 01:30 EDT（当天出现两次，取较早一次）
+        assertEquals(-4L * 3_600_000L, newYork.getOffset(next!!).toLong())
+    }
+
+    @Test
+    fun springForwardMissingLocalTimeLandsAfterTheGap() {
+        val value = plan(ReminderKind.CUSTOM)
+            .withRule(ReminderRule(ReminderKind.CUSTOM, true, 2 * 60 + 30))
+            .copy(quietStartMinute = 0, quietEndMinute = 0)
+        val rule = value.ruleFor(ReminderKind.CUSTOM)
+        val next = ReminderSchedule.nextOccurrence(value, rule, springEveNow, nyOffsets)
+        assertEquals(1_805_009_400_000L, next) // 2027-03-14 03:30 EDT（02:30 不存在，向前顺延 1h）
+        assertEquals(-4L * 3_600_000L, newYork.getOffset(next!!).toLong())
+        assertEquals(3 * 60 + 30, nyMinute(next))
+    }
+
+    @Test
+    fun quietWindowOnTransitionDayUsesTheCandidatesOwnOffset() {
+        val value = plan(ReminderKind.DAILY_GOAL).copy(quietStartMinute = 20 * 60, quietEndMinute = 21 * 60)
+        val rule = value.ruleFor(ReminderKind.DAILY_GOAL)
+        assertNull(ReminderSchedule.nextOccurrence(value, rule, springEveNow, nyOffsets))
+        assertNull(ReminderSchedule.nextOccurrence(value, rule, fallEveNow, nyOffsets))
+        val open = value.copy(quietStartMinute = 22 * 60, quietEndMinute = 8 * 60)
+        assertEquals(springGoalAt, ReminderSchedule.nextOccurrence(open, rule, springEveNow, nyOffsets))
+        assertEquals(fallGoalAt, ReminderSchedule.nextOccurrence(open, rule, fallEveNow, nyOffsets))
+    }
+
+    @Test
+    fun snoozeAcrossFallBackUsesTheCandidatesOwnOffset() {
+        val value = plan(ReminderKind.DUE) // 默认免打扰 22:00–08:00，snooze 10 分钟
+        val now = 1_825_566_600_000L // 2027-11-07 01:50 EDT（当天 02:00 EDT 回拨到 01:00 EST）
+        val snoozed = ReminderSchedule.snoozeAt(value, now, nyOffsets)
+        assertEquals(1_825_592_400_000L, snoozed) // 回拨后本地 08:00 EST，而非固定 offset 的 07:00 EST
+        assertEquals(8 * 60, nyMinute(snoozed))
+    }
+
+    @Test
+    fun fixedOffsetOverloadKeepsConstantOffsetSemantics() {
+        val value = plan(ReminderKind.DAILY_GOAL)
+        val rule = value.ruleFor(ReminderKind.DAILY_GOAL)
+        // 固定 -5h 的旧重载语义不变（切换日按 EST 反推 → 21:30 EDT），时区感知重载给出 20:30 EDT
+        assertEquals(1_805_074_200_000L, ReminderSchedule.nextOccurrence(value, rule, springEveNow, -5L * 3_600_000L))
+        assertEquals(springGoalAt, ReminderSchedule.nextOccurrence(value, rule, springEveNow, nyOffsets))
     }
 }

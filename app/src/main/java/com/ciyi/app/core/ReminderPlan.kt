@@ -100,30 +100,48 @@ object ReminderSchedule {
 
     fun dayOfWeek(localDay: Long): Int = Math.floorMod(localDay + 3, 7L).toInt() + 1
 
-    fun nextOccurrence(plan: ReminderPlan, rule: ReminderRule, nowMillis: Long, zoneOffsetMillis: Long): Long? {
+    fun nextOccurrence(plan: ReminderPlan, rule: ReminderRule, nowMillis: Long, zoneOffsetMillis: Long): Long? =
+        nextOccurrence(plan, rule, nowMillis) { zoneOffsetMillis }
+
+    /**
+     * [zoneOffsetAt] 返回给定绝对时刻所在时区的实际 offset（含夏令时）。
+     * 候选时刻用「候选时刻自己的 offset」反推本地墙钟，避免切换日前夜排程落到切换日 ±1h；
+     * 固定 offset 重载等价于常量 [zoneOffsetAt]，语义不变。
+     */
+    fun nextOccurrence(plan: ReminderPlan, rule: ReminderRule, nowMillis: Long, zoneOffsetAt: (Long) -> Long): Long? {
         if (!plan.enabled || !rule.enabled || rule.days.isEmpty()) return null
         val normalized = plan.normalized()
-        val currentDay = Math.floorDiv(nowMillis + zoneOffsetMillis, DAY_MILLIS)
+        val currentDay = Math.floorDiv(nowMillis + zoneOffsetAt(nowMillis), DAY_MILLIS)
         repeat(14) { offset ->
             val localDay = currentDay + offset
             if (rule.days.contains(dayOfWeek(localDay))) {
-                val candidate = localDay * DAY_MILLIS + rule.minuteOfDay * MINUTE_MILLIS - zoneOffsetMillis
-                if (candidate > nowMillis && !normalized.isQuietAt(candidate, zoneOffsetMillis)) return candidate
+                val candidate = instantOfLocal(localDay * DAY_MILLIS + rule.minuteOfDay * MINUTE_MILLIS, zoneOffsetAt)
+                if (candidate > nowMillis && !normalized.isQuietAt(candidate, zoneOffsetAt(candidate))) return candidate
             }
         }
         return null
     }
 
     fun nextTriggerAt(plan: ReminderPlan, nowMillis: Long, zoneOffsetMillis: Long): Long? =
-        plan.activeRules.mapNotNull { nextOccurrence(plan, it, nowMillis, zoneOffsetMillis) }.minOrNull()
+        nextTriggerAt(plan, nowMillis) { zoneOffsetMillis }
+
+    fun nextTriggerAt(plan: ReminderPlan, nowMillis: Long, zoneOffsetAt: (Long) -> Long): Long? =
+        plan.activeRules.mapNotNull { nextOccurrence(plan, it, nowMillis, zoneOffsetAt) }.minOrNull()
 
     fun dueOccurrences(
         plan: ReminderPlan,
         scheduledAtMillis: Long,
         nowMillis: Long,
         zoneOffsetMillis: Long,
+    ): List<ReminderOccurrence> = dueOccurrences(plan, scheduledAtMillis, nowMillis) { zoneOffsetMillis }
+
+    fun dueOccurrences(
+        plan: ReminderPlan,
+        scheduledAtMillis: Long,
+        nowMillis: Long,
+        zoneOffsetAt: (Long) -> Long,
     ): List<ReminderOccurrence> = plan.activeRules
-        .mapNotNull { rule -> nextOccurrence(plan, rule, scheduledAtMillis - 1, zoneOffsetMillis)?.let { ReminderOccurrence(rule, it) } }
+        .mapNotNull { rule -> nextOccurrence(plan, rule, scheduledAtMillis - 1, zoneOffsetAt)?.let { ReminderOccurrence(rule, it) } }
         .filter { it.atMillis <= nowMillis && nowMillis - it.atMillis <= DELIVERY_WINDOW_MILLIS }
         .sortedWith(compareBy<ReminderOccurrence> { priority(it.rule.kind) }.thenBy { it.atMillis })
 
@@ -167,12 +185,23 @@ object ReminderSchedule {
         nowMillis: Long,
         zoneOffsetMillis: Long,
         conditions: Map<ReminderKind, ReminderCondition>,
+    ): List<ReminderOccurrence> =
+        deliverableOccurrences(plan, history, scheduledAtMillis, nowMillis, { zoneOffsetMillis }, conditions)
+
+    fun deliverableOccurrences(
+        plan: ReminderPlan,
+        history: List<ReminderDelivery>,
+        scheduledAtMillis: Long,
+        nowMillis: Long,
+        zoneOffsetAt: (Long) -> Long,
+        conditions: Map<ReminderKind, ReminderCondition>,
     ): List<ReminderOccurrence> {
         var updatedHistory = history
-        return dueOccurrences(plan, scheduledAtMillis, nowMillis, zoneOffsetMillis)
+        val offsetNow = zoneOffsetAt(nowMillis)
+        return dueOccurrences(plan, scheduledAtMillis, nowMillis, zoneOffsetAt)
             .filter { conditions[it.rule.kind]?.available != false }
             .mapNotNull { occurrence ->
-                if (!canDeliver(plan, updatedHistory, occurrence, nowMillis, zoneOffsetMillis)) {
+                if (!canDeliver(plan, updatedHistory, occurrence, nowMillis, offsetNow)) {
                     null
                 } else {
                     updatedHistory = recordDelivery(updatedHistory, occurrence, nowMillis)
@@ -181,11 +210,14 @@ object ReminderSchedule {
             }
     }
 
-    fun snoozeAt(plan: ReminderPlan, nowMillis: Long, zoneOffsetMillis: Long): Long {
+    fun snoozeAt(plan: ReminderPlan, nowMillis: Long, zoneOffsetMillis: Long): Long =
+        snoozeAt(plan, nowMillis) { zoneOffsetMillis }
+
+    fun snoozeAt(plan: ReminderPlan, nowMillis: Long, zoneOffsetAt: (Long) -> Long): Long {
         val normalized = plan.normalized()
         var candidate = nowMillis + normalized.snoozeMinutes * MINUTE_MILLIS
         repeat(1440) {
-            if (!normalized.isQuietAt(candidate, zoneOffsetMillis)) return candidate
+            if (!normalized.isQuietAt(candidate, zoneOffsetAt(candidate))) return candidate
             candidate += MINUTE_MILLIS
         }
         return candidate
@@ -202,6 +234,23 @@ object ReminderSchedule {
         deliveredAtMillis = nowMillis,
         snoozed = snoozed,
     )).filter { it.deliveredAtMillis >= nowMillis - 8 * DAY_MILLIS }.sortedBy { it.deliveredAtMillis }
+
+    /**
+     * 把「本地墙钟时间按 UTC 编码的毫秒」换算成绝对时刻：对 [zoneOffsetAt] 返回的各候选时刻（含过渡日前后探测），
+     * 保留满足 `candidate + offsetAt(candidate) == localMillis` 的有效解并取较早者（秋拨重复墙钟 → 第一次）；
+     * 若不存在有效解（春跳跳空墙钟），取候选中较晚者向前顺延（与 java.time 对 gap 的约定一致）。
+     */
+    private fun instantOfLocal(localMillis: Long, zoneOffsetAt: (Long) -> Long): Long {
+        val candidates = ArrayList<Long>(3)
+        for (shift in LOCAL_PROBE_SHIFTS) {
+            val at = localMillis - zoneOffsetAt(localMillis + shift)
+            if (candidates.none { it == at }) candidates.add(at)
+        }
+        val valid = candidates.filter { it + zoneOffsetAt(it) == localMillis }
+        return valid.minOrNull() ?: candidates.maxOrNull() ?: localMillis
+    }
+
+    private val LOCAL_PROBE_SHIFTS = longArrayOf(0L, -DAY_MILLIS, DAY_MILLIS / 2)
 
     private fun priority(kind: ReminderKind): Int = when (kind) {
         ReminderKind.DUE -> 0
