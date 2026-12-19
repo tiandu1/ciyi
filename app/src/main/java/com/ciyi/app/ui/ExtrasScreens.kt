@@ -76,7 +76,6 @@ import com.ciyi.app.data.HistoryRow
 import com.ciyi.app.data.LeechWord
 import com.ciyi.app.data.ReviewHistory
 import com.ciyi.app.data.SearchHit
-import com.ciyi.app.data.Word
 import com.ciyi.app.data.WordDetail
 import com.ciyi.app.data.WordLog
 import com.ciyi.app.core.SmartCollectionKind
@@ -1523,7 +1522,6 @@ private fun CollectionWords(
         if (selectionMode && selected.isNotEmpty()) {
             SelectionActionBar(
                 count = selected.size,
-                ids = selected.toList(),
                 onRun = { k, tag, folder -> vm.runBatch(k, selected.toList(), tag = tag, folderId = folder, bankId = vm.currentBankId); finishOp() },
                 onTag = { k -> tagDraft = ""; sheet = k },
                 onFolder = { k -> sheet = k },
@@ -1576,7 +1574,6 @@ private fun CollectionWords(
 @Composable
 private fun SelectionActionBar(
     count: Int,
-    ids: List<Long>,
     onRun: (BatchKind, String?, Long?) -> Unit,
     onTag: (BatchKind) -> Unit,
     onFolder: (BatchKind) -> Unit,

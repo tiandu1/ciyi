@@ -389,13 +389,13 @@ class WordRepository(context: Context) {
             val senseId = java.util.UUID.randomUUID().toString()
             db.execSQL(
                 "INSERT INTO word_senses(id,lexicon_id,position,pos,definition,source,created_at) VALUES(?,?,?,?,?,?,?)",
-                arrayOf(senseId, lexiconId, position, s.pos, s.definition, s.source,
+                arrayOf<Any?>(senseId, lexiconId, position, s.pos, s.definition, s.source,
                     System.currentTimeMillis() / 1000)
             )
             s.examples.forEachIndexed { exPos, e ->
                 db.execSQL(
                     "INSERT INTO sense_examples(id,sense_id,position,text,translation,source) VALUES(?,?,?,?,?,?)",
-                    arrayOf(java.util.UUID.randomUUID().toString(), senseId, exPos, e.text, e.translation, e.source)
+                    arrayOf<Any?>(java.util.UUID.randomUUID().toString(), senseId, exPos, e.text, e.translation, e.source)
                 )
             }
         }

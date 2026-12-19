@@ -26,6 +26,7 @@ class CacheFileAudioRecorder(private val context: Context) : AudioRecorder {
     private var startedAt = 0L
     private val file: File by lazy { File(context.cacheDir, "voice_recall_tmp.m4a") }
 
+    @Suppress("DEPRECATION")
     override fun start(): Boolean = try {
         discardQuiet()
         val rec = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) MediaRecorder(context) else MediaRecorder()
