@@ -4,7 +4,7 @@
 
 - **Lint 机械清理 — Compose 状态自动装箱（AutoboxingStateCreation 20 → 0）**：按 `:app:lintRelease` 报告，10 个文件 20 处 `mutableStateOf(0/0L/0f/…)` 换成 `mutableIntStateOf` / `mutableLongStateOf` / `mutableFloatStateOf`（含 import）：`CiyiWidgetConfigureActivity`(1·Long)、`ExtrasScreens`(1·Int)、`FeedScreen`(2·Int/Long)、`MainViewModel`(12·Float/Long/Int)、`RecallQuizScreen`(1·Long)、`SettingsReminderControls`(1·Float)、`SettingsScreen`(1·Float)、`SettingsSetupScreen`(1·Int)。只改状态持有方式，不改 UI 结构、文案、算法与阈值；重跑 `:app:lintRelease` 该类归 0、0 Error。
 - **测试**：全量 JVM **93 套件 / 1006 用例，0 失败、0 错误、0 跳过**（未新增/删除用例，计数与 1.28.1 一致）；`AchievementWallWiringTest` 版本断言同步 1.28.2 (79)。
-- **正式产物**：本轮唯一离线门禁（1.28.2 (79)）首趟出件后回填 APK 链接、字节数与 SHA-256。
+- **正式产物**：`dist/ciyi-1.28.2-79-release-db95a71051b2dfe5b210ed0f70ae1f89727550b2c8fbbb2723ba6fe9f1ef6c97.apk`（**10,865,090 字节**，SHA-256 `db95a71051b2dfe5b210ed0f70ae1f89727550b2c8fbbb2723ba6fe9f1ef6c97`，非 debuggable、无 `INTERNET`）；本轮唯一离线门禁（1.28.2 (79)）3 项核心任务实际执行（78 actionable tasks: 78 executed），JVM 93 套件 / 1006 用例全绿、Lint 0 Error、14 项负对照通过；not-run 10 条保留。
 
 ## 1.28.1 (78) — 2026-12-07
 
