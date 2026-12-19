@@ -35,6 +35,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -123,7 +124,7 @@ private fun ConfigureScreen(
 ) {
     var banks by remember { mutableStateOf<List<BankInfo>>(emptyList()) }
     var loaded by remember { mutableStateOf(false) }
-    var selected by remember { mutableStateOf(initialBankId) }
+    var selected by remember { mutableLongStateOf(initialBankId) }
     var core by remember { mutableStateOf(initialCore) }
     val context = androidx.compose.ui.platform.LocalContext.current
     LaunchedEffect(Unit) {

@@ -50,6 +50,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -186,7 +187,7 @@ private fun FeedPager(
         val haptic = LocalHapticFeedback.current
         var pickup by remember { mutableStateOf<Pickup?>(null) }
         var pickupPanelRect by remember { mutableStateOf<FanLayout.Bounds?>(null) }
-        var lastHand by rememberSaveable { mutableStateOf(0) }
+        var lastHand by rememberSaveable { mutableIntStateOf(0) }
         var resetTarget by remember { mutableStateOf<SessionCard?>(null) }
         var folderTarget by remember { mutableStateOf<SessionCard?>(null) }
         val timingActive = StudyTime.feedTimingActive(
@@ -538,7 +539,7 @@ private fun WordPage(
 ) {
     val word = card.word
     var chooserOpen by rememberSaveable(card.uid) { mutableStateOf(false) }
-    var pickupEndedAt by remember { mutableStateOf(0L) }
+    var pickupEndedAt by remember { mutableLongStateOf(0L) }
     // 翻转用「累计半圈」而不是 0/180 来回：手势往哪边划，卡片就往哪边转。
     // 以前 animateFloatAsState 只在 0↔180 之间走同一条路径，左滑看起来像在往右翻（用户报「极其影响手感」）。
     var halfTurns by rememberSaveable(card.uid) { mutableIntStateOf(if (draft.back) 1 else 0) }

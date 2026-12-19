@@ -24,6 +24,7 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -156,7 +157,7 @@ internal fun ReminderChoiceRow(
 
 @Composable
 internal fun ReminderSnoozeRow(current: Int, onSelect: (Int) -> Unit) {
-    var draft by remember(current) { mutableStateOf(current.coerceIn(5, 120).toFloat()) }
+    var draft by remember(current) { mutableFloatStateOf(current.coerceIn(5, 120).toFloat()) }
     Column(Modifier.padding(vertical = 6.dp)) {
         Row(Modifier.fillMaxWidth().heightIn(min = CiyiTokens.Size.touchTarget), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {

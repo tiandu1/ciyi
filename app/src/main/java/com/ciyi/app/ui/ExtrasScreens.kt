@@ -41,6 +41,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -2062,7 +2063,7 @@ private fun RecordDialog(
     onOpenWord: (Long) -> Unit
 ) {
     var action by remember(row.eventId) { mutableStateOf("") }
-    var grade by remember(row.eventId) { mutableStateOf(row.grade) }
+    var grade by remember(row.eventId) { mutableIntStateOf(row.grade) }
     val audits = auditLines(row.audit)
     AlertDialog(
         onDismissRequest = onDismiss,

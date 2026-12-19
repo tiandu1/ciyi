@@ -38,6 +38,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -308,7 +309,7 @@ private fun VoiceRecallPanel(vm: MainViewModel, requestPermission: () -> Unit) {
     // 控制器为纯逻辑类，用本地态镜像其阶段以驱动重组。
     var permission by remember { mutableStateOf(controller.permission) }
     var stage by remember { mutableStateOf(controller.stage) }
-    var duration by remember { mutableStateOf(controller.lastDurationMs) }
+    var duration by remember { mutableLongStateOf(controller.lastDurationMs) }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text("口头说出释义，可录音回放自评（仅本机、不留存、不上传）", color = CiyiInkSoft, fontSize = 14.sp)
         when {

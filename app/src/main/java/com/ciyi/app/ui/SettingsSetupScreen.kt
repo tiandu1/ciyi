@@ -31,6 +31,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.listSaver
@@ -444,7 +445,7 @@ fun SettingsGuideScreen(
     vm: MainViewModel,
     onDone: () -> Unit,
 ) {
-    var step by rememberSaveable { mutableStateOf(0) }
+    var step by rememberSaveable { mutableIntStateOf(0) }
     var strictMakeup by rememberSaveable { mutableStateOf(vm.settings.strictMakeup) }
     var draft by rememberSaveable(stateSaver = learningPreferencesSaver) {
         mutableStateOf(LearningPreferences.from(vm.settings))

@@ -7,6 +7,9 @@ import android.os.Build
 import android.provider.OpenableColumns
 import android.util.Log
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
@@ -112,16 +115,16 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     private var repeatSeq = 0
 
     var loading by mutableStateOf(true); private set
-    var seedProgress by mutableStateOf(0f); private set
+    var seedProgress by mutableFloatStateOf(0f); private set
     var banks by mutableStateOf<List<BankInfo>>(emptyList()); private set
-    var currentBankId by mutableStateOf(-1L); private set
+    var currentBankId by mutableLongStateOf(-1L); private set
     val cards = mutableStateListOf<SessionCard>()
     var settings by mutableStateOf(loadSettings()); private set
     var automaticSpeech by mutableStateOf(AutomaticSpeechState()); private set
     var setupGuideVisible by mutableStateOf(false); private set
     var stats by mutableStateOf(Stats()); private set
     var message by mutableStateOf<String?>(null); private set
-    var generation by mutableStateOf(0); private set
+    var generation by mutableIntStateOf(0); private set
     var hasMoreNew by mutableStateOf(false); private set
     var reviewOnly by mutableStateOf(false); private set
     var importPreview by mutableStateOf<ImportPreview?>(null); private set
@@ -133,7 +136,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     var restoreError by mutableStateOf<String?>(null); private set
     internal var committedRestore by mutableStateOf<CommittedRestore?>(null); private set
     val restoreCommitted: Boolean get() = committedRestore != null
-    var undoCount by mutableStateOf(0); private set
+    var undoCount by mutableIntStateOf(0); private set
     var undoEvent by mutableStateOf<UndoEvent?>(null); private set
     var undoError by mutableStateOf<String?>(null); private set
 
@@ -144,7 +147,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     private var settledPage = 0
     /** 「按分钟」档还没到点的重现；只活在本会话，重建队列或撤销即作废，不跨重启伪造。 */
     private var timedRepeats by mutableStateOf<List<TimedRepeat.Pending>>(emptyList())
-    var currentPage by mutableStateOf(0); private set
+    var currentPage by mutableIntStateOf(0); private set
     var savingStudy by mutableStateOf(false); private set
     private var sessionKey = UUID.randomUUID().toString()
     private var sessionScope = ""
@@ -179,7 +182,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     private var personalEditorJob: Job? = null
     var leeches by mutableStateOf<List<LeechWord>>(emptyList()); private set
     var leechLoading by mutableStateOf(false); private set
-    var ignoredLeechCount by mutableStateOf(0); private set
+    var ignoredLeechCount by mutableIntStateOf(0); private set
 
     // 1.28.2 智能集合：按当前学习状态实时算的动态视图（只读、不入库、不进备份）
     var smartCollections by mutableStateOf<List<SmartCollectionView>>(emptyList()); private set
@@ -188,7 +191,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     var smartCollectionWords by mutableStateOf<List<Word>>(emptyList()); private set
     var smartCollectionWordsLoading by mutableStateOf(false); private set
     /** 当前打开集合的完整命中数（列表按显示上限截断，此值给"共 N · 仅列前 M"用）。 */
-    var smartCollectionTotal by mutableStateOf(0); private set
+    var smartCollectionTotal by mutableIntStateOf(0); private set
     /** 全词库去重标签（供批量加/移标签的快捷候选）。 */
     var allWordTags by mutableStateOf<List<String>>(emptyList()); private set
     /** 批量操作后的一次性撤销提示（"已… · 撤销"）；撤销或换操作后清空。 */
@@ -222,8 +225,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     var historyRows by mutableStateOf<List<HistoryRow>>(emptyList()); private set
     var historyLoading by mutableStateOf(false); private set
     var historyMore by mutableStateOf(false); private set
-    var historyBankId by mutableStateOf(HISTORY_CURRENT_BANK); private set
-    var historyWindow by mutableStateOf(30); private set
+    var historyBankId by mutableLongStateOf(HISTORY_CURRENT_BANK); private set
+    var historyWindow by mutableIntStateOf(30); private set
     var historyDay by mutableStateOf<Long?>(null); private set
     var historyCoreOnly by mutableStateOf(false); private set
     var historyOnlyCorrected by mutableStateOf(false); private set
@@ -232,11 +235,11 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     // v1.7：卡片夹
     var folders by mutableStateOf<List<CardFolder>>(emptyList()); private set
-    var folderItemCount by mutableStateOf(0); private set
+    var folderItemCount by mutableIntStateOf(0); private set
     var folderWords by mutableStateOf<List<SearchHit>>(emptyList()); private set
     var folderLoading by mutableStateOf(false); private set
     var folderAllBanks by mutableStateOf(true); private set
-    var openFolderId by mutableStateOf(-1L); private set
+    var openFolderId by mutableLongStateOf(-1L); private set
     var folderSession by mutableStateOf<CardFolder?>(null); private set
     var dailyNote by mutableStateOf<String?>(null); private set
 
@@ -246,7 +249,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     var spellLoading by mutableStateOf(false); private set
     var spellSaving by mutableStateOf(false); private set
     var spellSaveFailed by mutableStateOf(false); private set
-    var spellFolderId by mutableStateOf(prefs.getLong("spell_folder", -1)); private set
+    var spellFolderId by mutableLongStateOf(prefs.getLong("spell_folder", -1)); private set
     private var spellScope = ""
     private var spellGeneration = 0
     private var spellJob: Job? = null

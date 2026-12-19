@@ -35,6 +35,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -912,7 +913,7 @@ internal fun ActivityGoalControl(
 
 @Composable
 private fun ActivityWeightSlider(label: String, weight: Int, onChange: (Int) -> Unit) {
-    var draft by remember(weight) { mutableStateOf(weight.toFloat()) }
+    var draft by remember(weight) { mutableFloatStateOf(weight.toFloat()) }
     Row(Modifier.fillMaxWidth().heightIn(min = CiyiTokens.Size.touchTarget), verticalAlignment = Alignment.CenterVertically) {
         Text(label, fontSize = 12.5.sp, color = CiyiInkSoft, modifier = Modifier.weight(1f))
         Text("${draft.roundToInt()}×", fontSize = 12.5.sp, color = CiyiAccent)
