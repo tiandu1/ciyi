@@ -124,6 +124,12 @@ internal class BatchEditStore(private val db: JournalDatabase) {
 
     fun hasPendingUndo(): Boolean = readUndo() != null
 
+    /** 清除单步撤销槽；与 [UndoStack.clear] 同口径，供恢复/重置/删除词库等破坏性操作统一调用。 */
+    fun clearSlot() {
+        check(db.inTransaction)
+        db.execute("DELETE FROM learning_meta WHERE key=?", listOf(UNDO_KEY))
+    }
+
     /** @return 回退影响的词数；无可撤销操作返回 null。 */
     fun undoLast(): Int? {
         check(db.inTransaction)
@@ -161,7 +167,7 @@ internal class BatchEditStore(private val db: JournalDatabase) {
                 }
             }
         }
-        db.execute("DELETE FROM learning_meta WHERE key=?", listOf(UNDO_KEY))
+        clearSlot()
         return reverted
     }
 

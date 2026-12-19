@@ -107,3 +107,9 @@ internal class UndoStack(private val db: JournalDatabase) {
             sm2IntervalDays = b.optInt("sm2_interval_days", b.getInt("interval_days")))
     }
 }
+
+/** 破坏性操作（恢复/重置/删除词库）统一清空两类撤销凭据：评分撤销栈与批量单步撤销槽；调用方须已开启事务。 */
+internal fun clearUndoHistory(db: JournalDatabase) {
+    UndoStack(db).clear()
+    BatchEditStore(db).clearSlot()
+}

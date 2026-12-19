@@ -1055,7 +1055,7 @@ class WordRepository(context: Context) {
             db.delete("review_log", where, args)
             db.delete("learning_events", where, args)
             db.delete("study_resume", null, null)
-            undo(db).clear()
+            clearUndoHistory(AndroidJournalDatabase(db))
             db.setTransactionSuccessful()
         } finally {
             db.endTransaction()
@@ -1799,7 +1799,7 @@ class WordRepository(context: Context) {
             db.delete("study_resume", null, null)
             db.delete("bank_words", "bank_id=?", arrayOf(bankId.toString()))
             db.delete("banks", "id=? AND builtin=0", arrayOf(bankId.toString()))
-            undo(db).clear()
+            clearUndoHistory(AndroidJournalDatabase(db))
             db.setTransactionSuccessful()
         } finally {
             db.endTransaction()
@@ -2190,7 +2190,7 @@ class WordRepository(context: Context) {
             achievements.restore(backup.achievements, replace = mode == RestoreMode.REPLACE)
             achievements.project(restoredSettings.dayBoundaryHour, projectedAt, challenge.met)
             restoreContexts(db, backup, lexMap)
-            undo(db).clear()
+            clearUndoHistory(AndroidJournalDatabase(db))
             PendingSettingsStore(AndroidJournalDatabase(db)).stage(pending)
             db.setTransactionSuccessful()
         } finally {

@@ -40,25 +40,39 @@ object AutoBackup {
         val algorithm = db.rawQuery("SELECT value FROM learning_meta WHERE key='algorithm'", null)
             .use { if (it.moveToFirst()) it.getString(0) else settings.algoMode.name }
             ?: settings.algoMode.name
-        val text = BackupCodec.build(
-            banks = dumpTable(db, "banks"), lexicon = dumpTable(db, "lexicon"),
-            bankWords = dumpTable(db, "bank_words"), progress = dumpTable(db, "progress"),
-            reviewLog = dumpTable(db, "review_log"),
+        val text = v2Payload(
+            dump = { table -> dumpTable(db, table) },
             settings = settings.backupSettingsJson(algorithm),
-            exportedAt = System.currentTimeMillis(), kind = kind,
-            folders = dumpTable(db, "card_folders"), folderItems = dumpTable(db, "folder_items"),
-            learningEvents = dumpTable(db, "learning_events"),
-            spellLog = dumpTable(db, "spell_log"),
-            makeups = dumpTable(db, "streak_makeups"),
-            personalContent = dumpTable(db, "personal_word_content"),
-            achievements = dumpTable(db, "achievement_unlocks"),
-            senses = dumpTable(db, "word_senses"),
-            examples = dumpTable(db, "sense_examples"),
-            senseTags = dumpTable(db, "sense_tags"),
-            senseRecalls = dumpTable(db, "sense_recall_events")
+            exportedAt = System.currentTimeMillis(),
+            kind = kind
         )
         write(context, JSONObject(text), "auto", policy.keepCount)
     }
+
+    /** 自动快照与手动导出共用的 schema-13 全表载荷；`dump` 注入表转储，便于 JVM 验证字段保真。 */
+    internal fun v2Payload(
+        dump: (String) -> JSONArray,
+        settings: JSONObject,
+        exportedAt: Long,
+        kind: String
+    ): String = BackupCodec.build(
+        banks = dump("banks"), lexicon = dump("lexicon"),
+        bankWords = dump("bank_words"), progress = dump("progress"),
+        reviewLog = dump("review_log"),
+        settings = settings,
+        exportedAt = exportedAt, kind = kind,
+        folders = dump("card_folders"), folderItems = dump("folder_items"),
+        learningEvents = dump("learning_events"),
+        spellLog = dump("spell_log"),
+        makeups = dump("streak_makeups"),
+        personalContent = dump("personal_word_content"),
+        achievements = dump("achievement_unlocks"),
+        senses = dump("word_senses"),
+        examples = dump("sense_examples"),
+        senseTags = dump("sense_tags"),
+        senseRecalls = dump("sense_recall_events"),
+        wordTags = dump("word_tags")
+    )
 
     fun listSnapshots(context: Context): List<File> {
         val dir = File(context.filesDir, DIR)

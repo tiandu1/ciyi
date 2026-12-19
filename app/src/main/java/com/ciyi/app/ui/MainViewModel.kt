@@ -2622,6 +2622,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         }
         undoCount = 0
         undoEvent = null
+        batchUndoHint = null
         banks = withContext(Dispatchers.IO) { repo.banks() }
         val bank = banks.firstOrNull()
         if (bank != null) selectBank(bank.id, restore = true) else rebuildFeed()
@@ -2700,6 +2701,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                             }
                             undoCount = 0
                             undoEvent = null
+                            batchUndoHint = null
                             withContext(Dispatchers.IO) { repo.banks() }.also { banks = it }
                         }
                         message = "已删除词库，卡片夹和学习记录已保留" +
@@ -2731,6 +2733,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                             prefs.edit().remove("resume_$bankId").remove("last_ord_$bankId").apply()
                             undoCount = 0
                             undoEvent = null
+                            batchUndoHint = null
                             message = "已重置本词库单词的共享学习进度"
                         }.onFailure { message = "重置失败：${it.message}" }
                 } catch (e: CancellationException) {

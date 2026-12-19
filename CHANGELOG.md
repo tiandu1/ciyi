@@ -1,5 +1,13 @@
 # 更新日志
 
+## 1.28.3 (80) — 2026-12-20
+
+- **DF-01 自动快照补传 `word_tags`**：`AutoBackup.snapshotV2` 与手动导出共用抽取出的 `internal fun v2Payload(dump, settings, exportedAt, kind)`，`BackupCodec.build` 补传 `wordTags = dump("word_tags")`；自动快照载荷现与 `exportJson` 携带同一套 schema-13 的 17 张表（此前漏 `word_tags`，自动快照静默丢词级标签）。`snapshotV2` 的开关判断、算法读取与写盘行为不变；`beforeMigration` 属 schemaVersion=1 旧格式快照，不属本次范围（记录不修）。
+- **DF-02 破坏性操作统一清空两类撤销凭据**：新增 `BatchEditStore.clearSlot()`（事务内删 `learning_meta` 的 `last_batch_undo`，`undoLast` 复用）与顶层 `internal fun clearUndoHistory(db)`（清 `undo_stack` + 批量槽）；`WordRepository.restore` / `resetBankProgress` / `deleteBank` 三处原 `undo(db).clear()` 统一改调 `clearUndoHistory(AndroidJournalDatabase(db))`，恢复 / 重置 / 删除后不再残留可误作用的批量单步撤销槽。
+- **UI 行为改动（3 行）**：`MainViewModel.synchronizeRestoredUi` / `deleteBank` / `resetCurrentBank` 成功路径各补 `batchUndoHint = null`，与 DB 清槽同步，避免清槽后仍显示批量撤销提示；其余 UI 与流程不变。`openSmartCollection` 在 restore 后未重置仅记录不修。
+- **测试**：新增 `BackupSnapshotFidelityTest`(3) 与 `UndoSlotClearingTest`(5)；修复前实跑 8 用例中 5 红（缺 `word_tags` / 批量槽未清 / ViewModel 未置空），修复后全绿；全量 JVM **95 套件 / 1014 用例，0 失败、0 错误、0 跳过**；`AchievementWallWiringTest` 版本断言同步 1.28.3 (80)。
+- **正式产物**：`dist/ciyi-1.28.3-80-release-d592e71edc729c6c70611f0d5357ef12bde1646feca3a6091f9d7ea1db90de8e.apk`（**10,865,094 字节**，SHA-256 `d592e71edc729c6c70611f0d5357ef12bde1646feca3a6091f9d7ea1db90de8e`，非 debuggable、无 `INTERNET`）；本轮唯一离线门禁（1.28.3 (80)）3 项核心任务实际执行（78 actionable tasks: 78 executed），JVM 95 套件 / 1014 用例全绿、Lint 0 Error、14 项负对照通过；not-run 10 条保留。
+
 ## 1.28.2 (79) — 2026-12-20
 
 - **Lint 机械清理 — Compose 状态自动装箱（AutoboxingStateCreation 20 → 0）**：按 `:app:lintRelease` 报告，8 个文件 20 处 `mutableStateOf(0/0L/0f/…)` 换成 `mutableIntStateOf` / `mutableLongStateOf` / `mutableFloatStateOf`（含 import）：`CiyiWidgetConfigureActivity`(1·Long)、`ExtrasScreens`(1·Int)、`FeedScreen`(2·Int/Long)、`MainViewModel`(12·Float/Long/Int)、`RecallQuizScreen`(1·Long)、`SettingsReminderControls`(1·Float)、`SettingsScreen`(1·Float)、`SettingsSetupScreen`(1·Int)。只改状态持有方式，不改 UI 结构、文案、算法与阈值；重跑 `:app:lintRelease` 该类归 0、0 Error。
