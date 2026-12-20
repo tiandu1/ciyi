@@ -140,7 +140,6 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     internal var committedRestore by mutableStateOf<CommittedRestore?>(null); private set
     val restoreCommitted: Boolean get() = committedRestore != null
     var undoCount by mutableIntStateOf(0); private set
-    var undoEvent by mutableStateOf<UndoEvent?>(null); private set
     var undoError by mutableStateOf<String?>(null); private set
 
     // v1.6：卡片草稿（正反面 + 暂存评分）与本会话已提交记录；上滑越过卡片才写库
@@ -318,10 +317,6 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     private val ignoredLeechIds: MutableSet<Long> =
         prefs.getStringSet("leech_ignored", emptySet()).orEmpty()
             .mapNotNull { it.toLongOrNull() }.toMutableSet()
-
-    private var undoSeq = 0
-
-    data class UndoEvent(val seq: Int, val headword: String, val grade: Int)
 
     data class RestorePreview(
         val fileName: String,
@@ -813,9 +808,6 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                         submittedEntries[uid] = entry
                         if (previous != event.grade) {
                             stackChanged = true
-                            undoEvent = UndoEvent(++undoSeq, card.word.headword, event.grade)
-                            message = if (folderSession != null) "已记录专项练习，不改变长期排期"
-                                else if (previous != null) "已更正原记录并重算后续排期" else "已记录${gradeLabel(event.grade)}"
                             syncRepeat(card, previous, event.grade)
                             // 语境独立回忆：多义项卡按义项各记一条，与整词排期解耦；单义项词由整词评分覆盖，不重复记。
                             if (card.word.senses.size > 1) {
@@ -936,7 +928,6 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                     // 这次评分被撤回，它排下的「按分钟」重现也随之作废——不能撤了还照计划冒出来。
                     timedRepeats = TimedRepeat.cancelFor(timedRepeats, entry.lexiconId)
                     undoCount = withContext(Dispatchers.IO) { repo.undoCount() }
-                    undoEvent = null
                     undoError = null
                     val uid = submittedEntries.entries.firstOrNull { it.value.eventKey == entry.eventKey }?.key
                     if (restored == null) {
@@ -979,10 +970,6 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 catch (e: Exception) { message = "放弃失败：${e.message}" }
             }
         }
-    }
-
-    fun dismissUndo() {
-        undoEvent = null
     }
 
     fun refreshStats() {
@@ -2682,7 +2669,6 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             withContext(Dispatchers.IO) { resultUnlessCancelled { repo.acknowledgeImportedSettings(committed.pending) } }
         }
         undoCount = 0
-        undoEvent = null
         batchUndoHint = null
         banks = withContext(Dispatchers.IO) { repo.banks() }
         val bank = banks.firstOrNull()
@@ -2761,7 +2747,6 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                                 folderSession = null
                             }
                             undoCount = 0
-                            undoEvent = null
                             batchUndoHint = null
                             withContext(Dispatchers.IO) { repo.banks() }.also { banks = it }
                         }
@@ -2793,7 +2778,6 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                         .onSuccess {
                             prefs.edit().remove("resume_$bankId").remove("last_ord_$bankId").apply()
                             undoCount = 0
-                            undoEvent = null
                             batchUndoHint = null
                             message = "已重置本词库单词的共享学习进度"
                         }.onFailure { message = "重置失败：${it.message}" }

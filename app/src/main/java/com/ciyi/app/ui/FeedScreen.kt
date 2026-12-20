@@ -73,7 +73,6 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.onLongClick
@@ -474,29 +473,6 @@ private fun FeedPager(
                 dismissButton = {
                     TextButton(onClick = { resetTarget = null }) { Text("取消", color = CiyiInkSoft, fontSize = 14.sp) }
                 }
-            )
-        }
-
-        val undo = vm.undoEvent
-        var undoVisible by remember { mutableStateOf(false) }
-        LaunchedEffect(undo?.seq) {
-            if (undo == null) {
-                undoVisible = false
-            } else {
-                undoVisible = true
-                delay(5000)
-                undoVisible = false
-                vm.dismissUndo()
-            }
-        }
-        if (undoVisible && undo != null) {
-            UndoBar(
-                text = "「${undo.headword}」${MainViewModel.gradeLabel(undo.grade)}",
-                onUndo = { vm.undoLastMark() },
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .navigationBarsPadding()
-                    .padding(start = 22.dp, end = 22.dp, bottom = 74.dp)
             )
         }
 
@@ -1346,35 +1322,6 @@ private fun wordSize(word: String): TextUnit = when {
     word.length <= 9 -> 48.sp
     word.length <= 12 -> 40.sp
     else -> 34.sp
-}
-
-@Composable
-private fun UndoBar(text: String, onUndo: () -> Unit, modifier: Modifier = Modifier) {
-    val contentColor = CiyiBg
-    Row(
-        modifier
-            .heightIn(min = CiyiTokens.Size.touchTarget)
-            .clip(RoundedCornerShape(CiyiTokens.Radius.pill))
-            .background(CiyiInk.copy(alpha = CiyiTokens.Alpha.undoSurface))
-            .clickable(role = Role.Button, onClick = onUndo)
-            .padding(horizontal = CiyiTokens.Spacing.lg, vertical = CiyiTokens.Spacing.sm),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Text(
-            text = text,
-            fontSize = 12.sp,
-            color = contentColor,
-            letterSpacing = 0.3.sp
-        )
-        Spacer(Modifier.width(CiyiTokens.Spacing.sm))
-        Text(
-            text = "撤销",
-            fontSize = 12.sp,
-            color = contentColor,
-            fontWeight = FontWeight.Medium,
-            letterSpacing = 0.5.sp
-        )
-    }
 }
 
 @Composable

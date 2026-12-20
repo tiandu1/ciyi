@@ -362,14 +362,14 @@ class DesignTokensWiringTest {
         assertFalse(mutant.contains("CiyiTokens.Size.touchTarget"))
     }
 
-    @Test fun undoBarUsesThemeSafeInverseContentColors() {
+    @Test fun submitFeedbackUndoBarIsRetiredFromFeed() {
+        // T12（1.28.8(85)）：刷卡页提交后的 UndoBar 与「已记录XX」反馈已移除；撤销走抽屉「撤销上一次标记」入口。
         val source = feed
-        assertTrue(source.contains("CiyiTokens.Alpha.undoSurface"))
-        assertTrue(source.contains("val contentColor = CiyiBg"))
-        assertTrue(source.contains("color = contentColor"))
-        assertFalse(source.contains("0xFFB6CDBB"))
-        val mutant = source.replaceFirst("val contentColor = CiyiBg", "val contentColor = CiyiAccent")
-        assertFalse(mutant.contains("val contentColor = CiyiBg"))
+        assertFalse(source.contains("UndoBar"))
+        assertFalse(source.contains("CiyiTokens.Alpha.undoSurface"))
+        assertFalse(source.contains("val contentColor = CiyiBg"))
+        val mutant = source + "\nprivate val retiredProbe = CiyiTokens.Alpha.undoSurface\n"
+        assertTrue(mutant.contains("CiyiTokens.Alpha.undoSurface"))
     }
 
     @Test fun coreCardMotionAndSpeakerTargetsUseSharedTokens() {
