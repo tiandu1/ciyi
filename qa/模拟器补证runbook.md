@@ -27,8 +27,8 @@
 
 | 项 | 值 | 依据 |
 | --- | --- | --- |
-| adb | `A:\Apps\android-sdk\platform-tools\adb.exe`（git-bash 下 `/a/Apps/android-sdk/platform-tools/adb.exe`） | 本机实测存在 |
-| 模拟器 | `A:\Apps\android-sdk\emulator\emulator.exe`；AVD `ciyi_test`；serial `emulator-5554`（1080×2340 @440dpi） | 交接文档 §7；自测报告 157/318 行；本机实测存在 |
+| adb | `<apps>\android-sdk\platform-tools\adb.exe`（git-bash 下 `<apps>/android-sdk/platform-tools/adb.exe`） | 本机实测存在 |
+| 模拟器 | `<apps>\android-sdk\emulator\emulator.exe`；AVD `ciyi_test`；serial `emulator-5554`（1080×2340 @440dpi） | 交接文档 §7；自测报告 157/318 行；本机实测存在 |
 | 历史运行参数 | `-gpu swiftshader_indirect -no-window -no-audio`（无窗口，截图靠 screencap/uiautomator） | 自测报告 245/318 行 |
 | 包名 | `com.ciyi.app` | 交接文档 §8 |
 | 数据库 | `/data/data/com.ciyi.app/databases/ciyi.db`（`DbHelper` 名 `"ciyi.db"`），WAL 开启→可能并存 `ciyi.db-wal`/`ciyi.db-shm`；`DATABASE_VERSION = 15` | `WordRepository.kt:2341-2349,2421` |
@@ -65,14 +65,14 @@
 
 ### 2.3 证据目录约定
 
-- 工作目录（仓库外，QA 输出规范）：`A:\projects\ciyi_qa_work\sim-<YYYYMMDD>\`；每项一个子目录 `NR-xx\`：
+- 工作目录（仓库外，QA 输出规范）：`<workspace>_qa_work\sim-<YYYYMMDD>\`；每项一个子目录 `NR-xx\`：
   - `cmd.log`（顺序记录命令原文 + 退出码 + 输出）、`preflight.txt`（设备/版本/前台/时间/时区/APK 哈希）、`base.tar` + `base.tar.sha256` + `base.ls.txt`（基线快照）、`prefs-before.xml`/`prefs-after.xml`、`db-after.sqlite`（拉回宿主核对用）、`logcat.txt`、`shot-*.png`、`result.md`（记录模板见 §5）。
 - 基线 `base.tar` 等大二进制留仓库外；评审后由 PM 决定哪些文本证据（`cmd.log`、`result.md`、截图、哈希清单）归档进 `qa/evidence/`（与 T1 的 `qa/evidence/` 约定一致）。
 
 ### 2.4 标准快照 / 还原 SOP（所有 NR 共用）
 
 ```bash
-ADB="/a/Apps/android-sdk/platform-tools/adb.exe"; SER="-s emulator-5554"
+ADB="<apps>/android-sdk/platform-tools/adb.exe"; SER="-s emulator-5554"
 # 0) 设备守卫（结果写入 preflight.txt；avd name 不是 ciyi_test 或在线设备异常 → 中止）
 "$ADB" devices
 "$ADB" $SER emu avd name                                   # 期望 ciyi_test / OK
@@ -320,7 +320,7 @@ NOW=$(date +%s)
 3. **旧版 APK（NR-07 路径 A1）**：请 Dev 指认一个 DB 版本 ∈ [5,14] 的 `dist/` 历史包；若指认不出，同意路径 A2（构造 v14 库注入，QA 写脚本）。
 4. **NR-07-EXT（DF-02 实证）** 是否纳入本次；以及盲点分析 DF-01/DF-02 是否转 Dev 复核/缺陷单（见 `qa/JVM覆盖盲点分析-20261220.md` §7）。
 5. **可选扩展**（默认不做）：NR-03 Doze 路径（`dumpsys deviceidle force-idle` + 提醒窗口；受系统策略影响大）、NT-12 SAF 截图、NT-11 `pm revoke RECORD_AUDIO` 权限拒绝降级、H-05 quiz 屏截图——如需纳入请在批准中勾选。
-6. **证据归档**：默认存 `A:\projects\ciyi_qa_work\sim-<date>\`（仓库外）；跑完后由 PM 决定哪些文本/截图/hash 复制进 `qa/evidence/` 并随文档提交（QA 不自行 commit）。
+6. **证据归档**：默认存 `<workspace>_qa_work\sim-<date>\`（仓库外）；跑完后由 PM 决定哪些文本/截图/hash 复制进 `qa/evidence/` 并随文档提交（QA 不自行 commit）。
 7. **模拟器状态**：执行会改变 `ciyi_test` 上的数据库/已装 APK（结束后按快照还原）；若该 AVD 当前有其他人在用/有需保留的现场，请先告知。
 
 ---

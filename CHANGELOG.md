@@ -274,7 +274,7 @@
 - 词库包导出收进只读快照：旧 `exportPack` 两条查询各自执行、中间无快照，评分/导入插进来会导出「库信息取自 t1、词行取自 t2」的拼盘；VM 侧也没进 `markMutex`（备份导出在、它不在）。现在 `JournalDatabase.readSnapshot` + Android 侧 `beginTransactionNonExclusive`，取数抽成 `PackExportStore`，VM 补锁。
 - 顺带修掉潜伏崩溃：旧写法把 cursor 的 NULL 塞进 `PackRow` 非空字段，`PackExchange.row` 一 `replace` 就抛，用户只见「导出失败，请重试」；现在文本列兜空串、tier 缺失兜 2。变异对照（NULL 直传）4 条用例全红，证明旧路径在任何空字段上都会炸。
 - 新增 `PackExportStoreTest` 4 例（同一快照 / 包往返库信息与词序 / NULL 兜底 / 缺库默认值）；变异对照 A（去快照包装）只打红对应那条。门禁 49 套件 / 558 用例 0 失败、`w:`／`e:` 均 0、76/76 实执行。件 [dist/ciyi-1.19.11-dev.apk](dist/ciyi-1.19.11-dev.apk)：10,471,802 字节，SHA-256 `d280e1203ee30230c83bfc3fa4fd9f970d5489b4f748c8259634149d4f7a4f70`；44／1.19.11、无 `INTERNET`；DB v10/schema9 不变。覆盖安装 43→44 字节不变；导出到文件的真机往返记 not-run（SAF 创建文档流无既有配方）。
-- **环境事故已处置**：C 盘满（剩 316MB）导致模拟器 FATAL 起不来；经你批准把 AVD 迁到 `A:\Apps\android-avd`（复制后流式哈希校验 8 个大文件全等、启动成功且 prefs/db 仍在基线，才删 C 盘源），C 盘回到 4.6GB。两个新坑入册：shell `printf` 会把路径里的 `\a` 转义成响铃；`setx` 经 `cmd /c` 会把引号存进注册表值。见 [自测报告 §50](docs/自测报告.md#50-11911-词库包导出收进只读快照2026-11-24round-113)。
+- **环境事故已处置**：C 盘满（剩 316MB）导致模拟器 FATAL 起不来；经你批准把 AVD 迁到 `<apps>\android-avd`（复制后流式哈希校验 8 个大文件全等、启动成功且 prefs/db 仍在基线，才删 C 盘源），C 盘回到 4.6GB。两个新坑入册：shell `printf` 会把路径里的 `\a` 转义成响铃；`setx` 经 `cmd /c` 会把引号存进注册表值。见 [自测报告 §50](docs/自测报告.md#50-11911-词库包导出收进只读快照2026-11-24round-113)。
 
 ## 1.19.10 (43) — 2026-11-24
 
