@@ -1,0 +1,54 @@
+===== NT-12 import previews 2/3 2026-12-20 12:19:05 =====
+feed ready after 2s
+===== round qa-nt12-import2 -> d1-import-preview-mixed 2026-12-20 12:19:26 =====
+tap '导入词本' -> 913 138
+shot d1-import-preview-mixed-saf.png
+tap 'qa-nt12-import2' -> 350 1305
+picked qa-nt12-import2 at loop 1
+preview dialog visible after 1s
+nodes d1-import-preview-mixed.txt
+shot d1-import-preview-mixed.png
+preview texts (qa-nt12-import2):
+  "导入词本" | "" |  | TextView | false | [166,482][362,565]
+  "qa-nt12-import2.csv · CSV" | "" |  | TextView | false | [166,609][526,667]
+  "识别到 5 个单词，跳过 1 行&#10;3 个已在词库中，只补空字段、不覆盖已有内容；其余 2 个为新增。" | "" |  | TextView | false | [166,695][914,869]
+  "qa-nt12-import2" | "" |  | EditText | true | [166,1342][914,1518]
+  "词本名称" | "" |  | TextView | false | [210,1340][347,1388]
+  "导入后可在词库列表中随时切换" | "" |  | TextView | false | [166,1535][558,1593]
+  "取消" | "" |  | TextView | false | [613,1698][691,1753]
+  "导入" | "" |  | TextView | false | [795,1698][873,1753]
+--- tap 取消
+tap '取消' -> 652 1726
+nodes d1-import-preview-mixed-after-cancel.txt
+shot d1-import-preview-mixed-after-cancel.png
+after-cancel: previewText=0 feedTop=1
+===== round qa-nt12-import3 -> d2-import-preview-allnew 2026-12-20 12:20:14 =====
+tap '导入词本' -> 913 138
+shot d2-import-preview-allnew-saf.png
+tap 'qa-nt12-import3' -> 835 1305
+picked qa-nt12-import3 at loop 1
+preview dialog visible after 1s
+nodes d2-import-preview-allnew.txt
+shot d2-import-preview-allnew.png
+preview texts (qa-nt12-import3):
+  "导入词本" | "" |  | TextView | false | [166,577][362,660]
+  "qa-nt12-import3.csv · CSV" | "" |  | TextView | false | [166,704][526,762]
+  "识别到 2 个单词&#10;全部为新增词条。" | "" |  | TextView | false | [166,790][470,906]
+  "小骚动（NT-12 新增）" | "" |  | TextView | false | [166,1005][492,1063]
+  "涂鸦（NT-12 新增）" | "" |  | TextView | false | [166,1137][459,1195]
+  "qa-nt12-import3" | "" |  | EditText | true | [166,1247][914,1423]
+  "词本名称" | "" |  | TextView | false | [210,1245][347,1293]
+  "导入后可在词库列表中随时切换" | "" |  | TextView | false | [166,1440][558,1498]
+  "取消" | "" |  | TextView | false | [613,1603][691,1658]
+  "导入" | "" |  | TextView | false | [795,1603][873,1658]
+--- tap 取消
+tap '取消' -> 652 1631
+nodes d2-import-preview-allnew-after-cancel.txt
+shot d2-import-preview-allnew-after-cancel.png
+after-cancel: previewText=0 feedTop=1
+--- DB after (should equal baseline)
+progress=0 review_log=0 learning_events=1 undo_stack=0 study_resume=4 learning_meta=0 spell_log=0 word_tags=0
+lexicon=7826 banks=4 bank_words=19158
+zephyr=0 quokka=0 kerfuffle=0 doodle=0
+fatal_hits=0
+===== import2 done 2026-12-20 12:21:04 =====

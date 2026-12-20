@@ -1,0 +1,6 @@
+== in lexicon? ==
+ephemeral
+nostalgia
+resilient
+== counts (sanity) ==
+lexicon=7826

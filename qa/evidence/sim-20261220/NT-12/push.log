@@ -1,0 +1,12 @@
+===== NT-12 push 2026-12-20 12:16:12 =====
+## host file
+0fd68b55899d53ef53e980c74238294a621d2ccec70261013b5854fa7c51d90e  262 bytes
+## push
+A:/projects/ciyi_qa_work/sim-20261220/NT-12/qa-nt12-import.csv: 1 file pushed, 0 skipped. 0.3 MB/s (262 bytes in 0.001s)
+## media scan
+Broadcasting: Intent { act=android.intent.action.MEDIA_SCANNER_SCAN_FILE dat=file:///... flg=0x400000 }
+Broadcast completed: result=0
+## device file
+dev_sha=0fd68b55899d53ef53e980c74238294a621d2ccec70261013b5854fa7c51d90e  /sdcard/Download/qa-nt12-import.csv
+ls=-rw-rw---- 1 u0_a137 media_rw 262 2026-12-20 04:16 /sdcard/Download/qa-nt12-import.csv
+===== push done =====

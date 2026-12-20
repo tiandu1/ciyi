@@ -1,0 +1,6 @@
+## logcat 全文（仓库外：sim-20261220/NT-12/）FATAL/ANR 计数
+import-logcat.txt lines=1003 fatal_exception=0 anr_ciyi=0 process_ciyi_crash=0
+import2-logcat.txt lines=820 fatal_exception=0 anr_ciyi=0 process_ciyi_crash=0
+screens-logcat.txt lines=816 fatal_exception=0 anr_ciyi=0 process_ciyi_crash=0
+screens3-logcat.txt lines=817 fatal_exception=0 anr_ciyi=0 process_ciyi_crash=0
+screens4-logcat.txt lines=817 fatal_exception=0 anr_ciyi=0 process_ciyi_crash=0

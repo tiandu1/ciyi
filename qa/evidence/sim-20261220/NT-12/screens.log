@@ -1,0 +1,231 @@
+===== NT-12 drawer/quiz/collections screens 2026-12-20 12:21:22 =====
+seen '打开词库与设置' after 2s
+--- e0: open drawer
+tap '打开词库与设置' -> 83 138
+seen '学习工具' after 1s
+nodes e0-drawer.txt
+shot e0-drawer.png
+drawer tools entries:
+--- e1: quiz picker (自主小测)
+NOT FOUND: 自主小测
+===== NT-12 screens2 2026-12-20 12:22:12 =====
+--- keep top-of-drawer capture as e0-drawer-top
+--- e0: scroll drawer to 学习工具 entries
+drawer swipe-up #1
+nodes e0-drawer.txt
+shot e0-drawer.png
+drawer entries:
+  "学习统计" | "" |  | TextView | false | [155,1351][311,1417]
+  "徽章墙" | "" |  | TextView | false | [155,1542][272,1608]
+  "搜索词条" | "" |  | TextView | false | [155,1733][311,1799]
+  "拼写练习" | "" |  | TextView | false | [155,1924][311,1990]
+  "自主小测" | "" |  | TextView | false | [155,2115][311,2181]
+--- e1: quiz picker (自主小测)
+tap '自主小测' -> 233 2148
+seen '出题方式|开始小测' after 1s
+nodes e1-quiz-picker.txt
+shot e1-quiz-picker.png
+quiz picker texts:
+  "自主小测" | "" |  | TextView | false | [149,76][313,142]
+  "搜索单词或释义" | "" |  | TextView | false | [99,805][407,871]
+  "出题方式" | "" |  | TextView | false | [55,948][195,1014]
+  "" | "看词回忆" |  | View | false | [55,1031][335,1163]
+  "看词回忆" | "" |  | TextView | false | [129,1064][291,1130]
+  "" | "听音回忆" |  | View | false | [357,1031][637,1163]
+  "听音回忆" | "" |  | TextView | false | [431,1064][593,1130]
+  "" | "例句挖空" |  | View | false | [659,1031][939,1163]
+  "例句挖空" | "" |  | TextView | false | [733,1064][895,1130]
+  "" | "口语回忆" |  | View | false | [55,1163][335,1295]
+  "口语回忆" | "" |  | TextView | false | [129,1196][291,1262]
+  "开始小测（0）" | "" |  | TextView | false | [121,1367][374,1422]
+--- back from quiz picker
+keyevent BACK
+after quiz back: feedTop=1 drawer=0
+--- e2: smart collections (智能集合)
+tap '打开词库与设置' -> 83 138
+seen '学习工具' after 1s
+drawer swipe-up #1
+tap '智能集合' -> 233 1379
+seen '按学习状态自动归拢' after 1s
+nodes e2-collections.txt
+shot e2-collections.png
+collections cards:
+  "" | "今日到期：0 词" |  | View | false | [61,236][1019,417]
+  "已学过、现在到复习点的词。" | "" |  | TextView | false | [105,343][495,387]
+  "" | "薄弱难词：0 词" |  | View | false | [61,445][1019,626]
+  "累计遗忘 8 次以上的词。" | "" |  | TextView | false | [105,552][436,596]
+  "" | "最近出错：0 词" |  | View | false | [61,654][1019,835]
+  "最近 7 天内答错过一次的词。" | "" |  | TextView | false | [105,761][496,805]
+  "" | "新入待学：1072 词" |  | View | false | [61,863][1019,1044]
+  "已进词库但还没开始学的词。" | "" |  | TextView | false | [105,970][495,1014]
+  "" | "阅读回炉：0 词" |  | View | false | [61,1072][1019,1253]
+  "间隔已满 21 天且现在到期的熟词，适合回炉精读。" | "" |  | TextView | false | [105,1179][783,1223]
+  "" | "多义待巩固：0 词" |  | View | false | [61,1281][1019,1462]
+  "有 2 个及以上义项、但还没学牢（未学完或已遗忘 2 次）的词。" | "" |  | TextView | false | [105,1388][947,1432]
+  "集合内容随时变化，不复制词条、不影响复习排期；点开可逐个查看或直接跳详情。" | "" |  | TextView | false | [61,1504][1019,1592]
+--- e3: open first non-zero collection
+picked card line: "" | "新入待学：1072 词" |  | View | false | [61,863][1019,1044]
+tap card center -> 552 431
+collection words page not detected
+shot fail-collection-words.png
+--- fingerprint (DB + prefs on device)
+b78acbb938dbe8eb7b73ee272de61325712c26bb170fa6befe71ba07192312f0  /data/data/com.ciyi.app/databases/ciyi.db
+c84a7c1bd91d975025eb4f2f052a66af3913a557d1f157c1596412bca786f5ff  /data/data/com.ciyi.app/databases/ciyi.db-wal
+eadf08b3efeb017a2a86570be668ae900ad3565895ecd064e0696414e5aa8cf4  /data/data/com.ciyi.app/databases/ciyi.db-shm
+c18f2de0149eb0ea3c49638b59921a50ec59f32c256e823196aba1067dd5f7b9  /data/data/com.ciyi.app/shared_prefs/ciyi_prefs.xml
+fatal_hits=0
+===== screens2 done 2026-12-20 12:25:21 =====
+===== NT-12 screens3 2026-12-20 12:25:45 =====
+selftest center: 540 953
+at collections; back to feed
+keyevent BACK
+--- e0b: drawer scrolled to bottom (智能集合 entry visible)
+tap '打开词库与设置' -> 83 138
+seen '学习工具' after 1s
+nodes e0-drawer2.txt
+shot e0-drawer2.png
+drawer lower entries:
+  "" | "学习工具 分组，已展开" |  | View | false | [61,66][825,172]
+  "学习工具" | "" |  | TextView | false | [61,79][224,134]
+  "卡片夹" | "" |  | TextView | false | [155,1155][272,1221]
+  "智能集合" | "" |  | TextView | false | [155,1346][311,1412]
+  "到期 · 薄弱 · 最近出错 · 新词 · 回炉 · 多义" | "" |  | TextView | false | [155,1415][652,1481]
+  "难词处理" | "" |  | TextView | false | [155,1537][311,1603]
+  "学习记录" | "" |  | TextView | false | [155,1728][311,1794]
+--- e2b: open 智能集合
+tap '智能集合' -> 233 1379
+seen '按学习状态自动归拢' after 1s
+--- e3: tap first non-zero collection card (corrected center)
+card bounds=[0,0][1080,2340]
+[0,0][1080,2340]
+[0,0][1080,2340]
+[0,0][1080,2340]
+[0,0][1080,2340]
+[0,0][1080,2340]
+[0,0][1080,2340]
+[0,0][1080,2340]
+[0,66][1080,222]
+[17,77][149,209]
+[149,76][313,142]
+[149,145][467,211]
+[61,222][1019,2208]
+[61,236][1019,417]
+[61,236][1019,417]
+[105,266][937,332]
+[937,266][975,332]
+[105,343][495,387]
+[61,236][1019,417]
+[61,445][1019,626]
+[61,445][1019,626]
+[105,475][937,541]
+[937,475][975,541]
+[105,552][436,596]
+[61,445][1019,626]
+[61,654][1019,835]
+[61,654][1019,835]
+[105,684][937,750]
+[937,684][975,750]
+[105,761][496,805]
+[61,654][1019,835]
+[61,863][1019,1044]
+[61,863][1019,1044]
+[105,893][844,959]
+[844,893][975,959]
+[105,970][495,1014]
+[61,863][1019,1044]
+[61,1072][1019,1253]
+[61,1072][1019,1253]
+[105,1102][937,1168]
+[937,1102][975,1168]
+[105,1179][783,1223]
+[61,1072][1019,1253]
+[61,1281][1019,1462]
+[61,1281][1019,1462]
+[105,1311][937,1377]
+[937,1311][975,1377]
+[105,1388][947,1432]
+[61,1281][1019,1462]
+[61,1504][1019,1592]
+[0,2208][1080,2340] tap -> 540 1170
+540 1170
+540 1170
+540 1170
+540 1170
+540 1170
+540 1170
+540 1170
+540 144
+83 143
+231 109
+308 178
+540 1215
+540 326
+540 326
+521 299
+956 299
+300 365
+540 326
+540 535
+540 535
+521 508
+956 508
+270 574
+540 535
+540 744
+540 744
+521 717
+956 717
+300 783
+540 744
+540 953
+540 953
+474 926
+909 926
+300 992
+540 953
+540 1162
+540 1162
+521 1135
+956 1135
+444 1201
+540 1162
+540 1371
+540 1371
+521 1344
+956 1344
+526 1410
+540 1371
+540 1548
+540 2274
+shot fail-collection-words3.png
+collection words page NOT detected after corrected tap
+--- DB counts after screens
+progress=0 review_log=0 learning_events=1 undo_stack=0 study_resume=4 learning_meta=0 spell_log=0 word_tags=0
+lexicon=7826 banks=4 bank_words=19158
+--- fingerprint
+b78acbb938dbe8eb7b73ee272de61325712c26bb170fa6befe71ba07192312f0  /data/data/com.ciyi.app/databases/ciyi.db
+bba7a2c8af1dc52c4d45ffb0c7da3d9a9996f2c5076fd8befc0f7fa9a3a9b804  /data/data/com.ciyi.app/databases/ciyi.db-wal
+d9e379514fd54be1d5a1d2be96c7f85fd0aff32e0e5690389ef765491ad36b3a  /data/data/com.ciyi.app/databases/ciyi.db-shm
+c18f2de0149eb0ea3c49638b59921a50ec59f32c256e823196aba1067dd5f7b9  /data/data/com.ciyi.app/shared_prefs/ciyi_prefs.xml
+fatal_hits=0
+===== screens3 done 2026-12-20 12:28:15 =====
+===== NT-12 screens4 2026-12-20 12:28:25 =====
+--- e3: tap first non-zero collection card
+nodes e2c-collections-now.txt
+picked card line: "" | "新入待学：1072 词" |  | View | false | [61,863][1019,1044]
+card bounds=[61,863][1019,1044] tap -> 540 953
+seen '仅列前|该集合当前没有词|退出多选|共 [0-9]+ 个' after 1s
+nodes e3-collection-words.txt
+shot e3-collection-words.png
+collection words page texts:
+  "已进词库但还没开始学的词。" | "" |  | TextView | false | [149,145][500,211]
+  "共 1072 个，仅列前 400 个；用搜索可进一步缩小范围。" | "" |  | TextView | false | [61,239][808,305]
+--- e4: back from collection words page
+keyevent BACK
+after card back: collections=0 feedTop=1
+nodes e4-after-back.txt
+--- DB counts after screens
+progress=0 review_log=0 learning_events=1 undo_stack=0 study_resume=4 learning_meta=0 spell_log=0 word_tags=0
+lexicon=7826 banks=4 bank_words=19158
+fatal_hits=0
+===== screens4 done 2026-12-20 12:29:14 =====

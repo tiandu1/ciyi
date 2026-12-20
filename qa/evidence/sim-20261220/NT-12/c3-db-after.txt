@@ -1,0 +1,3 @@
+progress=0 review_log=0 learning_events=1 undo_stack=0 study_resume=4 learning_meta=0 spell_log=0 word_tags=0
+lexicon=7826 banks=4 bank_words=19158
+alpha=0 beta=0

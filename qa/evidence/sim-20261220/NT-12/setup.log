@@ -1,0 +1,100 @@
+===== NT-12 setup 2026-12-20 12:15:47 =====
+## preflight
+List of devices attached
+emulator-5554	device
+# preflight  2026-12-20T12:15:48+0800
+## adb devices
+List of devices attached
+emulator-5554	device
+
+## avd name
+ciyi_test
+OK
+## device
+15
+35
+GMT
+Sun Dec 20 04:15:47 GMT 2026
+Physical size: 1080x2340
+Physical density: 440
+## package
+    codePath=/data/app/~~h-tVEDFqBF6DkiqMuqiVuQ==/com.ciyi.app-FOlFo1DaBYxwpVmpsCombA==
+    versionCode=82 minSdk=26 targetSdk=37
+    versionName=1.28.5
+      firstInstallTime=2026-11-14 06:04:56
+[root] adb shell 非 root，尝试 adb root ...
+[root] adb root 生效（adb shell uid=0）
+## base.apk
+path=/data/app/~~h-tVEDFqBF6DkiqMuqiVuQ==/com.ciyi.app-FOlFo1DaBYxwpVmpsCombA==/base.apk
+device_sha256=36d1b363da78c30b637b257e44b32227ae73c8d0f6f305d2dd510599353612cf
+expected_sha256=36d1b363da78c30b637b257e44b32227ae73c8d0f6f305d2dd510599353612cf match=YES
+## focus
+  mCurrentFocus=Window{7738067 u0 com.android.launcher3/com.android.launcher3.uioverrides.QuickstepLauncher}
+  mFocusedApp=ActivityRecord{95e7c22 u0 com.android.launcher3/.uioverrides.QuickstepLauncher t1793}
+[ok] preflight → /a/projects/ciyi_qa_work/sim-20261220/NT-12/preflight.txt
+preflight_exit=0
+## snapshot
+List of devices attached
+emulator-5554	device
+### [2026-12-20T12:15:59+0800] snapshot OK
+base.tar sha256: f4acdad6b3ac355853cdaf7dd2c3cbc06d908454c0b057a19e5ccce5d198f70c  bytes: 7778816
+files: 7  HAS_BACKUPS_DIR=yes
+e28fc366368aa1f4cb6ced39d89922911079548821e8194a904d580749dafd0f  databases/ciyi.db
+d81f16042a16fc630b703a87b366ff86b19bbab0e37f86014fa6fef668e66b62  databases/ciyi.db-shm
+c92beb1495fc23c1f93cee002d2100394e59b697f653ffa20139a945c671feef  databases/ciyi.db-wal
+5f42df8fa3b9f54b549932b35b83303d06cc0200ae7bbf89dafa261746131e8e  files/backups/auto-20261202-092754-f0696bda-600f-43fb-bf32-756fc2e8e614.json.gz
+14ee40e9978e35c62f1bb4ccba8d8461688b6e678fefe6775e20e978a267d04c  files/backups/auto-20261202-111802-0de7b826-af9b-415c-8a1c-7a3c1d5126a1.json.gz
+543a9ed74b64d45082bd91c8cc63cd351bfee25faf51c3114e59048ea6fbdb8d  files/backups/auto-20261203-100038-f43ddf42-2dc0-47b4-a5c9-b3ce9910f0fb.json.gz
+c18f2de0149eb0ea3c49638b59921a50ec59f32c256e823196aba1067dd5f7b9  shared_prefs/ciyi_prefs.xml
+snapshot_exit=0
+## baseline DB (read-only)
+== tables ==
+achievement_unlocks
+android_metadata
+bank_words
+banks
+bookmarks
+card_folders
+folder_items
+learning_events
+learning_meta
+lexicon
+personal_word_content
+progress
+review_log
+sense_examples
+sense_recall_events
+sense_tags
+spell_log
+sqlite_sequence
+streak_makeups
+study_resume
+undo_stack
+word_senses
+word_tags
+== lexicon / banks ==
+lexicon=7826 bank_words=19158
+1|四级|3846
+2|六级|5434
+3|考研|4800
+4|雅思|5078
+== candidate existing headwords (global) ==
+884|abandon
+352|ability
+3146|abnormal
+6437|book
+6420|come
+6414|get
+6422|good
+1|government
+3834|ice-cream
+6415|make
+6419|take
+6418|time
+== counts ==
+progress=0 review_log=0 learning_events=1 undo_stack=0 study_resume=4 learning_meta=0 spell_log=0 word_tags=0
+## prefs head (current_bank / drawer_sections)
+name="spell_folder" value="-1"
+name="spelling_mode" value="false"
+name="current_bank" value="1"
+===== setup done =====

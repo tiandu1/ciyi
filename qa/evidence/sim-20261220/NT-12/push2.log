@@ -1,0 +1,12 @@
+===== NT-12 push2 2026-12-20 12:18:49 =====
+host_qa-nt12-import2.csv=198775108e03f520fdea53fd8bc4825471422d9d40fed4ffe63eb81b5bd17243 bytes=291
+A:/projects/ciyi_qa_work/sim-20261220/NT-12/qa-nt12-import2.csv: 1 file pushed, 0 skipped. 0.3 MB/s (291 bytes in 0.001s)
+host_qa-nt12-import3.csv=1ef028f401a5064622acf60d770d461c5ed66291db0c500df45a142071245879 bytes=93
+A:/projects/ciyi_qa_work/sim-20261220/NT-12/qa-nt12-import3.csv: 1 file pushed, 0 skipped. 0.3 MB/s (93 bytes in 0.000s)
+device_ls:
+-rw-rw---- 1 u0_a137 media_rw 262 2026-12-20 04:16 /sdcard/Download/qa-nt12-import.csv
+-rw-rw---- 1 u0_a137 media_rw 291 2026-12-20 04:17 /sdcard/Download/qa-nt12-import2.csv
+-rw-rw---- 1 u0_a137 media_rw  93 2026-12-20 04:17 /sdcard/Download/qa-nt12-import3.csv
+device_sha2=198775108e03f520fdea53fd8bc4825471422d9d40fed4ffe63eb81b5bd17243  /sdcard/Download/qa-nt12-import2.csv
+device_sha3=1ef028f401a5064622acf60d770d461c5ed66291db0c500df45a142071245879  /sdcard/Download/qa-nt12-import3.csv
+===== push2 done =====

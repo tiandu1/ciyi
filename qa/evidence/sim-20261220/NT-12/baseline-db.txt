@@ -1,0 +1,45 @@
+== tables ==
+achievement_unlocks
+android_metadata
+bank_words
+banks
+bookmarks
+card_folders
+folder_items
+learning_events
+learning_meta
+lexicon
+personal_word_content
+progress
+review_log
+sense_examples
+sense_recall_events
+sense_tags
+spell_log
+sqlite_sequence
+streak_makeups
+study_resume
+undo_stack
+word_senses
+word_tags
+== lexicon / banks ==
+lexicon=7826 bank_words=19158
+1|四级|3846
+2|六级|5434
+3|考研|4800
+4|雅思|5078
+== candidate existing headwords (global) ==
+884|abandon
+352|ability
+3146|abnormal
+6437|book
+6420|come
+6414|get
+6422|good
+1|government
+3834|ice-cream
+6415|make
+6419|take
+6418|time
+== counts ==
+progress=0 review_log=0 learning_events=1 undo_stack=0 study_resume=4 learning_meta=0 spell_log=0 word_tags=0
