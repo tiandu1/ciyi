@@ -1,0 +1,38 @@
+===== NR-RV-82 scenario D  2026-12-20 08:17:34  mode=abs args=1804989600000 America/New_York =====
+--- before: date | epoch | tz
+Sun Dec 20 00:17:33 GMT 2026
+1797725853
+GMT
+--- inject: cmd alarm set-timezone America/New_York
+--- inject: cmd alarm set-time 1804989600000
+--- after: date | epoch | offset | tz | auto_time | auto_time_zone
+Sat Mar 13 21:00:03 EST 2027
+1804989603
+-0500
+America/New_York
+0
+0
+--- prefs (live) → scen-D-prefs.xml
+name="reminder_scheduled_at" value="1805070600000"
+--- dumpsys alarm (ciyi)
+      listener=android.app.AlarmManager$ListenerWrapper@fa0eadb
+    RTC_WAKEUP #19: Alarm{d8448b5 type 0 origWhen 1805070600000 whenElapsed 87323553 com.ciyi.app}
+      tag=*walarm*:com.ciyi.app.action.REMINDER_ALARM
+      type=RTC_WAKEUP origWhen=2027-03-14 20:30:00.000 window=+10m0s0ms repeatInterval=0 count=0 flags=0x0
+      policyWhenElapsed: requester=+22h29m55s202ms app_standby=-4s453ms device_idle=-- battery_saver=-4s453ms
+      whenElapsed=+22h29m55s202ms maxWhenElapsed=+22h39m55s202ms
+      operation=PendingIntent{784b4a: PendingIntentRecord{5c575f3 com.ciyi.app broadcastIntent}}
+--- expected (mirror-v82: nextTriggerAt with candidate-offset semantics; now=1804989603000 tz=America/New_York)
+rule=DUE minute=1320 → null
+rule=DAILY_GOAL minute=1230 → 1805070600000 (2027-03-14 20:30:00 (UTC-04:00))
+expected=1805070600000 (2027-03-15T00:30:00.000Z) local=2027-03-14 20:30:00 (UTC-04:00)
+now=1804989603000 (2027-03-14T02:00:03.000Z) tz=America/New_York offsetAtNowMin=-300 localNow=2027-03-13 21:00:03 (UTC-05:00) localMinuteOfDay=1260
+--- UI: open 学习统计 (tap 781 208)
+"到期复习提醒" | "" |  | TextView | false | [55,2040][283,2106]
+--- screenshot → shot-scen-D.png
+wrote A:/projects/ciyi_qa_work/sim-20261220/NR-RV-82/nr08/shot-scen-D.png 1080x2340 (raw 10108816 B)
+--- DB counts
+progress=0 review_log=0 learning_events=1 undo_stack=0 study_resume=4 learning_meta=0
+--- logcat FATAL check
+fatal_hits=0
+===== scenario D done =====

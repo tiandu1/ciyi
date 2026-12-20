@@ -1,0 +1,334 @@
+--------- beginning of main
+12-19 23:39:29.447   458   697 D audioserver: logFgsApiBegin: FGS Logger Transaction failed, -129
+12-19 23:39:29.453   615   699 W AS.PlaybackActivityMon: No piid assigned for invalid/internal port id 15
+12-19 23:39:29.543 12830 12861 E SharedPreferencesImpl: Couldn't rename file /data/user/0/com.ciyi.app/shared_prefs/ciyi_prefs.xml to backup file /data/user/0/com.ciyi.app/shared_prefs/ciyi_prefs.xml.bak
+12-19 23:39:29.622   458   557 D audioserver: logFgsApiEnd: FGS Logger Transaction failed, -129
+12-19 23:39:29.882 12830 12844 D EGL_emulation: app_time_stats: avg=4730.52ms min=43.11ms max=37317.05ms count=8
+12-19 23:39:31.187 13050 13050 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-19 23:39:31.200 13050 13050 I AndroidRuntime: Using default boot image
+12-19 23:39:31.200 13050 13050 I AndroidRuntime: Leaving lock profiling enabled
+12-19 23:39:31.209 13050 13050 I app_process: Core platform API reporting enabled, enforcing=false
+12-19 23:39:31.211 13050 13050 I app_process: Using CollectorTypeCMC GC.
+12-19 23:39:31.435 13050 13050 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-19 23:39:31.461 13050 13050 D nativeloader: Load libicu_jni.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+12-19 23:39:31.463 13050 13050 D app_process: u_setTimeZoneFilesDirectory("/apex/com.android.tzdata/etc/tz/versioned/8/icu") succeeded. 
+12-19 23:39:31.463 13050 13050 D app_process: I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt75l.dat
+12-19 23:39:31.466 13050 13050 D nativeloader: Load libjavacore.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+12-19 23:39:31.469 13050 13050 D nativeloader: Load libopenjdk.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+12-19 23:39:31.474 13050 13050 W app_process: Unexpected CPU variant for x86: x86_64.
+12-19 23:39:31.474 13050 13050 W app_process: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, goldmont-without-sha-xsaves, tremont, kabylake, default
+12-19 23:39:31.478 13050 13050 W app_process: ClassLoaderContext shared library size mismatch. Expected=2, found=0 (PCL[]{PCL[/system/framework/android.test.base.jar*724373495]#PCL[/system/framework/android.test.mock.jar*1452759902]} | PCL[])
+12-19 23:39:31.481 13050 13050 W app_process: ClassLoaderContext classpath size mismatch. expected=0, found=1 (PCL[]{PCL[/system/framework/android.test.runner.jar*2496447986]#PCL[/system/framework/android.test.base.jar*724373495]} | PCL[/system/framework/android.test.runner.jar*2496447986])
+12-19 23:39:31.544 13050 13050 D nativeloader: Load libframework-connectivity-tiramisu-jni.so using APEX ns com_android_tethering for caller /apex/com.android.tethering/javalib/framework-connectivity-t.jar: ok
+12-19 23:39:31.546 13050 13050 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-19 23:39:31.565 13050 13050 D UiAutomationConnection: Created on user UserHandle{0}
+12-19 23:39:31.568 13050 13050 I UiAutomation: Initialized for user 0 on display 0
+12-19 23:39:31.568 13050 13050 W UiAutomation: Created with deprecatead constructor, assumes DEFAULT_DISPLAY
+--------- beginning of system
+12-19 23:39:31.575   615   985 D AccessibilityManagerService: changeCurrentUserForTestAutomationIfNeededLocked(0): ignoring because device doesn't support visible background users
+12-19 23:39:31.575   615   985 I UiAutomationManager: Registering UiTestAutomationService (id=com.android.server.accessibility/UiAutomation, flags=0x0) when called by user 0
+12-19 23:39:31.582   615   985 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-19 23:39:31.593   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:39:31.593   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:39:31.595   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:39:31.598   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:39:31.599   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:39:31.599   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:39:31.602 13050 13061 V UiAutomation: Init UiAutomation@ddc63a[id=296, displayId=0, flags=0]
+12-19 23:39:31.602   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:39:31.613   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:39:31.614   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:39:31.632   615   699 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-19 23:39:31.669   872   955 W Looper  : Slow dispatch took 70ms wmshell.main h=android.view.ViewRootImpl$ViewRootHandler c=android.view.accessibility.AccessibilityManager$$ExternalSyntheticLambda0@4340bd m=0
+12-19 23:39:31.677   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:39:31.678   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:39:31.678   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:39:31.680   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:39:31.681   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:39:31.681   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:39:31.682   615   615 D BatterySaverPolicy: accessibility changed to true, updating policy.
+12-19 23:39:32.515   401  2814 D android.hardware.audio@7.1-impl.ranchu: threadLoop: entering standby, frames: 10601472
+--------- beginning of kernel
+12-19 23:39:32.527     0     0 W healthd : battery l=100 v=5000 t=25.0 h=2 st=2 c=900000 fc=3000000 cc=10 chg=a
+12-19 23:39:32.713 13050 13050 W AccessibilityNodeInfoDumper: Fetch time: 51ms
+12-19 23:39:32.719   615   698 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-19 23:39:32.720   615   698 D AccessibilityManagerService: restoreCurrentUserForTestAutomationIfNeededLocked(): ignoring because device doesn't support visible background users
+12-19 23:39:32.723   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:39:32.723   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:39:32.723   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:39:32.725   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:39:32.726   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:39:32.726   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:39:32.728   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:39:32.728   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:39:32.728   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:39:32.728   615   615 D BatterySaverPolicy: accessibility changed to false, updating policy.
+12-19 23:39:32.728 13050 13050 D AndroidRuntime: Shutting down VM
+12-19 23:39:35.907 13074 13074 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-19 23:39:35.919 13074 13074 I AndroidRuntime: Using default boot image
+12-19 23:39:35.919 13074 13074 I AndroidRuntime: Leaving lock profiling enabled
+12-19 23:39:35.928 13074 13074 I app_process: Core platform API reporting enabled, enforcing=false
+12-19 23:39:35.931 13074 13074 I app_process: Using CollectorTypeCMC GC.
+12-19 23:39:36.205 13074 13074 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-19 23:39:36.233 13074 13074 D nativeloader: Load libicu_jni.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+12-19 23:39:36.234 13074 13074 D app_process: u_setTimeZoneFilesDirectory("/apex/com.android.tzdata/etc/tz/versioned/8/icu") succeeded. 
+12-19 23:39:36.235 13074 13074 D app_process: I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt75l.dat
+12-19 23:39:36.238 13074 13074 D nativeloader: Load libjavacore.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+12-19 23:39:36.242 13074 13074 D nativeloader: Load libopenjdk.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+12-19 23:39:36.248 13074 13074 W app_process: Unexpected CPU variant for x86: x86_64.
+12-19 23:39:36.248 13074 13074 W app_process: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, goldmont-without-sha-xsaves, tremont, kabylake, default
+12-19 23:39:36.254 13074 13074 W app_process: ClassLoaderContext shared library size mismatch. Expected=2, found=0 (PCL[]{PCL[/system/framework/android.test.base.jar*724373495]#PCL[/system/framework/android.test.mock.jar*1452759902]} | PCL[])
+12-19 23:39:36.258 13074 13074 W app_process: ClassLoaderContext classpath size mismatch. expected=0, found=1 (PCL[]{PCL[/system/framework/android.test.runner.jar*2496447986]#PCL[/system/framework/android.test.base.jar*724373495]} | PCL[/system/framework/android.test.runner.jar*2496447986])
+12-19 23:39:36.324 13074 13074 D nativeloader: Load libframework-connectivity-tiramisu-jni.so using APEX ns com_android_tethering for caller /apex/com.android.tethering/javalib/framework-connectivity-t.jar: ok
+12-19 23:39:36.329 13074 13074 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-19 23:39:36.341 13074 13074 D UiAutomationConnection: Created on user UserHandle{0}
+12-19 23:39:36.342 13074 13074 I UiAutomation: Initialized for user 0 on display 0
+12-19 23:39:36.342 13074 13074 W UiAutomation: Created with deprecatead constructor, assumes DEFAULT_DISPLAY
+12-19 23:39:36.347   615   985 D AccessibilityManagerService: changeCurrentUserForTestAutomationIfNeededLocked(0): ignoring because device doesn't support visible background users
+12-19 23:39:36.347   615   985 I UiAutomationManager: Registering UiTestAutomationService (id=com.android.server.accessibility/UiAutomation, flags=0x0) when called by user 0
+12-19 23:39:36.350   615   985 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-19 23:39:36.355   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:39:36.355   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:39:36.355   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:39:36.355   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:39:36.355   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:39:36.358   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:39:36.358 13074 13085 V UiAutomation: Init UiAutomation@20f225e[id=297, displayId=0, flags=0]
+12-19 23:39:36.366   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:39:36.367   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:39:36.368   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:39:36.370   615  1550 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-19 23:39:36.412   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:39:36.420   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:39:36.420   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:39:36.421   872   955 W Looper  : Slow dispatch took 62ms wmshell.main h=android.view.ViewRootImpl$ViewRootHandler c=android.view.accessibility.AccessibilityManager$$ExternalSyntheticLambda0@98a56b2 m=0
+12-19 23:39:36.435   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:39:36.437   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:39:36.437   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:39:36.439   615   615 D BatterySaverPolicy: accessibility changed to true, updating policy.
+12-19 23:39:37.495 13074 13074 W AccessibilityNodeInfoDumper: Fetch time: 72ms
+12-19 23:39:37.504   615  1550 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-19 23:39:37.504   615  1550 D AccessibilityManagerService: restoreCurrentUserForTestAutomationIfNeededLocked(): ignoring because device doesn't support visible background users
+12-19 23:39:37.507   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:39:37.507   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:39:37.507   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:39:37.509   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:39:37.509   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:39:37.509   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:39:37.514 13074 13074 D AndroidRuntime: Shutting down VM
+12-19 23:39:37.516   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:39:37.518   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:39:37.518   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:39:37.521   615   615 D BatterySaverPolicy: accessibility changed to false, updating policy.
+12-19 23:39:40.950 13099 13099 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-19 23:39:40.962 13099 13099 I AndroidRuntime: Using default boot image
+12-19 23:39:40.962 13099 13099 I AndroidRuntime: Leaving lock profiling enabled
+12-19 23:39:40.970 13099 13099 I app_process: Core platform API reporting enabled, enforcing=false
+12-19 23:39:40.972 13099 13099 I app_process: Using CollectorTypeCMC GC.
+12-19 23:39:41.183 13099 13099 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-19 23:39:41.203   615   771 E WifiScoringParams: Invalid frequency(-1), using 5G as default rssi array
+12-19 23:39:41.213 13099 13099 D nativeloader: Load libicu_jni.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+12-19 23:39:41.215 13099 13099 D app_process: u_setTimeZoneFilesDirectory("/apex/com.android.tzdata/etc/tz/versioned/8/icu") succeeded. 
+12-19 23:39:41.215 13099 13099 D app_process: I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt75l.dat
+12-19 23:39:41.219 13099 13099 D nativeloader: Load libjavacore.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+12-19 23:39:41.224 13099 13099 D nativeloader: Load libopenjdk.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+12-19 23:39:41.230 13099 13099 W app_process: Unexpected CPU variant for x86: x86_64.
+12-19 23:39:41.230 13099 13099 W app_process: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, goldmont-without-sha-xsaves, tremont, kabylake, default
+12-19 23:39:41.237 13099 13099 W app_process: ClassLoaderContext shared library size mismatch. Expected=2, found=0 (PCL[]{PCL[/system/framework/android.test.base.jar*724373495]#PCL[/system/framework/android.test.mock.jar*1452759902]} | PCL[])
+12-19 23:39:41.239 13099 13099 W app_process: ClassLoaderContext classpath size mismatch. expected=0, found=1 (PCL[]{PCL[/system/framework/android.test.runner.jar*2496447986]#PCL[/system/framework/android.test.base.jar*724373495]} | PCL[/system/framework/android.test.runner.jar*2496447986])
+12-19 23:39:41.299 13099 13099 D nativeloader: Load libframework-connectivity-tiramisu-jni.so using APEX ns com_android_tethering for caller /apex/com.android.tethering/javalib/framework-connectivity-t.jar: ok
+12-19 23:39:41.302 13099 13099 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-19 23:39:41.312 13099 13099 D UiAutomationConnection: Created on user UserHandle{0}
+12-19 23:39:41.312 13099 13099 I UiAutomation: Initialized for user 0 on display 0
+12-19 23:39:41.313 13099 13099 W UiAutomation: Created with deprecatead constructor, assumes DEFAULT_DISPLAY
+12-19 23:39:41.318   615   698 D AccessibilityManagerService: changeCurrentUserForTestAutomationIfNeededLocked(0): ignoring because device doesn't support visible background users
+12-19 23:39:41.318   615   698 I UiAutomationManager: Registering UiTestAutomationService (id=com.android.server.accessibility/UiAutomation, flags=0x0) when called by user 0
+12-19 23:39:41.320   615   698 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-19 23:39:41.324   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:39:41.324   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:39:41.324   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:39:41.326   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:39:41.327   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:39:41.327   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:39:41.327   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:39:41.329 13099 13110 V UiAutomation: Init UiAutomation@78cd58b[id=298, displayId=0, flags=0]
+12-19 23:39:41.331   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:39:41.331   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:39:41.342   615   615 D BatterySaverPolicy: accessibility changed to true, updating policy.
+12-19 23:39:41.347   615  1550 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-19 23:39:41.361   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:39:41.361   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:39:41.361   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:39:41.365   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:39:41.365   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:39:41.366   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:39:42.173   615   630 I system_server: Background concurrent mark compact GC freed 15MB AllocSpace bytes, 179(4200KB) LOS objects, 49% free, 18MB/37MB, paused 1.339ms,17.850ms total 944.951ms
+12-19 23:39:42.201   615   631 I BpBinder: onLastStrongRef automatically unlinking death recipients: 
+12-19 23:39:42.236   615   632 W system_server: ApkAssets: Deleting an ApkAssets object '<empty> and /product/app/LatinIME/LatinIME.apk' with 1 weak references
+12-19 23:39:42.422 13099 13099 W AccessibilityNodeInfoDumper: Fetch time: 58ms
+12-19 23:39:42.431   615   699 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-19 23:39:42.431   615   699 D AccessibilityManagerService: restoreCurrentUserForTestAutomationIfNeededLocked(): ignoring because device doesn't support visible background users
+12-19 23:39:42.432   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:39:42.432   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:39:42.432   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:39:42.433   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:39:42.433   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:39:42.433   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:39:42.433   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:39:42.433   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:39:42.433   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:39:42.434   615   615 D BatterySaverPolicy: accessibility changed to false, updating policy.
+12-19 23:39:42.441 13099 13099 D AndroidRuntime: Shutting down VM
+12-19 23:39:43.191     0     0 I servicemanager: Notifying artd they don't (previously: do) have clients when we now have no record of a client
+12-19 23:39:43.256 12611 12613 I AidlLazyServiceRegistrar: Process has 0 (of 1 available) client(s) in use after notification artd has clients: 0
+12-19 23:39:43.256 12611 12613 I AidlLazyServiceRegistrar: Trying to shut down the service. No clients in use for any service in process.
+12-19 23:39:43.208     0     0 I servicemanager: Caller(pid=12611,uid=1082,sid=u:r:artd:s0) Unregistering artd
+12-19 23:39:43.213     0     0 I BpBinder: onLastStrongRef automatically unlinking death recipients:
+12-19 23:39:43.271 12611 12613 I AidlLazyServiceRegistrar: Unregistered all clients and exiting
+12-19 23:39:43.244     0     0 I init    : Service 'artd' (pid 12611) exited with status 0 oneshot service took 407.990997 seconds in background
+12-19 23:39:43.255     0     0 I init    : Sending signal 9 to service 'artd' (pid 12611) process group...
+12-19 23:39:43.263     0     0 I libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_1082/pid_12611
+12-19 23:39:44.348 13118 13118 W BpBinder: Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+12-19 23:39:44.349 13118 13118 W ProcessState: Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+12-19 23:39:44.421   190   190 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+12-19 23:39:44.422 13118 13119 I Gralloc4: mapper 4.x is not supported
+12-19 23:39:44.355     0     0 I servicemanager: Caller(pid=13118,uid=0,sid=u:r:su:s0) Could not find android.hardware.graphics.allocator.IAllocator/default in the VINTF manifest. No alternative instances declared in VINTF.
+12-19 23:39:44.574   872  1065 D EGL_emulation: app_time_stats: avg=30052.11ms min=30052.11ms max=30052.11ms count=1
+12-19 23:39:45.043   615   985 D WifiNl80211Manager: Scan result ready event
+12-19 23:39:45.043   615   985 D WifiNative: Scan result ready event
+12-19 23:39:45.060   615   771 I HalDevMgr: bestIfaceCreationProposal is null, requestIface=STA, existingIface=[name=wlan0 type=STA]
+12-19 23:39:49.143   458   458 D audioserver: logFgsApiBegin: FGS Logger Transaction failed, -129
+12-19 23:39:49.146   615  1525 W AS.PlaybackActivityMon: No piid assigned for invalid/internal port id 15
+12-19 23:39:49.159   458   557 D AudioFlinger: mixer(0x73fb9b1d98e0) throttle end: throttle time(27)
+12-19 23:39:49.248 12830 12861 E SharedPreferencesImpl: Couldn't rename file /data/user/0/com.ciyi.app/shared_prefs/ciyi_prefs.xml to backup file /data/user/0/com.ciyi.app/shared_prefs/ciyi_prefs.xml.bak
+12-19 23:39:49.271 12830 12844 D EGL_emulation: app_time_stats: avg=4844.59ms min=30.75ms max=19254.74ms count=4
+12-19 23:39:49.405   458   557 D audioserver: logFgsApiEnd: FGS Logger Transaction failed, -129
+12-19 23:39:51.136 13131 13131 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-19 23:39:51.151 13131 13131 I AndroidRuntime: Using default boot image
+12-19 23:39:51.151 13131 13131 I AndroidRuntime: Leaving lock profiling enabled
+12-19 23:39:51.159 13131 13131 I app_process: Core platform API reporting enabled, enforcing=false
+12-19 23:39:51.160 13131 13131 I app_process: Using CollectorTypeCMC GC.
+12-19 23:39:51.535 13131 13131 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-19 23:39:51.563 13131 13131 D nativeloader: Load libicu_jni.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+12-19 23:39:51.564 13131 13131 D app_process: u_setTimeZoneFilesDirectory("/apex/com.android.tzdata/etc/tz/versioned/8/icu") succeeded. 
+12-19 23:39:51.565 13131 13131 D app_process: I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt75l.dat
+12-19 23:39:51.568 13131 13131 D nativeloader: Load libjavacore.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+12-19 23:39:51.570 13131 13131 D nativeloader: Load libopenjdk.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+12-19 23:39:51.575 13131 13131 W app_process: Unexpected CPU variant for x86: x86_64.
+12-19 23:39:51.575 13131 13131 W app_process: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, goldmont-without-sha-xsaves, tremont, kabylake, default
+12-19 23:39:51.584 13131 13131 W app_process: ClassLoaderContext shared library size mismatch. Expected=2, found=0 (PCL[]{PCL[/system/framework/android.test.base.jar*724373495]#PCL[/system/framework/android.test.mock.jar*1452759902]} | PCL[])
+12-19 23:39:51.587 13131 13131 W app_process: ClassLoaderContext classpath size mismatch. expected=0, found=1 (PCL[]{PCL[/system/framework/android.test.runner.jar*2496447986]#PCL[/system/framework/android.test.base.jar*724373495]} | PCL[/system/framework/android.test.runner.jar*2496447986])
+12-19 23:39:51.647 13131 13131 D nativeloader: Load libframework-connectivity-tiramisu-jni.so using APEX ns com_android_tethering for caller /apex/com.android.tethering/javalib/framework-connectivity-t.jar: ok
+12-19 23:39:51.649 13131 13131 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-19 23:39:51.662 13131 13131 D UiAutomationConnection: Created on user UserHandle{0}
+12-19 23:39:51.662 13131 13131 I UiAutomation: Initialized for user 0 on display 0
+12-19 23:39:51.662 13131 13131 W UiAutomation: Created with deprecatead constructor, assumes DEFAULT_DISPLAY
+12-19 23:39:51.666   615  1525 D AccessibilityManagerService: changeCurrentUserForTestAutomationIfNeededLocked(0): ignoring because device doesn't support visible background users
+12-19 23:39:51.667   615  1525 I UiAutomationManager: Registering UiTestAutomationService (id=com.android.server.accessibility/UiAutomation, flags=0x0) when called by user 0
+12-19 23:39:51.670   615  1525 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-19 23:39:51.679   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:39:51.679   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:39:51.679   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:39:51.680   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:39:51.680   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:39:51.680   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:39:51.682 13131 13142 V UiAutomation: Init UiAutomation@6d492ee[id=299, displayId=0, flags=0]
+12-19 23:39:51.686   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:39:51.688   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:39:51.692   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:39:51.703   615   615 D BatterySaverPolicy: accessibility changed to true, updating policy.
+12-19 23:39:51.719   615  5181 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-19 23:39:51.759   872   955 W Looper  : Slow dispatch took 75ms wmshell.main h=android.view.ViewRootImpl$ViewRootHandler c=android.view.accessibility.AccessibilityManager$$ExternalSyntheticLambda0@5fd5603 m=0
+12-19 23:39:51.766   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:39:51.767   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:39:51.767   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:39:51.767   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:39:51.768   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:39:51.768   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:39:52.210   401  2814 D android.hardware.audio@7.1-impl.ranchu: threadLoop: entering standby, frames: 10748352
+12-19 23:39:52.812 13131 13131 W AccessibilityNodeInfoDumper: Fetch time: 69ms
+12-19 23:39:52.822   615   985 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-19 23:39:52.822   615   985 D AccessibilityManagerService: restoreCurrentUserForTestAutomationIfNeededLocked(): ignoring because device doesn't support visible background users
+12-19 23:39:52.823   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:39:52.823   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:39:52.823   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:39:52.826   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:39:52.826   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:39:52.826   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:39:52.826   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:39:52.832   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:39:52.834   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:39:52.836   615   615 D BatterySaverPolicy: accessibility changed to false, updating policy.
+12-19 23:39:52.839 13131 13131 D AndroidRuntime: Shutting down VM
+12-19 23:39:52.870   872   955 W Looper  : Slow dispatch took 35ms wmshell.main h=android.view.ViewRootImpl$ViewRootHandler c=android.view.accessibility.AccessibilityManager$$ExternalSyntheticLambda0@664b980 m=0
+12-19 23:39:57.997   458   458 D audioserver: logFgsApiBegin: FGS Logger Transaction failed, -129
+12-19 23:39:58.008   615  1525 W AS.PlaybackActivityMon: No piid assigned for invalid/internal port id 15
+12-19 23:39:58.024   458   557 D AudioFlinger: mixer(0x73fb9b1d98e0) throttle end: throttle time(23)
+12-19 23:39:58.089 12830 12861 E SharedPreferencesImpl: Couldn't rename file /data/user/0/com.ciyi.app/shared_prefs/ciyi_prefs.xml to backup file /data/user/0/com.ciyi.app/shared_prefs/ciyi_prefs.xml.bak
+12-19 23:39:58.134 12830 12844 D EGL_emulation: app_time_stats: avg=1771.70ms min=30.00ms max=8677.59ms count=5
+12-19 23:39:58.188   458   557 D audioserver: logFgsApiEnd: FGS Logger Transaction failed, -129
+12-19 23:39:59.948 13157 13157 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-19 23:39:59.976 13157 13157 I AndroidRuntime: Using default boot image
+12-19 23:39:59.976 13157 13157 I AndroidRuntime: Leaving lock profiling enabled
+12-19 23:39:59.983 13157 13157 I app_process: Core platform API reporting enabled, enforcing=false
+12-19 23:39:59.984 13157 13157 I app_process: Using CollectorTypeCMC GC.
+12-19 23:40:00.075   872  1065 D EGL_emulation: app_time_stats: avg=15500.87ms min=15500.87ms max=15500.87ms count=1
+12-19 23:40:00.272 13157 13157 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-19 23:40:00.300 13157 13157 D nativeloader: Load libicu_jni.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+12-19 23:40:00.301 13157 13157 D app_process: u_setTimeZoneFilesDirectory("/apex/com.android.tzdata/etc/tz/versioned/8/icu") succeeded. 
+12-19 23:40:00.301 13157 13157 D app_process: I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt75l.dat
+12-19 23:40:00.304 13157 13157 D nativeloader: Load libjavacore.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+12-19 23:40:00.307 13157 13157 D nativeloader: Load libopenjdk.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+12-19 23:40:00.310 13157 13157 W app_process: Unexpected CPU variant for x86: x86_64.
+12-19 23:40:00.310 13157 13157 W app_process: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, goldmont-without-sha-xsaves, tremont, kabylake, default
+12-19 23:40:00.314 13157 13157 W app_process: ClassLoaderContext shared library size mismatch. Expected=2, found=0 (PCL[]{PCL[/system/framework/android.test.base.jar*724373495]#PCL[/system/framework/android.test.mock.jar*1452759902]} | PCL[])
+12-19 23:40:00.317 13157 13157 W app_process: ClassLoaderContext classpath size mismatch. expected=0, found=1 (PCL[]{PCL[/system/framework/android.test.runner.jar*2496447986]#PCL[/system/framework/android.test.base.jar*724373495]} | PCL[/system/framework/android.test.runner.jar*2496447986])
+12-19 23:40:00.380 13157 13157 D nativeloader: Load libframework-connectivity-tiramisu-jni.so using APEX ns com_android_tethering for caller /apex/com.android.tethering/javalib/framework-connectivity-t.jar: ok
+12-19 23:40:00.382 13157 13157 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-19 23:40:00.394 13157 13157 D UiAutomationConnection: Created on user UserHandle{0}
+12-19 23:40:00.395 13157 13157 I UiAutomation: Initialized for user 0 on display 0
+12-19 23:40:00.395 13157 13157 W UiAutomation: Created with deprecatead constructor, assumes DEFAULT_DISPLAY
+12-19 23:40:00.406   615   699 D AccessibilityManagerService: changeCurrentUserForTestAutomationIfNeededLocked(0): ignoring because device doesn't support visible background users
+12-19 23:40:00.406   615   699 I UiAutomationManager: Registering UiTestAutomationService (id=com.android.server.accessibility/UiAutomation, flags=0x0) when called by user 0
+12-19 23:40:00.410   615   699 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-19 23:40:00.413   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:40:00.413   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:40:00.413   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:40:00.414   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:40:00.415 13157 13168 V UiAutomation: Init UiAutomation@9374b36[id=300, displayId=0, flags=0]
+12-19 23:40:00.416   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:40:00.416   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:40:00.422   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:40:00.428   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:40:00.429   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:40:00.430   615   615 D BatterySaverPolicy: accessibility changed to true, updating policy.
+12-19 23:40:00.430   615  1525 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-19 23:40:00.441   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:40:00.441   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:40:00.441   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:40:00.442   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:40:00.442   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:40:00.442   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:40:00.832   615   716 W CpuMonitorService: Current CPU frequency (1272030) is greater than maximum CPU frequency (2) for policy ID (3). Skipping CPU frequency policy
+12-19 23:40:01.075   401  2814 D android.hardware.audio@7.1-impl.ranchu: threadLoop: entering standby, frames: 10897408
+12-19 23:40:01.590 13157 13157 W AccessibilityNodeInfoDumper: Fetch time: 119ms
+12-19 23:40:01.598   615   698 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-19 23:40:01.598   615   698 D AccessibilityManagerService: restoreCurrentUserForTestAutomationIfNeededLocked(): ignoring because device doesn't support visible background users
+12-19 23:40:01.599   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:40:01.600   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:40:01.600   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:40:01.605   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:40:01.607   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:40:01.607   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:40:01.610 13157 13157 D AndroidRuntime: Shutting down VM
+12-19 23:40:01.614   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:40:01.614   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:40:01.615   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:40:01.616   615   615 D BatterySaverPolicy: accessibility changed to false, updating policy.
+12-19 23:40:01.641   872   955 W Looper  : Slow dispatch took 33ms wmshell.main h=android.view.ViewRootImpl$ViewRootHandler c=android.view.accessibility.AccessibilityManager$$ExternalSyntheticLambda0@498815e m=0
+12-19 23:40:03.558 13175 13175 W BpBinder: Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+12-19 23:40:03.559 13175 13175 W ProcessState: Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+12-19 23:40:03.607   190   190 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+12-19 23:40:03.608 13175 13176 I Gralloc4: mapper 4.x is not supported
+12-19 23:40:03.538     0     0 I servicemanager: Caller(pid=13175,uid=0,sid=u:r:su:s0) Could not find android.hardware.graphics.allocator.IAllocator/default in the VINTF manifest. No alternative instances declared in VINTF.
+12-19 23:40:14.430     0     0 I logd    : logdr: UID=0 GID=0 PID=13181 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns

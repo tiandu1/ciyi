@@ -1,0 +1,663 @@
+--------- beginning of main
+12-19 23:42:52.476   458   697 D audioserver: logFgsApiBegin: FGS Logger Transaction failed, -129
+12-19 23:42:52.477   615  1526 W AS.PlaybackActivityMon: No piid assigned for invalid/internal port id 15
+12-19 23:42:52.491   458   557 D AudioFlinger: mixer(0x73fb9b1d98e0) throttle end: throttle time(40)
+12-19 23:42:52.509 13364 13387 E SharedPreferencesImpl: Couldn't rename file /data/user/0/com.ciyi.app/shared_prefs/ciyi_prefs.xml to backup file /data/user/0/com.ciyi.app/shared_prefs/ciyi_prefs.xml.bak
+12-19 23:42:52.654   458   557 D audioserver: logFgsApiEnd: FGS Logger Transaction failed, -129
+12-19 23:42:52.957 13364 13378 D EGL_emulation: app_time_stats: avg=1527.81ms min=40.13ms max=11885.25ms count=8
+12-19 23:42:54.683 13619 13619 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-19 23:42:54.696 13619 13619 I AndroidRuntime: Using default boot image
+12-19 23:42:54.696 13619 13619 I AndroidRuntime: Leaving lock profiling enabled
+12-19 23:42:54.703 13619 13619 I app_process: Core platform API reporting enabled, enforcing=false
+12-19 23:42:54.705 13619 13619 I app_process: Using CollectorTypeCMC GC.
+12-19 23:42:54.944 13619 13619 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-19 23:42:54.970 13619 13619 D nativeloader: Load libicu_jni.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+12-19 23:42:54.971 13619 13619 D app_process: u_setTimeZoneFilesDirectory("/apex/com.android.tzdata/etc/tz/versioned/8/icu") succeeded. 
+12-19 23:42:54.971 13619 13619 D app_process: I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt75l.dat
+12-19 23:42:54.974 13619 13619 D nativeloader: Load libjavacore.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+12-19 23:42:54.976 13619 13619 D nativeloader: Load libopenjdk.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+12-19 23:42:54.981 13619 13619 W app_process: Unexpected CPU variant for x86: x86_64.
+12-19 23:42:54.981 13619 13619 W app_process: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, goldmont-without-sha-xsaves, tremont, kabylake, default
+12-19 23:42:54.986 13619 13619 W app_process: ClassLoaderContext shared library size mismatch. Expected=2, found=0 (PCL[]{PCL[/system/framework/android.test.base.jar*724373495]#PCL[/system/framework/android.test.mock.jar*1452759902]} | PCL[])
+12-19 23:42:54.989 13619 13619 W app_process: ClassLoaderContext classpath size mismatch. expected=0, found=1 (PCL[]{PCL[/system/framework/android.test.runner.jar*2496447986]#PCL[/system/framework/android.test.base.jar*724373495]} | PCL[/system/framework/android.test.runner.jar*2496447986])
+12-19 23:42:55.065 13619 13619 D nativeloader: Load libframework-connectivity-tiramisu-jni.so using APEX ns com_android_tethering for caller /apex/com.android.tethering/javalib/framework-connectivity-t.jar: ok
+12-19 23:42:55.066 13619 13619 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-19 23:42:55.081 13619 13619 D UiAutomationConnection: Created on user UserHandle{0}
+12-19 23:42:55.082 13619 13619 I UiAutomation: Initialized for user 0 on display 0
+12-19 23:42:55.082 13619 13619 W UiAutomation: Created with deprecatead constructor, assumes DEFAULT_DISPLAY
+--------- beginning of system
+12-19 23:42:55.091   615   997 D AccessibilityManagerService: changeCurrentUserForTestAutomationIfNeededLocked(0): ignoring because device doesn't support visible background users
+12-19 23:42:55.092   615   997 I UiAutomationManager: Registering UiTestAutomationService (id=com.android.server.accessibility/UiAutomation, flags=0x0) when called by user 0
+12-19 23:42:55.096   615   997 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-19 23:42:55.103   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:42:55.103   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:42:55.104   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:42:55.105   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:42:55.105   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:42:55.105   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:42:55.107 13619 13630 V UiAutomation: Init UiAutomation@966ca5d[id=311, displayId=0, flags=0]
+12-19 23:42:55.107   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:42:55.107   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:42:55.107   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:42:55.108   615   615 D BatterySaverPolicy: accessibility changed to true, updating policy.
+12-19 23:42:55.117   615  1530 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-19 23:42:55.153   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:42:55.153   872   955 W Looper  : Slow dispatch took 45ms wmshell.main h=android.view.ViewRootImpl$ViewRootHandler c=android.view.accessibility.AccessibilityManager$$ExternalSyntheticLambda0@1632fc6 m=0
+12-19 23:42:55.157   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:42:55.157   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:42:55.171   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:42:55.171   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:42:55.171   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:42:55.535   401  2814 D android.hardware.audio@7.1-impl.ranchu: threadLoop: entering standby, frames: 11833088
+12-19 23:42:56.271 13619 13619 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@107e8; boundsInParent: Rect(0, 0 - 0, 0); boundsInScreen: Rect(61, 2230 - 271, 2296); boundsInWindow: Rect(61, 2230 - 271, 2296); packageName: com.ciyi.app; className: android.widget.TextView; text: 每日目标时间; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; granularScrollingSupported: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SET_SELECTION - null]; isTextSelectable: false
+12-19 23:42:56.271 13619 13619 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@10807; boundsInParent: Rect(0, 0 - 0, 0); boundsInScreen: Rect(61, 2296 - 433, 2340); boundsInWindow: Rect(61, 2296 - 433, 2340); packageName: com.ciyi.app; className: android.widget.TextView; text: 到点检查条件 · 不满足仍不发送; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; granularScrollingSupported: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SET_SELECTION - null]; isTextSelectable: false
+12-19 23:42:56.271 13619 13619 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@10826; boundsInParent: Rect(0, 0 - 0, 0); boundsInScreen: Rect(852, 2263 - 936, 2329); boundsInWindow: Rect(852, 2263 - 936, 2329); packageName: com.ciyi.app; className: android.widget.TextView; text: 20:30; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; granularScrollingSupported: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SET_SELECTION - null]; isTextSelectable: false
+12-19 23:42:56.277 13619 13619 W AccessibilityNodeInfoDumper: Fetch time: 146ms
+12-19 23:42:56.283   615   858 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-19 23:42:56.283   615   858 D AccessibilityManagerService: restoreCurrentUserForTestAutomationIfNeededLocked(): ignoring because device doesn't support visible background users
+12-19 23:42:56.284   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:42:56.284   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:42:56.284   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:42:56.285   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:42:56.286   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:42:56.286   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:42:56.288 13619 13619 D AndroidRuntime: Shutting down VM
+12-19 23:42:56.287   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:42:56.290   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:42:56.292   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:42:56.294   615   615 D BatterySaverPolicy: accessibility changed to false, updating policy.
+12-19 23:42:58.170 13637 13637 W BpBinder: Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+12-19 23:42:58.171 13637 13637 W ProcessState: Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+12-19 23:42:58.216   190   190 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+12-19 23:42:58.216 13637 13638 I Gralloc4: mapper 4.x is not supported
+--------- beginning of kernel
+12-19 23:42:58.146     0     0 I servicemanager: Caller(pid=13637,uid=0,sid=u:r:su:s0) Could not find android.hardware.graphics.allocator.IAllocator/default in the VINTF manifest. No alternative instances declared in VINTF.
+12-19 23:43:00.059   872  1065 D EGL_emulation: app_time_stats: avg=60020.26ms min=60020.26ms max=60020.26ms count=1
+12-19 23:43:01.015   615   716 W CpuMonitorService: Current CPU frequency (1442187) is greater than maximum CPU frequency (2) for policy ID (0). Skipping CPU frequency policy
+12-19 23:43:01.015   615   716 W CpuMonitorService: Current CPU frequency (1451258) is greater than maximum CPU frequency (2) for policy ID (2). Skipping CPU frequency policy
+12-19 23:43:02.767     0     0 I logd    : logdr: UID=0 GID=0 PID=13641 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-19 23:43:13.086   615  1526 I ActivityManager: Force stopping com.ciyi.app appid=10149 user=0: from pid 13649
+12-19 23:43:13.096   615  1526 I ActivityManager: Killing 13364:com.ciyi.app/u0a149 (adj 0): stop com.ciyi.app due to from pid 13649
+12-19 23:43:13.108   615   643 D DisplayManagerService: Drop pending events for gone uid 10149
+12-19 23:43:13.110   615  1526 W ActivityTaskManager: Force removing ActivityRecord{b3ea677 u0 com.ciyi.app/.MainActivity t1782 f}}: app died, no saved state
+12-19 23:43:13.117   872   955 V WindowManagerShell: Transition requested (#66): android.os.BinderProxy@9d2b314 TransitionRequestInfo { type = CLOSE, triggerTask = TaskInfo{userId=0 taskId=1782 displayId=0 isRunning=false baseIntent=Intent { flg=0x10000000 cmp=com.ciyi.app/.MainActivity } baseActivity=null topActivity=null origActivity=null realActivity=ComponentInfo{com.ciyi.app/com.ciyi.app.MainActivity} numActivities=0 lastActiveTime=4143639 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@6be87bd} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=null launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=false appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= falseisLetterboxEducationEnabled= false isLetterboxDoubleTapEnabled= false topActivityEligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false cameraCompatTaskInfo=CameraCompatTaskInfo { cameraCompatControlState=hidden freeformCameraCompatMode=inactive}}}, pipTask = null, remoteTransition = null, displayChange = null, flags = 0, debugId = 66 }
+12-19 23:43:13.127   392   392 I netd    : tetherGetStats() -> {[]} <1.10ms>
+12-19 23:43:13.146   615   997 I AppWidgetServiceImpl: startListening() 0
+12-19 23:43:13.154   463   463 I BpBinder: onLastStrongRef automatically unlinking death recipients: 
+12-19 23:43:13.157   615  1526 I AppsFilter: interaction: PackageSetting{97cdc2 com.fastminding.feature.files.test/10189} -> PackageSetting{d1c55ee com.ciyi.app/10149} BLOCKED
+12-19 23:43:13.157   615  1526 I AppsFilter: interaction: PackageSetting{caa2f10 com.fastminding.feature.editor.test/10191} -> PackageSetting{d1c55ee com.ciyi.app/10149} BLOCKED
+12-19 23:43:13.157   615  1526 I AppsFilter: interaction: PackageSetting{52d1a09 com.fastminding.feature.canvas.test/10190} -> PackageSetting{d1c55ee com.ciyi.app/10149} BLOCKED
+12-19 23:43:13.176   872   955 D WindowManagerShell: setLauncherKeepClearAreaHeight: visible=true, height=308
+12-19 23:43:13.176   615   635 I ImeTracker: com.ciyi.app:b28d43e3: onRequestHide at ORIGIN_SERVER reason HIDE_REMOVE_CLIENT fromUser false
+12-19 23:43:13.178   615   635 I ImeTracker: com.ciyi.app:b28d43e3: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-19 23:43:13.183   393   393 I Zygote  : Process 13364 exited due to signal 9 (Killed)
+12-19 23:43:13.183   615  1530 V ActivityManager: Got obituary of 13364:com.ciyi.app
+12-19 23:43:13.185   615   807 I AppWidgetServiceImpl: Received broadcast: android.intent.action.PACKAGE_RESTARTED on user 0
+12-19 23:43:13.198  1008  1008 D CarrierSvcBindHelper: onHandleForceStop: [com.ciyi.app]
+12-19 23:43:13.199   615   807 I AppWidgetServiceImpl: Updating package stopped masked state for uid 10149 package com.ciyi.app isStopped true
+12-19 23:43:13.199   615   807 I AppWidgetServiceImpl: cancelBroadcastsLocked() for Provider{ProviderId{user:0, app:10149, cmp:ComponentInfo{com.ciyi.app/com.ciyi.app.data.CiyiWidgetProvider}}}
+12-19 23:43:13.205  1195  1195 D BaseDepthController: setSurface:
+12-19 23:43:13.205  1195  1195 D BaseDepthController: 	mWaitingOnSurfaceValidity: false
+12-19 23:43:13.205  1195  1195 D BaseDepthController: 	mSurface: Surface(name=com.android.launcher3/com.android.launcher3.uioverrides.QuickstepLauncher)/@0xe6d0d00
+12-19 23:43:13.211   615   807 D AppWidgetServiceImpl: Trying to notify widget update for package android with widget id: 6
+12-19 23:43:13.211   615   807 D AppWidgetServiceImpl: Trying to notify widget update for package android with widget id: 4
+12-19 23:43:13.213  1008  1008 D CarrierSvcBindHelper: No carrier app for: 0
+12-19 23:43:13.214   615   657 I libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_10149/pid_13364
+12-19 23:43:13.215   615   646 W ActivityTaskManager: Unable to send transaction to client proc com.ciyi.app: no app thread
+12-19 23:43:13.243   615   858 I WindowManager: WIN DEATH: Window{433f5ae u0 com.ciyi.app/com.ciyi.app.MainActivity}
+12-19 23:43:13.249   615   858 W InputManager-JNI: Input channel object '433f5ae com.ciyi.app/com.ciyi.app.MainActivity (client)' was disposed without first being removed with the input manager!
+12-19 23:43:13.258   615   645 V WindowManager: Unknown focus tokens, dropping reportFocusChanged
+12-19 23:43:13.265   615   645 W ActivityManager: setHasOverlayUi called on unknown pid: 13364
+12-19 23:43:13.299  1195  1195 D StatsLog: LAUNCHER_ONRESUME
+12-19 23:43:13.302  1195  1195 I TopTaskTracker: onTaskMovedToFront: (moved taskInfo to front) taskId=1754, baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.android.launcher3/.uioverrides.QuickstepLauncher }
+12-19 23:43:13.318   872   882 V WindowManagerShell: onTransitionReady(transaction=2641404897022)
+12-19 23:43:13.318   872   955 V WindowManagerShell: onTransitionReady (#66) android.os.BinderProxy@9d2b314: {id=66 t=CLOSE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@c1b16fe} m=TO_FRONT f=SHOW_WALLPAPER|MOVE_TO_TOP leash=Surface(name=Task=1)/@0x5a991b2 sb=Rect(0, 0 - 1080, 2340) eb=Rect(0, 0 - 1080, 2340) d=0 taskParent=-1},{WCT{android.window.IWindowContainerToken$Stub$Proxy@efe5e5f} m=CLOSE f=NONE leash=Surface(name=Task=1782)/@0x5437503 sb=Rect(0, 0 - 1080, 2340) eb=Rect(0, 0 - 1080, 2340) d=0 taskParent=-1},{null m=TO_FRONT f=IS_WALLPAPER leash=Surface(name=WallpaperWindowToken{ade1404 token=android.os.Binder@1593817})/@0xeb1ec80 sb=Rect(0, 0 - 1080, 2340) eb=Rect(0, 0 - 1080, 2340) d=0}]}
+12-19 23:43:13.319   872   955 V WindowManagerShell: Playing animation for (#66) android.os.BinderProxy@9d2b314@0
+12-19 23:43:13.332   872   955 V WindowManagerShell:  try handler com.android.wm.shell.transition.DefaultMixedHandler@ad5c763
+12-19 23:43:13.333   872   955 V WindowManagerShell:  try handler com.android.wm.shell.keyguard.KeyguardTransitionHandler@9583f60
+12-19 23:43:13.335   872   955 V WindowManagerShell:  try handler com.android.wm.shell.pip.PipTransition@2226c19
+12-19 23:43:13.336   872   955 V WindowManagerShell:  try handler com.android.wm.shell.activityembedding.ActivityEmbeddingController@9edd4de
+12-19 23:43:13.341   872   955 V WindowManagerShell:  try handler com.android.wm.shell.recents.RecentsTransitionHandler@2d376bf
+12-19 23:43:13.341   872   955 V ShellRecents: RecentsTransitionHandler.startAnimation: no controller found
+12-19 23:43:13.341   872   955 V WindowManagerShell:  try handler com.android.wm.shell.splitscreen.StageCoordinator@8f1f18c
+12-19 23:43:13.342   872   955 V WindowManagerShell:  try handler com.android.wm.shell.transition.RemoteTransitionHandler@4e4b0d5
+12-19 23:43:13.342   872   955 V WindowManagerShell: Transition doesn't have explicit remote, search filters for match for {id=66 t=CLOSE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@c1b16fe} m=TO_FRONT f=SHOW_WALLPAPER|MOVE_TO_TOP leash=Surface(name=Task=1)/@0x5a991b2 sb=Rect(0, 0 - 1080, 2340) eb=Rect(0, 0 - 1080, 2340) d=0 taskParent=-1},{WCT{android.window.IWindowContainerToken$Stub$Proxy@efe5e5f} m=CLOSE f=NONE leash=Surface(name=Task=1782)/@0x5437503 sb=Rect(0, 0 - 1080, 2340) eb=Rect(0, 0 - 1080, 2340) d=0 taskParent=-1},{null m=TO_FRONT f=IS_WALLPAPER leash=Surface(name=WallpaperWindowToken{ade1404 token=android.os.Binder@1593817})/@0xeb1ec80 sb=Rect(0, 0 - 1080, 2340) eb=Rect(0, 0 - 1080, 2340) d=0}]}
+12-19 23:43:13.342   872   955 V WindowManagerShell:  Checking filter Pair{{types=[] flags=0x0] notFlags=0x100 checks=[{atype=home independent=true modes=[OPEN,TO_FRONT] flags=NONE mustBeTask=false order=TOP topActivity=ComponentInfo{com.android.launcher3/com.android.launcher3.uioverrides.QuickstepLauncher} launchCookie=null},{atype=standard independent=true modes=[CLOSE,TO_BACK] flags=NONE mustBeTask=false order=ANY topActivity=null launchCookie=null}]} RemoteTransition { remoteTransition = android.window.IRemoteTransition$Stub$Proxy@703d72c, appThread = android.app.IApplicationThread$Stub$Proxy@3a35f5, debugName = QuickstepLaunchHome }}
+12-19 23:43:13.342   872   955 D RemoteTransitionHandler: Found filterPair{{types=[] flags=0x0] notFlags=0x100 checks=[{atype=home independent=true modes=[OPEN,TO_FRONT] flags=NONE mustBeTask=false order=TOP topActivity=ComponentInfo{com.android.launcher3/com.android.launcher3.uioverrides.QuickstepLauncher} launchCookie=null},{atype=standard independent=true modes=[CLOSE,TO_BACK] flags=NONE mustBeTask=false order=ANY topActivity=null launchCookie=null}]} RemoteTransition { remoteTransition = android.window.IRemoteTransition$Stub$Proxy@703d72c, appThread = android.app.IApplicationThread$Stub$Proxy@3a35f5, debugName = QuickstepLaunchHome }}
+12-19 23:43:13.342   872   955 V WindowManagerShell:  Delegate animation for (#66) to RemoteTransition { remoteTransition = android.window.IRemoteTransition$Stub$Proxy@703d72c, appThread = android.app.IApplicationThread$Stub$Proxy@3a35f5, debugName = QuickstepLaunchHome }
+12-19 23:43:13.366   615   642 V WindowManager: Sent Transition (#66) createdAt=12-19 23:43:13.111 via request=TransitionRequestInfo { type = CLOSE, triggerTask = TaskInfo{userId=0 taskId=1782 displayId=0 isRunning=false baseIntent=Intent { flg=0x10000000 cmp=com.ciyi.app/.MainActivity } baseActivity=null topActivity=null origActivity=null realActivity=ComponentInfo{com.ciyi.app/com.ciyi.app.MainActivity} numActivities=0 lastActiveTime=4143639 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{eb22bb2 Task{76f52e4 #1782 type=standard A=10149:com.ciyi.app}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=null launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=false appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= falseisLetterboxEducationEnabled= false isLetterboxDoubleTapEnabled= false topActivityEligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false cameraCompatTaskInfo=CameraCompatTaskInfo { cameraCompatControlState=hidden freeformCameraCompatMode=inactive}}}, pipTask = null, remoteTransition = null, displayChange = null, flags = 0, debugId = 66 }
+12-19 23:43:13.366   615   642 V WindowManager:     startWCT=WindowContainerTransaction { changes = {} hops = [] errorCallbackToken=null taskFragmentOrganizer=null }
+12-19 23:43:13.367   615   642 V WindowManager:     info={id=66 t=CLOSE f=0x0 trk=0 r=[0@Point(0, 0)] c=[
+12-19 23:43:13.367   615   642 V WindowManager:         {WCT{RemoteToken{d297c21 Task{fc51a72 #1 type=home}}} m=TO_FRONT f=SHOW_WALLPAPER|MOVE_TO_TOP leash=Surface(name=Task=1)/@0x15d5bb0 sb=Rect(0, 0 - 1080, 2340) eb=Rect(0, 0 - 1080, 2340) d=0 taskParent=-1},
+12-19 23:43:13.367   615   642 V WindowManager:         {WCT{RemoteToken{eb22bb2 Task{76f52e4 #1782 type=standard A=10149:com.ciyi.app}}} m=CLOSE f=NONE leash=Surface(name=Task=1782)/@0x4490326 sb=Rect(0, 0 - 1080, 2340) eb=Rect(0, 0 - 1080, 2340) d=0 taskParent=-1},
+12-19 23:43:13.367   615   642 V WindowManager:         {null m=TO_FRONT f=IS_WALLPAPER leash=Surface(name=WallpaperWindowToken{ade1404 token=android.os.Binder@1593817})/@0x2610141 sb=Rect(0, 0 - 1080, 2340) eb=Rect(0, 0 - 1080, 2340) d=0}
+12-19 23:43:13.367   615   642 V WindowManager:     ]}
+12-19 23:43:13.370  1195  1195 D StateManager: createAtomicAnimation - fromState: Background, toState: Normal, partial trace:
+12-19 23:43:13.370  1195  1195 D StateManager: 	at com.android.quickstep.util.WorkspaceRevealAnim.prepareToAnimate(WorkspaceRevealAnim.java:130)
+12-19 23:43:13.370  1195  1195 D StateManager: 	at com.android.quickstep.util.WorkspaceRevealAnim.<init>(WorkspaceRevealAnim.java:66)
+12-19 23:43:13.370  1195  1195 D StateManager: 	at com.android.launcher3.QuickstepTransitionManager.createWallpaperOpenAnimations(QuickstepTransitionManager.java:1716)
+12-19 23:43:13.392   872   955 V WindowManagerShell:  animated by com.android.wm.shell.transition.RemoteTransitionHandler@4e4b0d5
+12-19 23:43:13.396   872   955 W Looper  : Slow dispatch took 77ms wmshell.main h=android.os.Handler c=com.android.wm.shell.transition.Transitions$TransitionPlayerImpl$$ExternalSyntheticLambda0@513f175 m=0
+12-19 23:43:13.416  1195  1349 D EGL_emulation: app_time_stats: avg=118011.98ms min=118011.98ms max=118011.98ms count=1
+12-19 23:43:13.436   872   955 V WindowManagerShell: Transition animation finished (aborted=false), notifying core (#66) android.os.BinderProxy@9d2b314@0
+12-19 23:43:13.437   615   997 W UserManagerService: Requested status bar icon for non-badged user 0
+12-19 23:43:13.446   615   642 V WindowManager: Finish Transition (#66): created at 12-19 23:43:13.111 collect-started=0.697ms request-sent=0.922ms started=32.633ms ready=32.602ms sent=199.101ms finished=329.75ms
+12-19 23:43:13.394     0     0 I binder  : 997:615 cannot find target node
+12-19 23:43:13.402     0     0 I binder  : 615:997 transaction async to 0:0 failed 565143/29189/-22, size 64-0 line 3265
+12-19 23:43:13.460   615   997 E IPCThreadState: Binder transaction failure. id: 565143, BR_*: 29189, error: -22 (Invalid argument)
+12-19 23:43:13.460   615   997 W ActivityManager: pid 615 system sent binder code 7 with flags 1 to frozen apps and got error -32
+12-19 23:43:13.461   615   997 W WindowManager: Exception thrown during dispatchAppVisibility Window{433f5ae u0 com.ciyi.app/com.ciyi.app.MainActivity EXITING}
+12-19 23:43:13.461   615   997 W WindowManager: android.os.DeadObjectException
+12-19 23:43:13.461   615   997 W WindowManager: 	at android.os.BinderProxy.transactNative(Native Method)
+12-19 23:43:13.461   615   997 W WindowManager: 	at android.os.BinderProxy.transact(BinderProxy.java:586)
+12-19 23:43:13.461   615   997 W WindowManager: 	at android.view.IWindow$Stub$Proxy.dispatchAppVisibility(IWindow.java:553)
+12-19 23:43:13.461   615   997 W WindowManager: 	at com.android.server.wm.WindowState.sendAppVisibilityToClients(WindowState.java:3253)
+12-19 23:43:13.461   615   997 W WindowManager: 	at com.android.server.wm.WindowContainer.sendAppVisibilityToClients(WindowContainer.java:1289)
+12-19 23:43:13.461   615   997 W WindowManager: 	at com.android.server.wm.WindowToken.setClientVisible(WindowToken.java:403)
+12-19 23:43:13.461   615   997 W WindowManager: 	at com.android.server.wm.ActivityRecord.setClientVisible(ActivityRecord.java:7166)
+12-19 23:43:13.461   615   997 W WindowManager: 	at com.android.server.wm.ActivityRecord.postApplyAnimation(ActivityRecord.java:5881)
+12-19 23:43:13.461   615   997 W WindowManager: 	at com.android.server.wm.ActivityRecord.commitVisibility(ActivityRecord.java:5823)
+12-19 23:43:13.461   615   997 W WindowManager: 	at com.android.server.wm.Transition.finishTransition(Transition.java:1286)
+12-19 23:43:13.461   615   997 W WindowManager: 	at com.android.server.wm.TransitionController.finishTransition(TransitionController.java:937)
+12-19 23:43:13.461   615   997 W WindowManager: 	at com.android.server.wm.WindowOrganizerController.finishTransition(WindowOrganizerController.java:494)
+12-19 23:43:13.461   615   997 W WindowManager: 	at android.window.IWindowOrganizerController$Stub.onTransact(IWindowOrganizerController.java:289)
+12-19 23:43:13.461   615   997 W WindowManager: 	at com.android.server.wm.WindowOrganizerController.onTransact(WindowOrganizerController.java:204)
+12-19 23:43:13.461   615   997 W WindowManager: 	at android.os.Binder.execTransactInternal(Binder.java:1500)
+12-19 23:43:13.461   615   997 W WindowManager: 	at android.os.Binder.execTransact(Binder.java:1444)
+12-19 23:43:13.462   615   997 W Process : Unable to open /proc/13364/status
+12-19 23:43:13.544   872   955 V WindowManagerShell: Track 0 became idle
+12-19 23:43:13.544   872   955 V WindowManagerShell: All active transition animations finished
+12-19 23:43:13.544   872   955 W Looper  : Slow dispatch took 108ms wmshell.main h=android.os.Handler c=com.android.wm.shell.transition.RemoteTransitionHandler$1$$ExternalSyntheticLambda0@e54817b m=0
+12-19 23:43:13.540   615   741 I ImeTracker: com.android.launcher3:87967003: onRequestHide at ORIGIN_SERVER reason HIDE_UNSPECIFIED_WINDOW fromUser false
+12-19 23:43:13.565   615   741 I ImeTracker: com.android.launcher3:87967003: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-19 23:43:13.574   872   955 W Looper  : Slow delivery took 68ms wmshell.main h=android.os.Handler c=android.window.TaskOrganizer$1$$ExternalSyntheticLambda4@990cb98 m=0
+12-19 23:43:13.574   872   955 W Looper  : Slow dispatch took 30ms wmshell.main h=android.os.Handler c=android.window.TaskOrganizer$1$$ExternalSyntheticLambda4@990cb98 m=0
+12-19 23:43:13.574   872   955 W Looper  : Drained
+12-19 23:43:13.608   463   463 E BpTransactionCompletedListener: Failed to transact (-32)
+12-19 23:43:13.631  1195  1195 I TopTaskTracker: onTaskRemoved: taskId=1782
+12-19 23:43:13.641   615   635 W UserManagerService: Requested status bar icon for non-badged user 0
+12-19 23:43:13.646  1195  1195 I TopTaskTracker: onTaskRemoved: taskId=1782
+12-19 23:43:13.658   615   997 W UserManagerService: Requested status bar icon for non-badged user 0
+12-19 23:43:13.879  1195  1200 I droid.launcher3: NativeAlloc concurrent mark compact GC freed 1674KB AllocSpace bytes, 0(0B) LOS objects, 49% free, 6164KB/12MB, paused 323us,9.151ms total 365.806ms
+12-19 23:43:14.172   615   630 I system_server: NativeAlloc concurrent mark compact GC freed 9067KB AllocSpace bytes, 89(1780KB) LOS objects, 50% free, 18MB/37MB, paused 1.817ms,12.888ms total 533.649ms
+12-19 23:43:14.227   615   632 W system_server: ApkAssets: Deleting an ApkAssets object '<empty> and /product/app/LatinIME/LatinIME.apk' with 1 weak references
+12-19 23:43:14.463   615   997 W ActivityTaskManager: callingPackage for (uid=0, pid=13655) has no WPC
+12-19 23:43:14.470   615   997 W OptProp : Cannot read opt property android.window.PROPERTY_COMPAT_ALLOW_ORIENTATION_OVERRIDE
+12-19 23:43:14.471   615   997 V GrammaticalInflectionUtils: AttributionSource: AttributionSource { uid = 10149, packageName = null, attributionTag = null, token = android.os.Binder@af03c7f, deviceId = 0, next = null } does not have READ_SYSTEM_GRAMMATICAL_GENDER permission.
+12-19 23:43:14.472   615   997 W OptProp : Cannot read opt property android.window.PROPERTY_COMPAT_ALLOW_RESIZEABLE_ACTIVITY_OVERRIDES
+12-19 23:43:14.478   615   997 W OptProp : Cannot read opt property android.window.PROPERTY_COMPAT_ALLOW_MIN_ASPECT_RATIO_OVERRIDE
+12-19 23:43:14.550   872  1039 D SplashScreenView: Build android.window.SplashScreenView{91fba57 V.E...... ......ID 0,0-0,0}
+12-19 23:43:14.550   872  1039 D SplashScreenView: Icon: view: android.widget.ImageView{3930944 V.ED..... ......I. 0,0-0,0 #1020504 android:id/splashscreen_icon_view} drawable: com.android.wm.shell.startingsurface.SplashscreenIconDrawableFactory$ImmobileIconDrawable@105da2d size: 528
+12-19 23:43:14.550   872  1039 D SplashScreenView: Branding: view: android.view.View{3c5cb62 G.ED..... ......I. 0,0-0,0 #1020503 android:id/splashscreen_branding_view} drawable: null size w: 0 h: 0
+12-19 23:43:14.559   872   955 V WindowManagerShell: Transition requested (#67): android.os.BinderProxy@45975b0 TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=1783 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=com.ciyi.app/.MainActivity } baseActivity=ComponentInfo{com.ciyi.app/com.ciyi.app.MainActivity} topActivity=ComponentInfo{com.ciyi.app/com.ciyi.app.MainActivity} origActivity=null realActivity=ComponentInfo{com.ciyi.app/com.ciyi.app.MainActivity} numActivities=1 lastActiveTime=4262554 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@212ec29} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 136 - 0, 0) topActivityInfo=ActivityInfo{6b93bae com.ciyi.app.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=false appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= falseisLetterboxEducationEnabled= false isLetterboxDoubleTapEnabled= false topActivityEligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=1080 topActivityLetterboxHeight=2340 isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false cameraCompatTaskInfo=CameraCompatTaskInfo { cameraCompatControlState=hidden freeformCameraCompatMode=inactive}}}, pipTask = null, remoteTransition = null, displayChange = null, flags = 0, debugId = 67 }
+12-19 23:43:14.559   615   997 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.ciyi.app/.MainActivity} with LAUNCH_MULTIPLE from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=0
+12-19 23:43:14.569  1195  1195 W SplitSelectStateCtor: Missing session instanceIds
+12-19 23:43:14.569  1195  1195 D StatsLog: LAUNCHER_SPLIT_SELECTION_EXIT_INTERRUPTED
+12-19 23:43:14.572   463   463 I BpBinder: onLastStrongRef automatically unlinking death recipients: 
+12-19 23:43:14.579   872   955 D WindowManagerShell: setLauncherKeepClearAreaHeight: visible=false, height=308
+12-19 23:43:14.592   615   997 I AppsFilter: interaction: PackageSetting{97cdc2 com.fastminding.feature.files.test/10189} -> PackageSetting{6cc3568 com.ciyi.app/10149} BLOCKED
+12-19 23:43:14.592   615   997 I AppsFilter: interaction: PackageSetting{caa2f10 com.fastminding.feature.editor.test/10191} -> PackageSetting{6cc3568 com.ciyi.app/10149} BLOCKED
+12-19 23:43:14.592   615   997 I AppsFilter: interaction: PackageSetting{52d1a09 com.fastminding.feature.canvas.test/10190} -> PackageSetting{6cc3568 com.ciyi.app/10149} BLOCKED
+12-19 23:43:14.598   392   392 I netd    : tetherGetStats() -> {[]} <12.07ms>
+12-19 23:43:14.611   615   858 D CoreBackPreview: Window{240665a u0 Splash Screen com.ciyi.app}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@3a89d81, mPriority=0, mIsAnimationCallback=false}
+12-19 23:43:14.612   615   807 I AppWidgetServiceImpl: Received broadcast: android.intent.action.PACKAGE_UNSTOPPED on user 0
+12-19 23:43:14.612   615   807 I AppWidgetServiceImpl: Updating package stopped masked state for uid 10149 package com.ciyi.app isStopped false
+12-19 23:43:14.613   615   807 D AppWidgetServiceImpl: Trying to notify widget update for package com.ciyi.app with widget id: 6
+12-19 23:43:14.613   615   807 D AppWidgetServiceImpl: Trying to notify widget update for package com.ciyi.app with widget id: 4
+12-19 23:43:14.618   615   655 V GrammaticalInflectionUtils: AttributionSource: AttributionSource { uid = 10149, packageName = null, attributionTag = null, token = android.os.Binder@af03c7f, deviceId = 0, next = null } does not have READ_SYSTEM_GRAMMATICAL_GENDER permission.
+12-19 23:43:14.662  1195  1195 I TopTaskTracker: onTaskMovedToFront: (moved taskInfo to front) taskId=1783, baseIntent=Intent { flg=0x10000000 cmp=com.ciyi.app/.MainActivity }
+12-19 23:43:14.677   615   655 W ActivityManager: Slow operation: 60ms so far, now at startProcess: done starting proc!
+12-19 23:43:14.740   393   393 D Zygote  : Forked child process 13659
+12-19 23:43:14.743   615   656 W ActivityManager: Slow operation: 78ms so far, now at startProcess: returned from zygote!
+12-19 23:43:14.743   615   656 W ActivityManager: Slow operation: 78ms so far, now at startProcess: done updating battery stats
+12-19 23:43:14.745   615   656 W ActivityManager: Slow operation: 80ms so far, now at startProcess: building log message
+12-19 23:43:14.746   615   656 I ActivityManager: Start proc 13659:com.ciyi.app/u0a149 for broadcast {com.ciyi.app/com.ciyi.app.data.CiyiWidgetProvider}
+12-19 23:43:14.746   615   656 W ActivityManager: Slow operation: 81ms so far, now at startProcess: starting to update pids map
+12-19 23:43:14.746   615   656 W ActivityManager: Slow operation: 81ms so far, now at startProcess: done updating pids map
+12-19 23:43:14.749  1195  1349 D EGL_emulation: app_time_stats: avg=363.65ms min=26.93ms max=1228.94ms count=4
+12-19 23:43:14.784   615   642 V WindowManager: Sent Transition (#67) createdAt=12-19 23:43:14.483 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=1783 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=com.ciyi.app/.MainActivity } baseActivity=ComponentInfo{com.ciyi.app/com.ciyi.app.MainActivity} topActivity=ComponentInfo{com.ciyi.app/com.ciyi.app.MainActivity} origActivity=null realActivity=ComponentInfo{com.ciyi.app/com.ciyi.app.MainActivity} numActivities=1 lastActiveTime=4262554 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{7c4c529 Task{ed634e #1783 type=standard A=10149:com.ciyi.app}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 136 - 0, 0) topActivityInfo=ActivityInfo{990a0ae com.ciyi.app.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=false appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= falseisLetterboxEducationEnabled= false isLetterboxDoubleTapEnabled= false topActivityEligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=1080 topActivityLetterboxHeight=2340 isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false cameraCompatTaskInfo=CameraCompatTaskInfo { cameraCompatControlState=hidden freeformCameraCompatMode=inactive}}}, pipTask = null, remoteTransition = null, displayChange = null, flags = 0, debugId = 67 }
+12-19 23:43:14.784   615   642 V WindowManager:     startWCT=WindowContainerTransaction { changes = {} hops = [] errorCallbackToken=null taskFragmentOrganizer=null }
+12-19 23:43:14.784   615   642 V WindowManager:     info={id=67 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[
+12-19 23:43:14.784   615   642 V WindowManager:         {WCT{RemoteToken{7c4c529 Task{ed634e #1783 type=standard A=10149:com.ciyi.app}}} m=OPEN f=NONE leash=Surface(name=Task=1783)/@0x20995f3 sb=Rect(0, 0 - 1080, 2340) eb=Rect(0, 0 - 1080, 2340) d=0 taskParent=-1},
+12-19 23:43:14.784   615   642 V WindowManager:         {WCT{RemoteToken{d297c21 Task{fc51a72 #1 type=home}}} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0x15d5bb0 sb=Rect(0, 0 - 1080, 2340) eb=Rect(0, 0 - 1080, 2340) d=0 taskParent=-1}
+12-19 23:43:14.784   615   642 V WindowManager:     ]}
+12-19 23:43:14.785   872  1361 V WindowManagerShell: onTransitionReady(transaction=2641404897050)
+12-19 23:43:14.786   872   955 V WindowManagerShell: onTransitionReady (#67) android.os.BinderProxy@45975b0: {id=67 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@fbea89d} m=OPEN f=NONE leash=Surface(name=Task=1783)/@0xd311286 sb=Rect(0, 0 - 1080, 2340) eb=Rect(0, 0 - 1080, 2340) d=0 taskParent=-1},{WCT{android.window.IWindowContainerToken$Stub$Proxy@1fbd112} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0xb2de747 sb=Rect(0, 0 - 1080, 2340) eb=Rect(0, 0 - 1080, 2340) d=0 taskParent=-1}]}
+12-19 23:43:14.786   872   955 V WindowManagerShell: Playing animation for (#67) android.os.BinderProxy@45975b0@0
+12-19 23:43:14.786   872   955 V WindowManagerShell:  try handler com.android.wm.shell.transition.DefaultMixedHandler@ad5c763
+12-19 23:43:14.786   872   955 V WindowManagerShell:  try handler com.android.wm.shell.keyguard.KeyguardTransitionHandler@9583f60
+12-19 23:43:14.786   872   955 V WindowManagerShell:  try handler com.android.wm.shell.pip.PipTransition@2226c19
+12-19 23:43:14.787   872   955 V WindowManagerShell:  try handler com.android.wm.shell.activityembedding.ActivityEmbeddingController@9edd4de
+12-19 23:43:14.787   872   955 V WindowManagerShell:  try handler com.android.wm.shell.recents.RecentsTransitionHandler@2d376bf
+12-19 23:43:14.787   872   955 V ShellRecents: RecentsTransitionHandler.startAnimation: no controller found
+12-19 23:43:14.787   872   955 V WindowManagerShell:  try handler com.android.wm.shell.splitscreen.StageCoordinator@8f1f18c
+12-19 23:43:14.787   872   955 V WindowManagerShell:  try handler com.android.wm.shell.transition.RemoteTransitionHandler@4e4b0d5
+12-19 23:43:14.787   872   955 V WindowManagerShell: Transition doesn't have explicit remote, search filters for match for {id=67 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@fbea89d} m=OPEN f=NONE leash=Surface(name=Task=1783)/@0xd311286 sb=Rect(0, 0 - 1080, 2340) eb=Rect(0, 0 - 1080, 2340) d=0 taskParent=-1},{WCT{android.window.IWindowContainerToken$Stub$Proxy@1fbd112} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0xb2de747 sb=Rect(0, 0 - 1080, 2340) eb=Rect(0, 0 - 1080, 2340) d=0 taskParent=-1}]}
+12-19 23:43:14.787   872   955 V WindowManagerShell:  Checking filter Pair{{types=[] flags=0x0] notFlags=0x100 checks=[{atype=home independent=true modes=[OPEN,TO_FRONT] flags=NONE mustBeTask=false order=TOP topActivity=ComponentInfo{com.android.launcher3/com.android.launcher3.uioverrides.QuickstepLauncher} launchCookie=null},{atype=standard independent=true modes=[CLOSE,TO_BACK] flags=NONE mustBeTask=false order=ANY topActivity=null launchCookie=null}]} RemoteTransition { remoteTransition = android.window.IRemoteTransition$Stub$Proxy@703d72c, appThread = android.app.IApplicationThread$Stub$Proxy@3a35f5, debugName = QuickstepLaunchHome }}
+12-19 23:43:14.787   872   955 V WindowManagerShell:  Delegate animation for (#67) to null
+12-19 23:43:14.787   872   955 V WindowManagerShell:  try handler com.android.wm.shell.transition.DefaultTransitionHandler@cfe60ea
+12-19 23:43:14.787   872   955 V WindowManagerShell: start default transition animation, info = {id=67 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@fbea89d} m=OPEN f=NONE leash=Surface(name=Task=1783)/@0xd311286 sb=Rect(0, 0 - 1080, 2340) eb=Rect(0, 0 - 1080, 2340) d=0 taskParent=-1},{WCT{android.window.IWindowContainerToken$Stub$Proxy@1fbd112} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0xb2de747 sb=Rect(0, 0 - 1080, 2340) eb=Rect(0, 0 - 1080, 2340) d=0 taskParent=-1}]}
+12-19 23:43:14.787   872   955 V WindowManagerShell: loadAnimation: anim=android.view.animation.AnimationSet@7d7b0e3 animAttr=0x13 type=OPEN isEntrance=false
+12-19 23:43:14.788   872   955 V WindowManagerShell: loadAnimation: anim=android.view.animation.AnimationSet@14daae0 animAttr=0x12 type=OPEN isEntrance=true
+12-19 23:43:14.798   872   955 V WindowManagerShell:  animated by com.android.wm.shell.transition.DefaultTransitionHandler@cfe60ea
+12-19 23:43:14.837   872   955 V WindowManagerShell: Transition animation finished (aborted=false), notifying core (#67) android.os.BinderProxy@45975b0@0
+12-19 23:43:14.838 13659 13659 I com.ciyi.app: Using CollectorTypeCMC GC.
+12-19 23:43:14.847  1195  1349 D EGL_emulation: app_time_stats: avg=1430.94ms min=1430.94ms max=1430.94ms count=1
+12-19 23:43:14.850 13659 13659 W com.ciyi.app: Unexpected CPU variant for x86: x86_64.
+12-19 23:43:14.850 13659 13659 W com.ciyi.app: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, goldmont-without-sha-xsaves, tremont, kabylake, default
+12-19 23:43:14.853   615   642 V WindowManager: Finish Transition (#67): created at 12-19 23:43:14.483 collect-started=0.329ms request-sent=72.145ms started=84.782ms ready=290.744ms sent=298.933ms finished=367.586ms
+12-19 23:43:14.860 13659 13659 E com.ciyi.app: Not starting debugger since process cannot load the jdwp agent.
+12-19 23:43:14.865   615  1551 W UserManagerService: Requested status bar icon for non-badged user 0
+12-19 23:43:14.884   872   955 V WindowManagerShell: Track 0 became idle
+12-19 23:43:14.884   872   955 V WindowManagerShell: All active transition animations finished
+12-19 23:43:14.884   872   955 W Looper  : Slow dispatch took 47ms wmshell.main h=android.os.Handler c=com.android.wm.shell.transition.DefaultTransitionHandler$$ExternalSyntheticLambda11@c0f7ad1 m=0
+12-19 23:43:14.893  1195  1195 D VRI[QuickstepLauncher]: visibilityChanged oldVisibility=true newVisibility=false
+12-19 23:43:14.895 13659 13659 D nativeloader: Load libframework-connectivity-tiramisu-jni.so using APEX ns com_android_tethering for caller /apex/com.android.tethering/javalib/framework-connectivity-t.jar: ok
+12-19 23:43:14.939   872  1065 D EGL_emulation: app_time_stats: avg=14880.46ms min=14880.46ms max=14880.46ms count=1
+12-19 23:43:14.959   615  1551 W UserManagerService: Requested status bar icon for non-badged user 0
+12-19 23:43:14.969   615   858 W UserManagerService: Requested status bar icon for non-badged user 0
+12-19 23:43:15.008  1195  1195 W FrameTracker: Missed App frame:UNKNOWN: 74, 61926, 122997979, CUJ=J<LAUNCHER_APP_CLOSE_TO_HOME_FALLBACK>
+12-19 23:43:15.008  1195  1195 W FrameTracker: Missed SF frame:UNKNOWN: 74, 61926, 122997979, CUJ=J<LAUNCHER_APP_CLOSE_TO_HOME_FALLBACK>
+12-19 23:43:15.008  1195  1195 W FrameTracker: Missed App frame:UNKNOWN: 24, 62043, 65511056, CUJ=J<LAUNCHER_APP_CLOSE_TO_HOME_FALLBACK>
+12-19 23:43:15.008  1195  1195 W FrameTracker: Missed SF frame:UNKNOWN: 24, 62043, 65511056, CUJ=J<LAUNCHER_APP_CLOSE_TO_HOME_FALLBACK>
+12-19 23:43:15.013  1195  1235 V PerfettoTrigger: Not triggering com.android.telemetry.interaction-jank-monitor-78 - not enough time since last trigger
+12-19 23:43:15.035 13659 13659 D ApplicationLoaders: Returning zygote-cached class loader: /system_ext/framework/androidx.window.extensions.jar
+12-19 23:43:15.035 13659 13659 D ApplicationLoaders: Returning zygote-cached class loader: /system_ext/framework/androidx.window.sidecar.jar
+12-19 23:43:15.050 13659 13659 D nativeloader: Configuring clns-7 for other apk /data/app/~~AjcK5sVs0l1Bv757ndHerA==/com.ciyi.app-bt1PV6YzA7OwQXbWWXETgA==/base.apk. target_sdk_version=37, uses_libraries=, library_path=/data/app/~~AjcK5sVs0l1Bv757ndHerA==/com.ciyi.app-bt1PV6YzA7OwQXbWWXETgA==/lib/x86_64:/data/app/~~AjcK5sVs0l1Bv757ndHerA==/com.ciyi.app-bt1PV6YzA7OwQXbWWXETgA==/base.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.ciyi.app
+12-19 23:43:15.080 13659 13659 V GraphicsEnvironment: Currently set values for:
+12-19 23:43:15.080 13659 13659 V GraphicsEnvironment:   angle_gl_driver_selection_pkgs=[]
+12-19 23:43:15.080 13659 13659 V GraphicsEnvironment:   angle_gl_driver_selection_values=[]
+12-19 23:43:15.080 13659 13659 V GraphicsEnvironment: Global.Settings values are invalid: number of packages: 0, number of values: 0
+12-19 23:43:15.080 13659 13659 V GraphicsEnvironment: Neither updatable production driver nor prerelease driver is supported.
+12-19 23:43:15.331 13659 13659 W HWUI    : Unknown dataspace 0
+12-19 23:43:15.865   615   635 D CoreBackPreview: Window{c19aa5b u0 com.ciyi.app/com.ciyi.app.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@e73b3d1, mPriority=0, mIsAnimationCallback=false}
+12-19 23:43:16.160 13659 13672 I EGL_emulation: Opening libGLESv1_CM_emulation.so
+12-19 23:43:16.160 13659 13672 I EGL_emulation: Opening libGLESv2_emulation.so
+12-19 23:43:16.232 13659 13672 W HWUI    : Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-19 23:43:16.232     0     0 I servicemanager: Caller(pid=13659,uid=10149,sid=u:r:untrusted_app:s0:c149,c256,c512,c768) Could not find android.hardware.graphics.allocator.IAllocator/default in the VINTF manifest. No alternative instances declared in VINTF.
+12-19 23:43:16.299   190   190 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+12-19 23:43:16.299 13659 13672 I Gralloc4: mapper 4.x is not supported
+12-19 23:43:16.951   615   635 I AppWidgetServiceImpl: getInstalledProvidersForProfiles() 0
+12-19 23:43:16.951   615   642 I ActivityTaskManager: Displayed com.ciyi.app/.MainActivity for user 0: +2s484ms
+12-19 23:43:16.954   615  1551 I AppWidgetServiceImpl: getAppWidgetIds() 0
+12-19 23:43:16.983 13659 13659 I Choreographer: Skipped 92 frames!  The application may be doing too much work on its main thread.
+12-19 23:43:16.994   615   997 I AppWidgetServiceImpl: notifyProviderInheritance() 0
+12-19 23:43:17.009 13659 13671 I HWUI    : Davey! duration=1818ms; Flags=1, FrameTimelineVsyncId=62159, IntendedVsync=4263118187044, Vsync=4263351520368, InputEventId=0, HandleInputStart=4263357528663, AnimationStart=4263357530107, PerformTraversalsStart=4263358256601, DrawStart=4264316651975, FrameDeadline=4263134853710, FrameInterval=4263357065022, FrameStartTime=16666666, SyncQueued=4264375056424, SyncStart=4264376144673, IssueDrawCommandsStart=4264378445577, SwapBuffers=4264712117584, FrameCompleted=4264937619498, DequeueBufferDuration=10260, QueueBufferDuration=2974790, GpuCompleted=4264937381168, SwapBuffersCompleted=4264937619498, DisplayPresentTime=0, CommandSubmissionCompleted=4264712117584, 
+12-19 23:43:17.039   392   392 I netd    : tetherGetStats() -> {[]} <4.58ms>
+12-19 23:43:17.050   615   741 I ImeTracker: com.ciyi.app:53e42d01: onRequestHide at ORIGIN_SERVER reason HIDE_UNSPECIFIED_WINDOW fromUser false
+12-19 23:43:17.051   615   741 I ImeTracker: com.ciyi.app:53e42d01: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-19 23:43:17.077   872  1038 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=false callback=android.view.ViewRootImpl$$ExternalSyntheticLambda11@3c521e5
+12-19 23:43:17.085  1195  1195 D BaseDepthController: setSurface:
+12-19 23:43:17.085  1195  1195 D BaseDepthController: 	mWaitingOnSurfaceValidity: false
+12-19 23:43:17.085  1195  1195 D BaseDepthController: 	mSurface: null
+12-19 23:43:17.085  1195  1195 D BaseDepthController: mSurface is null and mCurrentBlur is: 0
+12-19 23:43:17.095  1195  1195 D StateManager: goToState - fromState: Normal, toState: Normal, partial trace:
+12-19 23:43:17.095  1195  1195 D StateManager: 	at com.android.launcher3.statemanager.StateManager.moveToRestState(StateManager.java:453)
+12-19 23:43:17.095  1195  1195 D StateManager: 	at com.android.launcher3.statemanager.StateManager.moveToRestState(StateManager.java:444)
+12-19 23:43:17.095  1195  1195 D StateManager: 	at com.android.launcher3.statemanager.StatefulActivity.onStop(StatefulActivity.java:119)
+12-19 23:43:17.097  1195  1195 D StatsLog: LAUNCHER_ONSTOP
+12-19 23:43:17.099   615   635 W InputManager-JNI: Input channel object '240665a Splash Screen com.ciyi.app (client)' was disposed without first being removed with the input manager!
+12-19 23:43:17.100   615  1529 I AppWidgetServiceImpl: setAppWidgetHidden() 0
+12-19 23:43:17.118   615  1551 W WindowManager: Failed looking up window session=Session{99e16f 872:u0a10122} callers=com.android.server.wm.WindowManagerService.windowForClientLocked:6311 com.android.server.wm.Session.setOnBackInvokedCallbackInfo:1020 android.view.IWindowSession$Stub.onTransact:1199 
+12-19 23:43:17.119   615  1551 I WindowManager: setOnBackInvokedCallback(): No window state for package:com.android.systemui
+12-19 23:43:17.219   615   997 I AppWidgetServiceImpl: updateAppWidgetIds() 0
+12-19 23:43:17.221   615   807 D AppWidgetServiceImpl: Trying to notify widget update for package com.ciyi.app with widget id: 6
+12-19 23:43:17.243   872  1065 D EGL_emulation: app_time_stats: avg=1131.68ms min=61.31ms max=2202.06ms count=2
+12-19 23:43:17.262 13659 13659 I ciyi    : prepare finished in 1955 ms, banks=4
+12-19 23:43:17.299   615   975 I AppWidgetServiceImpl: updateAppWidgetIds() 0
+12-19 23:43:17.301   615   975 I AppWidgetServiceImpl: getAppWidgetIds() 0
+12-19 23:43:17.304   615   807 D AppWidgetServiceImpl: Trying to notify widget update for package com.ciyi.app with widget id: 4
+12-19 23:43:17.331   615   975 I AppWidgetServiceImpl: updateAppWidgetIds() 0
+12-19 23:43:17.333   615   807 D AppWidgetServiceImpl: Trying to notify widget update for package com.ciyi.app with widget id: 6
+12-19 23:43:17.356   615   975 I AppWidgetServiceImpl: updateAppWidgetIds() 0
+12-19 23:43:17.357   615   807 D AppWidgetServiceImpl: Trying to notify widget update for package com.ciyi.app with widget id: 4
+12-19 23:43:17.459   615   975 I AppWidgetServiceImpl: getAppWidgetIds() 0
+12-19 23:43:17.561   615  1322 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+12-19 23:43:17.663   615   975 I AppWidgetServiceImpl: updateAppWidgetIds() 0
+12-19 23:43:17.663   615   807 D AppWidgetServiceImpl: Trying to notify widget update for package com.ciyi.app with widget id: 6
+12-19 23:43:17.693   615   975 I AppWidgetServiceImpl: updateAppWidgetIds() 0
+12-19 23:43:17.694   615   807 D AppWidgetServiceImpl: Trying to notify widget update for package com.ciyi.app with widget id: 4
+12-19 23:43:19.873 13698 13698 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-19 23:43:19.890 13698 13698 I AndroidRuntime: Using default boot image
+12-19 23:43:19.890 13698 13698 I AndroidRuntime: Leaving lock profiling enabled
+12-19 23:43:19.904 13698 13698 I app_process: Core platform API reporting enabled, enforcing=false
+12-19 23:43:19.906 13698 13698 I app_process: Using CollectorTypeCMC GC.
+12-19 23:43:20.170 13698 13698 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-19 23:43:20.197 13698 13698 D nativeloader: Load libicu_jni.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+12-19 23:43:20.198 13698 13698 D app_process: u_setTimeZoneFilesDirectory("/apex/com.android.tzdata/etc/tz/versioned/8/icu") succeeded. 
+12-19 23:43:20.198 13698 13698 D app_process: I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt75l.dat
+12-19 23:43:20.202 13698 13698 D nativeloader: Load libjavacore.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+12-19 23:43:20.208 13698 13698 D nativeloader: Load libopenjdk.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+12-19 23:43:20.213 13698 13698 W app_process: Unexpected CPU variant for x86: x86_64.
+12-19 23:43:20.213 13698 13698 W app_process: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, goldmont-without-sha-xsaves, tremont, kabylake, default
+12-19 23:43:20.219 13698 13698 W app_process: ClassLoaderContext shared library size mismatch. Expected=2, found=0 (PCL[]{PCL[/system/framework/android.test.base.jar*724373495]#PCL[/system/framework/android.test.mock.jar*1452759902]} | PCL[])
+12-19 23:43:20.223 13698 13698 W app_process: ClassLoaderContext classpath size mismatch. expected=0, found=1 (PCL[]{PCL[/system/framework/android.test.runner.jar*2496447986]#PCL[/system/framework/android.test.base.jar*724373495]} | PCL[/system/framework/android.test.runner.jar*2496447986])
+12-19 23:43:20.283 13698 13698 D nativeloader: Load libframework-connectivity-tiramisu-jni.so using APEX ns com_android_tethering for caller /apex/com.android.tethering/javalib/framework-connectivity-t.jar: ok
+12-19 23:43:20.284 13698 13698 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-19 23:43:20.299 13698 13698 D UiAutomationConnection: Created on user UserHandle{0}
+12-19 23:43:20.299 13698 13698 I UiAutomation: Initialized for user 0 on display 0
+12-19 23:43:20.299 13698 13698 W UiAutomation: Created with deprecatead constructor, assumes DEFAULT_DISPLAY
+12-19 23:43:20.306   615   858 D AccessibilityManagerService: changeCurrentUserForTestAutomationIfNeededLocked(0): ignoring because device doesn't support visible background users
+12-19 23:43:20.307   615   858 I UiAutomationManager: Registering UiTestAutomationService (id=com.android.server.accessibility/UiAutomation, flags=0x0) when called by user 0
+12-19 23:43:20.309   615   858 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-19 23:43:20.315   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:43:20.315   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:43:20.315   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:43:20.316   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:43:20.316   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:43:20.316   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:43:20.316   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:43:20.316   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:43:20.316   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:43:20.320 13698 13709 V UiAutomation: Init UiAutomation@4db4a3e[id=312, displayId=0, flags=0]
+12-19 23:43:20.323   615   615 D BatterySaverPolicy: accessibility changed to true, updating policy.
+12-19 23:43:20.338   615   975 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-19 23:43:20.347 13659 13672 D EGL_emulation: app_time_stats: avg=1130.07ms min=36.55ms max=2888.09ms count=3
+12-19 23:43:20.360   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:43:20.360   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:43:20.373 13659 13659 I Choreographer: Skipped 148 frames!  The application may be doing too much work on its main thread.
+12-19 23:43:20.377   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:43:20.378   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:43:20.378   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:43:20.378   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:43:20.394   872   955 W Looper  : Slow delivery took 54ms wmshell.main h=android.view.ViewRootImpl$ViewRootHandler c=android.view.accessibility.AccessibilityManager$$ExternalSyntheticLambda0@8118c10 m=0
+12-19 23:43:20.396 13659 13671 I HWUI    : Davey! duration=2947ms; Flags=0, FrameTimelineVsyncId=62425, IntendedVsync=4265418186952, Vsync=4265484853616, InputEventId=0, HandleInputStart=4265485194376, AnimationStart=4265485195564, PerformTraversalsStart=4265537601253, DrawStart=4265537665355, FrameDeadline=4265468186950, FrameInterval=4265485190520, FrameStartTime=16666666, SyncQueued=4265845711627, SyncStart=4265846482754, IssueDrawCommandsStart=4265846862916, SwapBuffers=4268066411373, FrameCompleted=4268366172915, DequeueBufferDuration=13058, QueueBufferDuration=737563, GpuCompleted=4268366172915, SwapBuffersCompleted=4268347795698, DisplayPresentTime=0, CommandSubmissionCompleted=4268066411373, 
+12-19 23:43:20.500 13659 13671 I HWUI    : Davey! duration=2586ms; Flags=0, FrameTimelineVsyncId=62447, IntendedVsync=4265901520266, Vsync=4268368186834, InputEventId=0, HandleInputStart=4268381982779, AnimationStart=4268381984165, PerformTraversalsStart=4268422458712, DrawStart=4268422564165, FrameDeadline=4268434853498, FrameInterval=4268373250192, FrameStartTime=16666666, SyncQueued=4268439518589, SyncStart=4268439579773, IssueDrawCommandsStart=4268439715425, SwapBuffers=4268464528512, FrameCompleted=4268487746051, DequeueBufferDuration=7455, QueueBufferDuration=507696, GpuCompleted=4268487746051, SwapBuffersCompleted=4268476574381, DisplayPresentTime=0, CommandSubmissionCompleted=4268464528512, 
+12-19 23:43:21.301 13659 13710 D ProfileInstaller: Skipping profile installation for com.ciyi.app
+12-19 23:43:21.587 13659 13672 D EGL_emulation: app_time_stats: avg=310.00ms min=46.09ms max=1065.20ms count=4
+12-19 23:43:21.808 13698 13698 W AccessibilityNodeInfoDumper: Fetch time: 282ms
+12-19 23:43:21.820   615   635 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-19 23:43:21.823   615   635 D AccessibilityManagerService: restoreCurrentUserForTestAutomationIfNeededLocked(): ignoring because device doesn't support visible background users
+12-19 23:43:21.826   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:43:21.827   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:43:21.831   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:43:21.832   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:43:21.833   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:43:21.833   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:43:21.837 13698 13698 D AndroidRuntime: Shutting down VM
+12-19 23:43:21.838   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:43:21.838   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:43:21.838   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:43:21.838   615   615 D BatterySaverPolicy: accessibility changed to false, updating policy.
+12-19 23:43:21.860   872   955 W Looper  : Drained
+12-19 23:43:30.245   458   458 D audioserver: logFgsApiBegin: FGS Logger Transaction failed, -129
+12-19 23:43:30.248   615   997 W AS.PlaybackActivityMon: No piid assigned for invalid/internal port id 15
+12-19 23:43:30.279   458   557 D AudioFlinger: mixer(0x73fb9b1d98e0) throttle end: throttle time(33)
+12-19 23:43:30.332 13659 13663 I com.ciyi.app: Background concurrent mark compact GC freed 4095KB AllocSpace bytes, 3(64KB) LOS objects, 49% free, 5436KB/10MB, paused 2.959ms,2.870ms total 140.243ms
+12-19 23:43:30.384 13659 13659 W WindowOnBackDispatcher: OnBackInvokedCallback is not enabled for the application.
+12-19 23:43:30.384 13659 13659 W WindowOnBackDispatcher: Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
+12-19 23:43:30.442   458   557 D audioserver: logFgsApiEnd: FGS Logger Transaction failed, -129
+12-19 23:43:31.181 13659 13672 D EGL_emulation: app_time_stats: avg=9593.61ms min=9593.61ms max=9593.61ms count=1
+12-19 23:43:31.197 13659 13659 I Choreographer: Skipped 47 frames!  The application may be doing too much work on its main thread.
+12-19 23:43:31.226 13659 13671 I HWUI    : Davey! duration=986ms; Flags=0, FrameTimelineVsyncId=62530, IntendedVsync=4278218186440, Vsync=4278234853106, InputEventId=-300240772, HandleInputStart=4278235138866, AnimationStart=4278235139951, PerformTraversalsStart=4278347273782, DrawStart=4278347451666, FrameDeadline=4278234853106, FrameInterval=4278235134958, FrameStartTime=16666666, SyncQueued=4278356539409, SyncStart=4278356606407, IssueDrawCommandsStart=4278356978755, SwapBuffers=4279087239983, FrameCompleted=4279204301363, DequeueBufferDuration=16343, QueueBufferDuration=7514574, GpuCompleted=4279204301363, SwapBuffersCompleted=4279182257283, DisplayPresentTime=0, CommandSubmissionCompleted=4279087239983, 
+12-19 23:43:31.354 13659 13671 I HWUI    : Davey! duration=857ms; Flags=0, FrameTimelineVsyncId=62544, IntendedVsync=4278401519766, Vsync=4279184853068, InputEventId=0, HandleInputStart=4279199132851, AnimationStart=4279199134526, PerformTraversalsStart=4279199135077, DrawStart=4279199215474, FrameDeadline=4279301519730, FrameInterval=4279197123745, FrameStartTime=16666666, SyncQueued=4279200586146, SyncStart=4279264626967, IssueDrawCommandsStart=4279264905530, SwapBuffers=4279284064778, FrameCompleted=4279322717955, DequeueBufferDuration=8529, QueueBufferDuration=4871363, GpuCompleted=4279322507765, SwapBuffersCompleted=4279322717955, DisplayPresentTime=0, CommandSubmissionCompleted=4279284064778, 
+12-19 23:43:32.189   458   458 D audioserver: logFgsApiBegin: FGS Logger Transaction failed, -129
+12-19 23:43:32.192   615   858 W AS.PlaybackActivityMon: No piid assigned for invalid/internal port id 15
+12-19 23:43:32.213   458   557 D AudioFlinger: mixer(0x73fb9b1d98e0) throttle end: throttle time(41)
+12-19 23:43:32.261 13659 13672 D EGL_emulation: app_time_stats: avg=215.84ms min=49.32ms max=835.58ms count=5
+12-19 23:43:32.417   458   557 D audioserver: logFgsApiEnd: FGS Logger Transaction failed, -129
+12-19 23:43:32.570 13659 13662 I com.ciyi.app: Compiler allocated 4104KB to compile void com.ciyi.app.ui.AppRootKt.AppRoot(com.ciyi.app.ui.MainViewModel, androidx.compose.runtime.Composer, int)
+12-19 23:43:32.527     0     0 W healthd : battery l=100 v=5000 t=25.0 h=2 st=2 c=900000 fc=3000000 cc=10 chg=a
+12-19 23:43:33.042 13659 13671 I HWUI    : Davey! duration=822ms; Flags=0, FrameTimelineVsyncId=62584, IntendedVsync=4280201519694, Vsync=4280201519694, InputEventId=0, HandleInputStart=4280216353116, AnimationStart=4280216355117, PerformTraversalsStart=4280319648870, DrawStart=4280738220367, FrameDeadline=4280301519690, FrameInterval=4280216345688, FrameStartTime=16666666, SyncQueued=4280784028843, SyncStart=4280784088109, IssueDrawCommandsStart=4280786479725, SwapBuffers=4280876162421, FrameCompleted=4281024111862, DequeueBufferDuration=8367, QueueBufferDuration=545973, GpuCompleted=4281024111862, SwapBuffersCompleted=4281011411140, DisplayPresentTime=0, CommandSubmissionCompleted=4280876162421, 
+12-19 23:43:33.650 13659 13662 I com.ciyi.app: JIT allocated 52KB for compiled code of void com.ciyi.app.ui.SettingsScreenKt.SettingsControl(com.ciyi.app.data.SettingsItem, com.ciyi.app.data.Settings, com.ciyi.app.ui.MainViewModel, kotlin.jvm.functions.Function0, kotlin.jvm.functions.Function2, kotlin.jvm.functions.Function1, kotlin.jvm.functions.Function0, kotlin.jvm.functions.Function0, kotlin.jvm.functions.Function0, kotlin.jvm.functions.Function1, kotlin.jvm.functions.Function1, kotlin.jvm.functions.Function0, kotlin.jvm.functions.Function0, androidx.compose.runtime.Composer, int, int)
+12-19 23:43:33.651 13659 13662 I com.ciyi.app: Compiler allocated 8586KB to compile void com.ciyi.app.ui.SettingsScreenKt.SettingsControl(com.ciyi.app.data.SettingsItem, com.ciyi.app.data.Settings, com.ciyi.app.ui.MainViewModel, kotlin.jvm.functions.Function0, kotlin.jvm.functions.Function2, kotlin.jvm.functions.Function1, kotlin.jvm.functions.Function0, kotlin.jvm.functions.Function0, kotlin.jvm.functions.Function0, kotlin.jvm.functions.Function1, kotlin.jvm.functions.Function1, kotlin.jvm.functions.Function0, kotlin.jvm.functions.Function0, androidx.compose.runtime.Composer, int, int)
+12-19 23:43:34.177 13659 13672 D EGL_emulation: app_time_stats: avg=378.73ms min=24.63ms max=1000.33ms count=5
+12-19 23:43:34.601   872  1065 D EGL_emulation: app_time_stats: avg=8678.78ms min=43.50ms max=17314.05ms count=2
+12-19 23:43:35.288   401  2814 D android.hardware.audio@7.1-impl.ranchu: threadLoop: entering standby, frames: 12075712
+12-19 23:43:35.758 13659 13672 D EGL_emulation: app_time_stats: avg=263.46ms min=47.46ms max=1162.13ms count=6
+12-19 23:43:37.142 13659 13672 D EGL_emulation: app_time_stats: avg=230.59ms min=39.83ms max=1098.30ms count=6
+12-19 23:43:38.813 13659 13672 D EGL_emulation: app_time_stats: avg=238.02ms min=43.92ms max=1181.63ms count=7
+12-19 23:43:40.319 13753 13753 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-19 23:43:40.332 13753 13753 I AndroidRuntime: Using default boot image
+12-19 23:43:40.333 13753 13753 I AndroidRuntime: Leaving lock profiling enabled
+12-19 23:43:40.342 13753 13753 I app_process: Core platform API reporting enabled, enforcing=false
+12-19 23:43:40.344 13753 13753 I app_process: Using CollectorTypeCMC GC.
+12-19 23:43:40.698 13753 13753 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-19 23:43:40.726 13753 13753 D nativeloader: Load libicu_jni.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+12-19 23:43:40.727 13753 13753 D app_process: u_setTimeZoneFilesDirectory("/apex/com.android.tzdata/etc/tz/versioned/8/icu") succeeded. 
+12-19 23:43:40.727 13753 13753 D app_process: I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt75l.dat
+12-19 23:43:40.731 13753 13753 D nativeloader: Load libjavacore.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+12-19 23:43:40.735 13753 13753 D nativeloader: Load libopenjdk.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+12-19 23:43:40.740 13753 13753 W app_process: Unexpected CPU variant for x86: x86_64.
+12-19 23:43:40.740 13753 13753 W app_process: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, goldmont-without-sha-xsaves, tremont, kabylake, default
+12-19 23:43:40.744 13753 13753 W app_process: ClassLoaderContext shared library size mismatch. Expected=2, found=0 (PCL[]{PCL[/system/framework/android.test.base.jar*724373495]#PCL[/system/framework/android.test.mock.jar*1452759902]} | PCL[])
+12-19 23:43:40.747 13753 13753 W app_process: ClassLoaderContext classpath size mismatch. expected=0, found=1 (PCL[]{PCL[/system/framework/android.test.runner.jar*2496447986]#PCL[/system/framework/android.test.base.jar*724373495]} | PCL[/system/framework/android.test.runner.jar*2496447986])
+12-19 23:43:40.811 13753 13753 D nativeloader: Load libframework-connectivity-tiramisu-jni.so using APEX ns com_android_tethering for caller /apex/com.android.tethering/javalib/framework-connectivity-t.jar: ok
+12-19 23:43:40.812 13753 13753 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-19 23:43:40.822 13753 13753 D UiAutomationConnection: Created on user UserHandle{0}
+12-19 23:43:40.823 13753 13753 I UiAutomation: Initialized for user 0 on display 0
+12-19 23:43:40.823 13753 13753 W UiAutomation: Created with deprecatead constructor, assumes DEFAULT_DISPLAY
+12-19 23:43:40.828   615  1551 D AccessibilityManagerService: changeCurrentUserForTestAutomationIfNeededLocked(0): ignoring because device doesn't support visible background users
+12-19 23:43:40.829   615  1551 I UiAutomationManager: Registering UiTestAutomationService (id=com.android.server.accessibility/UiAutomation, flags=0x0) when called by user 0
+12-19 23:43:40.834   615  1551 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-19 23:43:40.840   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:43:40.840   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:43:40.841   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:43:40.844 13753 13764 V UiAutomation: Init UiAutomation@f1e6dfb[id=313, displayId=0, flags=0]
+12-19 23:43:40.847   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:43:40.851   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:43:40.851   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:43:40.851   615  1551 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-19 23:43:40.875   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:43:40.875   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:43:40.875   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:43:40.882   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:43:40.883   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:43:40.884   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:43:40.890   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:43:40.891   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:43:40.891   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:43:40.895   615   615 D BatterySaverPolicy: accessibility changed to true, updating policy.
+12-19 23:43:42.007   872  1043 D ControlsListingControllerImpl: Subscribing callback, service count: 0
+12-19 23:43:42.015   872  1043 D ControlsListingControllerImpl: Unsubscribing callback
+12-19 23:43:42.124   872   872 D ZenModeController: Added callback class com.android.systemui.qs.tiles.DndTile$3
+12-19 23:43:42.141   872   872 D ZenModeController: Removed callback class com.android.systemui.qs.tiles.DndTile$3
+12-19 23:43:42.160 13753 13753 W AccessibilityNodeInfoDumper: Fetch time: 247ms
+12-19 23:43:42.167   615   997 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-19 23:43:42.167   615   997 D AccessibilityManagerService: restoreCurrentUserForTestAutomationIfNeededLocked(): ignoring because device doesn't support visible background users
+12-19 23:43:42.167   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:43:42.168   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:43:42.168   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:43:42.174   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:43:42.174   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:43:42.175 13753 13753 D AndroidRuntime: Shutting down VM
+12-19 23:43:42.176   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:43:42.214   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:43:42.214   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:43:42.214   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:43:42.228   615   615 D BatterySaverPolicy: accessibility changed to false, updating policy.
+12-19 23:43:42.233   872  1043 I QuickAccessWalletTile: QAW service is unavailable, recreating the wallet client.
+12-19 23:43:50.169 13659 13672 D EGL_emulation: app_time_stats: avg=1622.16ms min=38.11ms max=11049.90ms count=7
+12-19 23:43:51.566 13659 13672 D EGL_emulation: app_time_stats: avg=199.44ms min=55.01ms max=945.30ms count=7
+12-19 23:43:52.899 13659 13672 D EGL_emulation: app_time_stats: avg=190.34ms min=48.37ms max=944.55ms count=7
+12-19 23:43:54.643 13789 13789 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-19 23:43:54.658 13789 13789 I AndroidRuntime: Using default boot image
+12-19 23:43:54.658 13789 13789 I AndroidRuntime: Leaving lock profiling enabled
+12-19 23:43:54.663 13789 13789 I app_process: Core platform API reporting enabled, enforcing=false
+12-19 23:43:54.666 13789 13789 I app_process: Using CollectorTypeCMC GC.
+12-19 23:43:54.904 13789 13789 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-19 23:43:54.939 13789 13789 D nativeloader: Load libicu_jni.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+12-19 23:43:54.939 13789 13789 D app_process: u_setTimeZoneFilesDirectory("/apex/com.android.tzdata/etc/tz/versioned/8/icu") succeeded. 
+12-19 23:43:54.939 13789 13789 D app_process: I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt75l.dat
+12-19 23:43:54.942 13789 13789 D nativeloader: Load libjavacore.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+12-19 23:43:54.944 13789 13789 D nativeloader: Load libopenjdk.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+12-19 23:43:54.950 13789 13789 W app_process: Unexpected CPU variant for x86: x86_64.
+12-19 23:43:54.950 13789 13789 W app_process: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, goldmont-without-sha-xsaves, tremont, kabylake, default
+12-19 23:43:54.959 13789 13789 W app_process: ClassLoaderContext shared library size mismatch. Expected=2, found=0 (PCL[]{PCL[/system/framework/android.test.base.jar*724373495]#PCL[/system/framework/android.test.mock.jar*1452759902]} | PCL[])
+12-19 23:43:54.964 13789 13789 W app_process: ClassLoaderContext classpath size mismatch. expected=0, found=1 (PCL[]{PCL[/system/framework/android.test.runner.jar*2496447986]#PCL[/system/framework/android.test.base.jar*724373495]} | PCL[/system/framework/android.test.runner.jar*2496447986])
+12-19 23:43:55.044 13789 13789 D nativeloader: Load libframework-connectivity-tiramisu-jni.so using APEX ns com_android_tethering for caller /apex/com.android.tethering/javalib/framework-connectivity-t.jar: ok
+12-19 23:43:55.050 13789 13789 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-19 23:43:55.067 13789 13789 D UiAutomationConnection: Created on user UserHandle{0}
+12-19 23:43:55.067 13789 13789 I UiAutomation: Initialized for user 0 on display 0
+12-19 23:43:55.068 13789 13789 W UiAutomation: Created with deprecatead constructor, assumes DEFAULT_DISPLAY
+12-19 23:43:55.074   615   635 D AccessibilityManagerService: changeCurrentUserForTestAutomationIfNeededLocked(0): ignoring because device doesn't support visible background users
+12-19 23:43:55.074   615   635 I UiAutomationManager: Registering UiTestAutomationService (id=com.android.server.accessibility/UiAutomation, flags=0x0) when called by user 0
+12-19 23:43:55.076   615   635 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-19 23:43:55.083   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:43:55.083   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:43:55.084   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:43:55.084   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:43:55.084   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:43:55.084   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:43:55.085 13789 13800 V UiAutomation: Init UiAutomation@b4b3079[id=314, displayId=0, flags=0]
+12-19 23:43:55.087   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:43:55.088   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:43:55.088   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:43:55.090   615   615 D BatterySaverPolicy: accessibility changed to true, updating policy.
+12-19 23:43:55.107   615  1551 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-19 23:43:55.121   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:43:55.124   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:43:55.124   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:43:55.129   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:43:55.136   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:43:55.141   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:43:56.170 13789 13789 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@e165; boundsInParent: Rect(0, 0 - 0, 0); boundsInScreen: Rect(88, 70 - 508, 133); boundsInWindow: Rect(88, 70 - 508, 133); packageName: com.ciyi.app; className: android.widget.TextView; text: 重现方式、核心词与每日队列上限; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; granularScrollingSupported: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SET_SELECTION - null]; isTextSelectable: false
+12-19 23:43:56.260 13789 13789 W AccessibilityNodeInfoDumper: Fetch time: 105ms
+12-19 23:43:56.268   615  2168 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-19 23:43:56.270   615  2168 D AccessibilityManagerService: restoreCurrentUserForTestAutomationIfNeededLocked(): ignoring because device doesn't support visible background users
+12-19 23:43:56.275   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:43:56.276   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:43:56.276   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:43:56.278   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:43:56.278   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:43:56.278   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:43:56.281 13789 13789 D AndroidRuntime: Shutting down VM
+12-19 23:43:56.284   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:43:56.284   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:43:56.284   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:43:56.290   615   615 D BatterySaverPolicy: accessibility changed to false, updating policy.
+12-19 23:44:00.056   872  1065 D EGL_emulation: app_time_stats: avg=25454.40ms min=25454.40ms max=25454.40ms count=1
+12-19 23:44:01.115   615   716 W CpuMonitorService: Current CPU frequency (1202421) is greater than maximum CPU frequency (2) for policy ID (0). Skipping CPU frequency policy
+12-19 23:44:01.115   615   716 W CpuMonitorService: Current CPU frequency (1196528) is greater than maximum CPU frequency (2) for policy ID (1). Skipping CPU frequency policy
+12-19 23:44:01.115   615   716 W CpuMonitorService: Current CPU frequency (1345158) is greater than maximum CPU frequency (2) for policy ID (2). Skipping CPU frequency policy
+12-19 23:44:01.115   615   716 W CpuMonitorService: Current CPU frequency (1437313) is greater than maximum CPU frequency (2) for policy ID (3). Skipping CPU frequency policy
+12-19 23:44:01.158   458   458 D audioserver: logFgsApiBegin: FGS Logger Transaction failed, -129
+12-19 23:44:01.161   615   635 W AS.PlaybackActivityMon: No piid assigned for invalid/internal port id 15
+12-19 23:44:01.327   458   557 D audioserver: logFgsApiEnd: FGS Logger Transaction failed, -129
+12-19 23:44:01.367 13659 13663 I com.ciyi.app: Background concurrent mark compact GC freed 3964KB AllocSpace bytes, 4(80KB) LOS objects, 49% free, 7672KB/14MB, paused 2.429ms,4.732ms total 176.480ms
+12-19 23:44:01.482 13659 13672 D EGL_emulation: app_time_stats: avg=1429.90ms min=48.52ms max=8276.75ms count=6
+12-19 23:44:03.044 13816 13816 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-19 23:44:03.056 13816 13816 I AndroidRuntime: Using default boot image
+12-19 23:44:03.057 13816 13816 I AndroidRuntime: Leaving lock profiling enabled
+12-19 23:44:03.063 13816 13816 I app_process: Core platform API reporting enabled, enforcing=false
+12-19 23:44:03.066 13816 13816 I app_process: Using CollectorTypeCMC GC.
+12-19 23:44:03.281 13816 13816 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-19 23:44:03.308 13816 13816 D nativeloader: Load libicu_jni.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+12-19 23:44:03.309 13816 13816 D app_process: u_setTimeZoneFilesDirectory("/apex/com.android.tzdata/etc/tz/versioned/8/icu") succeeded. 
+12-19 23:44:03.309 13816 13816 D app_process: I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt75l.dat
+12-19 23:44:03.312 13816 13816 D nativeloader: Load libjavacore.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+12-19 23:44:03.315 13816 13816 D nativeloader: Load libopenjdk.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+12-19 23:44:03.319 13816 13816 W app_process: Unexpected CPU variant for x86: x86_64.
+12-19 23:44:03.319 13816 13816 W app_process: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, goldmont-without-sha-xsaves, tremont, kabylake, default
+12-19 23:44:03.323 13816 13816 W app_process: ClassLoaderContext shared library size mismatch. Expected=2, found=0 (PCL[]{PCL[/system/framework/android.test.base.jar*724373495]#PCL[/system/framework/android.test.mock.jar*1452759902]} | PCL[])
+12-19 23:44:03.326 13816 13816 W app_process: ClassLoaderContext classpath size mismatch. expected=0, found=1 (PCL[]{PCL[/system/framework/android.test.runner.jar*2496447986]#PCL[/system/framework/android.test.base.jar*724373495]} | PCL[/system/framework/android.test.runner.jar*2496447986])
+12-19 23:44:03.392 13816 13816 D nativeloader: Load libframework-connectivity-tiramisu-jni.so using APEX ns com_android_tethering for caller /apex/com.android.tethering/javalib/framework-connectivity-t.jar: ok
+12-19 23:44:03.394 13816 13816 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-19 23:44:03.401 13816 13816 D UiAutomationConnection: Created on user UserHandle{0}
+12-19 23:44:03.402 13816 13816 I UiAutomation: Initialized for user 0 on display 0
+12-19 23:44:03.402 13816 13816 W UiAutomation: Created with deprecatead constructor, assumes DEFAULT_DISPLAY
+12-19 23:44:03.406   615   635 D AccessibilityManagerService: changeCurrentUserForTestAutomationIfNeededLocked(0): ignoring because device doesn't support visible background users
+12-19 23:44:03.406   615   635 I UiAutomationManager: Registering UiTestAutomationService (id=com.android.server.accessibility/UiAutomation, flags=0x0) when called by user 0
+12-19 23:44:03.411   615   635 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-19 23:44:03.415   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:44:03.415   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:44:03.415   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:44:03.417 13816 13827 V UiAutomation: Init UiAutomation@1fa3fca[id=315, displayId=0, flags=0]
+12-19 23:44:03.420   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:44:03.420   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:44:03.420   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:44:03.431   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:44:03.431   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:44:03.431   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:44:03.435   615   615 D BatterySaverPolicy: accessibility changed to true, updating policy.
+12-19 23:44:03.454   615  2168 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-19 23:44:03.455   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:44:03.455   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:44:03.455   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:44:03.455   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:44:03.455   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:44:03.455   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:44:04.220   401  2814 D android.hardware.audio@7.1-impl.ranchu: threadLoop: entering standby, frames: 12224768
+12-19 23:44:04.502 13816 13816 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@e16f; boundsInParent: Rect(0, 0 - 0, 0); boundsInScreen: Rect(88, 70 - 508, 133); boundsInWindow: Rect(88, 70 - 508, 133); packageName: com.ciyi.app; className: android.widget.TextView; text: 重现方式、核心词与每日队列上限; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; granularScrollingSupported: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SET_SELECTION - null]; isTextSelectable: false
+12-19 23:44:04.530   872  1065 D EGL_emulation: app_time_stats: avg=4474.60ms min=4474.60ms max=4474.60ms count=1
+12-19 23:44:04.600 13816 13816 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@f453; boundsInParent: Rect(0, 0 - 0, 0); boundsInScreen: Rect(61, 2254 - 406, 2298); boundsInWindow: Rect(61, 2254 - 406, 2298); packageName: com.ciyi.app; className: android.widget.TextView; text: 未选星期不发送 · 周一至周日; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; granularScrollingSupported: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SET_SELECTION - null]; isTextSelectable: false
+12-19 23:44:04.600 13816 13816 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@f472; boundsInParent: Rect(0, 0 - 0, 0); boundsInScreen: Rect(868, 2221 - 936, 2287); boundsInWindow: Rect(868, 2221 - 936, 2287); packageName: com.ciyi.app; className: android.widget.TextView; text: 每天; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; granularScrollingSupported: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SET_SELECTION - null]; isTextSelectable: false
+12-19 23:44:04.605 13816 13816 W AccessibilityNodeInfoDumper: Fetch time: 126ms
+12-19 23:44:04.612   615   858 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-19 23:44:04.612   615   858 D AccessibilityManagerService: restoreCurrentUserForTestAutomationIfNeededLocked(): ignoring because device doesn't support visible background users
+12-19 23:44:04.614   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:44:04.614   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:44:04.614   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:44:04.624   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:44:04.626   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:44:04.626   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:44:04.626 13816 13816 D AndroidRuntime: Shutting down VM
+12-19 23:44:04.683   872   955 W Looper  : Slow dispatch took 59ms wmshell.main h=android.view.ViewRootImpl$ViewRootHandler c=android.view.accessibility.AccessibilityManager$$ExternalSyntheticLambda0@dc34ea6 m=0
+12-19 23:44:04.688   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:44:04.689   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:44:04.690   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:44:04.693   615   615 D BatterySaverPolicy: accessibility changed to false, updating policy.
+12-19 23:44:06.179 13659 13672 D EGL_emulation: app_time_stats: avg=1174.01ms min=49.66ms max=4503.13ms count=4
+12-19 23:44:08.005 13841 13841 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-19 23:44:08.025 13841 13841 I AndroidRuntime: Using default boot image
+12-19 23:44:08.028 13841 13841 I AndroidRuntime: Leaving lock profiling enabled
+12-19 23:44:08.036 13841 13841 I app_process: Core platform API reporting enabled, enforcing=false
+12-19 23:44:08.039 13841 13841 I app_process: Using CollectorTypeCMC GC.
+12-19 23:44:08.745 13841 13841 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-19 23:44:08.773 13841 13841 D nativeloader: Load libicu_jni.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+12-19 23:44:08.774 13841 13841 D app_process: u_setTimeZoneFilesDirectory("/apex/com.android.tzdata/etc/tz/versioned/8/icu") succeeded. 
+12-19 23:44:08.774 13841 13841 D app_process: I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt75l.dat
+12-19 23:44:08.777 13841 13841 D nativeloader: Load libjavacore.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+12-19 23:44:08.780 13841 13841 D nativeloader: Load libopenjdk.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+12-19 23:44:08.786 13841 13841 W app_process: Unexpected CPU variant for x86: x86_64.
+12-19 23:44:08.786 13841 13841 W app_process: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, goldmont-without-sha-xsaves, tremont, kabylake, default
+12-19 23:44:08.790 13841 13841 W app_process: ClassLoaderContext shared library size mismatch. Expected=2, found=0 (PCL[]{PCL[/system/framework/android.test.base.jar*724373495]#PCL[/system/framework/android.test.mock.jar*1452759902]} | PCL[])
+12-19 23:44:08.793 13841 13841 W app_process: ClassLoaderContext classpath size mismatch. expected=0, found=1 (PCL[]{PCL[/system/framework/android.test.runner.jar*2496447986]#PCL[/system/framework/android.test.base.jar*724373495]} | PCL[/system/framework/android.test.runner.jar*2496447986])
+12-19 23:44:08.862 13841 13841 D nativeloader: Load libframework-connectivity-tiramisu-jni.so using APEX ns com_android_tethering for caller /apex/com.android.tethering/javalib/framework-connectivity-t.jar: ok
+12-19 23:44:08.865 13841 13841 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-19 23:44:08.876 13841 13841 D UiAutomationConnection: Created on user UserHandle{0}
+12-19 23:44:08.876 13841 13841 I UiAutomation: Initialized for user 0 on display 0
+12-19 23:44:08.876 13841 13841 W UiAutomation: Created with deprecatead constructor, assumes DEFAULT_DISPLAY
+12-19 23:44:08.881   615  1530 D AccessibilityManagerService: changeCurrentUserForTestAutomationIfNeededLocked(0): ignoring because device doesn't support visible background users
+12-19 23:44:08.881   615  1530 I UiAutomationManager: Registering UiTestAutomationService (id=com.android.server.accessibility/UiAutomation, flags=0x0) when called by user 0
+12-19 23:44:08.884   615  1530 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-19 23:44:08.888   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:44:08.888   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:44:08.888   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:44:08.889   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:44:08.890 13841 13852 V UiAutomation: Init UiAutomation@777f2f7[id=316, displayId=0, flags=0]
+12-19 23:44:08.891   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:44:08.891   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:44:08.900   615  3798 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-19 23:44:08.903   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:44:08.904   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:44:08.904   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:44:08.914   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:44:08.914   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:44:08.915   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:44:08.934   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:44:08.935   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:44:08.936   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:44:08.951   615   615 D BatterySaverPolicy: accessibility changed to true, updating policy.
+12-19 23:44:09.966   615   997 D TelephonyManager: requestModemActivityInfo: Sending result to app: ModemActivityInfo{ mTimestamp=4317958 mSleepTimeMs=0 mIdleTimeMs=4317946 mActivityStatsTechSpecificInfo=[{mRat=UNKNOWN,mFrequencyRange=UNKNOWN,mTxTimeMs[]=[0, 0, 0, 0, 0],mRxTimeMs=0}]}
+12-19 23:44:09.984   392   392 I netd    : tetherGetStats() -> {[]} <0.93ms>
+12-19 23:44:10.075 13841 13841 W AccessibilityNodeInfoDumper: Fetch time: 107ms
+12-19 23:44:10.080   615  1530 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-19 23:44:10.080   615  1530 D AccessibilityManagerService: restoreCurrentUserForTestAutomationIfNeededLocked(): ignoring because device doesn't support visible background users
+12-19 23:44:10.081   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:44:10.082   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:44:10.082   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:44:10.083   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:44:10.083   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:44:10.083   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:44:10.083   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:44:10.083   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:44:10.083   615   615 W IPCThreadState: Sending oneway calls to frozen process.
+12-19 23:44:10.083   615   615 D BatterySaverPolicy: accessibility changed to false, updating policy.
+12-19 23:44:10.090 13841 13841 D AndroidRuntime: Shutting down VM
+12-19 23:44:12.138 13859 13859 W BpBinder: Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+12-19 23:44:12.140 13859 13859 W ProcessState: Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+12-19 23:44:12.117     0     0 I servicemanager: Caller(pid=13859,uid=0,sid=u:r:su:s0) Could not find android.hardware.graphics.allocator.IAllocator/default in the VINTF manifest. No alternative instances declared in VINTF.
+12-19 23:44:12.181   190   190 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+12-19 23:44:12.182 13859 13860 I Gralloc4: mapper 4.x is not supported
+12-19 23:44:16.689     0     0 I logd    : logdr: UID=0 GID=0 PID=13867 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns

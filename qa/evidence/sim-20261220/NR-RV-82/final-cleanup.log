@@ -1,0 +1,19 @@
+## 2026-12-20 08:24:55 before delete: qa-* in /sdcard/Download
+-rw-rw---- 1 u0_a137 media_rw 5257087 2026-12-19 20:55 qa-good-v13.json
+## sha256 of qa-good-v13.json on device before delete
+c7bcff08e5d8ee79b91077a538410fc98a779b1b84ebed0fc280ce4e09271fc3  /sdcard/Download/qa-good-v13.json
+## delete
+rc=0
+## after delete: qa-* files in /sdcard/Download (expect none)
+qa_remaining_count=0
+## /data/local/tmp qa leftovers
+## /sdcard ui.xml leftovers
+-rw-rw---- 1 u0_a137  media_rw   12395 2026-11-27 23:24 ciyi-ui.xml
+## device state
+date=Sun Dec 20 00:24:55 GMT 2026 epoch=1797726296
+tz=GMT auto_time=1 auto_time_zone=1
+uid=uid=2000(shell) pid=[]
+pkg=    versionCode=82 minSdk=26 targetSdk=37     versionName=1.28.5 
+focus=  mCurrentFocus=Window{9ebe33c u0 Application Not Responding: com.android.systemui}
+## logcat check (cleared at finalize): FATAL lines since clear
+host_utc=2026-12-20 00:25:01 UTC host_epoch=1797726302

@@ -1,0 +1,13 @@
+=== qa-bad-changed-payload.json @ 05:16:09 ===
+sample=qa-bad-changed-payload.json state=settings-no-dialog elapsed=7318ms pid=2471 hint_nodes=["包含词库、进度、复习与拼写记录、卡片夹、个人内容和白名单设置。SHA-256 只校验完整性，不代表来源认证。" | "" |  | TextView | false | [99,977][981,1109]]
+=== qa-bad-future.json @ 05:16:35 ===
+sample=qa-bad-future.json state=settings-no-dialog elapsed=7306ms pid=2471 hint_nodes=["包含词库、进度、复习与拼写记录、卡片夹、个人内容和白名单设置。SHA-256 只校验完整性，不代表来源认证。" | "" |  | TextView | false | [99,977][981,1109]]
+=== qa-bad-no-schema.json @ 05:17:08 ===
+sample=qa-bad-no-schema.json state=settings-no-dialog elapsed=7386ms pid=2471 hint_nodes=["包含词库、进度、复习与拼写记录、卡片夹、个人内容和白名单设置。SHA-256 只校验完整性，不代表来源认证。" | "" |  | TextView | false | [99,977][981,1109]]
+=== qa-bad-v1.json @ 05:17:42 ===
+sample=qa-bad-v1.json state=settings-no-dialog elapsed=7175ms pid=2471 hint_nodes=["包含词库、进度、复习与拼写记录、卡片夹、个人内容和白名单设置。SHA-256 只校验完整性，不代表来源认证。" | "" |  | TextView | false | [99,977][981,1109]]
+=== qa-bad-missing-table.json @ 05:18:22 ===
+sample=qa-bad-missing-table.json state=settings-no-dialog elapsed=7598ms pid=2471 hint_nodes=["包含词库、进度、复习与拼写记录、卡片夹、个人内容和白名单设置。SHA-256 只校验完整性，不代表来源认证。" | "" |  | TextView | false | [99,977][981,1109]]
+=== qa-bad-huge.json @ 05:18:49 ===
+sample=qa-bad-huge.json state=unknown elapsed=38762ms pid= hint_nodes=[none]
+ALL DONE @ 05:19:50

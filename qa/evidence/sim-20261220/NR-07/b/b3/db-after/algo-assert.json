@@ -1,0 +1,78 @@
+{
+  "label": "NR-07-B-after-b3-1.28.2-79",
+  "db": "A:/projects/ciyi_qa_work/sim-20261220/NR-07/b/b3/db-after/ciyi.db",
+  "checkedAt": "2026-12-19T23:17:02.767Z",
+  "info": {
+    "algo": "SM2",
+    "progressRows": 5,
+    "events": 62,
+    "switchEvents": 54,
+    "reviewEvents": 6,
+    "switchBatches": 24,
+    "reviewsByAlgo": {
+      "fsrs": 3,
+      "sm2": 3
+    }
+  },
+  "result": "PASS",
+  "fails": 0,
+  "warns": 0,
+  "checks": [
+    {
+      "level": "FAIL",
+      "id": "A_algo",
+      "name": "learning_meta.algorithm ∈ {SM2, FSRS}",
+      "ok": true,
+      "detail": "algorithm=SM2"
+    },
+    {
+      "level": "FAIL",
+      "id": "B_progress_active",
+      "name": "progress 活动列 == 当前算法列且 due 符合公式",
+      "ok": true,
+      "detail": "rows=5 checked=5 bad=0"
+    },
+    {
+      "level": "WARN",
+      "id": "B_learning_skip",
+      "name": "state==1 且不满足天级公式的行（学习步进态，仅提示）",
+      "ok": true,
+      "detail": "skipped lex=[]"
+    },
+    {
+      "level": "FAIL",
+      "id": "C_switch_after_formula",
+      "name": "每条 SWITCH 事件 after_json 活动列满足其 use_fsrs 分支公式",
+      "ok": true,
+      "detail": "switch=54 badJson=0 bad=0"
+    },
+    {
+      "level": "FAIL",
+      "id": "D1_batch_coverage",
+      "name": "每批 SWITCH 恰好覆盖当时已存在的全部 progress 行（每词每批 1 条）",
+      "ok": true,
+      "detail": "batches=24 bad=0"
+    },
+    {
+      "level": "FAIL",
+      "id": "D2_switch_alternate",
+      "name": "每词相邻 SWITCH 事件 use_fsrs 交替",
+      "ok": true,
+      "detail": "violations=0"
+    },
+    {
+      "level": "FAIL",
+      "id": "D3_switch_tail_matches_algo",
+      "name": "每词最后一条 SWITCH 的 use_fsrs == (algorithm=='FSRS')；无 SWITCH 的词必须晚于最后一次切换创建",
+      "ok": true,
+      "detail": "words=5 badTail=0 noSwitchButExisted=0 algo=SM2"
+    },
+    {
+      "level": "WARN",
+      "id": "E_switch_revoked",
+      "name": "SWITCH 事件无 revoked（切换撤销不在本次范围）",
+      "ok": true,
+      "detail": "revoked=0"
+    }
+  ]
+}

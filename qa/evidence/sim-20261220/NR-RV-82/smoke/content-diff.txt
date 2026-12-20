@@ -1,0 +1,2 @@
+DIFF study_resume {"rows":4,"sha256":"28d4fcdaae357d0cca4f6bb56958cd1393d907caecfe1e3c15052b39ccd4bd3d"} {"rows":4,"sha256":"9c2c2a836ec7dc6b81fa75a5ac7b533fce6e1fb3b5eea72ed3e5263315cbd70a"}
+tables_compared=22 diff=1

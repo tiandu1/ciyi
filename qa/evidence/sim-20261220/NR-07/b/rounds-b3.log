@@ -1,0 +1,20 @@
+=== NR-07 B3 start 2026-12-20T07:04:49+0800 rounds=1 ===
+ABORT: home not reached at start
+=== NR-07 B3 start 2026-12-20T07:05:58+0800 rounds=1 ===
+R1 target=FSRS chip=(408,1802) pre=[algo=SM2 sw=36 prog=2 rev=0] tap=[tapseq n=1 gap_ms=0 t_end=1797721590325 tap1=1797721590145-1797721590297 ] home_ok=1 quick_card=1 grade_mode=quick card='单词卡片 forest，轻点选档位，左滑看释义，右滑打开抽屉' post=[algo=FSRS sw=38 prog=3 rev=1] sw_exp=38 sw_ok=1 algo_ok=1 rev_ok=1 pid=7000/7000 pid_ok=1 fatal=0 anr=0
+--- B3 restart check 2026-12-20T07:06:46+0800 ---
+restart home_ok=1 fatal=0 anr=0 state=[M algo=FSRS prog=3 sw=38 swF=20 swRev=0 rev=1 undo=1]
+=== NR-07 B3 end 2026-12-20T07:06:59+0800 ===
+=== NR-07 B3 start 2026-12-20T07:07:08+0800 rounds=2..6 ===
+R2 target=SM-2 chip=(169,1944) pre=[algo=FSRS sw=38 prog=3 rev=1] tap=[tapseq n=1 gap_ms=0 t_end=1797721648783 tap1=1797721648634-1797721648753 ] home_ok=1 quick_card=1 grade_mode=quick card='单词卡片 apple，轻点选档位，左滑看释义，右滑打开抽屉' post=[algo=SM2 sw=41 prog=3 rev=2] sw_exp=41 sw_ok=1 algo_ok=1 rev_ok=1 pid=7656/7656 pid_ok=1 fatal=0 anr=0
+R3 ABORT: chip FSRS not reachable
+=== NR-07 B3 start 2026-12-20T07:08:47+0800 rounds=3..6 ===
+ABORT: home not reached at start
+=== NR-07 B3 start 2026-12-20T07:10:04+0800 rounds=3..6 ===
+R3 target=FSRS chip=(408,2000) pre=[algo=SM2 sw=41 prog=3 rev=2] tap=[tapseq n=1 gap_ms=0 t_end=1797721839582 tap1=1797721839399-1797721839520 ] home_ok=1 quick_card=1 grade_mode=quick card='单词卡片 forest，轻点选档位，左滑看释义，右滑打开抽屉' post=[algo=FSRS sw=44 prog=3 rev=3] sw_exp=44 sw_ok=1 algo_ok=1 rev_ok=1 pid=7656/7656 pid_ok=1 fatal=0 anr=0
+R4 target=SM-2 chip=(169,2061) pre=[algo=FSRS sw=44 prog=3 rev=3] tap=[tapseq n=1 gap_ms=0 t_end=1797721903881 tap1=1797721903697-1797721903819 ] home_ok=1 quick_card=1 grade_mode=quick card='单词卡片 forest，轻点选档位，左滑看释义，右滑打开抽屉' post=[algo=SM2 sw=47 prog=3 rev=4] sw_exp=47 sw_ok=1 algo_ok=1 rev_ok=1 pid=7656/7656 pid_ok=1 fatal=0 anr=0
+R5 target=FSRS chip=(408,2008) pre=[algo=SM2 sw=47 prog=3 rev=4] tap=[tapseq n=1 gap_ms=0 t_end=1797721963002 tap1=1797721962871-1797721962965 ] home_ok=1 quick_card=0 grade_mode=wait card='单词卡片 government，轻点选档位，左滑看释义，右滑打开抽屉' post=[algo=FSRS sw=50 prog=4 rev=5] sw_exp=50 sw_ok=1 algo_ok=1 rev_ok=1 pid=7656/7656 pid_ok=1 fatal=0 anr=0
+R6 target=SM-2 chip=(169,2033) pre=[algo=FSRS sw=50 prog=4 rev=5] tap=[tapseq n=1 gap_ms=0 t_end=1797722119022 tap1=1797722118848-1797722118962 ] home_ok=1 quick_card=1 grade_mode=quick card='单词卡片 system，轻点选档位，左滑看释义，右滑打开抽屉' post=[algo=SM2 sw=54 prog=5 rev=6] sw_exp=54 sw_ok=1 algo_ok=1 rev_ok=1 pid=7656/7656 pid_ok=1 fatal=0 anr=0
+--- B3 restart check 2026-12-20T07:15:35+0800 ---
+restart home_ok=1 fatal=0 anr=0 state=[M algo=SM2 prog=5 sw=54 swF=26 swRev=0 rev=6 undo=6]
+=== NR-07 B3 end 2026-12-20T07:15:47+0800 ===

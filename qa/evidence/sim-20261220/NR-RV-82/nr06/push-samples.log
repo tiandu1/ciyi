@@ -1,0 +1,36 @@
+--- push qa-bad-truncated.json
+NR-06/samples/bad-truncated.json: 1 file pushed, 0 skipped. 94.6 MB/s (3154252 bytes in 0.032s)
+--- push qa-bad-changed-payload.json
+NR-06/samples/bad-changed-payload.json: 1 file pushed, 0 skipped. 113.7 MB/s (5237045 bytes in 0.044s)
+--- push qa-bad-future.json
+NR-06/samples/bad-future.json: 1 file pushed, 0 skipped. 102.5 MB/s (5237034 bytes in 0.049s)
+--- push qa-bad-no-schema.json
+NR-06/samples/bad-no-schema.json: 1 file pushed, 0 skipped. 75.1 MB/s (5237015 bytes in 0.067s)
+--- push qa-bad-v1.json
+NR-06/samples/bad-v1.json: 1 file pushed, 0 skipped. 0.1 MB/s (43 bytes in 0.000s)
+--- push qa-bad-missing-table.json
+NR-06/samples/bad-missing-table.json: 1 file pushed, 0 skipped. 61.0 MB/s (5237020 bytes in 0.082s)
+--- push qa-bad-huge.json
+NR-06/samples/bad-huge.json: 1 file pushed, 0 skipped. 231.4 MB/s (136314890 bytes in 0.562s)
+--- push qa-bad-gzip65.json
+NR-RV-82/nr06/bad-gzip65.json: 1 file pushed, 0 skipped. 24.4 MB/s (69227159 bytes in 2.704s)
+--- media scan broadcasts
+--- device listing + hashes
+-rw-rw---- 1 u0_a137 media_rw   5237045 2026-12-19 20:56 /sdcard/Download/qa-bad-changed-payload.json
+-rw-rw---- 1 u0_a137 media_rw   5237034 2026-12-19 20:56 /sdcard/Download/qa-bad-future.json
+-rw-rw---- 1 u0_a137 media_rw  69227159 2026-12-19 23:57 /sdcard/Download/qa-bad-gzip65.json
+-rw-rw---- 1 u0_a137 media_rw 136314890 2026-12-19 20:56 /sdcard/Download/qa-bad-huge.json
+-rw-rw---- 1 u0_a137 media_rw   5237020 2026-12-19 20:56 /sdcard/Download/qa-bad-missing-table.json
+-rw-rw---- 1 u0_a137 media_rw   5237015 2026-12-19 20:56 /sdcard/Download/qa-bad-no-schema.json
+-rw-rw---- 1 u0_a137 media_rw   3154252 2026-12-19 20:56 /sdcard/Download/qa-bad-truncated.json
+-rw-rw---- 1 u0_a137 media_rw        43 2026-12-19 20:56 /sdcard/Download/qa-bad-v1.json
+-rw-rw---- 1 u0_a137 media_rw   5257087 2026-12-19 20:55 /sdcard/Download/qa-good-v13.json
+c7bcff08e5d8ee79b91077a538410fc98a779b1b84ebed0fc280ce4e09271fc3  qa-good-v13.json
+4050be44990a105887b5cde08f33449977397ea151bc4bc23478b34665b896ee  qa-bad-truncated.json
+8f365154ec189a89f14233ac67905527c1bbad1154cc5b1a1fbb5d83dd3d9921  qa-bad-changed-payload.json
+a0f2961411fa5282238a444c001d1d20594445250ee6526dc243b46d582d8678  qa-bad-future.json
+e41bf87700b3964bcceb62ebfa4c96028ae7fa7d361d851297f688b9ce667750  qa-bad-no-schema.json
+732c3a3ac9639b134e15503459a2cda0222ac686a05f58687e3846d6dec43041  qa-bad-v1.json
+8321792550222a91c58a72f998a5814baee13543ec199a82d2d6a4376637e4d5  qa-bad-missing-table.json
+a0d47485a080d07184c9eb73234700e14d1cfc80a44e080ceaa96a519eb99ead  qa-bad-gzip65.json
+f896dbf5f837e7872e262f49789a7b7abb1f836803590f8c8e90545d9546268b  qa-bad-huge.json

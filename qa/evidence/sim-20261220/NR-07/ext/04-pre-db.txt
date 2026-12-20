@@ -1,0 +1,29 @@
+## ts=2026-12-20T07:20:30 @ 1797722430573
+== word_tags ==
+== word_tags count ==
+0
+== learning_meta ==
+algorithm|3|SM2
+== last_batch_undo ==
+== undo_stack ==
+6
+== banks ==
+1|QA 夹具词库|6
+2|四级|3846
+3|六级|5434
+4|考研|4800
+5|雅思|5078
+== lexicon count ==
+7829
+== progress ==
+1|2|3|1798412854146|1797721654146
+2|3|4|1798496162514|1797632162514
+6|2|1|1797808309803|1797721909803
+7|1|0|1797722066527|1797722066527
+8|2|1|1797808524783|1797722124783
+== word_tags schema ==
+CREATE TABLE word_tags(
+            lexicon_id INTEGER NOT NULL,
+            tag TEXT NOT NULL CHECK(length(trim(tag))>0),
+            PRIMARY KEY(lexicon_id, tag)
+        )

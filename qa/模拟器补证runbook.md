@@ -166,7 +166,9 @@ NOW=$(date +%s)
 | A 回拨 1 天/1 个月 | `su 0 date -s @$((NOW-86400))`（或 toybox 的 `date MMDDhhmmYYYY.ss`，执行前确认） | ① `BootReceiver`（`ACTION_TIME_CHANGED`，`Reminder.kt:412-426`）触发 `Reminder.ensure`：`dumpsys alarm` 中 `com.ciyi.app` 的 `RTC_WAKEUP` 触发时刻 = 回拨后「下一个本地提醒时刻」；`prefs` 中 `reminder_scheduled_at` 更新为该时刻（`Reminder.kt:103-114`）；② 打开 App：「今日」窗口/到期词按回拨后的本地时刻计算（`DailyGoal.epochDay`，默认 `day_boundary_hour=0`，`DailyGoal.kt:20`），不崩、不产生负数天/重复打卡/重复计数；③ `learning_events`/`review_log` 无新增重复事件 |
 | B 前拨 1 天/7 天 | `su 0 date -s @$((NOW+86400*7))` | 到期词按新时间增多符合排期；今日计数进入新的一天（不串前一天的数）；提醒触发时刻随之落到新「今天」的下一个点 |
 | C 时区切换 | `su 0 setprop persist.sys.timezone Asia/Tokyo`（再试 `UTC`/`America/New_York`）；也可 `cmd alarm set-timezone`（若镜像支持，执行时先查 `cmd alarm help`） | `ACTION_TIMEZONE_CHANGED` → `Reminder.ensure` 重排；`dumpsys alarm` next trigger 与 `reminder_scheduled_at` 应保持「新时区的同一个本地钟点」；App 内今日/到期显示随本地时区一致刷新 |
-| D 夏令时（DST） | 时区设 `America/New_York`，日期设到 3 月第二个周日 02:00 春季跳变前夜/或 11 月第一个周日 02:00 秋季回拨前夜，设提醒在 02:30 或 09:00 附近（可用 prefs `reminder_hour/reminder_minute` 经 App 设置改，不要直接改 XML） | 不存在的本地时刻（02:30）被正确跳过/顺延到合法时刻，09:00 仍为本地 09:00；`dumpsys alarm`/`reminder_scheduled_at` 与 `ReminderSchedule.nextTriggerAt` 语义一致（该纯函数已 JVM 测）；App 不崩 |
+| D 夏令时（DST） | 时区设 `America/New_York`，日期设到 3 月第二个周日 02:00 春季跳变前夜/或 11 月第一个周日 02:00 秋季回拨前夜，设提醒在 02:30 或 09:00 附近（可用 prefs `reminder_hour/reminder_minute` 经 App 设置改，不要直接改 XML） | **口径以「与 `ReminderSchedule.nextTriggerAt` 语义一致」为准**（2026-12-20 项目管理员裁定，见 §3.2 表下注）：跨 DST 未重排时墙钟 ±1h 记已知缺陷 DF-05（低·边缘），重排后恢复；不存在的本地时刻（02:30）未单测记 not-run（现有免打扰 22:00–08:00 会抑制 02:30 触发；同一 offset 机制已由 20:30 夹具等价揭示）；`dumpsys alarm`/`reminder_scheduled_at` 与 `ReminderSchedule.nextTriggerAt` 语义一致（该纯函数已 JVM 测）；App 不崩 |
+
+> 口径裁定注（2026-12-20，项目管理员，基于 NR-08 设备实测 `..\ciyi_qa_work\sim-20261220\NR-08\result.md`）：D 行原「09:00 仍为本地 09:00」改记「跨 DST 未重排时 ±1h（DF-05），重排后恢复」；DF-05 后续验证项（未验证，非本轮补测）：真实 DST 切换时系统若发出 `TIMEZONE_CHANGED`，`BootReceiver` 以新 offset 重排可自愈。
 
 **记录要点**：每场景前后各存：`date` 输出、`alarm-*.txt`、`prefs-*.xml`（`reminder_scheduled_at`、`reminder_history`）、App 首页「今日 x / y」显示（`uiautomator dump` 文本）、页面截图；SQL 读数（`review_log` 当日条数等）用 `su 0 sqlite3 /data/data/com.ciyi.app/databases/ciyi.db "..."`。
 

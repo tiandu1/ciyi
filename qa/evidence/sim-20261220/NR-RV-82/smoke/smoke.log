@@ -1,0 +1,42 @@
+===== SMOKE 1.28.5(82) start 2026-12-20 07:58:14 =====
+--- version:     versionCode=82 minSdk=26 targetSdk=37     versionName=1.28.5 
+STEP1 feed ready=1 elapsed=10670ms pid=15455
+"" | "打开词库与设置" |  | View | true | [17,142][149,274]
+"" | "刷卡 学习模式" |  | View | false | [161,142][319,274]
+"刷卡" | "" |  | TextView | false | [205,175][275,241]
+"" | "拼写 学习模式" |  | View | false | [319,142][477,274]
+"拼写" | "" |  | TextView | false | [363,175][433,241]
+"" | "搜索词条" |  | View | true | [583,142][715,274]
+"" | "学习统计" |  | View | true | [715,142][847,274]
+"" | "导入词本" |  | View | true | [847,142][979,274]
+STEP2 stats OK
+"学习统计" | "" |  | TextView | false | [149,146][313,212]
+"今日目标 10 个不同单词" | "" |  | TextView | false | [282,647][655,713]
+"还差 10 个 · 今天已学 0 个" | "" |  | TextView | false | [282,724][603,766]
+"有效学习时长" | "" |  | TextView | false | [83,1722][260,1788]
+STEP2 back-to-feed=1
+"设置" | "" |  | TextView | false | [155,496][233,562]
+"搜索设置项 · 分组折叠 · 恢复默认" | "" |  | TextView | false | [155,565][561,631]
+"" | "词库 分组，已展开" |  | View | false | [61,698][825,830]
+"词库" | "" |  | TextView | false | [61,737][142,792]
+STEP4 settings MISS
+"设置" | "" |  | TextView | false | [149,146][231,212]
+"搜索设置项 · 改动自动保存" | "" |  | TextView | false | [149,215][467,281]
+"搜索设置" | "" |  | TextView | false | [187,391][363,457]
+"先选一套学习节奏，再逐项微调；预设只改学习行为，不动显示、备份、算法、提醒或学习记录。" | "" |  | TextView | false | [83,722][997,854]
+"设置预设" | "" |  | TextView | false | [235,893][377,948]
+STEP5 back-to-feed=0
+pid_after=15455
+fatal_hits=0
+===== SMOKE done elapsed_total=51851ms =====
+RELAUNCH feed=1 pid=15455
+SETTINGS backup-card-visible=1
+"" | "备份与换机分组，已收起" |  | View | false | [44,2116][904,2208]
+"备份与换机" | "" |  | TextView | false | [88,2138][293,2204]
+BACK-TO-FEED=0
+pid_after=15455
+fatal_hits_total=0
+BACK-ARROW xy=[none]
+BACK-TO-FEED=1
+pid_after=15999
+fatal_hits=0

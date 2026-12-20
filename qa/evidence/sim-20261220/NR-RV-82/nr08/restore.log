@@ -1,0 +1,30 @@
+## 2026-12-20 08:19:37 before-restore settings
+Sat Nov  6 21:00:28 EDT 2027
+America/New_York
+0
+0
+## put auto_time=1 auto_time_zone=1; timezone → GMT
+1
+1
+GMT
+Sun Dec 20 00:19:37 GMT 2026
+## reboot
+boot_completed=1 (waited ~88s)
+## after reboot (before adb root)
+Sun Dec 20 00:22:20 GMT 2026
+1797726140
+GMT
+1
+1
+## adb root
+restarting adbd as root
+## after reboot + root: date | epoch | tz | auto_time | auto_time_zone | id
+Sun Dec 20 00:22:26 GMT 2026
+1797726146
+GMT
+1
+1
+uid=0(root)
+## host utc for comparison: 2026-12-20 00:22:29 UTC (epoch 1797726149)
+## focus
+  mCurrentFocus=Window{28fb544 u0 com.android.settings/com.android.settings.FallbackHome}

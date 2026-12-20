@@ -1,0 +1,193 @@
+{
+  "generatedAt": "2026-12-19T22:16:02.524Z",
+  "tool": "mk-v14-db.cjs",
+  "repo": "A:/projects/ciyi",
+  "out": "A:\\projects\\ciyi_qa_work\\sim-20261220\\NR-07\\v14-fixture.sqlite",
+  "fileSha256": "ffa066d7558b81b52877f895013ba03fdc1fdbdeac57e899e8a4edd91926cbaa",
+  "userVersion": 14,
+  "tables": [
+    "achievement_unlocks",
+    "bank_words",
+    "banks",
+    "bookmarks",
+    "card_folders",
+    "folder_items",
+    "learning_events",
+    "learning_meta",
+    "lexicon",
+    "personal_word_content",
+    "progress",
+    "review_log",
+    "sense_examples",
+    "sense_recall_events",
+    "sense_tags",
+    "spell_log",
+    "streak_makeups",
+    "study_resume",
+    "undo_stack",
+    "word_senses"
+  ],
+  "counts": {
+    "banks": 1,
+    "lexicon": 6,
+    "bank_words": 6,
+    "progress": 2,
+    "learning_events": 2,
+    "review_log": 0,
+    "card_folders": 2,
+    "folder_items": 0
+  },
+  "cardFolders": [
+    {
+      "id": 1,
+      "name": "卡片夹",
+      "is_default": 1,
+      "sort": 0
+    },
+    {
+      "id": 2,
+      "name": "QA空夹",
+      "is_default": 0,
+      "sort": 1
+    }
+  ],
+  "progress": [
+    {
+      "lexicon_id": 1,
+      "state": 2,
+      "ease": 2.5,
+      "interval_days": 3,
+      "reps": 2,
+      "lapses": 0,
+      "due_at": 1797714962514,
+      "last_review_at": 1797545762514,
+      "last_grade": 5,
+      "sm2_state": 2,
+      "sm2_interval_days": 3
+    },
+    {
+      "lexicon_id": 2,
+      "state": 3,
+      "ease": 2.6,
+      "interval_days": 10,
+      "reps": 4,
+      "lapses": 1,
+      "due_at": 1797804962514,
+      "last_review_at": 1797632162514,
+      "last_grade": 5,
+      "sm2_state": 3,
+      "sm2_interval_days": 10
+    }
+  ],
+  "ddl": [
+    {
+      "n": 2,
+      "file": "MigrationV2.kt",
+      "statements": 11
+    },
+    {
+      "n": 3,
+      "file": "MigrationV3.kt",
+      "statements": 2
+    },
+    {
+      "n": 4,
+      "file": "MigrationV4.kt",
+      "statements": 7
+    },
+    {
+      "n": 5,
+      "file": "MigrationV5.kt",
+      "statements": 5
+    },
+    {
+      "n": 6,
+      "file": "MigrationV6.kt",
+      "statements": 7
+    },
+    {
+      "n": 7,
+      "file": "MigrationV7.kt",
+      "statements": 2
+    },
+    {
+      "n": 8,
+      "file": "MigrationV8.kt",
+      "statements": 1
+    },
+    {
+      "n": 9,
+      "file": "MigrationV9.kt",
+      "statements": 1
+    },
+    {
+      "n": 10,
+      "file": "MigrationV10.kt",
+      "statements": 1
+    },
+    {
+      "n": 11,
+      "file": "MigrationV11.kt",
+      "statements": 1
+    },
+    {
+      "n": 12,
+      "file": "MigrationV12.kt",
+      "statements": 7
+    },
+    {
+      "n": 13,
+      "file": "MigrationV13.kt",
+      "statements": 3
+    },
+    {
+      "n": 14,
+      "file": "MigrationV14.kt",
+      "statements": 1
+    }
+  ],
+  "ddlStatements": 49,
+  "checks": [
+    {
+      "name": "integrity_check=ok",
+      "ok": true,
+      "detail": "ok"
+    },
+    {
+      "name": "user_version=14",
+      "ok": true,
+      "detail": "14"
+    },
+    {
+      "name": "v14 必需表齐全",
+      "ok": true,
+      "detail": "20 tables"
+    },
+    {
+      "name": "word_tags 尚不存在（v15 才建）",
+      "ok": true,
+      "detail": "absent"
+    },
+    {
+      "name": "sense_recall_events.source 存在（V14）",
+      "ok": true,
+      "detail": "id,event_key,sense_id,lexicon_id,grade,at,duration_ms,revoked,source"
+    },
+    {
+      "name": "learning_events.duration_ms 存在（V9）",
+      "ok": true,
+      "detail": "id,event_key,lexicon_id,bank_id,kind,grade,at,use_fsrs,log_id,before_json,after_json,audit,revoked,duration_ms"
+    },
+    {
+      "name": "card_folders=2（默认夹 + QA空夹）",
+      "ok": true,
+      "detail": "2"
+    },
+    {
+      "name": "folder_items=0（空自定义夹）",
+      "ok": true,
+      "detail": "0"
+    }
+  ],
+  "ok": true
+}

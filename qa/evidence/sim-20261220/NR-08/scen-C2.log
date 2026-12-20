@@ -1,0 +1,47 @@
+===== NR-08 scenario C2  2026-12-20 05:37:03  mode=tz args=America/New_York =====
+--- before: date | epoch | tz
+Fri Nov 27 06:36:59 JST 2026
+1795729019
+Asia/Tokyo
+--- inject: cmd alarm set-timezone America/New_York
+--- after: date | epoch | offset | tz | auto_time | auto_time_zone
+Thu Nov 26 16:37:03 EST 2026
+1795729023
+-0500
+America/New_York
+0
+0
+--- prefs (live) → scen-C2-prefs.xml
+name="reminder_scheduled_at" value="1795743000000"
+--- dumpsys alarm (ciyi)
+      listener=android.app.AlarmManager$ListenerWrapper@595b0c6
+    RTC_WAKEUP #12: Alarm{ec26548 type 0 origWhen 1795743000000 whenElapsed 14812923 com.ciyi.app}
+      tag=*walarm*:com.ciyi.app.action.REMINDER_ALARM
+      type=RTC_WAKEUP origWhen=2026-11-26 20:30:00.000 window=+10m0s0ms repeatInterval=0 count=0 flags=0x0
+      policyWhenElapsed: requester=+3h52m54s624ms app_standby=-4s820ms device_idle=-- battery_saver=-4s820ms
+      whenElapsed=+3h52m54s624ms maxWhenElapsed=+4h2m54s624ms
+      operation=PendingIntent{1513fe1: PendingIntentRecord{d086081 com.ciyi.app broadcastIntent}}
+--- expected (mirror of ReminderSchedule.nextTriggerAt; now=1795729023000 offsetMin=-300)
+rule=DUE minute=1320 → null
+rule=DAILY_GOAL minute=1230 → 1795743000000 (2026-11-27T01:30:00.000Z)
+expected=1795743000000 (2026-11-27T01:30:00.000Z)
+now=1795729023000 (2026-11-26T21:37:03.000Z) offsetMin=-300 localMinuteOfDay=997
+--- UI: open 学习统计 (tap 781 208)
+"今日学习" | "" |  | TextView | false | [44,347][220,411]
+"今日目标 10 个不同单词" | "" |  | TextView | false | [282,647][655,713]
+"还差 10 个 · 今天已学 0 个" | "" |  | TextView | false | [282,724][603,766]
+"新学（识词）" | "" |  | TextView | false | [83,1076][260,1142]
+"复习（识词）" | "" |  | TextView | false | [590,1076][767,1142]
+"次 · 不含专项练习" | "" |  | TextView | false | [590,1239][791,1305]
+"专项练习" | "" |  | TextView | false | [83,1399][201,1465]
+"次 · 与识词复习分开" | "" |  | TextView | false | [83,1562][310,1628]
+"拼写" | "" |  | TextView | false | [590,1399][649,1465]
+"有效学习时长" | "" |  | TextView | false | [83,1722][260,1788]
+"识词与专项 · 不含拼写" | "" |  | TextView | false | [83,1901][336,1967]
+--- screenshot → shot-scen-C2.png
+wrote A:/projects/ciyi_qa_work/sim-20261220/NR-08/shot-scen-C2.png 1080x2340 (raw 10108816 B)
+--- DB counts
+progress=0 review_log=0 learning_events=1 undo_stack=0 study_resume=4 learning_meta=0
+--- logcat FATAL check
+fatal_hits=0
+===== scenario C2 done =====

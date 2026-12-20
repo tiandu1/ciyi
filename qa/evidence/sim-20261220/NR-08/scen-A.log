@@ -1,0 +1,59 @@
+===== NR-08 scenario A  2026-12-20 05:32:39  mode=rel args=-86400 =====
+--- before: date | epoch | tz
+Sat Dec 19 21:32:39 GMT 2026
+1797715959
+GMT
+--- inject: cmd alarm set-time 1797629559000  (current_epoch=1797715959 delta=-86400)
+--- after: date | epoch | offset | tz | auto_time | auto_time_zone
+Fri Dec 18 21:32:42 GMT 2026
+1797629562
++0000
+GMT
+0
+0
+--- prefs (live) → scen-A-prefs.xml
+name="reminder_scheduled_at" value="1797712200000"
+--- dumpsys alarm (ciyi)
+      listener=android.app.AlarmManager$ListenerWrapper@de808d9
+    RTC_WAKEUP #17: Alarm{e2d826d type 0 origWhen 1797712200000 whenElapsed 83209987 com.ciyi.app}
+      tag=*walarm*:com.ciyi.app.action.REMINDER_ALARM
+      type=RTC_WAKEUP origWhen=2026-12-19 20:30:00.000 window=+10m0s0ms repeatInterval=0 count=0 flags=0x0
+      policyWhenElapsed: requester=+22h57m14s770ms app_standby=-3s702ms device_idle=-- battery_saver=-3s702ms
+      whenElapsed=+22h57m14s770ms maxWhenElapsed=+23h7m14s770ms
+      operation=PendingIntent{46beea2: PendingIntentRecord{d086081 com.ciyi.app broadcastIntent}}
+--- expected (mirror of ReminderSchedule.nextTriggerAt; now=1797629562 offsetMin=0)
+--- UI: open 学习统计 (tap 781 208)
+"今日学习" | "" |  | TextView | false | [44,347][220,411]
+"今日目标 10 个不同单词" | "" |  | TextView | false | [282,647][655,713]
+"还差 10 个 · 今天已学 0 个" | "" |  | TextView | false | [282,724][603,766]
+"新学（识词）" | "" |  | TextView | false | [83,1076][260,1142]
+"复习（识词）" | "" |  | TextView | false | [590,1076][767,1142]
+"次 · 不含专项练习" | "" |  | TextView | false | [590,1239][791,1305]
+"专项练习" | "" |  | TextView | false | [83,1399][201,1465]
+"次 · 与识词复习分开" | "" |  | TextView | false | [83,1562][310,1628]
+"拼写" | "" |  | TextView | false | [590,1399][649,1465]
+"有效学习时长" | "" |  | TextView | false | [83,1722][260,1788]
+"识词与专项 · 不含拼写" | "" |  | TextView | false | [83,1901][336,1967]
+--- screenshot → shot-scen-A.png
+--- DB counts
+progress=0 review_log=0 learning_events=1 undo_stack=0 study_resume=4 learning_meta=0
+--- logcat FATAL check
+fatal_hits=17
+12-19 21:29:55.393  2700  2700 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-19 21:29:56.696  2700  2700 D AndroidRuntime: Shutting down VM
+12-19 21:30:19.234  2726  2726 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-19 21:30:19.272  2726  2726 I AndroidRuntime: Using default boot image
+12-19 21:30:19.273  2726  2726 I AndroidRuntime: Leaving lock profiling enabled
+12-19 21:30:20.420  2726  2726 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-19 21:30:21.809  2726  2726 D AndroidRuntime: Shutting down VM
+12-19 21:30:27.638  2753  2753 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-19 21:30:27.675  2753  2753 I AndroidRuntime: Using default boot image
+12-19 21:30:27.675  2753  2753 I AndroidRuntime: Leaving lock profiling enabled
+===== scenario A done =====
+
+--- [post-fix notes] expected (mirror; now=1797629562000 offsetMin=0)
+rule=DUE minute=1320 -> null
+rule=DAILY_GOAL minute=1230 -> 1797712200000 (2026-12-19T20:30:00.000Z)
+expected=1797712200000; device reminder_scheduled_at=1797712200000; alarm origWhen=1797712200000 -> MATCH
+--- [post-fix] screenshot: shot-scen-A.png (1080x2340)
+--- [post-fix] fatal_hits (FATAL EXCEPTION| E AndroidRuntime) = 0

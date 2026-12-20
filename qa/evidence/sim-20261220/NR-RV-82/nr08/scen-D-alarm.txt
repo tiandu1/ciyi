@@ -1,0 +1,36 @@
+284:      tag=*walarm*:*job.deadline*
+302:      tag=*walarm*:android.appwidget.action.APPWIDGET_UPDATE
+308:      tag=*walarm*:ScheduleConditionProvider.EVALUATE
+315:      tag=*walarm*:com.android.settings.battery.action.PERIODIC_JOB_UPDATE
+340:      tag=*walarm*:com.android.providers.calendar.intent.CalendarProvider2
+346:      tag=*walarm*:BluetoothMetricsLogger
+372:      tag=*walarm*:AutomaticOnOffKeepaliveTracker
+383:    RTC_WAKEUP #19: Alarm{b62a9fc type 0 origWhen 1805070600000 whenElapsed 87355334 com.ciyi.app}
+384:      tag=*walarm*:com.ciyi.app.action.REMINDER_ALARM
+388:      operation=PendingIntent{db55885: PendingIntentRecord{5c575f3 com.ciyi.app broadcastIntent}}
+396:      tag=*walarm*:EventConditionProvider.EVALUATE
+414:    com.ciyi.app, u0: -36s886ms, 
+437:          type=RTC_WAKEUP tag=*walarm*:com.android.settings.battery.action.PERIODIC_JOB_UPDATE 
+441:          type=RTC_WAKEUP tag=*walarm*:EventConditionProvider.EVALUATE 
+445:          type=RTC_WAKEUP tag=*walarm*:ScheduleConditionProvider.EVALUATE 
+449:          type=RTC_WAKEUP tag=*walarm*:com.android.settings.battery.action.PERIODIC_JOB_UPDATE 
+453:          type=RTC_WAKEUP tag=*walarm*:EventConditionProvider.EVALUATE 
+457:          type=RTC_WAKEUP tag=*walarm*:ScheduleConditionProvider.EVALUATE 
+461:          type=RTC_WAKEUP tag=*walarm*:EventConditionProvider.EVALUATE 
+465:          type=RTC_WAKEUP tag=*walarm*:com.android.settings.battery.action.PERIODIC_JOB_UPDATE 
+469:          type=RTC_WAKEUP tag=*walarm*:ScheduleConditionProvider.EVALUATE 
+473:          type=ELAPSED_WAKEUP tag=*walarm*:WificondScannerImpl Scan Timeout 
+483:          type=RTC_WAKEUP tag=*walarm*:com.ciyi.app.action.REMINDER_ALARM 
+490:      *walarm*:com.android.settings.battery.action.PERIODIC_JOB_UPDATE
+498:      *walarm*:EventConditionProvider.EVALUATE
+500:      *walarm*:ScheduleConditionProvider.EVALUATE
+501:    +175ms running, 1 wakeups, 1 alarms: u0a149:com.ciyi.app
+502:      *walarm*:com.ciyi.app.action.REMINDER_ALARM
+506:      *walarm*:com.android.providers.calendar.intent.CalendarProvider2
+519:      *walarm*:EventConditionProvider.EVALUATE
+521:      *walarm*:ScheduleConditionProvider.EVALUATE
+527:      *walarm*:WriteBufferAlarm
+532:      *walarm*:com.android.settings.battery.action.PERIODIC_JOB_UPDATE
+535:      *walarm*:com.android.providers.calendar.intent.CalendarProvider2
+539:  u0a149:com.ciyi.app +175ms running, 1 wakeups:
+541:      *walarm*:com.ciyi.app.action.REMINDER_ALARM

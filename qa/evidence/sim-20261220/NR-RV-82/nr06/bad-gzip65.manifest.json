@@ -1,0 +1,8 @@
+{
+  "file": "NR-RV-82/nr06/bad-gzip65.json",
+  "plainBytes": 69206016,
+  "gzipBytes": 69227159,
+  "gzipMiB": 66.02,
+  "sha256": "a0d47485a080d07184c9eb73234700e14d1cfc80a44e080ceaa96a519eb99ead",
+  "note": "gzip 源 > MAX_SOURCE_BYTES(64 MiB) → 期望「备份文件超过 64 MB，已拒绝读取」"
+}

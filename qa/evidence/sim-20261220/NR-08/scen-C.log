@@ -1,0 +1,47 @@
+===== NR-08 scenario C  2026-12-20 05:36:40  mode=tz args=Asia/Tokyo =====
+--- before: date | epoch | tz
+Thu Nov 26 21:36:36 GMT 2026
+1795728997
+GMT
+--- inject: cmd alarm set-timezone Asia/Tokyo
+--- after: date | epoch | offset | tz | auto_time | auto_time_zone
+Fri Nov 27 06:36:40 JST 2026
+1795729000
++0900
+Asia/Tokyo
+0
+0
+--- prefs (live) → scen-C-prefs.xml
+name="reminder_scheduled_at" value="1795779000000"
+--- dumpsys alarm (ciyi)
+      listener=android.os.BinderProxy@a936623
+    RTC_WAKEUP #15: Alarm{c1b1ddc type 0 origWhen 1795779000000 whenElapsed 50812924 com.ciyi.app}
+      tag=*walarm*:com.ciyi.app.action.REMINDER_ALARM
+      type=RTC_WAKEUP origWhen=2026-11-27 20:30:00.000 window=+10m0s0ms repeatInterval=0 count=0 flags=0x0
+      policyWhenElapsed: requester=+13h53m17s489ms app_standby=-4s934ms device_idle=-- battery_saver=-4s934ms
+      whenElapsed=+13h53m17s489ms maxWhenElapsed=+14h3m17s489ms
+      operation=PendingIntent{ecceee5: PendingIntentRecord{d086081 com.ciyi.app broadcastIntent}}
+--- expected (mirror of ReminderSchedule.nextTriggerAt; now=1795729000000 offsetMin=540)
+rule=DUE minute=1320 → null
+rule=DAILY_GOAL minute=1230 → 1795779000000 (2026-11-27T11:30:00.000Z)
+expected=1795779000000 (2026-11-27T11:30:00.000Z)
+now=1795729000000 (2026-11-26T21:36:40.000Z) offsetMin=540 localMinuteOfDay=396
+--- UI: open 学习统计 (tap 781 208)
+"今日学习" | "" |  | TextView | false | [44,347][220,411]
+"今日目标 10 个不同单词" | "" |  | TextView | false | [282,647][655,713]
+"还差 10 个 · 今天已学 0 个" | "" |  | TextView | false | [282,724][603,766]
+"新学（识词）" | "" |  | TextView | false | [83,1076][260,1142]
+"复习（识词）" | "" |  | TextView | false | [590,1076][767,1142]
+"次 · 不含专项练习" | "" |  | TextView | false | [590,1239][791,1305]
+"专项练习" | "" |  | TextView | false | [83,1399][201,1465]
+"次 · 与识词复习分开" | "" |  | TextView | false | [83,1562][310,1628]
+"拼写" | "" |  | TextView | false | [590,1399][649,1465]
+"有效学习时长" | "" |  | TextView | false | [83,1722][260,1788]
+"识词与专项 · 不含拼写" | "" |  | TextView | false | [83,1901][336,1967]
+--- screenshot → shot-scen-C.png
+wrote A:/projects/ciyi_qa_work/sim-20261220/NR-08/shot-scen-C.png 1080x2340 (raw 10108816 B)
+--- DB counts
+progress=0 review_log=0 learning_events=1 undo_stack=0 study_resume=4 learning_meta=0
+--- logcat FATAL check
+fatal_hits=0
+===== scenario C done =====

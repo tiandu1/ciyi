@@ -1,0 +1,25 @@
+## ts=2026-12-20T07:30:35 @ 1797723035720
+== word_tags ==
+== word_tags count ==
+0
+== learning_meta ==
+algorithm|3|SM2
+last_batch_undo|88|{"kind":"TAG_ADD","items":[{"id":889,"had":false},{"id":358,"had":false}],"tag":
+== last_batch_undo ==
+last_batch_undo|88
+== undo_stack ==
+0
+== banks ==
+6|四级|3846
+7|六级|5434
+8|考研|4800
+9|雅思|5078
+== lexicon count ==
+7826
+== progress ==
+== word_tags schema ==
+CREATE TABLE word_tags(
+            lexicon_id INTEGER NOT NULL,
+            tag TEXT NOT NULL CHECK(length(trim(tag))>0),
+            PRIMARY KEY(lexicon_id, tag)
+        )

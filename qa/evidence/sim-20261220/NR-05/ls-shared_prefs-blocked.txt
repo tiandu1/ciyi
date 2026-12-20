@@ -1,0 +1,4 @@
+total 28
+dr-x------ 2 u0_a149 u0_a149 u:object_r:app_data_file:s0                      4096 2026-12-06 17:22 .
+drwx------ 7 u0_a149 u0_a149 u:object_r:app_data_file:s0:c149,c256,c512,c768  4096 2026-12-19 23:35 ..
+-rw-rw---- 1 u0_a149 u0_a149 u:object_r:app_data_file:s0                      4903 2026-12-07 13:57 ciyi_prefs.xml

@@ -1,0 +1,17 @@
+## ts=2026-12-20T07:32:27
+== lexicon id range ==
+7830|15655|7826
+== headwords abandon/ability ids (restored) ==
+8181|ability
+8713|abandon
+== stale ids 358/889 exist in restored lexicon? ==
+0
+== word_tags rows ==
+== last_batch_undo full ==
+{"kind":"TAG_ADD","items":[{"id":889,"had":false},{"id":358,"had":false}],"tag":"qatag"}
+== learning_meta keys ==
+algorithm|3
+last_batch_undo|88
+== sqlite_sequence lexicon ==
+banks|9
+lexicon|15655

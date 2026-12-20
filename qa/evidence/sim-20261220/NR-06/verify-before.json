@@ -1,0 +1,180 @@
+{
+  "label": null,
+  "db": "NR-06/db-after/ciyi.db",
+  "checkedAt": "2026-12-19T20:52:04.619Z",
+  "expectVersion": 15,
+  "version": 15,
+  "counts": {
+    "banks": 4,
+    "lexicon": 7826,
+    "bank_words": 19158,
+    "progress": 0,
+    "review_log": 0,
+    "learning_events": 1,
+    "spell_log": 0,
+    "undo_stack": 0,
+    "card_folders": 1,
+    "folder_items": 0,
+    "word_tags": 0,
+    "study_resume": 4,
+    "sense_recall_events": 0
+  },
+  "kinds": [
+    {
+      "kind": "REVIEW",
+      "revoked": 1,
+      "n": 1
+    }
+  ],
+  "studyResumeScopes": [
+    "1/-1/false/true/true/NEW_HEAVY/true",
+    "1/-1/false/false/true/REVIEW_RECOMMENDED/true",
+    "spell/1/-1/true/true",
+    "1/-1/false/true/true/REVIEW_RECOMMENDED/true"
+  ],
+  "result": "PASS",
+  "fails": 0,
+  "warns": 0,
+  "checks": [
+    {
+      "level": "FAIL",
+      "id": "integrity",
+      "name": "PRAGMA integrity_check=ok",
+      "ok": true,
+      "detail": "ok"
+    },
+    {
+      "level": "FAIL",
+      "id": "user_version",
+      "name": "user_version=15",
+      "ok": true,
+      "detail": "actual=15"
+    },
+    {
+      "level": "FAIL",
+      "id": "tables",
+      "name": "核心表齐全",
+      "ok": true,
+      "detail": "12 tables"
+    },
+    {
+      "level": "FAIL",
+      "id": "word_tags",
+      "name": "v15+ 存在 word_tags 表",
+      "ok": true,
+      "detail": "present"
+    },
+    {
+      "level": "FAIL",
+      "id": "columns",
+      "name": "learning_events.duration_ms / sense_recall_events.source 列存在（若表存在）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "level": "FAIL",
+      "id": "review_log_count",
+      "name": "review_log 行数 == 有效 REVIEW 事件数",
+      "ok": true,
+      "detail": "review_log=0 activeREVIEW=0"
+    },
+    {
+      "level": "FAIL",
+      "id": "active_review_log_id",
+      "name": "有效 REVIEW 事件 log_id 非空",
+      "ok": true,
+      "detail": "null=0"
+    },
+    {
+      "level": "FAIL",
+      "id": "inactive_log_id_null",
+      "name": "非有效 REVIEW 事件（含 revoked / 非 REVIEW）log_id 为空",
+      "ok": true,
+      "detail": "violations=0"
+    },
+    {
+      "level": "FAIL",
+      "id": "review_link_fields",
+      "name": "有效 REVIEW 事件与 review_log 行字段一致",
+      "ok": true,
+      "detail": "mismatch=0"
+    },
+    {
+      "level": "FAIL",
+      "id": "orphan_review_log",
+      "name": "无孤立 review_log 行",
+      "ok": true,
+      "detail": "orphan=0"
+    },
+    {
+      "level": "FAIL",
+      "id": "event_json",
+      "name": "learning_events before/after_json 可解码（null 或 15 元组）",
+      "ok": true,
+      "detail": "bad=0 of 1"
+    },
+    {
+      "level": "FAIL",
+      "id": "event_chain",
+      "name": "每词事件链 before 衔接上一条 after",
+      "ok": true,
+      "detail": "breaks=0"
+    },
+    {
+      "level": "FAIL",
+      "id": "tail_progress",
+      "name": "每词事件尾态 == progress 当前行",
+      "ok": true,
+      "detail": "mismatch=0 / progressRows=0"
+    },
+    {
+      "level": "WARN",
+      "id": "progress_without_events",
+      "name": "存在 progress 行但无任何事件的词（应仅限外部夹具/历史迁移）",
+      "ok": true,
+      "detail": "words=0"
+    },
+    {
+      "level": "WARN",
+      "id": "no_progress_nonnull_tail",
+      "name": "无 progress 行的词，其事件尾态应为 null（RESET）",
+      "ok": true,
+      "detail": "violations=0"
+    },
+    {
+      "level": "WARN",
+      "id": "active_review_without_progress",
+      "name": "有效 REVIEW 必有 progress 行（RESET 后可合法例外，仅提示）",
+      "ok": true,
+      "detail": "count=0"
+    },
+    {
+      "level": "FAIL",
+      "id": "undo_cap",
+      "name": "undo_stack 行数 ≤ 20（UndoStack.MAX）",
+      "ok": true,
+      "detail": "rows=0"
+    },
+    {
+      "level": "FAIL",
+      "id": "undo_orphans",
+      "name": "undo_stack.event_key 均可在 learning_events 找到（无孤儿凭据）",
+      "ok": true,
+      "detail": "orphans=0"
+    },
+    {
+      "level": "WARN",
+      "id": "undo_legacy_orphans",
+      "name": "旧格式凭据（event_key 为空）的 log_id 可回溯",
+      "ok": true,
+      "detail": "orphans=0"
+    },
+    {
+      "level": "WARN",
+      "id": "study_resume_json",
+      "name": "study_resume.state 可被 JSON.parse（结构语义以 App 实读为准）",
+      "ok": true,
+      "detail": "rows=4 scopes=[1/-1/false/true/true/NEW_HEAVY/true,1/-1/false/false/true/REVIEW_RECOMMENDED/true,spell/1/-1/true/true,1/-1/false/true/true/REVIEW_RECOMMENDED/true] bad=[]"
+    }
+  ]
+}

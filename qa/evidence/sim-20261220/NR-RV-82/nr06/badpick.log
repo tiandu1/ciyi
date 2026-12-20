@@ -1,0 +1,70 @@
+===== SAMPLE qa-bad-huge.json  expected=[备份内容超过 128 MB，已拒绝读取]  08:03:53 =====
+ABORT: picker not ready
+===== SAMPLE qa-bad-huge.json  expected=[备份内容超过 128 MB，已拒绝读取]  08:05:09 =====
+sample=qa-bad-huge.json state=SETTINGS-RETURNED elapsed=5220ms expected_t1=YES t+3s=YES t+5s=YES pid_ok=YES
+hint_nodes=["包含词库、进度、复习与拼写记录、卡片夹、个人内容和白名单设置。SHA-256 只校验完整性，不代表来源认证。" | "" |  | TextView | false | [99,586][981,718]
+"按 Android 规则带上数据库和本机设置，是否执行取决于系统设置；私有自动快照目录不在其中。换机前建议同时手动导出 JSON。" | "" |  | TextView | false | [99,823][981,1021]
+"备份内容超过 128 MB，已拒绝读取" | "" |  | TextView | false | [99,1599][618,1665]
+"操作前自动快照" | "" |  | TextView | false | [55,1756][321,1822]]
+  counts: banks=4 lexicon=7826 bank_words=19158 progress=0 review_log=0 learning_events=1 word_tags=0 card_folders=1 folder_items=0 spell_log=0 undo_stack=0 study_resume=4 learning_meta=0
+  prefs: c18f2de0149eb0ea3c49638b59921a50ec59f32c256e823196aba1067dd5f7b9  /data/data/com.ciyi.app/shared_prefs/ciyi_prefs.xml
+===== badpick pass done 08:05:53 =====
+fatal_hits=0 pid=16325
+===== SAMPLE qa-bad-gzip65.json  expected=[备份文件超过 64 MB，已拒绝读取]  08:06:00 =====
+sample=qa-bad-gzip65.json state=SETTINGS-RETURNED elapsed=5419ms expected_t1=YES t+3s=YES t+5s=YES pid_ok=YES
+hint_nodes=["包含词库、进度、复习与拼写记录、卡片夹、个人内容和白名单设置。SHA-256 只校验完整性，不代表来源认证。" | "" |  | TextView | false | [99,586][981,718]
+"按 Android 规则带上数据库和本机设置，是否执行取决于系统设置；私有自动快照目录不在其中。换机前建议同时手动导出 JSON。" | "" |  | TextView | false | [99,823][981,1021]
+"备份文件超过 64 MB，已拒绝读取" | "" |  | TextView | false | [99,1599][599,1665]
+"操作前自动快照" | "" |  | TextView | false | [55,1756][321,1822]]
+  counts: banks=4 lexicon=7826 bank_words=19158 progress=0 review_log=0 learning_events=1 word_tags=0 card_folders=1 folder_items=0 spell_log=0 undo_stack=0 study_resume=4 learning_meta=0
+  prefs: c18f2de0149eb0ea3c49638b59921a50ec59f32c256e823196aba1067dd5f7b9  /data/data/com.ciyi.app/shared_prefs/ciyi_prefs.xml
+===== SAMPLE qa-bad-truncated.json  expected=[备份文件不是合法 JSON]  08:06:38 =====
+sample=qa-bad-truncated.json state=SETTINGS-RETURNED elapsed=5935ms expected_t1=YES t+3s=YES t+5s=YES pid_ok=YES
+hint_nodes=["包含词库、进度、复习与拼写记录、卡片夹、个人内容和白名单设置。SHA-256 只校验完整性，不代表来源认证。" | "" |  | TextView | false | [99,586][981,718]
+"按 Android 规则带上数据库和本机设置，是否执行取决于系统设置；私有自动快照目录不在其中。换机前建议同时手动导出 JSON。" | "" |  | TextView | false | [99,823][981,1021]
+"备份文件不是合法 JSON" | "" |  | TextView | false | [99,1599][456,1665]
+"操作前自动快照" | "" |  | TextView | false | [55,1756][321,1822]]
+  counts: banks=4 lexicon=7826 bank_words=19158 progress=0 review_log=0 learning_events=1 word_tags=0 card_folders=1 folder_items=0 spell_log=0 undo_stack=0 study_resume=4 learning_meta=0
+  prefs: c18f2de0149eb0ea3c49638b59921a50ec59f32c256e823196aba1067dd5f7b9  /data/data/com.ciyi.app/shared_prefs/ciyi_prefs.xml
+===== SAMPLE qa-bad-changed-payload.json  expected=[sha256 校验不通过，文件可能已损坏或被修改]  08:07:13 =====
+sample=qa-bad-changed-payload.json state=SETTINGS-RETURNED elapsed=5307ms expected_t1=YES t+3s=YES t+5s=YES pid_ok=YES
+hint_nodes=["包含词库、进度、复习与拼写记录、卡片夹、个人内容和白名单设置。SHA-256 只校验完整性，不代表来源认证。" | "" |  | TextView | false | [99,586][981,718]
+"按 Android 规则带上数据库和本机设置，是否执行取决于系统设置；私有自动快照目录不在其中。换机前建议同时手动导出 JSON。" | "" |  | TextView | false | [99,823][981,1021]
+"备份文件不是合法 JSON" | "" |  | TextView | false | [99,1599][456,1665]
+"操作前自动快照" | "" |  | TextView | false | [55,1756][321,1822]]
+  counts: banks=4 lexicon=7826 bank_words=19158 progress=0 review_log=0 learning_events=1 word_tags=0 card_folders=1 folder_items=0 spell_log=0 undo_stack=0 study_resume=4 learning_meta=0
+  prefs: c18f2de0149eb0ea3c49638b59921a50ec59f32c256e823196aba1067dd5f7b9  /data/data/com.ciyi.app/shared_prefs/ciyi_prefs.xml
+===== SAMPLE qa-bad-future.json  expected=[备份来自更高版本（schemaVersion=99），请升级 App 后再恢复]  08:08:02 =====
+sample=qa-bad-future.json state=SETTINGS-RETURNED elapsed=5394ms expected_t1=YES t+3s=YES t+5s=YES pid_ok=YES
+hint_nodes=["包含词库、进度、复习与拼写记录、卡片夹、个人内容和白名单设置。SHA-256 只校验完整性，不代表来源认证。" | "" |  | TextView | false | [99,244][981,376]
+"按 Android 规则带上数据库和本机设置，是否执行取决于系统设置；私有自动快照目录不在其中。换机前建议同时手动导出 JSON。" | "" |  | TextView | false | [99,481][981,679]
+"备份来自更高版本（schemaVersion=99），请升级 App 后再恢复" | "" |  | TextView | false | [99,1257][981,1389]
+"操作前自动快照" | "" |  | TextView | false | [55,1480][321,1546]]
+  counts: banks=4 lexicon=7826 bank_words=19158 progress=0 review_log=0 learning_events=1 word_tags=0 card_folders=1 folder_items=0 spell_log=0 undo_stack=0 study_resume=4 learning_meta=0
+  prefs: c18f2de0149eb0ea3c49638b59921a50ec59f32c256e823196aba1067dd5f7b9  /data/data/com.ciyi.app/shared_prefs/ciyi_prefs.xml
+===== SAMPLE qa-bad-no-schema.json  expected=[缺少 schemaVersion，无法确认备份格式]  08:08:46 =====
+sample=qa-bad-no-schema.json state=SETTINGS-RETURNED elapsed=5052ms expected_t1=YES t+3s=YES t+5s=YES pid_ok=YES
+hint_nodes=["包含词库、进度、复习与拼写记录、卡片夹、个人内容和白名单设置。SHA-256 只校验完整性，不代表来源认证。" | "" |  | TextView | false | [99,244][981,376]
+"按 Android 规则带上数据库和本机设置，是否执行取决于系统设置；私有自动快照目录不在其中。换机前建议同时手动导出 JSON。" | "" |  | TextView | false | [99,481][981,679]
+"缺少 schemaVersion，无法确认备份格式" | "" |  | TextView | false | [99,1257][699,1323]
+"操作前自动快照" | "" |  | TextView | false | [55,1414][321,1480]]
+  counts: banks=4 lexicon=7826 bank_words=19158 progress=0 review_log=0 learning_events=1 word_tags=0 card_folders=1 folder_items=0 spell_log=0 undo_stack=0 study_resume=4 learning_meta=0
+  prefs: c18f2de0149eb0ea3c49638b59921a50ec59f32c256e823196aba1067dd5f7b9  /data/data/com.ciyi.app/shared_prefs/ciyi_prefs.xml
+===== SAMPLE qa-bad-v1.json  expected=[这是 1.0 版本的自动快照，不能直接恢复到 1.1]  08:09:35 =====
+sample=qa-bad-v1.json state=SETTINGS-RETURNED elapsed=5197ms expected_t1=YES t+3s=YES t+5s=YES pid_ok=YES
+hint_nodes=["包含词库、进度、复习与拼写记录、卡片夹、个人内容和白名单设置。SHA-256 只校验完整性，不代表来源认证。" | "" |  | TextView | false | [99,244][981,376]
+"按 Android 规则带上数据库和本机设置，是否执行取决于系统设置；私有自动快照目录不在其中。换机前建议同时手动导出 JSON。" | "" |  | TextView | false | [99,481][981,679]
+"这是 1.0 版本的自动快照，不能直接恢复到 1.1" | "" |  | TextView | false | [99,1257][778,1323]
+"操作前自动快照" | "" |  | TextView | false | [55,1414][321,1480]]
+  counts: banks=4 lexicon=7826 bank_words=19158 progress=0 review_log=0 learning_events=1 word_tags=0 card_folders=1 folder_items=0 spell_log=0 undo_stack=0 study_resume=4 learning_meta=0
+  prefs: c18f2de0149eb0ea3c49638b59921a50ec59f32c256e823196aba1067dd5f7b9  /data/data/com.ciyi.app/shared_prefs/ciyi_prefs.xml
+===== SAMPLE qa-bad-missing-table.json  expected=[备份缺少字段 progress]  08:10:18 =====
+sample=qa-bad-missing-table.json state=SETTINGS-RETURNED elapsed=5242ms expected_t1=YES t+3s=YES t+5s=YES pid_ok=YES
+hint_nodes=["包含词库、进度、复习与拼写记录、卡片夹、个人内容和白名单设置。SHA-256 只校验完整性，不代表来源认证。" | "" |  | TextView | false | [99,244][981,376]
+"按 Android 规则带上数据库和本机设置，是否执行取决于系统设置；私有自动快照目录不在其中。换机前建议同时手动导出 JSON。" | "" |  | TextView | false | [99,481][981,679]
+"这是 1.0 版本的自动快照，不能直接恢复到 1.1" | "" |  | TextView | false | [99,1257][778,1323]
+"操作前自动快照" | "" |  | TextView | false | [55,1414][321,1480]]
+  counts: banks=4 lexicon=7826 bank_words=19158 progress=0 review_log=0 learning_events=1 word_tags=0 card_folders=1 folder_items=0 spell_log=0 undo_stack=0 study_resume=4 learning_meta=0
+  prefs: c18f2de0149eb0ea3c49638b59921a50ec59f32c256e823196aba1067dd5f7b9  /data/data/com.ciyi.app/shared_prefs/ciyi_prefs.xml
+===== badpick pass done 08:11:02 =====
+fatal_hits=0 pid=16325

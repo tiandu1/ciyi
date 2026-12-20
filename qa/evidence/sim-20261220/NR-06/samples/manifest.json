@@ -1,0 +1,86 @@
+{
+  "generatedAt": "2026-12-19T20:56:14.492Z",
+  "tool": "make-bad-backups.cjs",
+  "repoBaseline": "8eabdfc (1.28.2(79))",
+  "sourceCodec": "app/src/main/java/com/ciyi/app/data/BackupCodec.kt:136-188",
+  "good": {
+    "file": "good-v13.json",
+    "bytes": 5257087,
+    "fileSha256": "c7bcff08e5d8ee79b91077a538410fc98a779b1b84ebed0fc280ce4e09271fc3",
+    "schemaVersion": 13,
+    "exportedAt": 1797713679557,
+    "checksumCanonicalMatches": true,
+    "counts": {
+      "banks": 4,
+      "lexicon": 7826,
+      "bank_words": 19158,
+      "progress": 0,
+      "review_log": 0,
+      "word_tags": 0
+    }
+  },
+  "samples": [
+    {
+      "file": "bad-truncated.json",
+      "bytes": 3154252,
+      "sha256": "4050be44990a105887b5cde08f33449977397ea151bc4bc23478b34665b896ee",
+      "expectedStage": "json",
+      "expectedMessage": "备份文件不是合法 JSON",
+      "note": "截断到 60% 字节"
+    },
+    {
+      "file": "bad-changed-payload.json",
+      "bytes": 5237045,
+      "sha256": "8f365154ec189a89f14233ac67905527c1bbad1154cc5b1a1fbb5d83dd3d9921",
+      "expectedStage": "checksum",
+      "expectedMessage": "sha256 校验不通过，文件可能已损坏或被修改",
+      "note": "修改 banks[0].name 且不重算 sha256"
+    },
+    {
+      "file": "bad-future.json",
+      "bytes": 5237034,
+      "sha256": "a0f2961411fa5282238a444c001d1d20594445250ee6526dc243b46d582d8678",
+      "expectedStage": "version",
+      "expectedMessage": "备份来自更高版本（schemaVersion=99），请升级 App 后再恢复",
+      "note": "schemaVersion=99，未重签名（先版本后校验和）"
+    },
+    {
+      "file": "bad-no-schema.json",
+      "bytes": 5237015,
+      "sha256": "e41bf87700b3964bcceb62ebfa4c96028ae7fa7d361d851297f688b9ce667750",
+      "expectedStage": "version",
+      "expectedMessage": "缺少 schemaVersion，无法确认备份格式",
+      "note": "删除 schemaVersion 键"
+    },
+    {
+      "file": "bad-v1.json",
+      "bytes": 43,
+      "sha256": "732c3a3ac9639b134e15503459a2cda0222ac686a05f58687e3846d6dec43041",
+      "expectedStage": "v1",
+      "expectedMessage": "这是 1.0 版本的自动快照，不能直接恢复到 1.1",
+      "note": "v1 形态快照，命中显式拒绝文案"
+    },
+    {
+      "file": "bad-missing-table.json",
+      "bytes": 5237020,
+      "sha256": "8321792550222a91c58a72f998a5814baee13543ec199a82d2d6a4376637e4d5",
+      "expectedStage": "field",
+      "expectedMessage": "备份缺少字段 progress",
+      "note": "删除 progress 数组并按 BackupCodec.canonical 规则重算 sha256"
+    },
+    {
+      "file": "bad-huge.json",
+      "bytes": 136314890,
+      "sha256": null,
+      "expectedStage": "reading-too-large",
+      "expectedMessage": "备份内容超过 128 MB，已拒绝读取",
+      "note": "普通 JSON 130 MiB > BackupReading.MAX_EXPANDED_BYTES=128 MB；命中点在 parse 之前的 BackupReading.read"
+    }
+  ],
+  "notes": [
+    "parse 顺序（BackupCodec.kt:136-188）：合法 JSON → 1.0 自动快照形态 → schemaVersion（缺/过高/过旧）→ sha256（缺/不匹配）→ 必需字段 requireArray。",
+    "bad-future / bad-no-schema / bad-v1 在 sha256 校验之前就被拒绝，因此保留旧 sha256 或省略均可。",
+    "bad-missing-table 删除 progress 后按 canonical 重算 sha256，用于命中「备份缺少字段 progress」。",
+    "bad-huge 超过 BackupReading.MAX_EXPANDED_BYTES=128 MB，在读流阶段抛 TooLarge「备份内容超过 128 MB，已拒绝读取」（BackupReading.kt:15,45；MainViewModel.pickRestore 2485-2499）。"
+  ]
+}

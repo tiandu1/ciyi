@@ -1,0 +1,40 @@
+===== NR-RV-82 fixture 2026-12-20 08:15:32 =====
+feed ready after 2s
+tap '打开词库与设置' -> 83 208
+tap '设置' -> 194 529
+tap '本地提醒分组' -> 380 2035
+tap '本地提醒分组' -> 380 1298
+tap '本地提醒分组' -> 380 1139
+每日目标提醒 visible at scroll step 11 (already expanded)
+"" | "本地提醒分组，已展开" |  | View | false | [44,257][716,439]
+"本地提醒" | "" |  | TextView | false | [88,279][252,345]
+"每日目标提醒" | "" |  | TextView | false | [55,1598][283,1664]
+before-tap row: "每日目标提醒" | "" |  | TextView | false | [55,1598][283,1664]
+tap '每日目标提醒' -> 169 1631
+"" | "本地提醒分组，已展开" |  | View | false | [44,257][716,439]
+"本地提醒" | "" |  | TextView | false | [88,279][252,345]
+"主动提醒" | "" |  | TextView | false | [55,464][207,530]
+"到期复习提醒" | "" |  | TextView | false | [55,775][283,841]
+"每日目标提醒" | "" |  | TextView | false | [55,1598][283,1664]
+shot → /a/projects/ciyi_qa_work/sim-20261220/NR-RV-82/nr08/fixture-shot.png
+--- prefs → prefs-fixture.xml
+name="reminder_scheduled_at" value="1797798600000"
+name="reminders"
+DAILY_GOAL_enabled_true_hits=0
+--- dumpsys alarm
+      listener=android.app.AlarmManager$ListenerWrapper@1a64892
+    RTC_WAKEUP #13: Alarm{4bd032d type 0 origWhen 1797798600000 whenElapsed 79068000 com.ciyi.app}
+      tag=*walarm*:com.ciyi.app.action.REMINDER_ALARM
+      type=RTC_WAKEUP origWhen=2026-12-20 20:30:00.000 window=+10m0s0ms repeatInterval=0 count=0 flags=0x0
+      policyWhenElapsed: requester=+20h12m36s985ms app_standby=-9s956ms device_idle=-- battery_saver=-9s956ms
+      whenElapsed=+20h12m36s985ms maxWhenElapsed=+20h22m36s985ms
+      operation=PendingIntent{d404062: PendingIntentRecord{5c575f3 com.ciyi.app broadcastIntent}}
+--- freeze auto time/zone: auto_time=0 auto_time_zone=0
+0
+0
+date=Sun Dec 20 00:17:24 GMT 2026 tz=GMT
+--- DB counts
+progress=0 review_log=0 learning_events=1 undo_stack=0 study_resume=4 learning_meta=0
+--- logcat FATAL
+fatal_hits=0
+===== fixture done =====

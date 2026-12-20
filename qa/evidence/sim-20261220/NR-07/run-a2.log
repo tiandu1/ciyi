@@ -1,0 +1,16 @@
+=== NR-07 A2 inject start 2026-12-20T06:40:18+0800 ===
+total 5540
+-rw-rw---- 1 u0_a149 u0_a149 u:object_r:app_data_file:s0  5320704 2026-12-07 13:57 ciyi.db
+-rw-rw---- 1 u0_a149 u0_a149 u:object_r:app_data_file:s0    32768 2026-12-19 21:24 ciyi.db-shm
+-rw-rw---- 1 u0_a149 u0_a149 u:object_r:app_data_file:s0   304912 2026-12-19 21:20 ciyi.db-wal
+orig_owner=10149:10149
+backups_before=4 lines
+A:/projects/ciyi_qa_work/sim-20261220/NR-07/v14-fixture.sqlite: 1 file pushed, 0 skipped. 47.6 MB/s (225280 bytes in 0.005s)
+push_check fix_bytes=225280 dev_bytes=225280
+restorecon_ok
+PRE uv=14 tables=20 word_tags_table=0 card_folders=[1|卡片夹|1|0;2|QA空夹|0|1;] folder_items=0 progress=2 events=2 algo=SM2 integrity=ok
+PRE dump bytes=9549
+START pid=2627 focus=[mCurrentFocus=Window{e1f61f0 u0 com.ciyi.app/com.ciyi.app.MainActivity}] fatal=0 shot=shot-a2-first-open.png
+POST uv=15 tables=22 word_tags_table=1 word_tags_rows=[0] card_folders=[1|卡片夹|1|0;2|QA空夹|0|1;] folder_items=0 progress=2 events=2 algo=SM2 integrity=ok
+backups_after=4 lines (diff vs before below)
+=== NR-07 A2 inject end 2026-12-20T06:40:38+0800 ===

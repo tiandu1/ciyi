@@ -1,0 +1,192 @@
+{
+  "check": "NR-07 A2 v14->v15 upgrade",
+  "fixture": "A:/projects/ciyi_qa_work/sim-20261220/NR-07/v14-fixture.sqlite",
+  "after": "A:/projects/ciyi_qa_work/sim-20261220/NR-07/db-after/ciyi.db",
+  "checkedAt": "2026-12-19T22:41:31.234Z",
+  "result": "PASS",
+  "fails": 0,
+  "checks": [
+    {
+      "level": "FAIL",
+      "id": "fixture_uv",
+      "name": "夹具 user_version=14",
+      "ok": true,
+      "detail": "fixture=14"
+    },
+    {
+      "level": "FAIL",
+      "id": "after_uv",
+      "name": "升级后 user_version=15",
+      "ok": true,
+      "detail": "after=15"
+    },
+    {
+      "level": "FAIL",
+      "id": "tables_added",
+      "name": "升级新增表 = word_tags（android_metadata 为框架自动建；无其他意外建表）",
+      "ok": true,
+      "detail": "added=[\"android_metadata\",\"word_tags\"]"
+    },
+    {
+      "level": "FAIL",
+      "id": "tables_removed",
+      "name": "升级不删表",
+      "ok": true,
+      "detail": "removed=[]"
+    },
+    {
+      "level": "FAIL",
+      "id": "word_tags",
+      "name": "word_tags 表存在且 0 行",
+      "ok": true,
+      "detail": "exists=true rows=0"
+    },
+    {
+      "level": "INFO",
+      "id": "word_tags_idx",
+      "name": "word_tags 索引（v15 迁移建 idx_word_tags_tag）",
+      "ok": true,
+      "detail": "[\"idx_word_tags_tag\"]"
+    },
+    {
+      "level": "FAIL",
+      "id": "card_folders",
+      "name": "card_folders 2 行不变（卡片夹 id1 is_default=1 / QA空夹 id2 is_default=0）",
+      "ok": true,
+      "detail": "fix=[{\"id\":1,\"name\":\"卡片夹\",\"is_default\":1,\"sort\":0},{\"id\":2,\"name\":\"QA空夹\",\"is_default\":0,\"sort\":1}] after=[{\"id\":1,\"name\":\"卡片夹\",\"is_default\":1,\"sort\":0},{\"id\":2,\"name\":\"QA空夹\",\"is_default\":0,\"sort\":1}]"
+    },
+    {
+      "level": "FAIL",
+      "id": "count_folder_items",
+      "name": "folder_items 行数不变 (0)",
+      "ok": true,
+      "detail": "fixture=0 after=0"
+    },
+    {
+      "level": "FAIL",
+      "id": "count_progress",
+      "name": "progress 行数不变 (2)",
+      "ok": true,
+      "detail": "fixture=2 after=2"
+    },
+    {
+      "level": "FAIL",
+      "id": "count_learning_events",
+      "name": "learning_events 行数不变 (2)",
+      "ok": true,
+      "detail": "fixture=2 after=2"
+    },
+    {
+      "level": "FAIL",
+      "id": "count_review_log",
+      "name": "review_log 行数不变 (0)",
+      "ok": true,
+      "detail": "fixture=0 after=0"
+    },
+    {
+      "level": "FAIL",
+      "id": "count_undo_stack",
+      "name": "undo_stack 行数不变 (0)",
+      "ok": true,
+      "detail": "fixture=0 after=0"
+    },
+    {
+      "level": "INFO",
+      "id": "count_study_resume",
+      "name": "study_resume 行数不变 (0)（App 首次打开补齐内置词库/写学习续接，预期副作用）",
+      "ok": false,
+      "detail": "fixture=0 after=1"
+    },
+    {
+      "level": "FAIL",
+      "id": "count_spell_log",
+      "name": "spell_log 行数不变 (0)",
+      "ok": true,
+      "detail": "fixture=0 after=0"
+    },
+    {
+      "level": "FAIL",
+      "id": "count_learning_meta",
+      "name": "learning_meta 行数不变 (1)",
+      "ok": true,
+      "detail": "fixture=1 after=1"
+    },
+    {
+      "level": "INFO",
+      "id": "count_banks",
+      "name": "banks 行数不变 (1)（App 首次打开补齐内置词库/写学习续接，预期副作用）",
+      "ok": false,
+      "detail": "fixture=1 after=5"
+    },
+    {
+      "level": "INFO",
+      "id": "count_lexicon",
+      "name": "lexicon 行数不变 (6)（App 首次打开补齐内置词库/写学习续接，预期副作用）",
+      "ok": false,
+      "detail": "fixture=6 after=7829"
+    },
+    {
+      "level": "INFO",
+      "id": "count_bank_words",
+      "name": "bank_words 行数不变 (6)（App 首次打开补齐内置词库/写学习续接，预期副作用）",
+      "ok": false,
+      "detail": "fixture=6 after=19164"
+    },
+    {
+      "level": "FAIL",
+      "id": "same_progress",
+      "name": "progress 行内容逐字段不变",
+      "ok": true,
+      "detail": "rows fix=2 after=2"
+    },
+    {
+      "level": "FAIL",
+      "id": "same_learning_events",
+      "name": "learning_events 行内容逐字段不变",
+      "ok": true,
+      "detail": "rows fix=2 after=2"
+    },
+    {
+      "level": "FAIL",
+      "id": "same_review_log",
+      "name": "review_log 行内容逐字段不变",
+      "ok": true,
+      "detail": "rows fix=0 after=0"
+    },
+    {
+      "level": "FAIL",
+      "id": "same_folder_items",
+      "name": "folder_items 行内容逐字段不变",
+      "ok": true,
+      "detail": "rows fix=0 after=0"
+    },
+    {
+      "level": "INFO",
+      "id": "learning_meta",
+      "name": "learning_meta 行（升级前后）",
+      "ok": true,
+      "detail": "fix=[[\"algorithm\",\"SM2\"]] after=[[\"algorithm\",\"SM2\"]]"
+    },
+    {
+      "level": "FAIL",
+      "id": "algorithm",
+      "name": "algorithm 仍为 SM2",
+      "ok": true,
+      "detail": "[{\"value\":\"SM2\"}]"
+    },
+    {
+      "level": "INFO",
+      "id": "counts_changed",
+      "name": "升级前后行数有变化的表",
+      "ok": false,
+      "detail": "[[\"bank_words\",6,19164],[\"banks\",1,5],[\"lexicon\",6,7829],[\"study_resume\",0,1]]"
+    },
+    {
+      "level": "FAIL",
+      "id": "integrity",
+      "name": "PRAGMA integrity_check=ok",
+      "ok": true,
+      "detail": "ok"
+    }
+  ]
+}

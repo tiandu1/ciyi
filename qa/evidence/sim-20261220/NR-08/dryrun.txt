@@ -1,0 +1,43 @@
+# NR-08 dry-run (re-captured post-run; 注入语法在执行前已用 help 查证)
+## 2026-12-20 05:39:57 cmd alarm help
+Alarm manager service (alarm) commands:
+  help
+    Print this help text.
+  set-time TIME
+    Set the system clock time to TIME where TIME is milliseconds
+    since the Epoch.
+  set-timezone TZ
+    Set the system timezone to TZ where TZ is an Olson id.
+  get-config-version
+    Returns an integer denoting the version of device_config keys the service is sync'ed to. As long as this returns the same version, the values of the config are guaranteed to remain the same.
+
+## date --help (toybox)
+Toybox 0.8.11-android multicall binary (see toybox --help)
+
+usage: date [-u] [-I RES] [-r FILE] [-d DATE] [+DISPLAY_FORMAT] [-D SET_FORMAT] [SET]
+
+Set/get the current date/time. With no SET shows the current date.
+
+-d	Show DATE instead of current time (convert date format)
+-D	+FORMAT for SET or -d (instead of MMDDhhmm[[CC]YY][.ss])
+-I RES	ISO 8601 with RESolution d=date/h=hours/m=minutes/s=seconds/n=ns
+-r	Use modification time of FILE instead of current date
+-s DATE	Set the system clock to DATE.
+-u	Use UTC instead of current timezone
+
+Supported input formats:
+
+
+## settings --help
+Invalid command: --help
+
+## tools present
+/system/bin/date
+/system/bin/sqlite3
+America/New_York
+Sun Nov  7 03:00:29 EST 2027
+
+## injection actually used (all scenarios):
+  cmd alarm set-time <epochMs>        # A/A2/B/B2/D/Dp/D2/D2p：effective (date + epoch changed, TIME_SET broadcast → BootReceiver → Reminder.ensure)
+  cmd alarm set-timezone <Olson id>   # C(Asia/Tokyo)/C2(America/New_York) → TIMEZONE_CHANGED → Reminder.ensure
+  settings put global auto_time 0; settings put global auto_time_zone 0  # 冻结自动对时（收尾已还原为 1/1）

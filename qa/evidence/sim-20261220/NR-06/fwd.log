@@ -1,0 +1,7 @@
+OK 从备份恢复 bounds=456 1502 624 1557
+DIALOG-PRESENT elapsed=10379ms
+CANCELLED ok (back at settings, no dialog)
+DIALOG-PRESENT elapsed=9175ms
+DIALOG-CLOSED after 12870ms
+MSG-NOT-IN-DUMP1
+MSG-NOT-IN-DUMP2

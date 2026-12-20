@@ -2,7 +2,7 @@
 
 > 维护人：测试验收工程师（QA）｜创建：2026-12-20
 > 数据来源（合并）：① `tools/release-gate.cjs:16-27` `notRunReasons` 10 条（df5d3694 门禁 sidecar 逐字保留）② `docs/项目交接文档.md` §2 not-run 汇总（57–66 行）③ `docs/自测报告.md` 补账 V（5084–5092，1.28 集中真机验收 7 项）与补账 W（5094–5105），并补收补账 L/N/O/P/Q 的历史真机留验项
-> 约定：**未跑如实标 not-run；通过前不得标 verified**。`not-run` 项数：门禁 10 + 交接 §2 追加 2 + 补账 V 7 + 历史遗留 6 = **25 项（全部 not-run）**
+> 约定：**未跑如实标 not-run；通过前不得标 verified**。当前状态：**verified（模拟器补证）5 项**（NR-04/05/06/07/08；均为 emulator-5554 证据，真机未验）；**not-run 20 项**（真机 D6 暂缓）。`not-run` 项数：门禁 10 + 交接 §2 追加 2 + 补账 V 7 + 历史遗留 6 = 25 项（含 verified 5）
 
 ## 编号规则与维护约定
 
@@ -14,7 +14,7 @@
 | `H-xx` | 历史真机留验（补账 L/N/O/P/Q，1.25–1.27 遗留） | 6 |
 
 - **更新时机**：每次门禁出件（sidecar 的 notRun 数组变化时同步 NR 行）；每次真机验收后把已验项改状态并登记证据；禁止凭主观印象改状态。
-- **状态取值**：`not-run`（未执行）/ `in-progress`（自动化补证进行中）/ `verified`（真机/设备证据通过）/ `waived`（项目管理员裁定豁免，须写明理由）。
+- **状态取值**：`not-run`（未执行）/ `in-progress`（自动化补证进行中）/ `verified`（真机/设备证据通过）/ `waived`（项目管理员裁定豁免，须写明理由）。**注意：NR-04~NR-08 的 verified 均来自模拟器（emulator-5554）补证，不等于真机结论（真机 D6 仍暂缓）。**
 - **角色**：QA=测试验收工程师；Dev=Android 开发工程师；User=用户（真机操作）；PM=项目管理员。
 - **D6**：真机操作默认未授权、验收暂缓（由用户安排）；破坏性实验只在模拟器 `ciyi_test`（emulator-5554）执行，跑前 `run-as` 快照、跑后逐字节还原（交接文档 §7）。
 
@@ -26,12 +26,12 @@
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | NR-01 | 真实设备 TTS 音频输出与 1.22.3 未触达的字段显隐、排序组合（模拟器无可用 TTS 引擎） | gate notRunReasons[0]；交接 §2；补账 N/Q/W | not-run（模拟器无 TTS 引擎；TTS 相关状态机/降级路径由 JVM 覆盖） | 带 TTS 引擎的模拟器镜像或真机：adb 触发朗读 + logcat 抓 `TextToSpeech` 回调；听感需真机人工 1 分钟 | QA + User | 真机或含 TTS 引擎的模拟器（D6 暂缓） | 2026-12-07 补账 N/Q/W；2026-12-20 sidecar 留存 | 自测报告:5002,5023,5105；`qa/门禁证据核对-1.28.1-78-df5d3694.md` |
 | NR-02 | 真机端到端验收 | gate notRunReasons[1]；交接 §2；补账 V/W | not-run（真机全流程 + 1.28 集中真机 7 项未执行；本轮已交执行清单与记录模板） | 模拟器侧可 adb+uiautomator 冒烟自动化；真机 7 项走人工清单（见 V-01~V-07） | User（主执行）+ QA（记录/脚本） | 真机设备、用户时间（D6 暂缓） | 2026-12-20 清单模板交付；2026-12-07 补账 V/W | `qa/真机验收7项-执行清单与记录模板.md`；自测报告:5084-5105 |
-| NR-03 | 本地提醒自然到点、Doze／省电策略与真机通知听感／振感的设备端验证（模拟器广播与冷启动补投已覆盖） | gate notRunReasons[2]；交接 §2 | not-run（模拟器广播与冷启动补投已覆盖；`ReminderPlanTest`/`ReminderPolicyTest` 等 JVM 覆盖） | 模拟器 `dumpsys deviceidle force-idle` 走 Doze 路径 + adb 广播观察；听感/振感真机人工 | QA（模拟器侧）+ User（真机听感） | 模拟器 ciyi_test；真机 | 2026-12-07 补账 W；2026-12-20 sidecar | `tools/release-gate.cjs:19`；自测报告:5105 |
-| NR-04 | 进程被杀与断电故障注入 | gate notRunReasons[3]；交接 §2 | not-run（JVM 假库事务/快照测试有覆盖；设备端未注入） | 模拟器：`adb shell am force-stop`/`am kill` 中途杀进程后重启验数据一致；`adb reboot` 模拟断电（仅模拟器） | QA | 模拟器 ciyi_test；快照/还原规范（交接 §7） | 2026-12-07 补账 V/W | 交接文档 §7；自测报告:5105 |
-| NR-05 | SharedPreferences 磁盘写入失败注入 | gate notRunReasons[4]；交接 §2 | not-run（`LocalSettingsSnapshotTest`/`PendingSettingsStoreTest` 等 JVM 覆盖编解码与待写） | 模拟器 `run-as` 将 `shared_prefs` 置只读/制造写入失败 → 改设置 → 验证降级与恢复后补写 | QA | 模拟器 ciyi_test（run-as/root） | 2026-12-07 补账 W | 自测报告:5105 |
-| NR-06 | 设备端到端恢复故障注入 | gate notRunReasons[5]；交接 §2 | not-run（`BackupCodecTest`/`BackupReadingTest`/`BoundedZipTest` JVM 覆盖解析拒绝；设备端未注入） | 模拟器：截断 JSON / 缺字段 / 超大文件走「从备份恢复」→ 验证拒绝提示且现有数据不损 | QA | 模拟器 ciyi_test | 2026-12-07 补账 W | 自测报告:5105 |
-| NR-07 | 空自定义夹升级与算法切换并发的设备端注入（真实 SQLite 与源码机械回归已覆盖） | gate notRunReasons[6]；交接 §2 | not-run（真实 SQLite + 源码机械回归已覆盖） | 模拟器：建空自定义夹后升级 + 算法切换并发注入，验证不崩、数据一致 | QA | 模拟器 ciyi_test；旧版本 APK | 2026-12-07 补账 W | 自测报告:5105 |
-| NR-08 | 真实系统时间回拨、时区与夏令时变化的设备端注入 | gate notRunReasons[7]；交接 §2 | not-run（排期/提醒时间纯函数由 JVM 覆盖；设备端未注入） | 模拟器：`settings put global auto_time 0` + `date` 回拨、`setprop persist.sys.timezone` 切时区 → 验到期/提醒计算 | QA | 模拟器 ciyi_test（可 root） | 2026-12-07 补账 W | 自测报告:5105 |
+| NR-03 | 本地提醒自然到点、Doze／省电策略与真机通知听感／振感的设备端验证（模拟器广播与冷启动补投已覆盖） | gate notRunReasons[2]；交接 §2 | not-run（模拟器广播与冷启动补投已覆盖；`ReminderPlanTest`/`ReminderPolicyTest` 等 JVM 覆盖；NR-08 B 场景顺带观测到模拟器「前拨旧 trigger 落到过去→立即投递」链路：delivery_history + heads-up，见 `qa/模拟器补证记录-20261220.md` §5.2；**Doze/省电策略与真机听感/振感仍未验**） | 模拟器 `dumpsys deviceidle force-idle` 走 Doze 路径 + adb 广播观察；听感/振感真机人工 | QA（模拟器侧）+ User（真机听感） | 模拟器 ciyi_test；真机 | 2026-12-20 模拟器补证（NR-08 B 顺带观测） | `tools/release-gate.cjs:19`；自测报告:5105；`qa/模拟器补证记录-20261220.md` §5.2 |
+| NR-04 | 进程被杀与断电故障注入 | gate notRunReasons[3]；交接 §2 | **verified（2026-12-20 模拟器补证通过；真机未验）**：A 10 轮 `kill -9`（4 后提交 / 6 前整步丢失 / 半写 0）；B 4 有效轮 `adb reboot` 全部提交后整步一致（原 B2/B3 注入无效记 not-run 已由补轮覆盖）；`verify-after-kill.json` / `verify-after-reboot.json` PASS | 模拟器：`adb shell am force-stop`/`am kill` 中途杀进程后重启验数据一致；`adb reboot` 模拟断电（仅模拟器） | QA | 模拟器 ciyi_test；快照/还原规范（交接 §7） | 2026-12-20 模拟器补证通过 | `qa/模拟器补证记录-20261220.md` §1；`qa/evidence/sim-20261220/NR-04/` |
+| NR-05 | SharedPreferences 磁盘写入失败注入 | gate notRunReasons[4]；交接 §2 | **verified（2026-12-20 模拟器补证通过，注入有效；真机未验）**：`chmod 500 shared_prefs` → 3 次 apply 各 1 条 logcat `Couldn't rename`、磁盘逐字节不变、重启回退旧值；`chmod 700` 后写入成功并保留；`commit()` 探针重启后 `Reminder.ensure` cancel 自愈（观察项：`scheduleAt` 忽略返回值） | 模拟器 `run-as` 将 `shared_prefs` 置只读/制造写入失败 → 改设置 → 验证降级与恢复后补写 | QA | 模拟器 ciyi_test（run-as/root） | 2026-12-20 模拟器补证通过 | `qa/模拟器补证记录-20261220.md` §2；`qa/evidence/sim-20261220/NR-05/` |
+| NR-06 | 设备端到端恢复故障注入 | gate notRunReasons[5]；交接 §2 | **verified（1.28.5(82) 模拟器复验通过；1.28.2(79) 曾不通过→DF-03/DF-04；真机未验）**：8 坏样本（huge 130 MiB / gzip 66 MiB / 6 校验类）均得正确拒绝文案且设置页卡内红字持久可见（t+3s/t+5s），huge 不崩；正向 good-v13 预览/取消正常 | 模拟器：截断 JSON / 缺字段 / 超大文件走「从备份恢复」→ 验证拒绝提示且现有数据不损 | QA | 模拟器 ciyi_test | 2026-12-20 复验通过（DF-03/DF-04 关闭） | `qa/模拟器补证记录-20261220.md` §3；`qa/evidence/sim-20261220/NR-06/`、`NR-RV-82/` |
+| NR-07 | 空自定义夹升级与算法切换并发的设备端注入（真实 SQLite 与源码机械回归已覆盖） | gate notRunReasons[6]；交接 §2 | **verified（2026-12-20 模拟器补证通过；真机未验）**：A2 构造 v14 库升级 14→15 断言 PASS；B1 连点、B2 切换中强杀 14 轮（12 committed / 2 rolled_back / 0 HALF_WRITE）、B3 切换×评分 6 轮 verify+algo-assert PASS；NR-07-EXT：DF-02 数据层残留属实（88 B）/UI 不可达/本次无害（1.28.3(80) 已修） | 模拟器：建空自定义夹后升级 + 算法切换并发注入，验证不崩、数据一致 | QA | 模拟器 ciyi_test；旧版本 APK | 2026-12-20 模拟器补证通过 | `qa/模拟器补证记录-20261220.md` §4（§4.5 NR-07-EXT）；`qa/evidence/sim-20261220/NR-07/` |
+| NR-08 | 真实系统时间回拨、时区与夏令时变化的设备端注入 | gate notRunReasons[7]；交接 §2 | **verified（2026-12-20 模拟器补证通过；真机未验）**：1.28.2(79) 10 场景 8/8 一致，D/D2 墙钟 ±1h 记 DF-05（低·边缘，PM seq=294）；1.28.5(82) D/Dp/D2 定向复验通过（D=1805070600000、D2=1825637400000）；「02:30 不存在时刻」子项 not-run | 模拟器：`settings put global auto_time 0` + `date` 回拨、`setprop persist.sys.timezone` 切时区 → 验到期/提醒计算 | QA | 模拟器 ciyi_test（可 root） | 2026-12-20 模拟器补证 + 1.28.5(82) 复验通过 | `qa/模拟器补证记录-20261220.md` §5；`qa/evidence/sim-20261220/NR-08/`、`NR-RV-82/` |
 | NR-09 | 真实设备 TalkBack 焦点、朗读顺序与触控目标验证（模拟器已检查语义结构） | gate notRunReasons[8]；交接 §2；补账 L/W | not-run（模拟器已查语义结构；`DesignTokensWiringTest` 等守卫 48dp token；真机读屏未验） | 模拟器 `uiautomator dump` 可自动核对 contentDescription/可点区域（已做）；真机 TalkBack 朗读走清单 R6 人工 | User（真机 TalkBack）+ QA（语义 dump） | 真机 + TalkBack | 2026-12-20 清单 R6 已备；2026-12-07 补账 W | `qa/真机验收7项-执行清单与记录模板.md` R6；自测报告:5105 |
 | NR-10 | Compose 帧率、recomposition 与大词库性能基准（本轮只做稳定 remember 边界与源码机械检查） | gate notRunReasons[9]；交接 §2；补账 V | not-run（无量化数字、不编造；仅有源码机械检查 + N+1/全表扫两处修复） | 引入 AndroidX Macrobenchmark（`FrameTimingMetric`）跑基准——属源码改动需 PM 批准；先做 R7 定性观感 | Dev（引入 benchmark）+ QA（执行） | 设备/模拟器可测；新增模块需批准 | 2026-12-07 补账 V（5077-5082,5092） | 自测报告:5077-5082,5092；`qa/真机验收7项-执行清单与记录模板.md` R7 |
 
@@ -80,18 +80,19 @@
 
 | 组 | 项数 | not-run | verified |
 | --- | --- | --- | --- |
-| A 门禁 notRunReasons | 10 | 10 | 0 |
+| A 门禁 notRunReasons | 10 | 5（NR-01/02/03/09/10） | 5（NR-04/05/06/07/08，均为模拟器补证） |
 | B 交接 §2 追加 | 2 | 2 | 0 |
 | C 补账 V 真机 7 项 | 7 | 7 | 0 |
 | D 历史真机留验 | 6 | 6 | 0 |
-| **合计** | **25** | **25** | **0** |
+| **合计** | **25** | **20** | **5**（模拟器证据；真机 D6 仍暂缓，真机结论未取得） |
 
 **下一步优先级（建议）**
 1. **P0（等用户档期/D6 解除）**：真机执行 V-01~V-07（清单已备 R1–R7）——覆盖 NR-02、NR-09、V-06 的 TalkBack、NT-11 录音回放。
-2. **P1（QA，可在模拟器推进，无需真机）**：NR-04（进程被杀/断电注入）、NR-05（prefs 写失败注入）、NR-06（损坏备份恢复注入）、NR-08（时间回拨/时区注入）、NR-07（空夹升级+算法并发注入）——破坏性仅模拟器，跑前快照、跑后还原（交接 §7）。
-3. **P1（QA，模拟器）**：NR-03 的 Doze 路径、H-05 的 quiz/拼写截图补取、NT-12 的 SAF 截图补取。
+2. **已完成（2026-12-20，模拟器补证 + 1.28.5(82) 复验）**：NR-04（进程被杀/断电注入）、NR-05（prefs 写失败注入）、NR-06（坏样本注入 + 正向合并导入；DF-03/DF-04 在 1.28.5(82) 复验通过）、NR-07（A2 升级 + B1/B2/B3 并发 + NR-07-EXT DF-02 实证）、NR-08（时间回拨/时区/DST 10 场景；DF-05 在 1.28.5(82) 复验通过）——见 `qa/模拟器补证记录-20261220.md`。
+3. **P1（QA，模拟器，仍可推进、尚未做）**：NR-03 的 Doze 路径（`dumpsys deviceidle force-idle`；广播/冷启动补投已覆盖，NR-08 B 顺带观测到点→通知投递链路）、H-05 的 quiz/拼写截图补取、NT-12 的 SAF 截图补取。
 4. **P2（需 PM 批准）**：NR-10 / V-07 量化基准（Macrobenchmark 模块属源码改动，QA 不改源码）。
 5. **P2**：H-01~H-04、H-06 随真机批次顺带复核。
 
 **变更记录**
-- 2026-12-20：创建；合并 gate notRunReasons 10 + 交接 §2 + 补账 V/W；补收补账 L/N/O/P/Q 历史留验；全部 25 项维持 not-run（今日仅跑 JVM 基线与只读证据核对，未做任何设备操作）。
+- 2026-12-20（创建）：合并 gate notRunReasons 10 + 交接 §2 + 补账 V/W；补收补账 L/N/O/P/Q 历史留验；全部 25 项维持 not-run（当日仅跑 JVM 基线与只读证据核对，未做任何设备操作）。
+- 2026-12-20（模拟器补证回填）：NR-04/05/06/07/08 在 emulator-5554 完成补证并登记 verified（模拟器证据，真机未验），详见 `qa/模拟器补证记录-20261220.md` 与 `qa/evidence/sim-20261220/`。要点：NR-06 在 1.28.2(79) 不通过（DF-03 崩溃级 / DF-04 UX 级）→ 1.28.5(82) 复验通过；NR-08 D/D2 记 DF-05（低·边缘）→ 1.28.5(82) 定向复验通过；NR-07-EXT：DF-02 数据层残留属实 / UI 不可达 / 本次无害（1.28.3(80) 已修）。not-run 口径：1.28.4(81) 单独复验取消记 not-run（被 1.28.5(82) 包含）、NR-08「02:30 不存在时刻」not-run、NR-04「翻面未评分→被杀」not-run、NR-04 原 B2/B3 注入无效（已由补轮覆盖）。A 组 verified 5 / not-run 5；全表 verified 5 / not-run 20。`/sdcard/Download/qa-good-v13.json` 已按 PM seq=331 约定删除。设备已还原基线并 unroot（终态 1.28.5(82)）。

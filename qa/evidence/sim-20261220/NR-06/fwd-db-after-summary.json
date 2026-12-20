@@ -1,0 +1,152 @@
+{
+ "integrity": "ok",
+ "user_version": 15,
+ "counts": {
+  "banks": 4,
+  "lexicon": 7826,
+  "bank_words": 19158,
+  "progress": 0,
+  "review_log": 0,
+  "card_folders": 1,
+  "folder_items": 0,
+  "learning_events": 1,
+  "spell_log": 0,
+  "streak_makeups": 0,
+  "personal_word_content": 0,
+  "achievement_unlocks": 0,
+  "word_senses": 7826,
+  "sense_examples": 5050,
+  "sense_tags": 0,
+  "sense_recall_events": 0,
+  "word_tags": 0,
+  "bookmarks": 0,
+  "study_resume": 1,
+  "undo_stack": 0,
+  "learning_meta": 1
+ },
+ "banks": [
+  {
+   "id": 1,
+   "code": "cet4",
+   "name": "四级",
+   "builtin": 1,
+   "version": 3
+  },
+  {
+   "id": 2,
+   "code": "cet6",
+   "name": "六级",
+   "builtin": 1,
+   "version": 3
+  },
+  {
+   "id": 3,
+   "code": "kaoyan",
+   "name": "考研",
+   "builtin": 1,
+   "version": 3
+  },
+  {
+   "id": 4,
+   "code": "ielts",
+   "name": "雅思",
+   "builtin": 1,
+   "version": 3
+  }
+ ],
+ "bankWordsByBank": [
+  {
+   "bank_id": 1,
+   "c": 3846
+  },
+  {
+   "bank_id": 2,
+   "c": 5434
+  },
+  {
+   "bank_id": 3,
+   "c": 4800
+  },
+  {
+   "bank_id": 4,
+   "c": 5078
+  }
+ ],
+ "lexiconTiers": [
+  {
+   "tier": 1,
+   "c": 1500
+  },
+  {
+   "tier": 2,
+   "c": 6326
+  }
+ ],
+ "dupHeadwords": [],
+ "learningMeta": [
+  {
+   "key": "algorithm",
+   "value": "SM2"
+  }
+ ],
+ "cardFolders": [
+  {
+   "id": 1,
+   "name": "卡片夹",
+   "is_default": 1,
+   "created_at": 1795731120000,
+   "sort": 0
+  }
+ ],
+ "learningEvents": [
+  {
+   "event_key": "158143a0-d7fa-4130-bf09-441f9d022e92/w1",
+   "lexicon_id": 1,
+   "bank_id": 1,
+   "kind": "REVIEW",
+   "grade": 5,
+   "at": 1795731545101,
+   "revoked": 1,
+   "log_id": null,
+   "duration_ms": 66913
+  }
+ ],
+ "studyResume": [
+  {
+   "scope": "1/-1/false/true/true/REVIEW_RECOMMENDED/true",
+   "state": "{\"key\":\"5f16eb05-e71f-4801-b5ec-1e391aa7ce32\",\"page\":0,\"lastOrd\":80,\"repeatSeq\":0,\"hasMore\":true,\"cards\":[{\"uid\":\"w1\",\"word\":1,\"bank\":1,\"review\":false,\"due\":0,\"repeat\":false,\"back\":false,\"grade\":-1,\"durationMs\":null},{\"uid\":\"w2\",\"word\":2,\"bank\":1,\"review\":false,\"due\":0,\"repeat\":false,\"back\":false,\"grade\":-1,\"durationMs\":null},{\"uid\":\"w3\",\"word\":3,\"bank\":1,\"review\":false,\"due\":0,\"repeat\":false,\"back\":false,\"grade\":-1,\"durationMs\":null},{\"uid\":\"w4\",\"word\":4,\"bank\":1,\"review\":false,\"due\":0,\"repeat\":false,\"back\":false,\"grade\":-1,\"durationMs\":null},{\"uid\":\"w5\",\"word\":5,\"bank\":1,\"review\":false,\"due\":0,\"repeat\":false,\"back\":false,\"grade\":-1,\"durationMs\":null},{\"uid\":\"w6\",\"word\":6,\"bank\":1,\"review\":false,\"due\":0,\"repeat\":false,\"back\":false,\"grade\":-1,\"durationMs\":null},{\"uid\":\"w7\",\"word\":7,\"bank\":1,\"review\":false,\"due\":0,\"repeat\":false,\"back\":false,\"grade\":-1,\"durationMs\":null},{\"uid\":\"w8\",\"word\":8,\"bank\":1,\"review\":false,\"due\":0,\"repeat\":false,\"back\":false,\"grade\":-1,\"durationMs\":null},{\"uid\":\"w9\",\"word\":9,\"bank\":1,\"review\":false,\"due\":0,\"repeat\":false,\"back\":false,\"grade\":-1,\"durationMs\":null},{\"uid\":\"w10\",\"word\":10,\"bank\":1,\"review\":false,\"due\":0,\"repeat\":false,\"back\":false,\"grade\":-1,\"durationMs\":null},{\"uid\":\"w11\",\"word\":11,\"bank\":1,\"review\":false,\"due\":0,\"repeat\":false,\"back\":false,\"grade\":-1,\"durationMs\":null},{\"uid\":\"w12\",\"word\":12,\"bank\":1,\"review\":false,\"due\":0,\"repeat\":false,\"back\":false,\"grade\":-1,\"durationMs\":null},{\"uid\":\"w13\",\"word\":13,\"bank\":1,\"review\":false,\"due\":0,\"repeat\":false,\"back\":false,\"grade\":-1,\"durationMs\":null},{\"uid\":\"w14\",\"word\":14,\"bank\":1,\"review\":false,\"due\":0,\"repeat\":false,\"back\":false,\"grade\":-1,\"durationMs\":null},{\"uid\":\"w15\",\"word\":15,\"bank\":1,\"review\":false,\"due\":0,\"repeat\":false,\"back\":false,\"grade\":-1,\"durationMs\":null},{\"uid\":\"w16\",\"word\":16,\"bank\":1,\"review\":false,\"due\":0,\"repeat\":false,\"back\":false,\"grade\":-1,\"durationMs\":null},{\"uid\":\"w17\",\"word\":17,\"bank\":1,\"review\":false,\"due\":0,\"repeat\":false,\"back\":false,\"grade\":-1,\"durationMs\":null},{\"uid\":\"w18\",\"word\":18,\"bank\":1,\"review\":false,\"due\":0,\"repeat\":false,\"back\":false,\"grade\":-1,\"durationMs\":null},{\"uid\":\"w19\",\"word\":19,\"bank\":1,\"review\":false,\"due\":0,\"repeat\":false,\"back\":false,\"grade\":-1,\"durationMs\":null},{\"uid\":\"w20\",\"word\":20,\"bank\":1,\"review\":false,\"due\":0,\"repeat\":false,\"back\":false,\"grade\":-1,\"durationMs\":null},{\"uid\":\"w21\",\"word\":21,\"bank\":1,\"review\":false,\"due\":0,\"repeat\":false,\"back\":false,\"grade\":-1,\"durationMs\":null},{\"uid\":\"w22\",\"word\":22,\"bank\":1,\"review\":false,\"due\":0,\"repeat\":false,\"back\":false,\"grade\":-1,\"durationMs\":null},{\"uid\":\"w23\",\"word\":23,\"bank\":1,\"review\":false,\"due\":0,\"repeat\":false,\"back\":false,\"grade\":-1,\"durationMs\":null},{\"uid\":\"w24\",\"word\":24,\"bank\":1,\"review\":false,\"due\":0,\"repeat\":false,\"back\":false,\"grade\":-1,\"durationMs\":null},{\"uid\":\"w25\",\"word\":25,\"bank\":1,\"review\":false,\"due\":0,\"repeat\":false,\"back\":false,\"grade\":-1,\"durationMs\":null},{\"uid\":\"w26\",\"word\":26,\"bank\":1,\"review\":false,\"due\":0,\"repeat\":false,\"back\":false,\"grade\":-1,\"durationMs\":null},{\"uid\":\"w27\",\"word\":27,\"bank\":1,\"review\":false,\"due\":0,\"repeat\":false,\"back\":false,\"grade\":-1,\"durationMs\":null},{\"uid\":\"w28\",\"word\":28,\"bank\":1,\"review\":false,\"due\":0,\"repeat\":false,\"back\":false,\"grade\":-1,\"durationMs\":null},{\"uid\":\"w29\",\"word\":29,\"bank\":1,\"review\":false,\"due\":0,\"repeat\":false,\"back\":false,\"grade\":-1,\"durationMs\":null},{\"uid\":\"w30\",\"word\":30,\"bank\":1,\"review\":false,\"due\":0,\"repeat\":false,\"back\":false,\"grade\":-1,\"durationMs\":null},{\"uid\":\"w31\",\"word\":31,\"bank\":1,\"review\":false,\"due\":0,\"repeat\":false,\"back\":false,\"grade\":-1,\"durationMs\":null},{\"uid\":\"w32\",\"word\":32,\"bank\":1,\"review\":false,\"due\":0,\"repeat\":false,\"back\":false,\"grade\":-1,\"durationMs\":null},{\"uid\":\"w33\",\"word\":33,\"bank\":1,\"review\":false,\"due\":0,\"repeat\":false,\"back\":false,\"grade\":-1,\"durationMs\":null},{\"uid\":\"w34\",\"word\":34,\"bank\":1,\"review\":false,\"due\":0,\"repeat\":false,\"back\":false,\"grade\":-1,\"durationMs\":null},{\"uid\":\"w35\",\"word\":35,\"bank\":1,\"review\":false,\"due\":0,\"repeat\":false,\"back\":false,\"grade\":-1,\"durationMs\":null},{\"uid\":\"w36\",\"word\":36,\"bank\":1,\"review\":false,\"due\":0,\"repeat\":false,\"back\":false,\"grade\":-1,\"durationMs\":null},{\"uid\":\"w37\",\"word\":37,\"bank\":1,\"review\":false,\"due\":0,\"repeat\":false,\"back\":false,\"grade\":-1,\"durationMs\":null},{\"uid\":\"w38\",\"word\":38,\"bank\":1,\"review\":false,\"due\":0,\"repeat\":false,\"back\":false,\"grade\":-1,\"durationMs\":null},{\"uid\":\"w39\",\"word\":39,\"bank\":1,\"review\":false,\"due\":0,\"repeat\":false,\"back\":false,\"grade\":-1,\"durationMs\":null},{\"uid\":\"w40\",\"word\":40,\"bank\":1,\"review\":false,\"due\":0,\"repeat\":false,\"back\":false,\"grade\":-1,\"durationMs\":null},{\"uid\":\"w41\",\"word\":41,\"bank\":1,\"review\":false,\"due\":0,\"repeat\":false,\"back\":false,\"grade\":-1,\"durationMs\":null},{\"uid\":\"w42\",\"word\":42,\"bank\":1,\"review\":false,\"due\":0,\"repeat\":false,\"back\":false,\"grade\":-1,\"durationMs\":null},{\"uid\":\"w43\",\"word\":43,\"bank\":1,\"review\":false,\"due\":0,\"repeat\":false,\"back\":false,\"grade\":-1,\"durationMs\":null},{\"uid\":\"w44\",\"word\":44,\"bank\":1,\"review\":false,\"due\":0,\"repeat\":false,\"back\":false,\"grade\":-1,\"durationMs\":null},{\"uid\":\"w45\",\"word\":45,\"bank\":1,\"review\":false,\"due\":0,\"repeat\":false,\"back\":false,\"grade\":-1,\"durationMs\":null},{\"uid\":\"w46\",\"word\":46,\"bank\":1,\"review\":false,\"due\":0,\"repeat\":false,\"back\":false,\"grade\":-1,\"durationMs\":null},{\"uid\":\"w47\",\"word\":47,\"bank\":1,\"review\":false,\"due\":0,\"repeat\":false,\"back\":false,\"grade\":-1,\"durationMs\":null},{\"uid\":\"w48\",\"word\":48,\"bank\":1,\"review\":false,\"due\":0,\"repeat\":false,\"back\":false,\"grade\":-1,\"durationMs\":null},{\"uid\":\"w49\",\"word\":49,\"bank\":1,\"review\":false,\"due\":0,\"repeat\":false,\"back\":false,\"grade\":-1,\"durationMs\":null},{\"uid\":\"w50\",\"word\":50,\"bank\":1,\"review\":false,\"due\":0,\"repeat\":false,\"back\":false,\"grade\":-1,\"durationMs\":null},{\"uid\":\"w51\",\"word\":51,\"bank\":1,\"review\":false,\"due\":0,\"repeat\":false,\"back\":false,\"grade\":-1,\"durationMs\":null},{\"uid\":\"w52\",\"word\":52,\"bank\":1,\"review\":false,\"due\":0,\"repeat\":false,\"back\":false,\"grade\":-1,\"durationMs\":null},{\"uid\":\"w53\",\"word\":53,\"bank\":1,\"review\":false,\"due\":0,\"repeat\":false,\"back\":false,\"grade\":-1,\"durationMs\":null},{\"uid\":\"w54\",\"word\":54,\"bank\":1,\"review\":false,\"due\":0,\"repeat\":false,\"back\":false,\"grade\":-1,\"durationMs\":null},{\"uid\":\"w55\",\"word\":55,\"bank\":1,\"review\":false,\"due\":0,\"repeat\":false,\"back\":false,\"grade\":-1,\"durationMs\":null},{\"uid\":\"w56\",\"word\":56,\"bank\":1,\"review\":false,\"due\":0,\"repeat\":false,\"back\":false,\"grade\":-1,\"durationMs\":null},{\"uid\":\"w57\",\"word\":57,\"bank\":1,\"review\":false,\"due\":0,\"repeat\":false,\"back\":false,\"grade\":-1,\"durationMs\":null},{\"uid\":\"w58\",\"word\":58,\"bank\":1,\"review\":false,\"due\":0,\"repeat\":false,\"back\":false,\"grade\":-1,\"durationMs\":null},{\"uid\":\"w59\",\"word\":59,\"bank\":1,\"review\":false,\"due\":0,\"repeat\":false,\"back\":false,\"grade\":-1,\"durationMs\":null},{\"uid\":\"w60\",\"word\":60,\"bank\":1,\"review\":false,\"due\":0,\"repeat\":false,\"back\":false,\"grade\":-1,\"durationMs\":null},{\"uid\":\"w61\",\"word\":61,\"bank\":1,\"review\":false,\"due\":0,\"repeat\":false,\"back\":false,\"grade\":-1,\"durationMs\":null},{\"uid\":\"w62\",\"word\":62,\"bank\":1,\"review\":false,\"due\":0,\"repeat\":false,\"back\":false,\"grade\":-1,\"durationMs\":null},{\"uid\":\"w63\",\"word\":63,\"bank\":1,\"review\":false,\"due\":0,\"repeat\":false,\"back\":false,\"grade\":-1,\"durationMs\":null},{\"uid\":\"w64\",\"word\":64,\"bank\":1,\"review\":false,\"due\":0,\"repeat\":false,\"back\":false,\"grade\":-1,\"durationMs\":null},{\"uid\":\"w65\",\"word\":65,\"bank\":1,\"review\":false,\"due\":0,\"repeat\":false,\"back\":false,\"grade\":-1,\"durationMs\":null},{\"uid\":\"w66\",\"word\":66,\"bank\":1,\"review\":false,\"due\":0,\"repeat\":false,\"back\":false,\"grade\":-1,\"durationMs\":null},{\"uid\":\"w67\",\"word\":67,\"bank\":1,\"review\":false,\"due\":0,\"repeat\":false,\"back\":false,\"grade\":-1,\"durationMs\":null},{\"uid\":\"w68\",\"word\":68,\"bank\":1,\"review\":false,\"due\":0,\"repeat\":false,\"back\":false,\"grade\":-1,\"durationMs\":null},{\"uid\":\"w69\",\"word\":69,\"bank\":1,\"review\":false,\"due\":0,\"repeat\":false,\"back\":false,\"grade\":-1,\"durationMs\":null},{\"uid\":\"w70\",\"word\":70,\"bank\":1,\"review\":false,\"due\":0,\"repeat\":false,\"back\":false,\"grade\":-1,\"durationMs\":null},{\"uid\":\"w71\",\"word\":71,\"bank\":1,\"review\":false,\"due\":0,\"repeat\":false,\"back\":false,\"grade\":-1,\"durationMs\":null},{\"uid\":\"w72\",\"word\":72,\"bank\":1,\"review\":false,\"due\":0,\"repeat\":false,\"back\":false,\"grade\":-1,\"durationMs\":null},{\"uid\":\"w73\",\"word\":73,\"bank\":1,\"review\":false,\"due\":0,\"repeat\":false,\"back\":false,\"grade\":-1,\"durationMs\":null},{\"uid\":\"w74\",\"word\":74,\"bank\":1,\"review\":false,\"due\":0,\"repeat\":false,\"back\":false,\"grade\":-1,\"durationMs\":null},{\"uid\":\"w75\",\"word\":75,\"bank\":1,\"review\":false,\"due\":0,\"repeat\":false,\"back\":false,\"grade\":-1,\"durationMs\":null},{\"uid\":\"w76\",\"word\":76,\"bank\":1,\"review\":false,\"due\":0,\"repeat\":false,\"back\":false,\"grade\":-1,\"durationMs\":null},{\"uid\":\"w77\",\"word\":77,\"bank\":1,\"review\":false,\"due\":0,\"repeat\":false,\"back\":false,\"grade\":-1,\"durationMs\":null},{\"uid\":\"w78\",\"word\":78,\"bank\":1,\"review\":false,\"due\":0,\"repeat\":false,\"back\":false,\"grade\":-1,\"durationMs\":null},{\"uid\":\"w79\",\"word\":79,\"bank\":1,\"review\":false,\"due\":0,\"repeat\":false,\"back\":false,\"grade\":-1,\"durationMs\":null},{\"uid\":\"w80\",\"word\":80,\"bank\":1,\"review\":false,\"due\":0,\"repeat\":false,\"back\":false,\"grade\":-1,\"durationMs\":null}]}"
+  }
+ ],
+ "achievements": [],
+ "undoStack": [],
+ "pendingLike": {
+  "journal_entries": "(table absent)",
+  "pending_imported_settings": "(table absent)",
+  "pending_settings": "(table absent)"
+ },
+ "schemaTables": [
+  "achievement_unlocks",
+  "android_metadata",
+  "bank_words",
+  "banks",
+  "bookmarks",
+  "card_folders",
+  "folder_items",
+  "learning_events",
+  "learning_meta",
+  "lexicon",
+  "personal_word_content",
+  "progress",
+  "review_log",
+  "sense_examples",
+  "sense_recall_events",
+  "sense_tags",
+  "spell_log",
+  "sqlite_sequence",
+  "streak_makeups",
+  "study_resume",
+  "undo_stack",
+  "word_senses",
+  "word_tags"
+ ]
+}

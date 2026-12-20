@@ -1,0 +1,1 @@
+dr-x------ 2 u0_a149 u0_a149 4096 2026-12-19 23:40 /data/data/com.ciyi.app/shared_prefs

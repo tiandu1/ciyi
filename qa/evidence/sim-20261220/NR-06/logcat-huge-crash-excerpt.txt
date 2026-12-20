@@ -1,0 +1,45 @@
+--------- beginning of crash
+12-19 21:19:10.278  2471  2471 E AndroidRuntime: FATAL EXCEPTION: main
+12-19 21:19:10.278  2471  2471 E AndroidRuntime: Process: com.ciyi.app, PID: 2471
+12-19 21:19:10.278  2471  2471 E AndroidRuntime: java.lang.OutOfMemoryError: Failed to allocate a 134217744 byte allocation with 25165824 free bytes and 121MB until OOM, target footprint 99613232, growth limit 201326592
+12-19 21:19:10.278  2471  2471 E AndroidRuntime: 	at java.util.Arrays.copyOf(Arrays.java:3585)
+12-19 21:19:10.278  2471  2471 E AndroidRuntime: 	at java.io.ByteArrayOutputStream.grow(ByteArrayOutputStream.java:120)
+12-19 21:19:10.278  2471  2471 E AndroidRuntime: 	at java.io.ByteArrayOutputStream.ensureCapacity(ByteArrayOutputStream.java:95)
+12-19 21:19:10.278  2471  2471 E AndroidRuntime: 	at java.io.ByteArrayOutputStream.write(ByteArrayOutputStream.java:156)
+12-19 21:19:10.278  2471  2471 E AndroidRuntime: 	at com.ciyi.app.core.BackupReading.read(BackupReading.kt:47)
+12-19 21:19:10.278  2471  2471 E AndroidRuntime: 	at com.ciyi.app.core.BackupReading.read$default(BackupReading.kt:22)
+12-19 21:19:10.278  2471  2471 E AndroidRuntime: 	at com.ciyi.app.ui.MainViewModel$pickRestore$1$result$1.invokeSuspend$lambda$1(MainViewModel.kt:2486)
+12-19 21:19:10.278  2471  2471 E AndroidRuntime: 	at com.ciyi.app.ui.MainViewModel$pickRestore$1$result$1$$ExternalSyntheticLambda0.invoke(D8$$SyntheticClass:0)
+12-19 21:19:10.278  2471  2471 E AndroidRuntime: 	at com.ciyi.app.core.CoroutineSupportKt.resultUnlessCancelled(CoroutineSupport.kt:10)
+12-19 21:19:10.278  2471  2471 E AndroidRuntime: 	at com.ciyi.app.ui.MainViewModel$pickRestore$1$result$1.invokeSuspend(MainViewModel.kt:2484)
+12-19 21:19:10.278  2471  2471 E AndroidRuntime: 	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:33)
+12-19 21:19:10.278  2471  2471 E AndroidRuntime: 	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:101)
+12-19 21:19:10.278  2471  2471 E AndroidRuntime: 	at kotlinx.coroutines.internal.LimitedDispatcher$Worker.run(LimitedDispatcher.kt:113)
+12-19 21:19:10.278  2471  2471 E AndroidRuntime: 	at kotlinx.coroutines.scheduling.TaskImpl.run(Tasks.kt:89)
+12-19 21:19:10.278  2471  2471 E AndroidRuntime: 	at kotlinx.coroutines.scheduling.CoroutineScheduler.runSafely(CoroutineScheduler.kt:589)
+12-19 21:19:10.278  2471  2471 E AndroidRuntime: 	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.executeTask(CoroutineScheduler.kt:823)
+12-19 21:19:10.278  2471  2471 E AndroidRuntime: 	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.runWorker(CoroutineScheduler.kt:720)
+12-19 21:19:10.278  2471  2471 E AndroidRuntime: 	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.run(CoroutineScheduler.kt:707)
+12-19 21:19:10.278  2471  2471 E AndroidRuntime: 	Suppressed: kotlinx.coroutines.internal.DiagnosticCoroutineContextException: [StandaloneCoroutine{Cancelling}@8fb01a0, Dispatchers.Main.immediate]
+12-19 21:19:10.336   612  6962 I DropBoxManagerService: add tag=data_app_crash isTagEnabled=true flags=0x2
+12-19 21:19:10.376   612   694 W ActivityTaskManager:   Force finishing activity com.ciyi.app/.MainActivity
+12-19 21:19:10.379   859   917 V WindowManagerShell: Transition requested (#45): android.os.BinderProxy@308a6ef TransitionRequestInfo { type = CLOSE, triggerTask = null, pipTask = null, remoteTransition = null, displayChange = null, flags = 16, debugId = 45 }
+12-19 21:19:10.414   859   917 W Looper  : Slow dispatch took 35ms wmshell.main h=android.os.Handler c=com.android.wm.shell.transition.Transitions$TransitionPlayerImpl$$ExternalSyntheticLambda1@96615fc m=0
+12-19 21:19:10.414  2471  2471 I Process : Sending signal. PID: 2471 SIG: 9
+12-19 21:19:10.431   466   466 I BpBinder: onLastStrongRef automatically unlinking death recipients: 
+12-19 21:19:10.484  1200  1200 I TopTaskTracker: onTaskMovedToFront: (moved taskInfo to front) taskId=1724, baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.android.launcher3/.uioverrides.QuickstepLauncher }
+12-19 21:19:10.884   612   640 W ActivityTaskManager: Activity top resumed state loss timeout for ActivityRecord{aadfaee u0 com.ciyi.app/.MainActivity t1726 f}}
+12-19 21:19:10.895   612   640 W ActivityTaskManager: Activity pause timeout for ActivityRecord{aadfaee u0 com.ciyi.app/.MainActivity t1726 f}}
+12-19 21:19:10.944     0     0 I binder_alloc: 2471: binder_alloc_buf, no vma
+12-19 21:19:10.953     0     0 I binder  : cannot allocate buffer: vma cleared, target dead or dying
+12-19 21:19:10.955     0     0 I binder  : 612:640 transaction async to 2471:0 failed 293670/29189/-3, size 84-0 line 3465
+12-19 21:19:11.015   612   640 E IPCThreadState: Binder transaction failure. id: 293670, BR_*: 29189, error: -3 (No such process)
+12-19 21:19:11.018   612   640 W ActivityManager: pid 612 system sent binder code 41 with flags 1 to frozen apps and got error -32
+12-19 21:19:11.028   394   394 I netd    : tetherGetStats() -> {[]} <6.21ms>
+12-19 21:19:11.071   612  1011 I AppWidgetServiceImpl: startListening() 0
+12-19 21:19:11.271   395   395 I Zygote  : Process 2471 exited due to signal 9 (Killed)
+12-19 21:19:11.273   612   630 I ImeTracker: com.ciyi.app:85c2748b: onRequestHide at ORIGIN_SERVER reason HIDE_REMOVE_CLIENT fromUser false
+12-19 21:19:11.275   612   630 I ImeTracker: com.ciyi.app:85c2748b: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-19 21:19:11.276   612   971 I ActivityManager: Process com.ciyi.app (pid 2471) has died: prcp CRE 
+2551:12-19 21:19:10.006  2471  5329 W com.ciyi.app: Throwing OutOfMemoryError "Failed to allocate a 134217740 byte allocation with 25133056 free bytes and 120MB until OOM, target footprint 99613232, growth limit 201326592" (VmSize 15965156 kB)
+2558:12-19 21:19:10.176  2471  5329 W com.ciyi.app: Throwing OutOfMemoryError "Failed to allocate a 134217744 byte allocation with 25165824 free bytes and 121MB until OOM, target footprint 99613232, growth limit 201326592" (VmSize 15965156 kB)

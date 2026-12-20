@@ -1,0 +1,30 @@
+## 2026-12-20 05:40:05 before-restore settings
+Sun Nov  7 03:00:36 EST 2027
+America/New_York
+0
+0
+## put auto_time=1 auto_time_zone=1; timezone → GMT
+1
+1
+GMT
+Sat Dec 19 21:40:07 GMT 2026
+## reboot
+boot_completed=1 (waited ~88s)
+## after reboot (before adb root)
+Sat Dec 19 21:43:00 GMT 2026
+1797716580
+GMT
+1
+1
+## adb root
+restarting adbd as root
+## after reboot + root: date | epoch | tz | auto_time | auto_time_zone | id
+Sat Dec 19 21:43:05 GMT 2026
+1797716585
+GMT
+1
+1
+uid=0(root)
+## host utc for comparison: 2026-12-19 21:43:07 UTC (epoch 1797716587)
+## focus
+  mCurrentFocus=null

@@ -1,0 +1,66 @@
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+    <string name="search_history">[&quot;although&quot;,&quot;delt&quot;]</string>
+    <string name="reminders">{&quot;version&quot;:1,&quot;enabled&quot;:true,&quot;rules&quot;:[{&quot;kind&quot;:&quot;DUE&quot;,&quot;enabled&quot;:true,&quot;minute&quot;:1320,&quot;days&quot;:[1,2,3,4,5,6,7]},{&quot;kind&quot;:&quot;DAILY_GOAL&quot;,&quot;enabled&quot;:false,&quot;minute&quot;:1230,&quot;days&quot;:[1,2,3,4,5,6,7]},{&quot;kind&quot;:&quot;NEW_WORDS&quot;,&quot;enabled&quot;:false,&quot;minute&quot;:510,&quot;days&quot;:[1,2,3,4,5,6,7]},{&quot;kind&quot;:&quot;CUSTOM&quot;,&quot;enabled&quot;:false,&quot;minute&quot;:1260,&quot;days&quot;:[1,2,3,4,5,6,7]}],&quot;quietStart&quot;:1320,&quot;quietEnd&quot;:480,&quot;dailyLimit&quot;:4,&quot;snoozeMinutes&quot;:10,&quot;sound&quot;:true,&quot;vibrate&quot;:true,&quot;pop&quot;:true}</string>
+    <boolean name="spell_auto_speak" value="true" />
+    <int name="reminder_minute" value="0" />
+    <boolean name="spell_use_system_keyboard" value="false" />
+    <int name="reminder_hour" value="22" />
+    <int name="daily_goal_minutes" value="20" />
+    <boolean name="spell_show_length" value="false" />
+    <boolean name="spell_require_retry" value="false" />
+    <boolean name="show_phonetic" value="true" />
+    <boolean name="hide_meaning_first" value="true" />
+    <boolean name="widget_core_6" value="true" />
+    <boolean name="challenge_enabled" value="false" />
+    <int name="day_boundary_hour" value="0" />
+    <boolean name="setup_guide_seen" value="true" />
+    <long name="spell_folder" value="-1" />
+    <boolean name="adaptive_suggestions_enabled" value="true" />
+    <boolean name="reminder_enabled" value="true" />
+    <boolean name="spell_show_first" value="true" />
+    <string name="study_mix">REVIEW_RECOMMENDED</string>
+    <boolean name="core_only" value="true" />
+    <float name="tts_rate" value="1.0" />
+    <boolean name="spell_auto_advance" value="false" />
+    <long name="widget_bank_6" value="2" />
+    <long name="goal_policy_since_day" value="20773" />
+    <boolean name="spelling_mode" value="false" />
+    <boolean name="reminder_pop" value="true" />
+    <boolean name="reminder_sound" value="true" />
+    <string name="pending_imported_settings_applied_v1">e4ef2614-09f6-4e30-8ccf-23271f0a5caa</string>
+    <boolean name="show_example" value="true" />
+    <string name="drawer_sections">词库,学习工具</string>
+    <long name="time_goal_since_day" value="20774" />
+    <boolean name="show_pos" value="true" />
+    <string name="daily_goal_mode">WORDS</string>
+    <long name="current_bank" value="1" />
+    <int name="challenge_target_words" value="300" />
+    <set name="leech_ignored" />
+    <boolean name="show_mnemonic" value="true" />
+    <string name="accent_mode">SAGE</string>
+    <boolean name="reminder_master_enabled" value="true" />
+    <int name="daily_goal_words" value="10" />
+    <boolean name="show_senses" value="true" />
+    <int name="backlog_intensity" value="2" />
+    <int name="challenge_days" value="30" />
+    <string name="auto_backup">{&quot;enabled&quot;:true,&quot;keepCount&quot;:3}</string>
+    <string name="theme_mode">DARK</string>
+    <boolean name="show_meaning" value="true" />
+    <boolean name="reminder_vibrate" value="true" />
+    <string name="algo_mode">SM2</string>
+    <string name="recent_words">31334,7954,7833,18,7830,1</string>
+    <string name="card_display">{&quot;order&quot;:[&quot;PART_OF_SPEECH&quot;,&quot;PHONETIC&quot;,&quot;MEANING&quot;,&quot;EXAMPLE&quot;,&quot;MNEMONIC&quot;,&quot;PERSONAL_NOTE&quot;],&quot;density&quot;:&quot;COMFORTABLE&quot;,&quot;autoSpeak&quot;:false}</string>
+    <long name="last_word_6" value="3585" />
+    <int name="makeup_quota" value="2" />
+    <string name="recall_direction">FORWARD</string>
+    <string name="repeat_mode">COUNTS</string>
+    <boolean name="auto_review" value="true" />
+    <string name="activity_goal">{&quot;enabled&quot;:false,&quot;newWordWeight&quot;:1,&quot;reviewWeight&quot;:1,&quot;practiceWeight&quot;:1,&quot;includeSpelling&quot;:false,&quot;spellingWeight&quot;:1}</string>
+    <int name="daily_review_limit" value="0" />
+    <boolean name="strict_makeup" value="false" />
+    <boolean name="show_personal_note" value="true" />
+    <int name="daily_new_limit" value="0" />
+    <int name="settings_snapshot_version" value="1" />
+    <string name="statistics">{&quot;order&quot;:[&quot;TODAY&quot;,&quot;STREAK&quot;,&quot;CALENDAR&quot;,&quot;COVERAGE&quot;,&quot;QUALITY&quot;,&quot;MILESTONES&quot;],&quot;hidden&quot;:[&quot;MILESTONES&quot;],&quot;todayNew&quot;:true,&quot;todayReview&quot;:true,&quot;todaySpelling&quot;:true,&quot;todayTime&quot;:true,&quot;todayCompensation&quot;:true,&quot;todayForecast&quot;:true,&quot;streakBest&quot;:true,&quot;streakQuota&quot;:true,&quot;calendarWeeks&quot;:12,&quot;calendarMetric&quot;:&quot;WORDS&quot;,&quot;weekStartsMonday&quot;:true,&quot;coverageAllBanks&quot;:false,&quot;coveragePreset&quot;:&quot;STANDARD&quot;,&quot;qualityDays&quot;:30,&quot;qualitySpelling&quot;:true,&quot;qualityExpanded&quot;:false}</string>
+</map>

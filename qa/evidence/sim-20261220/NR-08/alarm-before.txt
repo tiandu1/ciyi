@@ -1,0 +1,13 @@
+      listener=android.app.AlarmManager$ListenerWrapper@de808d9
+    RTC_WAKEUP #17: Alarm{ae27b8b type 0 origWhen 1797798600000 whenElapsed 83208894 com.ciyi.app}
+      tag=*walarm*:com.ciyi.app.action.REMINDER_ALARM
+      type=RTC_WAKEUP origWhen=2026-12-20 20:30:00.000 window=+10m0s0ms repeatInterval=0 count=0 flags=0x0
+      policyWhenElapsed: requester=+23h0m47s182ms app_standby=-13s694ms device_idle=-- battery_saver=-13s694ms
+      whenElapsed=+23h0m47s182ms maxWhenElapsed=+23h10m47s182ms
+      operation=PendingIntent{c952468: PendingIntentRecord{d086081 com.ciyi.app broadcastIntent}}
+    ELAPSED #18: Alarm{f54129e type 3 origWhen 84357974 whenElapsed 84357974 android}
+      tag=*alarm*:*usage.launchTime*
+      type=ELAPSED origWhen=+23h19m56s262ms window=0 exactAllowReason=listener repeatInterval=0 count=0 flags=0x9
+      policyWhenElapsed: requester=+23h19m56s262ms app_standby=-4m36s484ms device_idle=-- battery_saver=--
+      whenElapsed=+23h19m56s262ms maxWhenElapsed=+23h19m56s262ms
+      listener=android.app.AlarmManager$ListenerWrapper@8ac417f
