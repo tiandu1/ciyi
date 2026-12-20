@@ -72,7 +72,7 @@ class DesignTokensWiringTest {
     @Test fun cardFaceSurrendersSecondaryContentWhenTheGradingChooserCannotFit() {
         val source = feed
         assertTrue(source.contains("val headwordBlock = wordSize(word.headword).value * density.fontScale * 1.12f"))
-        assertTrue(source.contains("(maxHeight - headerHeight - bottomBarHeight) < headwordBlock.dp"))
+        assertTrue(source.contains("(maxHeight - headerHeight - bottomBarHeight - bannerInset) < headwordBlock.dp"))
         assertTrue(source.contains("val crowdedFace = !landscape &&"))
         assertTrue(source.contains("headwordBlock.dp + CiyiTokens.Size.touchTarget * 2 + CiyiTokens.Spacing.xxl"))
         // 预算必须按渲染高度算：sp 走 toDp() 会抹掉 fontScale，2 倍字号下算出实际的一半，拥挤态判不出来。
@@ -82,8 +82,8 @@ class DesignTokensWiringTest {
         )
         assertFalse("拥挤态预算丢掉了 fontScale", scaleBlind.contains("* density.fontScale * 1.12f"))
         val neverCrowded = source.replace(
-            "val crowdedFace = !landscape &&\n            (maxHeight - headerHeight - bottomBarHeight) < headwordBlock.dp",
-            "val crowdedFace = false &&\n            (maxHeight - headerHeight - bottomBarHeight) < headwordBlock.dp"
+            "val crowdedFace = !landscape &&\n            (maxHeight - headerHeight - bottomBarHeight - bannerInset) < headwordBlock.dp",
+            "val crowdedFace = false &&\n            (maxHeight - headerHeight - bottomBarHeight - bannerInset) < headwordBlock.dp"
         )
         assertFalse("拥挤态判定被改成恒不拥挤", neverCrowded.contains("val crowdedFace = !landscape &&"))
         // 常驻手势说明会叠画在词头与档位之上（dev44 PNG 实证），拥挤态必须整条让位。
@@ -141,7 +141,7 @@ class DesignTokensWiringTest {
         assertTrue(beforeChooser.contains("WordHeadword(word, settings, compact = true)"))
         assertTrue(beforeChooser.contains("FaintHint(\"轻点选档位 · 上滑提交\", compact = true)"))
         // 拥挤态里 16 dp 顶留白与「认识 · 直接上滑」都要让位：实测卡面只剩 172 dp，多一行就把词头裁掉。
-        assertTrue(source.contains("top = headerHeight + if (shortViewport || crowdedFace) 0.dp else CiyiTokens.Spacing.lg"))
+        assertTrue(source.contains("top = headerHeight + bannerInset + if (shortViewport || crowdedFace) 0.dp else CiyiTokens.Spacing.lg"))
         val keepTopGap = source.replace(
             "if (shortViewport || crowdedFace) 0.dp else CiyiTokens.Spacing.lg",
             "if (shortViewport) 0.dp else CiyiTokens.Spacing.lg"
@@ -172,8 +172,11 @@ class DesignTokensWiringTest {
                     "if (shortViewport) CiyiTokens.Size.progressTrack else CiyiTokens.Size.progressHit",
                     "CiyiTokens.Size.progressHit"
                 ),
-            "top = headerHeight + if (shortViewport) 0.dp" to
-                feed.replace("top = headerHeight + if (shortViewport) 0.dp else CiyiTokens.Spacing.lg", "top = headerHeight + CiyiTokens.Spacing.lg"),
+            "top = headerHeight + bannerInset + if (shortViewport || crowdedFace) 0.dp" to
+                feed.replace(
+                    "top = headerHeight + bannerInset + if (shortViewport || crowdedFace) 0.dp else CiyiTokens.Spacing.lg",
+                    "top = headerHeight + bannerInset + CiyiTokens.Spacing.lg"
+                ),
             "else if (shortViewport) maxOf(bottomBarHeight, 44.dp) else maxOf(bottomBarHeight, 72.dp)" to
                 feed.replace(
                     "bottom = if (!landscape) bottomBarHeight\n                else if (shortViewport) maxOf(bottomBarHeight, 44.dp) else maxOf(bottomBarHeight, 72.dp)",
@@ -207,8 +210,11 @@ class DesignTokensWiringTest {
         assertFalse("测高点跑到 nav padding 外层会双扣", measureOutside.indexOf(".navigationBarsPadding()") < measureOutside.indexOf(measure))
         val callerUnwired = source.replace("onScrimHeightChanged = { bottomBarHeight = it }", "onScrimHeightChanged = { }")
         assertFalse("实测高没有接进卡面状态", callerUnwired.contains("onScrimHeightChanged = { bottomBarHeight = it }"))
-        val budgetBlind = source.replace("(maxHeight - headerHeight - bottomBarHeight)", "(maxHeight - headerHeight)")
-        assertFalse("拥挤态预算丢掉了 scrim 高", budgetBlind.contains("(maxHeight - headerHeight - bottomBarHeight)"))
+        val budgetBlind = source.replace(
+            "(maxHeight - headerHeight - bottomBarHeight - bannerInset)",
+            "(maxHeight - headerHeight - bannerInset)"
+        )
+        assertFalse("拥挤态预算丢掉了 scrim 高", budgetBlind.contains("(maxHeight - headerHeight - bottomBarHeight - bannerInset)"))
     }
 
     @Test fun screenHeaderStacksOptInTrailingActionsOnNarrowScreens() {

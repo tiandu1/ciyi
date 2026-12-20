@@ -1,6 +1,7 @@
 package com.ciyi.app.ui
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
@@ -32,6 +33,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.pager.PagerDefaults
@@ -59,7 +61,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -88,6 +92,7 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.ciyi.app.core.AdaptiveBannerLayout
 import com.ciyi.app.core.CardFlow
 import com.ciyi.app.core.CardGestures
 import com.ciyi.app.core.FanLayout
@@ -184,6 +189,31 @@ private fun FeedPager(
         val density = LocalDensity.current
         var headerHeight by remember { mutableStateOf(0.dp) }
         var bottomBarHeight by remember { mutableStateOf(0.dp) }
+        // 1.28.7（T11）：自适应建议横幅的实测/动画高度回传为 WordPage 顶距槽位。
+        // 可见容器高度与占位高度共用 animatedBannerHeight：出现先占位再展开淡入，消失先收位再移除，任何一帧都不叠字。
+        val suggestion = vm.adaptiveSuggestion
+        var bannerSuggestion by remember { mutableStateOf<QueueSuggestion?>(null) }
+        var bannerContentHeight by remember { mutableStateOf(0.dp) }
+        LaunchedEffect(suggestion) { if (suggestion != null) bannerSuggestion = suggestion }
+        val bannerTargetHeight = if (suggestion != null) bannerContentHeight else 0.dp
+        val animatedBannerHeight by animateDpAsState(
+            targetValue = bannerTargetHeight,
+            animationSpec = tween(if (suggestion != null) CiyiTokens.Motion.standard else CiyiTokens.Motion.quick),
+            label = "adaptiveBannerHeight"
+        )
+        val bannerAlpha by animateFloatAsState(
+            targetValue = if (suggestion != null) 1f else 0f,
+            animationSpec = tween(CiyiTokens.Motion.quick),
+            label = "adaptiveBannerAlpha"
+        )
+        val bannerActive = suggestion != null || animatedBannerHeight > 0.dp
+        val bannerInset = AdaptiveBannerLayout.slotHeight(animatedBannerHeight.value, bannerActive).dp
+        LaunchedEffect(suggestion, animatedBannerHeight) {
+            if (suggestion == null && animatedBannerHeight == 0.dp) {
+                bannerSuggestion = null
+                bannerContentHeight = 0.dp
+            }
+        }
         val haptic = LocalHapticFeedback.current
         var pickup by remember { mutableStateOf<Pickup?>(null) }
         var pickupPanelRect by remember { mutableStateOf<FanLayout.Bounds?>(null) }
@@ -338,7 +368,8 @@ private fun FeedPager(
                 // 有续读会话时首屏不是第一张卡，所以条件不能绑「第一张」：首次提交之前显示，提交后永不再现。
                 showGestureLegend = vm.gestureHint,
                 headerHeight = headerHeight,
-                bottomBarHeight = bottomBarHeight
+                bottomBarHeight = bottomBarHeight,
+                bannerInset = bannerInset,
             )
         }
 
@@ -366,14 +397,32 @@ private fun FeedPager(
             actionsEnabled = pickup == null
         )
 
-        // 1.26.2 自适应每日队列建议：非模态横幅，落在顶栏下方、卡片区顶部；用户确认才生效，可忽略。
-        vm.adaptiveSuggestion?.let { suggestion ->
-            AdaptiveSuggestionBanner(
-                suggestion = suggestion,
-                modifier = Modifier.align(Alignment.TopCenter).padding(top = headerHeight + 8.dp),
-                onApply = vm::applyAdaptiveSuggestion,
-                onDismiss = vm::dismissAdaptiveSuggestion
-            )
+        // 1.26.2 自适应每日队列建议 → 1.28.7（T11）：非模态横幅不再以纯浮层压在卡片上；
+        // 占位容器与 WordPage 顶距共用同一个动画高度，外层 clipToBounds 保证可见高度永远不超过占位。
+        val shownSuggestion = suggestion ?: bannerSuggestion
+        if (shownSuggestion != null) {
+            Box(
+                Modifier
+                    .align(Alignment.TopCenter)
+                    .padding(top = headerHeight + AdaptiveBannerLayout.TOP_GAP_DP.dp)
+                    .fillMaxWidth()
+                    .height(animatedBannerHeight)
+                    .clipToBounds()
+            ) {
+                Box(
+                    Modifier
+                        .fillMaxWidth()
+                        .wrapContentHeight(unbounded = true, align = Alignment.Top)
+                        .onSizeChanged { bannerContentHeight = with(density) { it.height.toDp() } }
+                        .alpha(bannerAlpha)
+                ) {
+                    AdaptiveSuggestionBanner(
+                        suggestion = shownSuggestion,
+                        onApply = vm::applyAdaptiveSuggestion,
+                        onDismiss = vm::dismissAdaptiveSuggestion
+                    )
+                }
+            }
         }
 
         val current = vm.cards.getOrNull(pagerState.currentPage)
@@ -535,7 +584,8 @@ private fun WordPage(
     interactive: Boolean,
     showGestureLegend: Boolean,
     headerHeight: Dp,
-    bottomBarHeight: Dp
+    bottomBarHeight: Dp,
+    bannerInset: Dp,
 ) {
     val word = card.word
     var chooserOpen by rememberSaveable(card.uid) { mutableStateOf(false) }
@@ -646,12 +696,12 @@ private fun WordPage(
         // 否则 2 倍字号下算出的预算只有实际的一半，拥挤态永远判不出来（dev45 探针实测）。
         val headwordBlock = wordSize(word.headword).value * density.fontScale * 1.12f
         val crowdedFace = !landscape &&
-            (maxHeight - headerHeight - bottomBarHeight) < headwordBlock.dp + CiyiTokens.Size.touchTarget * 2 + CiyiTokens.Spacing.xxl
+            (maxHeight - headerHeight - bottomBarHeight - bannerInset) < headwordBlock.dp + CiyiTokens.Size.touchTarget * 2 + CiyiTokens.Spacing.xxl
         // 横屏背面把档位行与提示放在内容 Row 之外（不随内容滚动，避免吃掉上滑手势）。矮视口 + 大字号时
         // 这页脚会吃掉大半高度，weight(1f) 的内容 Row 被压到装不下词头，词头与义项整段不可见（dev63 实测：
         // 横屏 fontScale 2.0 下内容区只剩约 77px）。此时进入横屏拥挤态：去背面常驻提示、档位紧凑，并给内容 Row 保底高度。
         val landscapeCrowded = landscape &&
-            (maxHeight - headerHeight - bottomBarHeight) <
+            (maxHeight - headerHeight - bottomBarHeight - bannerInset) <
                 headwordBlock.dp + CiyiTokens.Size.touchTarget + 24.dp + CiyiTokens.Spacing.md * 2
         val backCrowded = crowdedFace || landscapeCrowded
         // 1.27.1 反向回忆：该卡是否看中文忆英文。
@@ -660,8 +710,9 @@ private fun WordPage(
             .fillMaxSize()
             .padding(horizontal = CiyiTokens.Spacing.xxl)
             .padding(
-                // 拥挤态的 16 dp 顶留白也让给卡面：窄屏 2 倍字号下这 16 dp 决定词头是否被裁。
-            top = headerHeight + if (shortViewport || crowdedFace) 0.dp else CiyiTokens.Spacing.lg,
+                // 拥挤态的 16 dp 顶留白也让给卡面：窄屏 2 倍字号下这 16 dp 决定词头是否被裁；
+                // 横幅占位槽（bannerInset）在短屏/拥挤态同样保留，避免建议横幅叠在词头上。
+            top = headerHeight + bannerInset + if (shortViewport || crowdedFace) 0.dp else CiyiTokens.Spacing.lg,
                 // 底留白必须罩住 BottomBar scrim 实测高：否则背面短提示落进渐变不透明段，对比掉到 1.05（§70.30 F2）。
                 bottom = if (!landscape) bottomBarHeight
                 else if (shortViewport) maxOf(bottomBarHeight, 44.dp) else maxOf(bottomBarHeight, 72.dp)

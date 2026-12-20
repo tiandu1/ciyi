@@ -66,8 +66,8 @@ class AchievementWallWiringTest {
 
     @Test fun releaseIdentityTracksTheThirdStageVersion() {
         val source = source("app/build.gradle.kts")
-        assertTrue(source.contains("versionCode = 83"))
-        assertTrue(source.contains("versionName = \"1.28.6\""))
+        assertTrue(source.contains("versionCode = 84"))
+        assertTrue(source.contains("versionName = \"1.28.7\""))
     }
 
     private val wall: String by lazy { source("src/main/java/com/ciyi/app/ui/AchievementWallScreen.kt") }
