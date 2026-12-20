@@ -1,0 +1,5 @@
+"" | "" | android:id/content | FrameLayout | false | [100,826][980,1448]
+"删除词本？" | "" |  | TextView | false | [166,892][396,975]
+"将删除「qa-df02-import」的词库入口；单词、卡片夹和学习记录保留。操作前会保存自动快照。" | "" |  | TextView | false | [166,1019][914,1184]
+"取消" | "" |  | TextView | false | [613,1289][691,1344]
+"删除" | "" |  | TextView | false | [795,1289][873,1344]

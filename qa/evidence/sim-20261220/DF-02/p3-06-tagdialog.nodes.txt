@@ -1,0 +1,8 @@
+"" | "" | android:id/content | FrameLayout | false | [100,717][980,1557]
+"添加标签到 2 个词" | "" |  | TextView | false | [166,783][536,866]
+"标签名" | "" |  | TextView | false | [210,954][324,1020]
+"已有标签" | "" |  | TextView | false | [166,1092][286,1150]
+"df02tag" | "" |  | TextView | false | [199,1200][335,1255]
+"df02tag2" | "" |  | TextView | false | [423,1200][581,1255]
+"取消" | "" |  | TextView | false | [613,1398][691,1453]
+"确定" | "" |  | TextView | false | [795,1398][873,1453]

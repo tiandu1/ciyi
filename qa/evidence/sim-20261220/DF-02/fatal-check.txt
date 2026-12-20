@@ -1,0 +1,10 @@
+## logcat 全文（仓库外：sim-20261220/DF-02/）FATAL/ANR 计数
+path1-logcat.txt lines=1223 fatal_exception=0 anr_ciyi=0 process_ciyi_crash=0 uiautomator_mentions=20
+path2-logcat.txt lines=1566 fatal_exception=1 anr_ciyi=0 process_ciyi_crash=0 uiautomator_mentions=26
+path3-logcat.txt lines=1530 fatal_exception=0 anr_ciyi=0 process_ciyi_crash=0 uiautomator_mentions=26
+
+## path2 FATAL 归属（QA 工装并发 dump 导致 uiautomator 工具自崩，非 com.ciyi.app）
+1368:12-20 05:01:40.835 15180 15180 E AndroidRuntime: FATAL EXCEPTION: main
+1369-12-20 05:01:40.835 15180 15180 E AndroidRuntime: PID: 15180
+1370-12-20 05:01:40.835 15180 15180 E AndroidRuntime: java.lang.IllegalStateException: UiAutomationService android.accessibilityservice.IAccessibilityServiceClient$Stub$Proxy@e435691already registered!
+1371-12-20 05:01:40.835 15180 15180 E AndroidRuntime: 	at android.os.Parcel.createExceptionOrNull(Parcel.java:3250)

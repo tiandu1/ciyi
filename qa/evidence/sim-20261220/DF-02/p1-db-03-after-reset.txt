@@ -1,0 +1,25 @@
+# df02-db 2026-12-20T12:46:33+0800 label=after-reset
+-- meta_rows
+learning_meta=0 []
+last_batch_undo_len=ABSENT
+last_batch_undo_kind=ABSENT
+last_batch_undo_head=ABSENT
+-- undo_stack
+undo_stack=0
+undo_stack_rows=
+-- counts
+progress=0 review_log=0 learning_events=0 word_tags=2 spell_log=0 study_resume=1
+banks=4 lexicon=7826 bank_words=19158 card_folders=1 folder_items=0
+-- banks_list
+banks_list=1:cet4:四级:builtin1:words3846 ; 2:cet6:六级:builtin1:words5434 ; 3:kaoyan:考研:builtin1:words4800 ; 4:ielts:雅思:builtin1:words5078
+-- word_tags_rows
+word_tags_rows=df02tag@ability ; df02tag@abandon
+-- progress_rows
+progress_rows=
+review_log_rows=
+-- custom/fixture lexicon
+fixture_lex=
+custom_banks=
+-- prefs
+current_bank=1
+core_only=true

@@ -1,0 +1,138 @@
+===== DF-02 PATH3 REPLACE restore 2026-12-20 13:02:13 =====
+## A. launch → feed → grade one card (swipe up) → undo_stack≥1
+seen '打开词库与设置' after 2s
+nodes p3-00-feed.txt
+shot p3-00-feed.png
+db -> p3-db-00-start.txt
+swipe-up commit try 1
+try 1: undo_stack=1 progress=2
+db -> p3-db-01-graded.txt
+  undo_stack_rows=4:government:bank1
+  progress_rows=government:state2,wobble:state2
+  review_log_rows=wobble:5:bank-1,government:5:bank1
+nodes p3-01-graded.txt
+shot p3-01-graded.png
+## B. drawer → 智能集合 → 新入待学 → select rows 3/4 → 加标签 df02tag3
+tap '打开词库与设置' -> 83 138
+tap '智能集合' -> 233 1362
+seen '按学习状态自动归拢' after 1s
+nodes p3-02-collections.txt
+shot p3-02-collections.png
+card: "" | "新入待学：1071 词" |  | View | false | [61,863][1019,1044]
+tap card -> 540 953
+seen '仅列前|该集合当前没有词|退出多选|共 [0-9]+ 个|已进词库' after 1s
+nodes p3-03-words.txt
+shot p3-03-words.png
+rows:
+abandon	540	410	0,322,1080,498
+ability	540	586	0,498,1080,674
+absence	540	762	0,674,1080,850
+absolutely	540	938	0,850,1080,1026
+pick h3=absence (540,762) h4=absolutely (540,938)
+long-press absence
+nodes p3-04-selection1.txt
+shot p3-04-selection1.png
+tap absolutely -> 540 1070
+nodes p3-05-selection2.txt
+shot p3-05-selection2.png
+tap '加标签' -> 102 1994
+seen '添加标签到 2 个词' after 1s
+nodes p3-06-tagdialog.txt
+shot p3-06-tagdialog.png
+tag field placeholder=(267,987)
+nodes p3-07-tagdialog-typed.txt
+shot p3-07-tagdialog-typed.png
+tap '确定' -> 834 1036
+seen '已加标签 2 个词' after 1s
+nodes p3-08-undobar.txt
+shot p3-08-undobar.png
+undo-bar nodes:
+  "已加标签 2 个词" | "" |  | TextView | false | [61,372][699,438]
+  "撤销" | "" |  | TextView | false | [740,378][818,433]
+  "×" | "" |  | TextView | false | [929,378][950,433]
+db -> p3-db-02-after-tag.txt
+  learning_meta=1 [last_batch_undo:len91]
+  last_batch_undo_len=91
+  last_batch_undo_kind=TAG_ADD
+  last_batch_undo_head={"kind":"TAG_ADD","items":[{"id":724,"had":false},{"id":745,"had":false}],"tag":"df02tag3"}
+  undo_stack=1
+  undo_stack_rows=4:government:bank1
+  banks=4 lexicon=7829 bank_words=19158 card_folders=1 folder_items=0
+  word_tags_rows=df02tag@ability ; df02tag3@absence ; df02tag3@absolutely ; df02tag@abandon ; df02tag2@frolic ; df02tag2@gizmo
+  progress_rows=government:state2,wobble:state2
+## C. back to feed → drawer → 从备份恢复 → SAF qa-good-v13.json → 替换全部 → 确认替换
+keyevent BACK
+tap '打开词库与设置' -> 83 138
+nodes p3-09-drawer-bottom.txt
+shot p3-09-drawer-bottom.png
+tap '从备份恢复' -> 253 2140
+nodes p3-10-saf-before-pick.txt
+shot p3-10-saf-before-pick.png
+tap 'qa-good-v13' -> 463 2111
+picked qa-good-v13 at loop 1
+===== DF-02 PATH3c resume-from-SAF 2026-12-20 13:10:57 =====
+at SAF picker; scroll to qa-good-v13.json title node
+title node: "qa-good-v13.json" | "" | android:id/title | TextView | false | [204,1809][496,1862]
+tap title qa-good-v13.json -> 350 1835
+seen '替换全部|合并导入' after 1s
+nodes p3-11-restore-dialog.txt
+shot p3-11-restore-dialog.png
+restore dialog texts:
+  "从备份恢复" | "" |  | TextView | false | [166,576][396,659]
+  "qa-good-v13.json" | "" |  | TextView | false | [166,703][404,761]
+  "4 个词库 · 7826 个单词" | "" |  | TextView | false | [166,789][545,847]
+  "0 条学习进度 · 0 条复习记录" | "" |  | TextView | false | [166,858][575,916]
+  "导出时间 2026-12-19 20:54" | "" |  | TextView | false | [166,927][507,985]
+  "操作前会保存自动快照。" | "" |  | TextView | false | [166,1240][474,1298]
+  "0 条个人内容 · 0 个合并冲突" | "" |  | TextView | false | [166,1442][575,1500]
+  "替换全部" | "" |  | TextView | false | [519,1605][661,1660]
+  "合并导入" | "" |  | TextView | false | [727,1605][881,1660]
+tap '替换全部' -> 590 1633
+seen '替换全部数据？' after 1s
+nodes p3-12-replace-confirm.txt
+shot p3-12-replace-confirm.png
+  "替换全部数据？" | "" |  | TextView | false | [166,892][488,975]
+  "将以备份替换本机词库、学习记录、个人修订与笔记。旧版备份不含个人内容，替换后个人修订与笔记将被清空。操作前会保存自动快照。" | "" |  | TextView | false | [166,1019][914,1184]
+  "取消" | "" |  | TextView | false | [553,1289][631,1344]
+  "确认替换" | "" |  | TextView | false | [727,1289][881,1344]
+tap '确认替换' -> 804 1317
+restore completed after 51s (banks=4 word_tags=0, dialog gone)
+nodes p3-13-after-replace.txt
+shot p3-13-after-replace.png
+db -> p3-db-03-after-replace.txt
+  learning_meta=1 [algorithm:len3]
+  last_batch_undo_len=ABSENT
+  last_batch_undo_kind=ABSENT
+  undo_stack=0
+  undo_stack_rows=
+  progress=0 review_log=0 learning_events=1 word_tags=0 spell_log=0 study_resume=1
+  banks=4 lexicon=7826 bank_words=19158 card_folders=1 folder_items=0
+  banks_list=6:cet4:四级:builtin1:words3846 ; 7:cet6:六级:builtin1:words5434 ; 8:kaoyan:考研:builtin1:words4800 ; 9:ielts:雅思:builtin1:words5078
+  word_tags_rows=
+  progress_rows=
+  review_log_rows=
+  fixture_lex=
+  custom_banks=
+  current_bank=6
+ASSERT REPLACE restore: last_batch_undo_len=ABSENT undo_stack=0
+## D. UI: reopen 智能集合 → 新入待学 → expect 1072 词 & no BatchUndoBar
+tap '打开词库与设置' -> 83 138
+tap '智能集合' -> 233 244
+seen '按学习状态自动归拢' after 1s
+nodes p3-14-collections-after-replace.txt
+shot p3-14-collections-after-replace.png
+card after replace: "" | "新入待学：1072 词" |  | View | false | [61,863][1019,1044]
+tap card -> 540 953
+seen '仅列前|该集合当前没有词|退出多选|共 [0-9]+ 个|已进词库' after 1s
+nodes p3-15-words-after-replace.txt
+shot p3-15-words-after-replace.png
+UI batch-undo-bar check after REPLACE: hint(已加标签)=0 undo_btn(撤销)=0 close_btn(×)=0
+UI words page header: "新入待学" | "" |  | TextView | false | [149,76][313,142] "共 1072 个，仅列前 400 个；用搜索可进一步缩小范围。" | "" |  | TextView | false | [61,239][808,305] 
+## E. drawer bottom → confirm 撤销上一次标记 absent
+keyevent BACK
+tap '打开词库与设置' -> 83 138
+nodes p3-16-drawer-after-replace.txt
+shot p3-16-drawer-after-replace.png
+drawer bottom after replace: 撤销上一次标记=0 重置当前词库进度=1
+fatal_hits=0
+===== PATH3c done 2026-12-20 13:15:38 =====

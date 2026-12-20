@@ -1,0 +1,7 @@
+shell_uid=2000
+date=Sun Dec 20 05:16:25 GMT 2026
+tz=GMT
+ciyi_pid=
+tmp_qa_left=0
+download_list=FastMinding,ciyi-backup-20261114-0525.json,ciyi-backup-20261115-1528.json,ciyi-backup-20261116-1104.json,ciyi-backup-20261116-1202.json,ciyi-backup-20261116-1352.json,ciyi-backup-20261116-1354.json,ciyi-backup-20261117-0439.json,ciyi-backup-20261117-0556.json,ciyi-backup-20261117-0702.json,ciyi-backup-20261117-0812.json,ciyi-backup-20261127-1900.json,ciyi-backup-20261219-2054.json,ciyi-fixture.apkg,ciyi-gz-test.json.gz,ciyi-my-words-20261114-0728.csv,ciyi-pack-fixture-20261114-1623.zip,ciyi115-restore-point.json.gz,ciyi115-tampered.json,ciyi_template.csv,fixture-pack.zip,qa-good-v13.json,sense78.json,test-import.csv,
+sdcard_ui_left=0

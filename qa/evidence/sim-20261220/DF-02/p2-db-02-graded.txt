@@ -1,0 +1,25 @@
+# df02-db 2026-12-20T12:51:43+0800 label=graded
+-- meta_rows
+learning_meta=0 []
+last_batch_undo_len=ABSENT
+last_batch_undo_kind=ABSENT
+last_batch_undo_head=ABSENT
+-- undo_stack
+undo_stack=1
+undo_stack_rows=3:wobble:bank5
+-- counts
+progress=1 review_log=1 learning_events=1 word_tags=2 spell_log=0 study_resume=2
+banks=5 lexicon=7829 bank_words=19161 card_folders=1 folder_items=0
+-- banks_list
+banks_list=1:cet4:四级:builtin1:words3846 ; 2:cet6:六级:builtin1:words5434 ; 3:kaoyan:考研:builtin1:words4800 ; 4:ielts:雅思:builtin1:words5078 ; 5:custom_1797742274756:qa-df02-import:builtin0:words3
+-- word_tags_rows
+word_tags_rows=df02tag@ability ; df02tag@abandon
+-- progress_rows
+progress_rows=wobble:state2
+review_log_rows=wobble:5:bank5
+-- custom/fixture lexicon
+fixture_lex=frolic:tier1:id7828,gizmo:tier1:id7829,wobble:tier1:id7827
+custom_banks=5:custom_1797742274756:qa-df02-import
+-- prefs
+current_bank=5
+core_only=true

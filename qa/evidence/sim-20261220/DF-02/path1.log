@@ -1,0 +1,103 @@
+===== DF-02 PATH1 resetBankProgress 2026-12-20 12:41:58 =====
+## A. launch → feed → grade one card (swipe up) → undo_stack≥1
+seen '打开词库与设置' after 2s
+nodes p1-00-feed.txt
+shot p1-00-feed.png
+db -> p1-db-00-start.txt
+swipe-up commit try 1
+try 1: undo_stack=1 progress=1
+db -> p1-db-01-graded.txt
+nodes p1-01-graded.txt
+shot p1-01-graded.png
+## B. drawer → 智能集合 → 新入待学
+tap '打开词库与设置' -> 83 138
+seen '学习工具' after 1s
+tap '智能集合' -> 233 1537
+seen '按学习状态自动归拢' after 1s
+nodes p1-02-collections.txt
+shot p1-02-collections.png
+card: "" | "新入待学：1071 词" |  | View | false | [61,863][1019,1044]
+tap card -> 540 953
+seen '仅列前|该集合当前没有词|退出多选|共 [0-9]+ 个|已进词库' after 1s
+nodes p1-03-words.txt
+shot p1-03-words.png
+## C. long-press row1 + tap row2 → 加标签 df02tag
+rows:
+abandon	540	410	0,322,1080,498
+ability	540	586	0,498,1080,674
+absence	540	762	0,674,1080,850
+absolutely	540	938	0,850,1080,1026
+pick h1=abandon (540,410) h2=ability (540,586)
+long-press abandon
+nodes p1-04-selection1.txt
+shot p1-04-selection1.png
+tap ability -> 540 718
+nodes p1-05-selection2.txt
+shot p1-05-selection2.png
+tap '加标签' -> 102 1994
+seen '添加标签到 2 个词' after 1s
+nodes p1-06-tagdialog.txt
+shot p1-06-tagdialog.png
+tag field placeholder=(267,1101)
+nodes p1-07-tagdialog-typed.txt
+shot p1-07-tagdialog-typed.png
+tap '确定' -> 834 921
+seen '已加标签 2 个词' after 1s
+nodes p1-08-undobar.txt
+shot p1-08-undobar.png
+undo-bar nodes:
+  "已加标签 2 个词" | "" |  | TextView | false | [61,372][699,438]
+  "撤销" | "" |  | TextView | false | [740,378][818,433]
+  "×" | "" |  | TextView | false | [929,378][950,433]
+db -> p1-db-02-after-tag.txt
+after-tag last_batch_undo_len=90
+  last_batch_undo_kind=TAG_ADD
+  undo_stack=1
+  undo_stack_rows=2:system:bank1
+  word_tags_rows=df02tag@ability ; df02tag@abandon
+  progress_rows=system:state2
+## D. exit to feed → drawer bottom → 重置当前词库进度 → 重置
+keyevent BACK
+tap '打开词库与设置' -> 83 138
+seen '学习工具' after 1s
+nodes p1-09-drawer-bottom.txt
+shot p1-09-drawer-bottom.png
+pre-reset drawer nodes: 撤销上一次标记=1 重置当前词库进度=1
+tap '重置当前词库进度' -> 311 1890
+seen '重置当前词库？' after 1s
+nodes p1-10-reset-dialog.txt
+shot p1-10-reset-dialog.png
+tap '重置' -> 834 1344
+nodes p1-11-after-reset.txt
+shot p1-11-after-reset.png
+after-reset screen nodes: 撤销上一次标记=0 重置当前词库进度=1
+db -> p1-db-03-after-reset.txt
+  learning_meta=0 []
+  last_batch_undo_len=ABSENT
+  undo_stack=0
+  undo_stack_rows=
+  progress=0 review_log=0 learning_events=0 word_tags=2 spell_log=0 study_resume=1
+  banks=4 lexicon=7826 bank_words=19158 card_folders=1 folder_items=0
+  word_tags_rows=df02tag@ability ; df02tag@abandon
+  progress_rows=
+## E. UI: reopen 新入待学 → expect no BatchUndoBar / no 撤销上一次标记
+keyevent BACK
+tap '打开词库与设置' -> 83 138
+ABORT: drawer not open
+===== PATH1-E resume 2026-12-20 12:48:34 =====
+nodes p1-11b-drawer-after-reset.txt
+shot p1-11b-drawer-after-reset.png
+drawer(after-reset, bottom): 撤销上一次标记=0 重置当前词库进度=1 从备份恢复=1
+tap '智能集合' -> 233 165
+seen '按学习状态自动归拢' after 1s
+nodes p1-12-collections-after-reset.txt
+shot p1-12-collections-after-reset.png
+card after reset: "" | "新入待学：1072 词" |  | View | false | [61,863][1019,1044]
+tap card -> 540 953
+seen '仅列前|该集合当前没有词|退出多选|共 [0-9]+ 个|已进词库' after 1s
+nodes p1-13-words-after-reset.txt
+shot p1-13-words-after-reset.png
+UI batch-undo-bar check after reset: hint(已加标签)=0 undo_btn(撤销)=0 close_btn(×)=0
+UI words page header: "新入待学" | "" |  | TextView | false | [149,76][313,142] "共 1072 个，仅列前 400 个；用搜索可进一步缩小范围。" | "" |  | TextView | false | [61,239][808,305] 
+fatal_hits=0
+===== PATH1-E done 2026-12-20 12:49:31 =====

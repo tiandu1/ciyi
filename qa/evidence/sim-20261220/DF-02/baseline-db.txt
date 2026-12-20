@@ -1,0 +1,14 @@
+== counts ==
+banks=4 lexicon=7826 bank_words=19158 progress=0 review_log=0 learning_events=1 word_tags=0 card_folders=1 folder_items=0 spell_log=0 undo_stack=0 study_resume=4 learning_meta=0
+== banks ==
+1|cet4|四级|builtin=1|words=3846
+2|cet6|六级|builtin=1|words=5434
+3|kaoyan|考研|builtin=1|words=4800
+4|ielts|雅思|builtin=1|words=5078
+== learning_meta rows ==
+== undo_stack rows ==
+0
+== fixture headwords in lexicon (expect 0 rows each) ==
+== fixture headwords via LIKE (expect none) ==
+== tier=1 core count (bank 1) ==
+bank1_tier1=1072

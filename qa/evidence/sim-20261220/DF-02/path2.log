@@ -1,0 +1,140 @@
+===== DF-02 PATH2 deleteBank 2026-12-20 12:50:11 =====
+## A. launch → feed → 导入词本 (SAF qa-df02-import.csv) → 预览 → 导入
+seen '打开词库与设置' after 2s
+nodes p2-00-feed.txt
+shot p2-00-feed.png
+db -> p2-db-00-start.txt
+tap '导入词本' -> 913 138
+shot p2-00b-saf-before-pick.png
+tap 'qa-df02-import' -> 350 1305
+picked file at loop 1
+seen '识别到' after 1s
+nodes p2-01-import-preview.txt
+shot p2-01-import-preview.png
+preview texts:
+  "qa-df02-import.csv · CSV" | "" |  | TextView | false | [166,638][510,696]
+  "识别到 3 个单词&#10;全部为新增词条。" | "" |  | TextView | false | [166,724][470,840]
+  "qa-df02-import" | "" |  | EditText | true | [166,1313][914,1489]
+  "词本名称" | "" |  | TextView | false | [210,1311][347,1359]
+  "取消" | "" |  | TextView | false | [613,1669][691,1724]
+  "导入" | "" |  | TextView | false | [795,1669][873,1724]
+tap '导入' -> 834 1697
+nodes p2-02-after-import.txt
+shot p2-02-after-import.png
+after-import topbar: "qa-df02-import" | "" |  | TextView | false | [516,105][656,171] 
+db -> p2-db-01-after-import.txt
+  banks=5 lexicon=7829 bank_words=19161 card_folders=1 folder_items=0
+  banks_list=1:cet4:四级:builtin1:words3846 ; 2:cet6:六级:builtin1:words5434 ; 3:kaoyan:考研:builtin1:words4800 ; 4:ielts:雅思:builtin1:words5078 ; 5:custom_1797742274756:qa-df02-import:builtin0:words3
+  fixture_lex=frolic:tier1:id7828,gizmo:tier1:id7829,wobble:tier1:id7827
+  custom_banks=5:custom_1797742274756:qa-df02-import
+  current_bank=5
+  core_only=true
+## B. grade one card on custom bank feed (swipe up)
+swipe-up commit try 1
+try 1: undo_stack=1 progress=1
+db -> p2-db-02-graded.txt
+  undo_stack_rows=3:wobble:bank5
+  progress_rows=wobble:state2
+  review_log_rows=wobble:5:bank5
+nodes p2-03-graded.txt
+shot p2-03-graded.png
+## C. drawer → 智能集合 → 新入待学 (custom bank) → select 2 → 加标签 df02tag2
+tap '打开词库与设置' -> 83 138
+tap '智能集合' -> 233 1258
+seen '按学习状态自动归拢' after 1s
+nodes p2-04-collections.txt
+shot p2-04-collections.png
+card: "" | "新入待学：2 词" |  | View | false | [61,863][1019,1044]
+tap card -> 540 953
+seen '仅列前|该集合当前没有词|退出多选|共 [0-9]+ 个|已进词库' after 1s
+nodes p2-05-words.txt
+shot p2-05-words.png
+words page head: 
+rows:
+frolic	540	310	0,222,1080,398
+gizmo	540	486	0,398,1080,574
+pick h1=frolic (540,310) h2=gizmo (540,486)
+long-press frolic
+nodes p2-06-selection1.txt
+shot p2-06-selection1.png
+tap gizmo -> 540 618
+nodes p2-07-selection2.txt
+shot p2-07-selection2.png
+tap '加标签' -> 102 1994
+seen '添加标签到 2 个词' after 1s
+nodes p2-08-tagdialog.txt
+shot p2-08-tagdialog.png
+tag field placeholder=(267,987)
+nodes p2-09-tagdialog-typed.txt
+shot p2-09-tagdialog-typed.png
+tap '确定' -> 834 1036
+seen '已加标签 2 个词' after 1s
+nodes p2-10-undobar.txt
+shot p2-10-undobar.png
+undo-bar nodes:
+  "已加标签 2 个词" | "" |  | TextView | false | [61,272][699,338]
+  "撤销" | "" |  | TextView | false | [740,278][818,333]
+  "×" | "" |  | TextView | false | [929,278][950,333]
+db -> p2-db-03-after-tag.txt
+  learning_meta=1 [last_batch_undo:len93]
+  last_batch_undo_len=93
+  last_batch_undo_kind=TAG_ADD
+  last_batch_undo_head={"kind":"TAG_ADD","items":[{"id":7828,"had":false},{"id":7829,"had":false}],"tag":"df02tag2"}
+  undo_stack=1
+  undo_stack_rows=3:wobble:bank5
+  banks=5 lexicon=7829 bank_words=19161 card_folders=1 folder_items=0
+  word_tags_rows=df02tag@ability ; df02tag@abandon ; df02tag2@frolic ; df02tag2@gizmo
+  progress_rows=wobble:state2
+## D. back to feed → drawer 词库区 → 删除词库 qa-df02-import → 删除
+keyevent BACK
+tap '打开词库与设置' -> 83 138
+tap '删除词库 qa-df02-import' -> 753 168
+seen '删除词本？' after 1s
+nodes p2-11-delete-dialog.txt
+shot p2-11-delete-dialog.png
+tap '删除' -> 834 1317
+nodes p2-12-after-delete.txt
+shot p2-12-after-delete.png
+db -> p2-db-04-after-delete.txt
+  learning_meta=0 []
+  last_batch_undo_len=ABSENT
+  last_batch_undo_kind=ABSENT
+  undo_stack=0
+  undo_stack_rows=
+  progress=1 review_log=1 learning_events=1 word_tags=4 spell_log=0 study_resume=1
+  banks=4 lexicon=7829 bank_words=19158 card_folders=1 folder_items=0
+  banks_list=1:cet4:四级:builtin1:words3846 ; 2:cet6:六级:builtin1:words5434 ; 3:kaoyan:考研:builtin1:words4800 ; 4:ielts:雅思:builtin1:words5078
+  word_tags_rows=df02tag@ability ; df02tag@abandon ; df02tag2@frolic ; df02tag2@gizmo
+  progress_rows=wobble:state2
+  review_log_rows=wobble:5:bank-1
+  fixture_lex=frolic:tier1:id7828,gizmo:tier1:id7829,wobble:tier1:id7827
+  custom_banks=
+  current_bank=1
+ASSERT deleteBank: last_batch_undo_len=ABSENT undo_stack=0
+drawer state after delete: menu_open=1 撤销上一次标记=0
+## D2. drawer (if open) scroll bottom → 撤销上一次标记 absent
+nodes p2-13-drawer-after-delete.txt
+shot p2-13-drawer-after-delete.png
+drawer bottom after delete: 撤销上一次标记=0 重置当前词库进度=1
+## E. UI: reopen 智能集合 → 新入待学 (now bank1) → expect no BatchUndoBar
+keyevent BACK
+tap '打开词库与设置' -> 83 138
+tap '智能集合' -> 233 244
+seen '按学习状态自动归拢' after 1s
+nodes p2-14-collections-after-delete.txt
+shot p2-14-collections-after-delete.png
+card after delete: "" | "新入待学：1072 词" |  | View | false | [61,863][1019,1044]
+tap card -> 540 953
+seen '仅列前|该集合当前没有词|退出多选|共 [0-9]+ 个|已进词库' after 1s
+nodes p2-15-words-after-delete.txt
+shot p2-15-words-after-delete.png
+UI batch-undo-bar check after deleteBank: hint(已加标签)=0 undo_btn(撤销)=0 close_btn(×)=0
+UI words page header: "新入待学" | "" |  | TextView | false | [149,76][313,142] "共 1072 个，仅列前 400 个；用搜索可进一步缩小范围。" | "" |  | TextView | false | [61,239][808,305] 
+## F. back to feed → drawer top → confirm 撤销上一次标记 absent
+keyevent BACK
+tap '打开词库与设置' -> 83 138
+nodes p2-16-drawer-top-after-delete.txt
+shot p2-16-drawer-top-after-delete.png
+drawer top after delete: 撤销上一次标记=0 qa-df02-import=0
+fatal_hits=1
+===== PATH2 done 2026-12-20 13:01:52 =====

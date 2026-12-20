@@ -1,0 +1,25 @@
+# df02-db 2026-12-20T12:45:01+0800 label=after-tag
+-- meta_rows
+learning_meta=1 [last_batch_undo:len90]
+last_batch_undo_len=90
+last_batch_undo_kind=TAG_ADD
+last_batch_undo_head={"kind":"TAG_ADD","items":[{"id":884,"had":false},{"id":352,"had":false}],"tag":"df02tag"}
+-- undo_stack
+undo_stack=1
+undo_stack_rows=2:system:bank1
+-- counts
+progress=1 review_log=1 learning_events=2 word_tags=2 spell_log=0 study_resume=4
+banks=4 lexicon=7826 bank_words=19158 card_folders=1 folder_items=0
+-- banks_list
+banks_list=1:cet4:四级:builtin1:words3846 ; 2:cet6:六级:builtin1:words5434 ; 3:kaoyan:考研:builtin1:words4800 ; 4:ielts:雅思:builtin1:words5078
+-- word_tags_rows
+word_tags_rows=df02tag@ability ; df02tag@abandon
+-- progress_rows
+progress_rows=system:state2
+review_log_rows=system:5:bank1
+-- custom/fixture lexicon
+fixture_lex=
+custom_banks=
+-- prefs
+current_bank=1
+core_only=true

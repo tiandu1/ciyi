@@ -1,0 +1,5 @@
+"" | "" | android:id/content | FrameLayout | false | [100,831][980,1442]
+"添加标签到 2 个词" | "" |  | TextView | false | [166,897][536,980]
+"标签名" | "" |  | TextView | false | [210,1068][324,1134]
+"取消" | "" |  | TextView | false | [613,1283][691,1338]
+"确定" | "" |  | TextView | false | [795,1283][873,1338]
