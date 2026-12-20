@@ -1215,8 +1215,15 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             loadStats()
         } else {
             viewModelScope.launch {
-                val goal = markMutex.withLock { withContext(Dispatchers.IO) { computeGoalView() } }
-                if (statisticsReport == null && !statsLoading) applyGoalView(goal)
+                guardProgressRefresh(
+                    failureMessage = ProgressRefreshMessages.REFRESH_FAILED,
+                    onFailure = { e, msg ->
+                        Log.w("CiyiGoal", "进度刷新失败，保留上次结果", e)
+                        message = msg
+                    },
+                    compute = { markMutex.withLock { withContext(Dispatchers.IO) { computeGoalView() } } },
+                    apply = { goal -> if (statisticsReport == null && !statsLoading) applyGoalView(goal) }
+                )
             }
         }
     }
@@ -1229,33 +1236,55 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     fun addMakeup(day: Long) {
         if (dailyProgress == null) return
         viewModelScope.launch {
-            val result = markMutex.withLock {
-                withContext(Dispatchers.IO) {
-                    val fresh = computeGoalView()
-                    val decision = MakeupGuard.add(fresh.progress, day,
-                        DailyGoal.today(boundaryHour = settings.dayBoundaryHour))
-                    when {
-                        !decision.allowed -> Pair(fresh, decision.message)
-                        !repo.addMakeup(day) -> Pair(fresh, "补签没写进去，这一天可能已经达标")
-                        else -> Pair(computeGoalView(), null)
+            guardProgressRefresh(
+                failureMessage = ProgressRefreshMessages.ADD_MAKEUP_FAILED,
+                onFailure = { e, msg ->
+                    Log.w("CiyiGoal", "补签处理失败，保留上次结果", e)
+                    message = msg
+                },
+                compute = {
+                    markMutex.withLock {
+                        withContext(Dispatchers.IO) {
+                            val fresh = computeGoalView()
+                            val decision = MakeupGuard.add(fresh.progress, day,
+                                DailyGoal.today(boundaryHour = settings.dayBoundaryHour))
+                            when {
+                                !decision.allowed -> Pair(fresh, decision.message)
+                                !repo.addMakeup(day) -> Pair(fresh, "补签没写进去，这一天可能已经达标")
+                                else -> Pair(computeGoalView(), null)
+                            }
+                        }
                     }
+                },
+                apply = { result ->
+                    applyGoalView(result.first)
+                    result.second?.let { message = it }
                 }
-            }
-            applyGoalView(result.first)
-            result.second?.let { message = it }
+            )
         }
     }
 
     fun removeMakeup(day: Long) {
         viewModelScope.launch {
-            val result = markMutex.withLock {
-                withContext(Dispatchers.IO) {
-                    if (repo.removeMakeup(day)) Pair(computeGoalView(), null)
-                    else Pair(null, "没有找到这天的补签记录")
+            guardProgressRefresh(
+                failureMessage = ProgressRefreshMessages.REMOVE_MAKEUP_FAILED,
+                onFailure = { e, msg ->
+                    Log.w("CiyiGoal", "取消补签失败，保留上次结果", e)
+                    message = msg
+                },
+                compute = {
+                    markMutex.withLock {
+                        withContext(Dispatchers.IO) {
+                            if (repo.removeMakeup(day)) Pair(computeGoalView(), null)
+                            else Pair(null, "没有找到这天的补签记录")
+                        }
+                    }
+                },
+                apply = { result ->
+                    applyGoalView(result.first)
+                    result.second?.let { message = it }
                 }
-            }
-            applyGoalView(result.first)
-            result.second?.let { message = it }
+            )
         }
     }
 
