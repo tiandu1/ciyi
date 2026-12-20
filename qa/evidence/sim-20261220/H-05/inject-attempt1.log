@@ -1,0 +1,15 @@
+===== H-05 inject 2026-12-20 12:05:38 =====
+## word row (id=3834, bank 1)
+3834 | bank=1 | ice-cream | pos=adj. | meaning=冰淇淋的；乳白色的 | phonetic=/ˈaiskriːm/ | example=
+## before: spell study_resume row
+## before counts
+progress=0 review_log=0 learning_events=1 undo_stack=0 study_resume=4 learning_meta=0 spell_log=0
+## push sql
+## apply
+changes=1
+## after: spell study_resume row
+## after counts
+progress=0 review_log=0 learning_events=1 undo_stack=0 study_resume=4 learning_meta=0 spell_log=0
+## integrity_check
+ok
+===== inject done =====

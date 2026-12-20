@@ -1,0 +1,95 @@
+===== explore host=2026-12-20T12:00:32+0800 =====
+## date
+Sun Dec 20 04:00:31 GMT 2026
+## banks
+1 | 四级 | 3846 words
+2 | 六级 | 5434 words
+3 | 考研 | 4800 words
+4 | 雅思 | 5078 words
+## prefs keys (bank/spell/reminder subset)
+    <boolean name="spell_auto_speak" value="true" />
+    <boolean name="spell_use_system_keyboard" value="false" />
+    <boolean name="spell_show_length" value="false" />
+    <boolean name="spell_require_retry" value="false" />
+    <long name="spell_folder" value="-1" />
+    <boolean name="spell_show_first" value="true" />
+    <boolean name="spell_auto_advance" value="false" />
+    <long name="widget_bank_6" value="2" />
+    <boolean name="spelling_mode" value="false" />
+    <long name="current_bank" value="1" />
+    <string name="activity_goal">{&quot;enabled&quot;:false,&quot;newWordWeight&quot;:1,&quot;reviewWeight&quot;:1,&quot;practiceWeight&quot;:1,&quot;includeSpelling&quot;:false,&quot;spellingWeight&quot;:1}</string>
+## hyphen words (all banks)
+3833 | bank=1 | father-in-law | state=0 | meaning_len=5
+3834 | bank=1 | ice-cream | state=0 | meaning_len=9
+3835 | bank=1 | living-room | state=0 | meaning_len=3
+3839 | bank=1 | so-called | state=0 | meaning_len=7
+3841 | bank=1 | up-to-date | state=0 | meaning_len=14
+3842 | bank=1 | upside-down | state=0 | meaning_len=9
+3844 | bank=1 | well-known | state=0 | meaning_len=9
+3845 | bank=1 | world-wide | state=0 | meaning_len=6
+3846 | bank=1 | x-ray | state=0 | meaning_len=23
+3833 | bank=2 | father-in-law | state=0 | meaning_len=5
+3839 | bank=2 | so-called | state=0 | meaning_len=7
+3841 | bank=2 | up-to-date | state=0 | meaning_len=14
+3842 | bank=2 | upside-down | state=0 | meaning_len=9
+3844 | bank=2 | well-known | state=0 | meaning_len=9
+3845 | bank=2 | world-wide | state=0 | meaning_len=6
+5820 | bank=2 | by-product | state=0 | meaning_len=13
+5823 | bank=2 | first-rate | state=0 | meaning_len=33
+5826 | bank=2 | second-hand | state=0 | meaning_len=23
+5828 | bank=2 | sitting-room | state=0 | meaning_len=3
+3841 | bank=4 | up-to-date | state=0 | meaning_len=14
+3846 | bank=4 | x-ray | state=0 | meaning_len=23
+5826 | bank=4 | second-hand | state=0 | meaning_len=23
+7559 | bank=4 | CD-ROM | state=0 | meaning_len=5
+7569 | bank=4 | close-up | state=0 | meaning_len=13
+7571 | bank=4 | co-operation | state=0 | meaning_len=2
+7572 | bank=4 | co-operative | state=0 | meaning_len=45
+7603 | bank=4 | drop-off | state=0 | meaning_len=5
+7632 | bank=4 | first-aid | state=0 | meaning_len=3
+7638 | bank=4 | full-time | state=0 | meaning_len=9
+7639 | bank=4 | fund-raising | state=0 | meaning_len=21
+7646 | bank=4 | hard-working | state=0 | meaning_len=33
+7649 | bank=4 | high-rise | state=0 | meaning_len=22
+7698 | bank=4 | non-drinker | state=0 | meaning_len=10
+7703 | bank=4 | open-book | state=0 | meaning_len=3
+7709 | bank=4 | part-time | state=0 | meaning_len=34
+7718 | bank=4 | phone-in | state=0 | meaning_len=26
+7763 | bank=4 | self-defense | state=0 | meaning_len=10
+7764 | bank=4 | self-discipline | state=0 | meaning_len=12
+7765 | bank=4 | self-sufficient | state=0 | meaning_len=11
+7817 | bank=4 | water-clock | state=0 | meaning_len=5
+7818 | bank=4 | water-skiing | state=0 | meaning_len=2
+## study_resume rows
+1/-1/false/false/true/REVIEW_RECOMMENDED/true | len=9129 | {"key":"006698e7-cf87-42b7-afab-8c8829bbafa1","page":0,"lastOrd":80,"repeatSeq":0,"hasMore":true,"cards":[{"uid":"w1","word":1,"bank":1,"review":false,"due":0,"
+1/-1/false/true/true/NEW_HEAVY/true | len=1220 | {"key":"6fb87348-ac54-4aeb-9f46-1f59c2c4a40f","page":0,"lastOrd":10,"repeatSeq":0,"hasMore":false,"cards":[{"uid":"w1","word":1,"bank":1,"review":false,"due":0,
+1/-1/false/true/true/REVIEW_RECOMMENDED/true | len=9131 | {"key":"158143a0-d7fa-4130-bf09-441f9d022e92","page":1,"lastOrd":80,"repeatSeq":0,"hasMore":true,"cards":[{"uid":"w1","word":1,"bank":1,"review":false,"due":0,"
+spell/1/-1/true/true | len=181 | {"key":"f6f17f0f-48c7-4208-8255-015e0705c1e0","words":[],"index":0,"input":"","checked":false,"correct":false,"revealed":false,"attempt":0,"errors":[],"elapsedM
+## quiz example candidates (headword appears as standalone token in example)
+1 | government | Why does the US government let people have guns?
+2 | system | Not all of us were satisfied with the system.
+3 | part | I spent the best part of the day reading.
+4 | area | The floor in this area needs to be redone.
+5 | against | It's against the rules to smoke at the office.
+7 | point | There is no point in pretending to be sick.
+8 | follow | So you're planning to follow this course as well!
+9 | within | Within one month of going abroad, he became sick.
+10 | local | This newspaper is well known in the local area.
+11 | although | Although it was raining, I had to go out.
+12 | fact | We can't deny the fact that he's honest.
+13 | social | The natural sciences are harder than the social sciences.
+14 | business | It is your business to take care of them.
+15 | power | First of all, power off your cellphones and remain silent.
+16 | interest | Mary has an interest in Japanese language and history.
+17 | national | He's a professor at the National University.
+18 | level | Her acting is on the level of a professional.
+19 | include | Don't include multiple alternative words inside the same sentence.
+20 | perhaps | Perhaps it won't be long before I see you.
+21 | policy | The government introduced a new policy on plastic packaging.
+22 | council | You should run for city council.
+23 | court | The court acquitted him of the charge of murder.
+24 | allow | I will not allow you to use my pen.
+25 | effect | The new tax had little effect on household spending.
+26 | lead | This road will lead you to the airport.
+## counts
+progress=0 review_log=0 learning_events=1 undo_stack=0 study_resume=4 learning_meta=0 spell_log=0

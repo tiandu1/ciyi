@@ -1,0 +1,1 @@
+{"key":"0a050000-0000-4000-8000-000000000001","words":[[3834,1]],"index":0,"input":"ice-creaz","checked":true,"correct":false,"revealed":false,"attempt":1,"errors":[3834],"elapsedMs":38014,"summary":false}

@@ -1,0 +1,13 @@
+===== H-05 reset fixture 2026-12-20 12:11:14 =====
+kept conflict evidence: spell2-conflict.log + b6c-save-conflict.*
+## save-conflict state (DB after b6)
+{"key":"0a050000-0000-4000-8000-000000000001","words":[[3834,1]],"index":0,"input":"ice-cream","checked":false,"correct":false,"revealed":false,"attempt":0,"errors":[],"elapsedMs":38794,"summary":false}
+spell_log=1
+## before reset
+del=1
+upd=1
+## after reset
+ok
+{"key":"0a050000-0000-4000-8000-000000000001","words":[[3834,1]],"index":0,"input":"","checked":false,"correct":false,"revealed":false,"attempt":0,"errors":[],"elapsedMs":0,"summary":false}
+spell_log=0
+===== reset done =====

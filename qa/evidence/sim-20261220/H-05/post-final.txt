@@ -1,0 +1,7 @@
+shell_uid=2000
+date=Sun Dec 20 04:13:11 GMT 2026
+tz=GMT
+auto_time=1 auto_time_zone=1
+ciyi_pid=[]
+tmp_qa_left=0
+download_qa_left=0

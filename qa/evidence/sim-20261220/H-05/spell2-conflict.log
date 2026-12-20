@@ -1,0 +1,34 @@
+===== H-05 spell2 2026-12-20 12:09:41 =====
+feed ready after 1s
+tap '打开词库与设置' -> 83 138
+tap '拼写练习' -> 233 2056
+keypad visible after 1s
+nodes b1-spell-initial.txt
+shot b1-spell-initial.png
+initial: hyphenKey=1 meaning=1 headwordText=0
+--- type first 8 keys: i c e - c r e a (1-row cells layout)
+tap '字母 i' -> 92 1647
+tap '字母 c' -> 241 1955
+tap '字母 e' -> 392 1493
+tap '输入连字符' -> 311 2109
+tap '字母 c' -> 241 1955
+tap '字母 r' -> 542 1493
+tap '字母 e' -> 392 1493
+tap '字母 a' -> 542 1647
+nodes b4-spell-8typed.txt
+shot b4-spell-8typed.png
+8typed: cell8a=1 cell9empty=1 rowHyphen=1
+--- re-dump done; type 9th key 字母 m from fresh coords
+tap '字母 m' -> 841 2093
+nodes b5-spell-9typed.txt
+shot b5-spell-9typed.png
+9typed: cell4hyphen=1 cell1i=1 cell9m=1 cell10empty=1 rowHyphen=1
+--- tap 检查
+tap '检查' -> 923 2195
+nodes b6-spell-correct.txt
+shot b6-spell-correct.png
+checked: correctText=0 cell4hyphenOk=0 cell9mOk=0 wrongText=0 nextLabel=0
+--- DB after
+spell_log=1 state={"key":"0a050000-0000-4000-8000-000000000001","words":[[3834,1]],"index":0,"input":"ice-cream","checked":false,"correct":false,"revealed":false,"attempt":0,"errors":[],"elapsedMs":38794,"summary":false}
+fatal_hits=0
+===== spell2 done 2026-12-20 12:10:58 =====

@@ -1,0 +1,54 @@
+===== H-05 quiz 2026-12-20 12:01:44 =====
+tap 'Wait' -> 540 1274
+dismissed ANR dialog
+feed ready after 2s
+--- LISTEN: open quiz picker
+tap '打开词库与设置' -> 83 138
+tap '自主小测' -> 233 2179
+seen '出题方式' (quiz picker) after 1s
+tap '听音回忆' -> 512 1097
+nodes a2-quiz-picker-listen.txt
+shot a2-quiz-picker-listen.png
+picker-listen hasTtsWarn=1
+--- LISTEN: search + pick 'government'
+tap '搜索单词或释义' -> 253 838
+input_method:   mInputShown=true
+after BACK:   mInputShown=false
+tap '选择 government' -> 540 1769
+nodes a3-picker-listen-picked.txt
+shot a3-picker-listen-picked.png
+--- LISTEN: start round
+tap '开始小测（1）' -> 248 1478
+nodes a4-quiz-listen-hint.txt
+shot a4-quiz-listen-hint.png
+listen-hint: hintText=1 ttsWarn=1 hasHeadwordText=0 hasPlayBtn=0
+tap '看释义' -> 190 797
+nodes a5-quiz-listen-revealed.txt
+shot a5-quiz-listen-revealed.png
+listen-revealed: headword=1 compare=1 selfEval=1
+tap '离开小测' -> 804 1294
+seen '打开词库与设置' (back to feed) after 1s
+--- CLOZE: open quiz picker
+tap '打开词库与设置' -> 83 138
+tap '自主小测' -> 233 2179
+seen '出题方式' (quiz picker) after 1s
+tap '例句挖空' -> 814 1097
+tap '搜索单词或释义' -> 253 838
+input_method:   mInputShown=true
+after BACK:   mInputShown=false
+tap '选择 government' -> 540 1686
+nodes a6a-picker-cloze-picked.txt
+shot a6a-picker-cloze-picked.png
+tap '开始小测（1）' -> 248 1395
+nodes a6-quiz-cloze-hint.txt
+shot a6-quiz-cloze-hint.png
+cloze-hint: lead=1 blank=1 clozeDesc=1 hasHeadwordText=0
+tap '看释义' -> 190 907
+nodes a7-quiz-cloze-revealed.txt
+shot a7-quiz-cloze-revealed.png
+cloze-revealed: headword=1 compare=1 selfEval=1
+tap '离开小测' -> 804 1294
+seen '打开词库与设置' (back to feed) after 1s
+--- logcat FATAL check
+fatal_hits=0
+===== quiz done 2026-12-20 12:04:46 =====

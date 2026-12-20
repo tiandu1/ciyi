@@ -1,0 +1,4 @@
+## logcat 全文（仓库外：sim-20261220/H-05/）FATAL/ANR 计数
+quiz-logcat.txt lines=922 fatal_exception=0 anr_ciyi=0 process_ciyi_crash=0
+spell-logcat.txt lines=614 fatal_exception=0 anr_ciyi=0 process_ciyi_crash=0
+spell2-logcat.txt lines=618 fatal_exception=0 anr_ciyi=0 process_ciyi_crash=0

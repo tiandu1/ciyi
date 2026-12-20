@@ -1,0 +1,29 @@
+# preflight  2026-12-20T11:59:58+0800
+## adb devices
+List of devices attached
+emulator-5554	device
+
+## avd name
+ciyi_test
+OK
+## device
+15
+35
+GMT
+Sun Dec 20 03:59:58 GMT 2026
+Physical size: 1080x2340
+Physical density: 440
+## package
+    codePath=/data/app/~~h-tVEDFqBF6DkiqMuqiVuQ==/com.ciyi.app-FOlFo1DaBYxwpVmpsCombA==
+    versionCode=82 minSdk=26 targetSdk=37
+    versionName=1.28.5
+      firstInstallTime=2026-11-14 06:04:56
+[root] adb shell 非 root，尝试 adb root ...
+[root] adb root 生效（adb shell uid=0）
+## base.apk
+path=/data/app/~~h-tVEDFqBF6DkiqMuqiVuQ==/com.ciyi.app-FOlFo1DaBYxwpVmpsCombA==/base.apk
+device_sha256=36d1b363da78c30b637b257e44b32227ae73c8d0f6f305d2dd510599353612cf
+expected_sha256=36d1b363da78c30b637b257e44b32227ae73c8d0f6f305d2dd510599353612cf match=YES
+## focus
+  mCurrentFocus=Window{d2e1e9d u0 Application Not Responding: com.android.systemui}
+  mFocusedApp=ActivityRecord{95e7c22 u0 com.android.launcher3/.uioverrides.QuickstepLauncher t1793}

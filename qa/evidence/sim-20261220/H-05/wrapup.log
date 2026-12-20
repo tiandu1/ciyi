@@ -1,0 +1,40 @@
+===== H-05 wrapup 2026-12-20 12:12:58 =====
+## DB before restore (final in-test state)
+spell_log_cnt=1
+spell_log_cnt=1
+spell_log_row=2|0a050000-0000-4000-8000-000000000001/0/0|3834|1|1|0|45671
+spell_log_row=2|0a050000-0000-4000-8000-000000000001/0/0|3834|1|1|0|45671
+spell_state={"key":"0a050000-0000-4000-8000-000000000001","words":[[3834,1]],"index":0,"input":"ice-cream","checked":true,"correct":true,"revealed":false,"attempt":1,"errors":[],"elapsedMs":45671,"summary":false}
+spell_state={"key":"0a050000-0000-4000-8000-000000000001","words":[[3834,1]],"index":0,"input":"ice-cream","checked":true,"correct":true,"revealed":false,"attempt":1,"errors":[],"elapsedMs":45671,"summary":false}
+## restore
+List of devices attached
+emulator-5554	device
+SELinux: Loaded file context from:
+		/system/etc/selinux/plat_file_contexts
+		/system_ext/etc/selinux/system_ext_file_contexts
+		/vendor/etc/selinux/vendor_file_contexts
+restorecon_ok
+### [2026-12-20T12:13:03+0800] restore verified: 7 files identical
+[ok] 还原完成且逐文件哈希一致（7 个文件）→ /a/projects/ciyi_qa_work/sim-20261220/H-05/after-restore.sha256
+restore_exit=0
+## finalize
+List of devices attached
+emulator-5554	device
+[ok] 收尾完成
+finalize_exit=0
+## post-final checks
+shell_uid=2000
+shell_uid=2000
+date=Sun Dec 20 04:13:11 GMT 2026
+date=Sun Dec 20 04:13:11 GMT 2026
+tz=GMT
+tz=GMT
+auto_time=1 auto_time_zone=1
+auto_time=1 auto_time_zone=1
+ciyi_pid=[]
+ciyi_pid=[]
+tmp_qa_left=0
+tmp_qa_left=0
+download_qa_left=0
+download_qa_left=0
+===== wrapup done 2026-12-20 12:13:15 =====

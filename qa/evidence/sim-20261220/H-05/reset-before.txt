@@ -1,0 +1,3 @@
+{"key":"0a050000-0000-4000-8000-000000000001","words":[[3834,1]],"index":0,"input":"ice-cream","checked":false,"correct":false,"revealed":false,"attempt":0,"errors":[],"elapsedMs":38794,"summary":false}
+1|0a050000-0000-4000-8000-000000000001/0/0|3834|1|0|0|38014|1797739624204
+progress=0 review_log=0 learning_events=1 undo_stack=0 study_resume=4 learning_meta=0 spell_log=1
