@@ -1,5 +1,16 @@
 # 更新日志
 
+## 1.28.6 (83) — 2026-12-20
+
+- **T8-1（O-2）恢复成功反馈在设置页可见**：`MainViewModel` 新增持久状态 `restoreSuccess`；`finishCommittedRestore` 成功路径把恢复摘要抽为 `val summary = buildString { … }`，同时写入 `message = summary` 与 `restoreSuccess = summary`（同源文案「已恢复：新增 N 词 · M 条进度…」）；`cancelRestore` / `pickRestore` / `confirmRestore` / `retryRestoreSync` 开始或取消时清除。`SettingsScreen` 的 `SettingsBackupCard` 新增 `restoreSuccess: String?` 参数与成功提示槽（位于 `restoreError` 下方，`CiyiAccent` 12sp，持久显示，不受首页底栏 2 秒 `message` 清理影响）；恢复流程语义不变。
+- **T8-2（O-3）连续选坏样本不再残留上一条错误**：`pickRestore` 在 `viewModelScope.launch` 起始、进入 `withContext(Dispatchers.IO)` 后台解析前即清 `restoreError = null`（并清 `restoreSuccess = null`）；解析失败后仍写入新原因（`restoreError = reason` + `message = reason`），解析成功预览对话框行为不变。
+- **T8-3（O-1）`Reminder.scheduleAt` 检查 `commit()` 返回值**：持久化结果赋给 `persisted`，为 false 时 `Log.w(TAG, …)` 并提前返回，不调用 `alarm.setWindow`（内存态与磁盘一致，由下次 `ensure` 自愈）；成功路径持久化与闹钟参数不变。全仓其它忽略 `commit()` 返回值的调用点只登记清单放入交付说明（本版不改动）。
+- **T8-4 `BoundedOutput.toByteArray` 2× 拷贝**：评估后记录不修——`read()` 需要连续 `ByteArray` 交给 `String(bytes)` / 解码与 SHA-256，峰值约为展开大小 2×（≤128 MiB 上限下 ≤256 MiB）；改为分块接口需改动 `BackupReading.read` 对外返回结构，收益有限、风险大于收益，留待后续按需改造。
+- **文档治理 WS4-4.3**：`docs/下一步开发提示词-v1.1.md` 顶部标注「已作废，仅约束节有效」。
+- **测试**：先红后绿——新增 `RestoreSuccessFeedbackWiringTest`(7) 与 `ReminderScheduleWriteGuardTest`(2)，并同步 `RestoreFailureFeedbackWiringTest` 备份卡接线正则；修复前定向实跑 14 用例 8 失败（red 日志），修复后全绿。全量 JVM **100 套件 / 1079 用例，0 失败、0 错误、0 跳过**（1.28.5 基线 98/1070，本次 +2 套件 / +9 用例）；`AchievementWallWiringTest` 版本断言同步 1.28.6 (83)。
+- **正式产物**：`dist/ciyi-1.28.6-83-release-8eade6d95c2de6483a218986bc854fcd7b42e97cf92bc9dda982347407e2cd2e.apk`（**10,865,094 字节**，SHA-256 `8eade6d95c2de6483a218986bc854fcd7b42e97cf92bc9dda982347407e2cd2e`，非 debuggable、无 `INTERNET`）；本轮唯一离线门禁（1.28.6 (83)）3 项核心任务实际执行（78 actionable tasks: 78 executed，BUILD SUCCESSFUL in 12m 36s），JVM 100 套件 / 1079 用例全绿、Lint 0 Error、Kotlin 零警告、14 项负对照通过。上一版 1.28.5(82) 正式产物 `dist/ciyi-1.28.5-82-release-36d1b363da78c30b637b257e44b32227ae73c8d0f6f305d2dd510599353612cf.apk`（**10,865,094 字节**，SHA-256 `36d1b363da78c30b637b257e44b32227ae73c8d0f6f305d2dd510599353612cf`）保留为历史证据。
+- **not-run**：恢复成功提示与连续坏样本残留的模拟器/真机端到端（QA 在 1.28.6(83) 定向复验 NR-RV-83）；NR-05 commit 探针复验；其余 not-run 项沿用前版（sidecar 10 项不变）。
+
 ## 1.28.5 (82) — 2026-12-20
 
 - **DF-05 提醒排程夏令时墙钟偏移修复**：`ReminderSchedule` 新增 `zoneOffsetAt: (Long) -> Long` 重载（`nextOccurrence` / `nextTriggerAt` / `dueOccurrences` / `deliverableOccurrences` / `snoozeAt`），候选时刻按「候选时刻所在时区的实际 offset」解析（`instantOfLocal` 三探针 0/−24h/+12h：有有效解取较早 → 秋拨重叠取第一次；无有效解取较晚 → 春跳跳空 02:30 顺延 03:30 EDT）；静音判断用 `zoneOffsetAt(candidate)`，`deliverableOccurrences` 内 `canDeliver` 仍传 offset-at-now；固定 offset 旧重载签名与语义逐位保留（委托常量 offset）。`Reminder.ensure` / `snooze` / `deliverScheduled` 改用 `TimeZone.getDefault()` 的 offset-at lambda（春跳前夜排程落在切换日 20:30 EDT、秋拨前夜落在切换日 20:30 EST），`deliverSnoozed` 保持 offset-at-now；免打扰窗口、递送窗口、dailyLimit、snooze 口径不变，不改排期算法与评分口径；权限集合不变且无 `INTERNET`，DB v15 / 备份 schema 13 不变。

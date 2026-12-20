@@ -102,13 +102,18 @@ object Reminder {
     private fun scheduleAt(context: Context, triggerAt: Long, snooze: PendingSnooze?) {
         val alarm = context.getSystemService(AlarmManager::class.java) ?: return
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-        prefs.edit()
+        val persisted = prefs.edit()
             .putLong(SCHEDULED_AT_KEY, triggerAt)
             .apply {
                 if (snooze == null) remove(PENDING_SNOOZE_KEY)
                 else putString(PENDING_SNOOZE_KEY, encodeSnooze(snooze))
             }
             .commit()
+        // T8-3：持久化失败不设置闹钟，内存态与磁盘保持一致，由下次 ensure 自愈。
+        if (!persisted) {
+            Log.w(TAG, "提醒排程写入失败，跳过本次闹钟设置")
+            return
+        }
         runCatching { alarm.setWindow(AlarmManager.RTC_WAKEUP, triggerAt, INEXACT_WINDOW_MILLIS, alarmIntent(context)) }
     }
 

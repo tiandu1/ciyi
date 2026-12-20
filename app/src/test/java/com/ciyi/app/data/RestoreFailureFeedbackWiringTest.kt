@@ -72,7 +72,7 @@ class RestoreFailureFeedbackWiringTest {
 
     private fun settingsBackupErrorIsWired(source: String): Boolean =
         Regex(
-            """if \(match\.group\.id == "backup"\) \{\s*SettingsBackupCard\(\s*onExportBackup = onExportBackup,\s*onRestoreBackup = onRestoreBackup,\s*restoreError = vm\.restoreError,\s*\)"""
+            """if \(match\.group\.id == "backup"\) \{\s*SettingsBackupCard\(\s*onExportBackup = onExportBackup,\s*onRestoreBackup = onRestoreBackup,\s*restoreError = vm\.restoreError,\s*restoreSuccess = vm\.restoreSuccess,\s*\)"""
         ).containsMatchIn(source) &&
             backupCard(source).contains("restoreError?.let {")
 

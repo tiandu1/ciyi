@@ -134,6 +134,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     var restorePreview by mutableStateOf<RestorePreview?>(null); private set
     var restoring by mutableStateOf(false); private set
     var restoreError by mutableStateOf<String?>(null); private set
+    /** T8-1：恢复成功的持久提示，与 vm.message 同源；设置页备份卡内展示，新选文件/取消/重新恢复时清除。 */
+    var restoreSuccess by mutableStateOf<String?>(null); private set
     internal var committedRestore by mutableStateOf<CommittedRestore?>(null); private set
     val restoreCommitted: Boolean get() = committedRestore != null
     var undoCount by mutableIntStateOf(0); private set
@@ -2494,6 +2496,9 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     fun pickRestore(uri: Uri) {
         viewModelScope.launch {
+            // T8-2：选入新文件开始后台解析即清上一条错误/成功提示，避免解析期间残留旧原因。
+            restoreError = null
+            restoreSuccess = null
             val result = withContext(Dispatchers.IO) {
                 resultUnlessCancelled {
                     val raw = getApplication<Application>().contentResolver.openInputStream(uri)
@@ -2520,7 +2525,10 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun cancelRestore() {
-        if (!restoring && committedRestore == null) restorePreview = null
+        if (!restoring && committedRestore == null) {
+            restorePreview = null
+            restoreSuccess = null
+        }
     }
 
     fun confirmRestore(
@@ -2531,6 +2539,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         val preview = restorePreview ?: return
         if (restoring) return
         restoreError = null
+        restoreSuccess = null
         restoring = true
         feedLoading = true
         feedJob?.cancel()
@@ -2582,6 +2591,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         val committed = committedRestore ?: return
         if (restoring) return
         restoreError = null
+        restoreSuccess = null
         restoring = true
         feedLoading = true
         invalidateSpelling()
@@ -2610,12 +2620,14 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             restorePreview = null
             committedRestore = null
             restoreError = null
-            message = buildString {
+            val summary = buildString {
                 append("已恢复：新增 ${r.words} 词 · ${r.progress} 条进度")
                 if (r.logs > 0) append(" · ${r.logs} 条复习记录")
                 if (r.bookmarks > 0) append(" · ${r.bookmarks} 条卡片夹")
                 if (!settingsApplied) append(" · 设置将在下次启动重试")
             }
+            message = summary
+            restoreSuccess = summary
         }.onFailure {
             restoreError = "数据已恢复，但界面刷新失败：${it.message ?: "未知错误"}。请重试刷新。"
             message = restoreError

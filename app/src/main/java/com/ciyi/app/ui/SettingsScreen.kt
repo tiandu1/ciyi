@@ -241,6 +241,7 @@ fun SettingsScreen(
                                 onExportBackup = onExportBackup,
                                 onRestoreBackup = onRestoreBackup,
                                 restoreError = vm.restoreError,
+                                restoreSuccess = vm.restoreSuccess,
                             )
                         }
                         match.items.forEach { item ->
@@ -409,6 +410,7 @@ private fun SettingsBackupCard(
     onExportBackup: () -> Unit,
     onRestoreBackup: () -> Unit,
     restoreError: String?,
+    restoreSuccess: String?,
 ) {
     CiyiPanel(modifier = Modifier.padding(vertical = CiyiTokens.Spacing.sm)) {
         Column {
@@ -483,6 +485,10 @@ private fun SettingsBackupCard(
             restoreError?.let {
                 Spacer(Modifier.height(CiyiTokens.Spacing.sm))
                 Text(it, color = CiyiWarn, fontSize = 12.sp)
+            }
+            restoreSuccess?.let {
+                Spacer(Modifier.height(CiyiTokens.Spacing.sm))
+                Text(it, color = CiyiAccent, fontSize = 12.sp)
             }
         }
     }
