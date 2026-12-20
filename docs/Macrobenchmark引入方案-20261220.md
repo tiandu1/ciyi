@@ -90,3 +90,10 @@ buildTypes {
 1. 是否批准按本方案引入 `:benchmark` 模块与三组 AndroidX 测试依赖（仅 benchmark/测试链，不进 release APK）；版本默认取可解析的最新稳定 1.3.x 系列是否可接受。
 2. 场景矩阵 BM-01~BM-05 与夹具注入范围（尤其 BM-04 多义词注入、BM-02 到期注入）是否照此。
 3. 执行分工：Dev 只做 Step 1 编译/代码；设备执行与《性能基线报告（模拟器）》由 QA 负责（与计划 v1.1 §4.2 一致）。
+
+## 8. 实施记录（2026-12-20，Step 1 完成）
+
+- 实际依赖版本：`benchmark-macro-junit4 1.3.4`、`androidx.test.ext:junit 1.2.1`、`androidx.test:runner 1.6.2`、`androidx.test.uiautomator:uiautomator 2.3.0`；`com.android.test` 插件 9.4.0（与 AGP 一致）。
+- 模块：`:benchmark`（`com.android.test`、`targetProjectPath=":app"`、`gradle.properties` 加 `android.experimental.self-instrumenting=true`、`benchmark` buildType）；app 仅新增 `benchmark` buildType（`initWith(release)`、debug 签名、`isDebuggable=false`）+ `app/src/benchmark/AndroidManifest.xml`（`<profileable android:shell="true"/>`，仅 benchmark 变体合并，release 合并清单无该项）；场景 `benchmark/src/main/java/com/ciyi/app/benchmark/CiyiBenchmarks.kt`（BM-01~BM-05）。
+- 读数：`:benchmark:assembleBenchmark` BUILD SUCCESSFUL、零 `w:`/`e:`；门禁三任务实跑 `./gradlew :app:testDebugUnitTest :app:lintRelease :app:assembleRelease --rerun-tasks` → BUILD SUCCESSFUL in 10m 22s、**78 actionable tasks: 78 executed（任务数不变）**、JVM 113 套件 / 1150 用例 0/0/0、Lint 0 Error、Kotlin 零警告；release APK 仍 10,865,094 B、合并清单无 `profileable`（不进 release 包）；未升版本、未 push。
+- 设备基线（QA，T11-R 后）：`qa/evidence/perf-20261221/` + 《性能基线报告（模拟器）》，NR-10 真机维持 not-run。

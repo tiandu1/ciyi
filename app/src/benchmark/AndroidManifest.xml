@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- 仅 app 的 benchmark 变体合并：允许 Macrobenchmark 采样，不打开 debuggable，不进 release。 -->
+    <application>
+        <profileable
+            android:shell="true"
+            android:enabled="true" />
+    </application>
+</manifest>

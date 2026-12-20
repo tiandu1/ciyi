@@ -27,3 +27,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "ciyi"
 include(":app")
+include(":benchmark")

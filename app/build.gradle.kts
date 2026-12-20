@@ -23,6 +23,14 @@ android {
             signingConfig = signingConfigs.getByName("debug")
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
+        // 仅供 :benchmark 目标使用（WS3-3.1 Macrobenchmark）：量测要求非 debuggable，profileable 见 src/benchmark/AndroidManifest.xml。
+        // 不参与 assembleRelease，release/debug 变体保持原样。
+        create("benchmark") {
+            initWith(getByName("release"))
+            signingConfig = signingConfigs.getByName("debug")
+            isDebuggable = false
+            matchingFallbacks += listOf("release")
+        }
     }
 
     buildFeatures {
