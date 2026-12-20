@@ -1,0 +1,68 @@
+===== check c1 wait target=1797885030 host=2026-12-20 11:15:07 =====
+start: device_epoch=1797884903 date=[Mon Dec 21 20:28:23 GMT 2026] deep=IDLE remain=127s
+reached: device_epoch=1797885032 date=[Mon Dec 21 20:30:32 GMT 2026]
+deep=  wake=[]
+ciyi_alm=0
+--- alarm ciyi lines:
+scheduled_at=name="reminder_scheduled_at" value="1797885000000"
+delivery_history=
+notif_ciyi=0
+fatal=0  pid=
+===== check c1 done =====
+===== check b-c1 wait target=1797971430 host=2026-12-20 11:25:38 =====
+start: device_epoch=1797971135 date=[Tue Dec 22 20:25:36 GMT 2026] deep=IDLE remain=295s
+reached: device_epoch=1797971431 date=[Tue Dec 22 20:30:31 GMT 2026]
+deep=IDLE  wake=[  mWakefulness=Asleep]
+ciyi_alm=1
+--- alarm ciyi lines:
+278:      tag=*walarm*:DeviceIdleController.motion
+283:    RTC_WAKEUP #3: Alarm{691c399 type 0 origWhen 1797971400000 whenElapsed 12027036 com.ciyi.app}
+284:      tag=*walarm*:com.ciyi.app.action.REMINDER_ALARM
+288:      operation=PendingIntent{6ff165e: PendingIntentRecord{8382517 com.ciyi.app broadcastIntent}}
+290:      tag=*walarm*:DeviceIdleController.deep
+303:      tag=*walarm*:android.appwidget.action.APPWIDGET_UPDATE
+309:      tag=*walarm*:JS idleness
+315:      tag=*walarm*:com.android.settings.battery.action.PERIODIC_JOB_UPDATE
+scheduled_at=name="reminder_scheduled_at" value="1797971400000"
+delivery_history=name="reminder_delivery_history"
+notif_ciyi=12
+fatal=0  pid=5412
+===== check b-c1 done =====
+===== check b-c2 wait target=1797971640 host=2026-12-20 11:30:49 =====
+start: device_epoch=1797971446 date=[Tue Dec 22 20:30:47 GMT 2026] deep=IDLE remain=194s
+reached: device_epoch=1797971640 date=[Tue Dec 22 20:34:01 GMT 2026]
+deep=IDLE  wake=[  mWakefulness=Asleep]
+ciyi_alm=1
+--- alarm ciyi lines:
+272:      tag=*walarm*:DeviceIdleController.motion
+277:    RTC_WAKEUP #2: Alarm{691c399 type 0 origWhen 1797971400000 whenElapsed 12027036 com.ciyi.app}
+278:      tag=*walarm*:com.ciyi.app.action.REMINDER_ALARM
+282:      operation=PendingIntent{6ff165e: PendingIntentRecord{8382517 com.ciyi.app broadcastIntent}}
+284:      tag=*walarm*:DeviceIdleController.deep
+297:      tag=*walarm*:android.appwidget.action.APPWIDGET_UPDATE
+303:      tag=*walarm*:JS idleness
+309:      tag=*walarm*:com.android.settings.battery.action.PERIODIC_JOB_UPDATE
+scheduled_at=name="reminder_scheduled_at" value="1797971400000"
+delivery_history=name="reminder_delivery_history"
+notif_ciyi=12
+fatal=0  pid=5412
+===== check b-c2 done =====
+===== check s2-c1 wait target=1798057830 host=2026-12-20 11:39:33 =====
+start: device_epoch=1798057458 date=[Wed Dec 23 20:24:19 GMT 2026] deep=IDLE remain=372s
+reached: device_epoch=1798057830 date=[Wed Dec 23 20:30:30 GMT 2026]
+deep=IDLE  wake=[  mWakefulness=Asleep]
+ciyi_alm=1
+--- alarm ciyi lines:
+278:      tag=*walarm*:DeviceIdleController.motion
+284:      tag=*walarm*:android.appwidget.action.APPWIDGET_UPDATE
+289:    RTC_WAKEUP #4: Alarm{9ec7644 type 0 origWhen 1798057800000 whenElapsed 12867911 com.ciyi.app}
+290:      tag=*walarm*:com.ciyi.app.action.REMINDER_ALARM
+294:      operation=PendingIntent{24f432d: PendingIntentRecord{8382517 com.ciyi.app broadcastIntent}}
+296:      tag=*walarm*:DeviceIdleController.deep
+309:      tag=*walarm*:JS idleness
+315:      tag=*walarm*:com.android.settings.battery.action.PERIODIC_JOB_UPDATE
+scheduled_at=name="reminder_scheduled_at" value="1798057800000"
+delivery_history=name="reminder_delivery_history"
+notif_ciyi=10
+fatal=0  pid=5412
+===== check s2-c1 done =====

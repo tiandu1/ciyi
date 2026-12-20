@@ -1,0 +1,75 @@
+===== S2 enter host=2026-12-20 11:39:13 =====
+before: date=[Tue Dec 22 20:39:10 GMT 2026] epoch=1797971950 wake=[mWakefulness=Asleep]
+after set-time: date=[Wed Dec 23 20:24:04 GMT 2026] epoch=1798057444
+    <long name="reminder_scheduled_at" value="1798057800000" />
+    <string name="reminder_delivery_history">[{&quot;kind&quot;:&quot;DAILY_GOAL&quot;,&quot;occurrenceAt&quot;:1797885000000,&quot;deliveredAt&quot;:1797885259967,&quot;snoozed&quot;:false},{&quot;kind&quot;:&quot;DAILY_GOAL&quot;,&quot;occurrenceAt&quot;:1797971400000,&quot;deliveredAt&quot;:1797971782688,&quot;snoozed&quot;:false}]</string>
+284-    RTC_WAKEUP #3: Alarm{9ec7644 type 0 origWhen 1798057800000 whenElapsed 12318744 com.ciyi.app}
+285:      tag=*walarm*:com.ciyi.app.action.REMINDER_ALARM
+286-      type=RTC_WAKEUP origWhen=2026-12-23 20:30:00.000 window=+10m0s0ms repeatInterval=0 count=0 flags=0x0
+287-      policyWhenElapsed: requester=+5m54s402ms app_standby=-4s243ms device_idle=-- battery_saver=-4s244ms
+288-      whenElapsed=+5m54s402ms maxWhenElapsed=+15m54s402ms
+289-      operation=PendingIntent{24f432d: PendingIntentRecord{8382517 com.ciyi.app broadcastIntent}}
+290-    ELAPSED #4: Alarm{d1217d3 type 3 origWhen 12510562 whenElapsed 12510562 android}
+--
+569-    +1s178ms running, 1 wakeups, 1 alarms: u0a149:com.ciyi.app
+570:      *walarm*:com.ciyi.app.action.REMINDER_ALARM
+571-    +741ms running, 0 wakeups, 1 alarms: 1000:android
+572-      *alarm*:*job.flexibility_check*
+573-  
+574-  Alarm Stats:
+575-  1000:android +36s69ms running, 7 wakeups:
+--
+599-    +1s178ms 1 wakes 1 alarms, last -2m55s589ms:
+600:      *walarm*:com.ciyi.app.action.REMINDER_ALARM
+601-  
+602-  Alarm manager stats:
+603-    REORDER_ALARMS_FOR_STANDBY: count=187, total=539.4ms, avg=2.884ms, max calls/s=35 max dur/s=315.8ms max time=315.8ms
+604-    HAS_SCHEDULE_EXACT_ALARM: count=3, total=0.2ms, avg=0.054ms, max calls/s=0 max dur/s=0.0ms max time=0.1ms
+pid=5412
+wake-after-sleep=[mWakefulness=Asleep]
+battery=[  AC powered: false   USB powered: false ]
+enabled-before=1
+Wed Dec 23 20:24:09 GMT 2026
+IDLE
+===== S2 enter done host=2026-12-20 11:39:26 =====
+===== S2 inject host=2026-12-20 11:47:01 =====
+inject cmd alarm set-time 1798065300000 (2026-12-23 22:35:00 GMT)
+injected at device_epoch=1798065300 date=[Wed Dec 23 22:35:00 GMT 2026]
+[s2-inj05] date=Wed Dec 23 22:35:05 GMT 2026 epoch=1798065305 deep=IDLE mWakefulness=Asleep notif_ciyi=1 fatal=0 pid=5412
+   scheduled_at=1798144200000 
+   history_occ=[1797885000000,1797971400000,]
+   alarm_entry:     RTC_WAKEUP #21: Alarm{c5a0e3 type 0 origWhen 1798144200000 whenElapsed 91326070 com.ciyi.app}
+         policyWhenElapsed: requester=+21h54m53s228ms app_standby=-4s922ms device_idle=+7m15s69ms battery_saver=-4s922ms
+         whenElapsed=+21h54m53s228ms maxWhenElapsed=+22h4m53s228ms
+   notif:             when=1797971782737/1797971782737
+   notif:       mCreationTimeMs=1797885260255
+[s2-inj60] date=Wed Dec 23 22:36:02 GMT 2026 epoch=1798065362 deep=IDLE mWakefulness=Asleep notif_ciyi=1 fatal=0 pid=5412
+   scheduled_at=1798144200000 
+   history_occ=[1797885000000,1797971400000,]
+   alarm_entry:     RTC_WAKEUP #20: Alarm{c5a0e3 type 0 origWhen 1798144200000 whenElapsed 91326070 com.ciyi.app}
+         policyWhenElapsed: requester=+21h53m56s620ms app_standby=-1m1s530ms device_idle=+6m18s461ms battery_saver=-1m1s530ms
+         whenElapsed=+21h53m56s620ms maxWhenElapsed=+22h3m56s620ms
+   notif:             when=1797971782737/1797971782737
+   notif:       mCreationTimeMs=1797885260255
+--- unforce + battery reset
+Light state: OVERRIDE, deep state: IDLE
+mForceModeManagerQuickDozeRequest: false
+mForceModeManagerOffBodyState: false
+unforced at device_epoch=1798065368
+[s2-u0] date=Wed Dec 23 22:36:09 GMT 2026 epoch=1798065369 deep=ACTIVE mWakefulness=Asleep notif_ciyi=1 fatal=0 pid=5412
+   scheduled_at=1798144200000 
+   history_occ=[1797885000000,1797971400000,]
+   alarm_entry:     RTC_WAKEUP #19: Alarm{c5a0e3 type 0 origWhen 1798144200000 whenElapsed 91326070 com.ciyi.app}
+         policyWhenElapsed: requester=+21h53m49s709ms app_standby=-1s115ms device_idle=-1s686ms battery_saver=-1m8s441ms
+         whenElapsed=+21h53m49s709ms maxWhenElapsed=+22h3m49s709ms
+   notif:             when=1797971782737/1797971782737
+   notif:       mCreationTimeMs=1797885260255
+[s2-u60] date=Wed Dec 23 22:37:10 GMT 2026 epoch=1798065430 deep=ACTIVE mWakefulness=Asleep notif_ciyi=1 fatal=0 pid=5412
+   scheduled_at=1798144200000 
+   history_occ=[1797885000000,1797971400000,]
+   alarm_entry:     RTC_WAKEUP #19: Alarm{c5a0e3 type 0 origWhen 1798144200000 whenElapsed 91326070 com.ciyi.app}
+         policyWhenElapsed: requester=+21h52m48s804ms app_standby=-1m2s20ms device_idle=-1m2s591ms battery_saver=-50s276ms
+         whenElapsed=+21h52m48s804ms maxWhenElapsed=+22h2m48s804ms
+   notif:             when=1797971782737/1797971782737
+   notif:       mCreationTimeMs=1797885260255
+===== S2 inject done =====

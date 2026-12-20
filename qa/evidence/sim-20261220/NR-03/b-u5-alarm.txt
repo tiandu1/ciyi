@@ -1,0 +1,9 @@
+270-  24 pending alarms: 
+271-    RTC_WAKEUP #1: Alarm{691c399 type 0 origWhen 1797971400000 whenElapsed 11711087 com.ciyi.app}
+272:      tag=*walarm*:com.ciyi.app.action.REMINDER_ALARM
+273-      type=RTC_WAKEUP origWhen=2026-12-22 20:30:00.000 window=+10m0s0ms repeatInterval=0 count=0 flags=0x0
+274-      policyWhenElapsed: requester=-5m10s911ms app_standby=-6s928ms device_idle=-9s787ms battery_saver=-9m16s461ms
+275-      whenElapsed=-6s928ms maxWhenElapsed=+4m49s89ms
+276-      operation=PendingIntent{6ff165e: PendingIntentRecord{8382517 com.ciyi.app broadcastIntent}}
+277-    ELAPSED_WAKEUP #2: Alarm{52472e3 type 2 origWhen 11728750 whenElapsed 11728750 android}
+278-      tag=*walarm*:DeviceIdleController.motion

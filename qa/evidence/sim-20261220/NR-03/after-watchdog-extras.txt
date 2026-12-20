@@ -1,0 +1,27 @@
+## date
+Mon Dec 21 20:35:01 GMT 2026
+## focus
+  mCurrentFocus=Window{6155643 u0 Application Not Responding: com.android.settings}
+  mFocusedApp=ActivityRecord{cbee7dc u0 com.android.launcher3/.uioverrides.QuickstepLauncher t1793}
+## ciyi activities
+## prefs reminder keys
+    <int name="reminder_minute" value="0" />
+    <int name="reminder_hour" value="22" />
+    <boolean name="reminder_enabled" value="true" />
+    <long name="reminder_scheduled_at" value="1797971400000" />
+    <boolean name="reminder_pop" value="true" />
+    <boolean name="reminder_sound" value="true" />
+    <boolean name="reminder_master_enabled" value="true" />
+    <string name="reminder_delivery_history">[{&quot;kind&quot;:&quot;DAILY_GOAL&quot;,&quot;occurrenceAt&quot;:1797885000000,&quot;deliveredAt&quot;:1797885259967,&quot;snoozed&quot;:false}]</string>
+    <boolean name="reminder_vibrate" value="true" />
+    <string name="activity_goal">{&quot;enabled&quot;:false,&quot;newWordWeight&quot;:1,&quot;reviewWeight&quot;:1,&quot;practiceWeight&quot;:1,&quot;includeSpelling&quot;:false,&quot;spellingWeight&quot;:1}</string>
+## fixture prefs reminder keys
+    <int name="reminder_minute" value="0" />
+    <int name="reminder_hour" value="22" />
+    <boolean name="reminder_enabled" value="true" />
+    <long name="reminder_scheduled_at" value="1797885000000" />
+    <boolean name="reminder_pop" value="true" />
+    <boolean name="reminder_sound" value="true" />
+    <boolean name="reminder_master_enabled" value="true" />
+    <boolean name="reminder_vibrate" value="true" />
+    <string name="activity_goal">{&quot;enabled&quot;:false,&quot;newWordWeight&quot;:1,&quot;reviewWeight&quot;:1,&quot;practiceWeight&quot;:1,&quot;includeSpelling&quot;:false,&quot;spellingWeight&quot;:1}</string>

@@ -1,0 +1,38 @@
+===== S1b unforce host=2026-12-20 11:35:02 =====
+before: epoch=1797971699 date=[Tue Dec 22 20:35:00 GMT 2026] deep=IDLE
+Light state: OVERRIDE, deep state: IDLE
+mForceModeManagerQuickDozeRequest: false
+mForceModeManagerOffBodyState: false
+unforced at device_epoch=1797971701
+[b-u0] date=Tue Dec 22 20:35:01 GMT 2026 epoch=1797971702 deep=ACTIVE wake=mWakefulness=Asleep notif_ciyi=1 fatal=0 pid=5412
+   ciyi_alarm=[    RTC_WAKEUP #1: Alarm{691c399 type 0 origWhen 1797971400000 whenElapsed 11708228 com.ciyi.app}]
+   name="reminder_scheduled_at" value="1797971400000"
+   history=name="reminder_delivery_history">[{&quot;kind&quot;:&quot;DAILY_GOAL&quot;,&quot;occurrenceAt&quot;:1797885000000,&quot;deliveredAt&quot;:1797885259967,&quot;snoozed&quot;:false}]
+         policyWhenElapsed: requester=-5m3s178ms app_standby=-9m42s964ms device_idle=-2s54ms battery_saver=-9m8s728ms
+[b-u5] date=Tue Dec 22 20:35:09 GMT 2026 epoch=1797971710 deep=ACTIVE wake=mWakefulness=Asleep notif_ciyi=1 fatal=0 pid=5412
+   ciyi_alarm=[    RTC_WAKEUP #1: Alarm{691c399 type 0 origWhen 1797971400000 whenElapsed 11711087 com.ciyi.app}]
+   name="reminder_scheduled_at" value="1797971400000"
+   history=name="reminder_delivery_history">[{&quot;kind&quot;:&quot;DAILY_GOAL&quot;,&quot;occurrenceAt&quot;:1797885000000,&quot;deliveredAt&quot;:1797885259967,&quot;snoozed&quot;:false}]
+         policyWhenElapsed: requester=-5m10s911ms app_standby=-6s928ms device_idle=-9s787ms battery_saver=-9m16s461ms
+[b-u15] date=Tue Dec 22 20:35:18 GMT 2026 epoch=1797971718 deep=ACTIVE wake=mWakefulness=Asleep notif_ciyi=1 fatal=0 pid=5412
+   ciyi_alarm=[    RTC_WAKEUP #1: Alarm{691c399 type 0 origWhen 1797971400000 whenElapsed 11711087 com.ciyi.app}]
+   name="reminder_scheduled_at" value="1797971400000"
+   history=name="reminder_delivery_history">[{&quot;kind&quot;:&quot;DAILY_GOAL&quot;,&quot;occurrenceAt&quot;:1797885000000,&quot;deliveredAt&quot;:1797885259967,&quot;snoozed&quot;:false}]
+         policyWhenElapsed: requester=-5m19s54ms app_standby=-15s71ms device_idle=-17s930ms battery_saver=-9m24s604ms
+[b-u30] date=Tue Dec 22 20:35:33 GMT 2026 epoch=1797971733 deep=ACTIVE wake=mWakefulness=Asleep notif_ciyi=1 fatal=0 pid=5412
+   ciyi_alarm=[    RTC_WAKEUP #1: Alarm{691c399 type 0 origWhen 1797971400000 whenElapsed 11711087 com.ciyi.app}]
+   name="reminder_scheduled_at" value="1797971400000"
+   history=name="reminder_delivery_history">[{&quot;kind&quot;:&quot;DAILY_GOAL&quot;,&quot;occurrenceAt&quot;:1797885000000,&quot;deliveredAt&quot;:1797885259967,&quot;snoozed&quot;:false}]
+         policyWhenElapsed: requester=-5m34s65ms app_standby=-30s82ms device_idle=-32s941ms battery_saver=-9m39s615ms
+[b-u60] date=Tue Dec 22 20:36:01 GMT 2026 epoch=1797971762 deep=ACTIVE wake=mWakefulness=Asleep notif_ciyi=1 fatal=0 pid=5412
+   ciyi_alarm=[    RTC_WAKEUP #1: Alarm{691c399 type 0 origWhen 1797971400000 whenElapsed 11711087 com.ciyi.app}]
+   name="reminder_scheduled_at" value="1797971400000"
+   history=name="reminder_delivery_history">[{&quot;kind&quot;:&quot;DAILY_GOAL&quot;,&quot;occurrenceAt&quot;:1797885000000,&quot;deliveredAt&quot;:1797885259967,&quot;snoozed&quot;:false}]
+         policyWhenElapsed: requester=-6m2s996ms app_standby=-59s13ms device_idle=-1m1s872ms battery_saver=-10m8s546ms
+[b-u120] date=Tue Dec 22 20:37:02 GMT 2026 epoch=1797971822 deep=ACTIVE wake=mWakefulness=Asleep notif_ciyi=1 fatal=0 pid=5412
+   ciyi_alarm=[    RTC_WAKEUP #22: Alarm{8baf36c type 0 origWhen 1798057800000 whenElapsed 97807104 com.ciyi.app}]
+   name="reminder_scheduled_at" value="1798057800000"
+   history=name="reminder_delivery_history">[{&quot;kind&quot;:&quot;DAILY_GOAL&quot;,&quot;occurrenceAt&quot;:1797885000000,&quot;deliveredAt&quot;:1797885259967,&quot;snoozed&quot;:false},{&quot;kind&quot;:&quot;DAILY_GOAL&quot;,&quot;occurrenceAt&quot;:1797971400000,&quot;deliveredAt&quot;:1797971782688,&qu
+         policyWhenElapsed: requester=+23h52m56s305ms app_standby=-40s875ms device_idle=-- battery_saver=-40s875ms
+DETECTED new delivery entry (occurrence 1797971400000) at b-u120
+===== S1b unforce done =====

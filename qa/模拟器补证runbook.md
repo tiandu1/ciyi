@@ -261,6 +261,39 @@ NOW=$(date +%s)
 
 ---
 
+### 3.6 NR-03 Doze 路径（本地提醒在 Doze 下的到点 / 投递 / 补投）— 口径草案 v1
+
+> **状态：已确认（PM）——项目管理员 seq=358（cmsg_01ma8psa7qmt4mkyg0nv581sv6，2026-12-20）确认口径通过，可按此上机执行。** 草案 v1（2026-12-20，QA 拟）由 PM 逐条核对代码引用并确认：S1 真实时钟方案、检查点 20:30:30 / 20:34、退出后轮询 ≤2 min、S2 边界、裁决口径、NR-03 由 PM 评审后回填均同意；确认件未改动口径正文。**执行结果（2026-12-20，1.28.5(82) @ 0a1fffd）：已执行——S1b 通过 · S2 通过（注入路径有效）；首轮 S1a 因模拟器 Watchdog 杀 system_server 中止（环境侧，非 ciyi 缺陷），按 PM seq=367 裁定重试一次（S1b）成功；结果见 `qa/evidence/sim-20261220/NR-03/result.md`，跟踪表 NR-03 已由 PM 回填为 verified（仅模拟器 force-idle 路径）。**
+> **对应**：not-run 跟踪表 NR-03（本地提醒 Doze/省电下到点投递；门禁 `notRunReasons[2]`）。**范围**：仅模拟器 `emulator-5554` 的 Doze 路径观测；**真机听感/振感、真机 Doze/厂商省电策略仍 not-run（D6）**。**NR-03 在跟踪表是否转 verified / 部分 verified 由项目管理员裁定，QA 不自改。**
+
+**代码事实（判定期望值依据，1.28.5(82) @ `0a1fffd`）**：
+- `Reminder.scheduleAt`（`Reminder.kt:102-113`）：`commit()` 写 `reminder_scheduled_at` 后 `alarm.setWindow(RTC_WAKEUP, triggerAt, 10min, alarmIntent)`，窗口 `INEXACT_WINDOW_MILLIS = 10 min`（`Reminder.kt:45`）——**非精确窗口闹钟**，未用 `setExactAndAllowWhileIdle`；按 AOSP Doze 语义预期在 IDLE 下被**推迟**（维护窗口或退出 Doze 后派发），实测为准。
+- 到点回调 `ReminderReceiver(ACTION_ALARM)` → `Reminder.handleAlarm`（`Reminder.kt:126-139`）→ `consumeScheduled` → `deliverScheduled`：`ReminderSchedule.deliverableOccurrences`（`ReminderPlan.kt:191-211`）要求 `occurrence.at ≤ now && now − occurrence.at ≤ DELIVERY_WINDOW_MILLIS（2h）`（`ReminderPlan.kt:94,144-149`）→ 窗口内**补投**（`post`：`reminder_delivery_history` 追加 `{kind,occurrenceAt,deliveredAt,snoozed:false}` 并 `notify`）→ `finally ensure` 重排下一次（`reminder_scheduled_at` 更新）；**超 2h 窗口不投递、只重排**。
+- `BootReceiver`（`TIME_SET`/`TIMEZONE_CHANGED`/`BOOT_COMPLETED`，`Reminder.kt:413-427`）的 `ensure` 遇 `scheduledAt` 在 2h 窗口内会**立即补投**（NR-08 B 已实证，O-5）——故本项**不用时间注入制造到点**，改用「真实时钟走过触发点」，避免 `TIME_SET` 广播干扰 Doze 延迟观测（S2 例外）。
+
+**前置**：`tools/sop.sh preflight` → `sop.sh snapshot NR-03`（新工作目录 `sim-20261220/NR-03/`）；`settings put global auto_time 0; auto_time_zone 0`，TZ GMT；记录 `POST_NOTIFICATIONS` 是否 granted（未授予 → 记 not-run 并中止）、通知渠道与 `dumpsys package` 版本。**夹具**（沿用 NR-RV-82 做法）：`cmd alarm set-time <当日 20:24:00 GMT>`（例 2026-12-21 20:24:00 GMT = `1797884640000`）→ App 设置开启「每日目标提醒」（DAILY_GOAL enabled 20:30，免打扰 22:00–08:00 不抑制；新的一天未学 → `goalPending=true`）→ 期望 `reminder_scheduled_at=1797885000000`（20:30:00 GMT，次日 20:30 = `1797971400000`），`dumpsys alarm` 含 `RTC_WAKEUP … origWhen=1797885000000 window +10m tag=*walarm*:com.ciyi.app.action.REMINDER_ALARM`。随后回 launcher（`input keyevent 3`）。
+
+**场景 S1（核心）：Doze 内到点（预期 defer）→ 退出 Doze 后补投**
+1. 夹具就绪后读 prefs/alarm 存证（`s1-fixture-*`）。`input keyevent 223`（SLEEP）→ `dumpsys power | grep mWakefulness` 期望 `Asleep`；`dumpsys battery unplug`；`cmd deviceidle force-idle`（不支持则回退 `dumpsys deviceidle force-idle`，记录实际命令）→ `dumpsys deviceidle get deep` 期望 `IDLE`；存 `dumpsys deviceidle` 全文（`mState=IDLE`/`mForceIdle=true`）与 `dumpsys alarm` 全文（ciyi 闹钟 pending）。
+2. **Doze 内到点检查**（真实时钟，约 T0+6.5 min 与 T0+10 min，即 20:30:30 与 20:34 前后）：各存 `date`/`date +%s`、`dumpsys deviceidle get deep`、`dumpsys alarm` 全文、`dumpsys notification --noredact`（grep `com.ciyi.app`）、`prefs.xml`（`reminder_scheduled_at` 仍 = 20:30:00？`reminder_delivery_history` 无新增？）、`dumpsys power`。
+   - 期望：闹钟仍 pending、无通知、无 delivery_history 新条 → 「Doze 下到点被 defer」。若实测 Doze 内即投递，照实记「未 defer，即投递」，按「到点投递成功（未丢失）」口径记。
+3. **退出 Doze**：`cmd deviceidle unforce`（回退 `dumpsys deviceidle unforce`）+ `dumpsys battery reset`；`dumpsys deviceidle get deep` 期望 ACTIVE；记退出时刻（epoch ms）。
+4. **补投检查**（退出后 5s/15s/30s/60s 轮询，上限 2 min）：logcat `Reminder`/`ciyi` 行；`dumpsys notification --noredact` 期望 `pkg=com.ciyi.app` 通知（标题「今日目标还未完成」/正文「完成后今日打卡，进度可在统计页查看」/渠道 `ciyi_reminder.*`）+ 通知栏截图（`cmd statusbar expand-notifications` + `screencap`）；prefs 期望 `reminder_delivery_history` 恰新增 1 条 `{"kind":"DAILY_GOAL","occurrenceAt":1797885000000,"deliveredAt":<退出后时刻>,"snoozed":false}`、`reminder_scheduled_at=1797971400000`；`dumpsys alarm` 新 `origWhen=1797971400000`；记录 `deliveredAt − occurrenceAt`（应 ≤2h）与「退出→投递」延迟秒数。
+5. 断言：FATAL 0（`logcat -d`）；DB 计数不变（`progress/review_log/learning_events/undo_stack/study_resume/learning_meta`，`ReminderSnapshotReader` 只读）。
+
+**场景 S2（窗口边界）：Doze 延迟 > 2h → 不补投、仅重排（时间注入）**
+- S1 后重做夹具（`reminder_scheduled_at`=T 20:30）→ 进 Doze → 到点后仍在 Doze 内执行 `cmd alarm set-time <T+2h05m>` → 读 prefs/alarm（`reminder-mirror-v82.cjs` 核对期望重排）→ `unforce` 退出 → 等 60s。
+- 期望：无投递（`reminder_delivery_history` 不新增、无通知）；`reminder_scheduled_at` = 注入时刻后的下一个 20:30（次日 20:30）；FATAL 0。若 TIME_SET 在 Doze 下不投递广播导致注入路径受限 → 照实记读数并标该子场景 `not-run（注入路径受限）`，不强行判缺陷。
+- 维护窗口内投递不定向构造（时机非确定性），标 `not-run`。
+
+**判定**：S1 读数链完整且「到点→退出→补投 1 次→重排次日→FATAL 0→DB 不变」= 模拟器 Doze 路径通过（若 Doze 内即投递，按「未 defer、到点投递成功」记）；补投丢失/不投/重复投/重排错/崩 = 不通过（留证报 PM，不擅自扩大实验）。S2 按期望不补投 = 通过（仅注记）。**口径**：本项只产出「模拟器 emulator-5554 `force-idle` 观测」；真机听感/振感、厂商省电、自然 Doze 时序仍 not-run；NR-03 状态由 PM 裁定。
+
+**回滚**：`dumpsys battery reset` → `settings put global auto_time 1; auto_time_zone 1; cmd alarm set-timezone GMT` → `adb reboot`（等 `sys.boot_completed`）→ 回读 `date/tz/auto_time` 正常 → `adb root` → `sop.sh restore NR-03`（7 文件逐字节一致）→ `sop.sh finalize NR-03 --rooted`。证据：`sim-20261220/NR-03/`；文本归档 `qa/evidence/sim-20261220/NR-03/` + `MANIFEST.sha256`。
+
+**风险/限制**：`cmd deviceidle force-idle`/`unforce`/`dumpsys deviceidle` 命令形态以 Android 15（API 35）实测为准，两法皆无效 → 记 `not-run（注入无效）`；镜像对窗口闹钟在 force-idle 下的 defer 行为若与文档不一致，以实测读数为准；仅模拟器，不代表真机结论；单场景约 15 min（S1 含 ~7 min 真实等待）。
+
+---
+
 ## 4. 结果记录模板（每项 `result.md`）
 
 ```markdown

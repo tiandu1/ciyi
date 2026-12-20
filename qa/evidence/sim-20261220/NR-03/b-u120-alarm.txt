@@ -1,0 +1,27 @@
+403-      idle-options=Bundle[{android.pendingIntent.backgroundActivityAllowed=2, android:broadcast.temporaryAppAllowlistReasonCode=302, android:broadcast.temporaryAppAllowlistDuration=10000, android:broadcast.temporaryA
+404-    RTC_WAKEUP #22: Alarm{8baf36c type 0 origWhen 1798057800000 whenElapsed 97807104 com.ciyi.app}
+405:      tag=*walarm*:com.ciyi.app.action.REMINDER_ALARM
+406-      type=RTC_WAKEUP origWhen=2026-12-23 20:30:00.000 window=+10m0s0ms repeatInterval=0 count=0 flags=0x0
+407-      policyWhenElapsed: requester=+23h52m56s305ms app_standby=-40s875ms device_idle=-- battery_saver=-40s875ms
+408-      whenElapsed=+23h52m56s305ms maxWhenElapsed=+1d0h2m56s305ms
+409-      operation=PendingIntent{f4cbd35: PendingIntentRecord{8382517 com.ciyi.app broadcastIntent}}
+410-    RTC #23: Alarm{4a771f1 type 1 origWhen 1798164000000 whenElapsed 204007104 android}
+411-      tag=*alarm*:BatteryStatsImpl
+--
+557-      *alarm*:com.android.server.action.NETWORK_STATS_POLL
+558-    +1s178ms running, 1 wakeups, 1 alarms: u0a149:com.ciyi.app
+559:      *walarm*:com.ciyi.app.action.REMINDER_ALARM
+560-    +741ms running, 0 wakeups, 1 alarms: 1000:android
+561-      *alarm*:*job.flexibility_check*
+562-  
+563-  Alarm Stats:
+564-  1000:android +35s389ms running, 6 wakeups:
+565-    +21s705ms 0 wakes 10 alarms, last -42s46ms:
+--
+587-  u0a149:com.ciyi.app +1s178ms running, 1 wakeups:
+588-    +1s178ms 1 wakes 1 alarms, last -42s46ms:
+589:      *walarm*:com.ciyi.app.action.REMINDER_ALARM
+590-  
+591-  Alarm manager stats:
+592-    REORDER_ALARMS_FOR_STANDBY: count=186, total=539.3ms, avg=2.900ms, max calls/s=35 max dur/s=315.8ms max time=315.8ms
+593-    HAS_SCHEDULE_EXACT_ALARM: count=2, total=0.1ms, avg=0.048ms, max calls/s=0 max dur/s=0.0ms max time=0.1ms

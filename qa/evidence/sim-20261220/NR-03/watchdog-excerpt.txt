@@ -1,0 +1,45 @@
+## attempt-1 logcat 摘录（源：sim-20261220/NR-03/diag3-logcat-full.txt，28010 行，全文留仓库外）
+### L109-116  (Slow dispatch android.fg → WAITED_UNTIL_PRE_WATCHDOG)
+12-21 20:28:09.752   619  1275 E AppOps  : attributionTag DeviceIdleController not declared in manifest of android
+12-21 20:28:09.754   619  1275 E AppOps  : attributionTag DeviceIdleController not declared in manifest of android
+12-21 20:28:10.157   619   657 W Looper  : Slow dispatch took 367ms android.fg h=android.os.Handler c=com.android.server.location.provider.AbstractLocationProvider$Controller$$ExternalSynthe
+12-21 20:28:10.164   619   657 W Looper  : Slow delivery took 425ms android.fg h=android.os.Handler c=com.android.server.location.provider.LocationProviderManager$$ExternalSyntheticLambda14@
+12-21 20:28:33.347   619   663 I Watchdog: WAITED_UNTIL_PRE_WATCHDOG
+12-21 20:28:33.505   619   663 I ActivityManager: dumpStackTraces pids={}
+12-21 20:28:33.899   619   663 I ActivityManager: Skipping next CPU consuming process, not a java proc: 1034
+12-21 20:28:33.899   619   663 I ActivityManager: Skipping next CPU consuming process, not a java proc: 174
+### L22100-22105  (sysrq Show Blocked State / NMI backtrace cpu 3)
+12-21 20:29:50.723     0     0 I sysrq   : Show Blocked State
+12-21 20:29:50.747     0     0 I sysrq   : Show backtrace of all active CPUs
+12-21 20:29:50.801     0     0 W         : NMI backtrace for cpu 3
+12-21 20:29:50.804     0     0 W         : CPU: 3 PID: 663 Comm: watchdog Tainted: G           OE      6.6.30-android15-8-gdd9c02ccfe27-ab11987101 #1 490cdd7f01b5f1ecd6812eca655cf3f79cf58134
+12-21 20:29:50.804     0     0 W Hardware name: QEMU Standard PC (i440FX + PIIX, 1996), BIOS rel-1.11.1-0-g0551a4be2c-prebuilt.qemu-project.org 04/01/2014
+12-21 20:29:50.804     0     0 W Call Trace:  
+### L22260-22264  (NMI backtrace cpu 1: PID 504 Comm logcat → RIP iowrite16)
+12-21 20:29:51.110     0     0 W         : NMI backtrace for cpu 1
+12-21 20:29:51.111     0     0 I         : INFO: NMI handler (nmi_cpu_backtrace_handler) took too long to run: 8.371 msecs
+12-21 20:29:51.110     0     0 W         : CPU: 1 PID: 504 Comm: logcat Tainted: G           OE      6.6.30-android15-8-gdd9c02ccfe27-ab11987101 #1 490cdd7f01b5f1ecd6812eca655cf3f79cf58134
+12-21 20:29:51.110     0     0 W Hardware name: QEMU Standard PC (i440FX + PIIX, 1996), BIOS rel-1.11.1-0-g0551a4be2c-prebuilt.qemu-project.org 04/01/2014
+12-21 20:29:51.110     0     0 W RIP     : 0010:iowrite16+0x10/0x60
+### L22288-22295  (</NMI> → vp_notify → virtqueue_kick → __send_to_port → put_chars → hvc_write)
+12-21 20:29:51.110     0     0 W         : ? iowrite16+0x10/0x60
+12-21 20:29:51.110     0     0 W         : </NMI>
+12-21 20:29:51.110     0     0 W         : <TASK>
+12-21 20:29:51.110     0     0 W         : ? vp_notify+0x17/0x20 [virtio_pci 11e03f96da614d0cbcdb216855d5c5984c35ed2f]
+12-21 20:29:51.110     0     0 W         : virtqueue_kick+0xdf/0x100
+12-21 20:29:51.110     0     0 W         : __send_to_port+0xb8/0x150 [virtio_console 76e5f55c428a6cfc8b76d45847b15425c6bb01e0]
+12-21 20:29:51.110     0     0 W         : put_chars+0xe3/0x160 [virtio_console 76e5f55c428a6cfc8b76d45847b15425c6bb01e0]
+12-21 20:29:51.110     0     0 W         : hvc_write+0xe8/0x200
+### L22319-22330  (WATCHDOG KILLING SYSTEM PROCESS → GOODBYE → Sending signal PID 619 SIG 9)
+12-21 20:29:51.984   619   663 W Watchdog: *** WATCHDOG KILLING SYSTEM PROCESS: Blocked in handler on foreground thread (android.fg) for 68s
+12-21 20:29:51.985   619   657 W Looper  : Drained
+12-21 20:29:51.999   619   663 W Watchdog: android.fg annotated stack trace:
+12-21 20:29:52.000   619   663 W Watchdog:     at android.os.MessageQueue.nativePollOnce(Native Method)
+12-21 20:29:52.004   619   663 W Watchdog:     at android.os.MessageQueue.next(MessageQueue.java:346)
+12-21 20:29:52.008   619   663 W Watchdog:     at android.os.Looper.loopOnce(Looper.java:189)
+12-21 20:29:52.008   619   663 W Watchdog:     at android.os.Looper.loop(Looper.java:317)
+12-21 20:29:52.009   619   663 W Watchdog:     at android.os.HandlerThread.run(HandlerThread.java:85)
+12-21 20:29:52.010   619   663 W Watchdog:     at com.android.server.ServiceThread.run(ServiceThread.java:46)
+12-21 20:29:52.010   619   663 W Watchdog: *** GOODBYE!
+12-21 20:29:52.024   619   663 I Process : Sending signal. PID: 619 SIG: 9
+12-21 20:29:53.141  2989  2992 I adbd    : adbd_auth: hit EOF on framework fd

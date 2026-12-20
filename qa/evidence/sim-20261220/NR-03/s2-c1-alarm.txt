@@ -1,0 +1,49 @@
+278:      tag=*walarm*:DeviceIdleController.motion
+284:      tag=*walarm*:android.appwidget.action.APPWIDGET_UPDATE
+289:    RTC_WAKEUP #4: Alarm{9ec7644 type 0 origWhen 1798057800000 whenElapsed 12867911 com.ciyi.app}
+290:      tag=*walarm*:com.ciyi.app.action.REMINDER_ALARM
+294:      operation=PendingIntent{24f432d: PendingIntentRecord{8382517 com.ciyi.app broadcastIntent}}
+296:      tag=*walarm*:DeviceIdleController.deep
+309:      tag=*walarm*:JS idleness
+315:      tag=*walarm*:com.android.settings.battery.action.PERIODIC_JOB_UPDATE
+322:      tag=*walarm*:*job.deadline*
+335:      tag=*walarm*:com.android.settings.battery.action.PERIODIC_JOB_UPDATE
+342:      tag=*walarm*:ScheduleConditionProvider.EVALUATE
+355:      tag=*walarm*:com.android.providers.calendar.intent.CalendarProvider2
+386:      tag=*walarm*:BluetoothMetricsLogger
+405:      tag=*walarm*:AutomaticOnOffKeepaliveTracker
+417:      tag=*walarm*:EventConditionProvider.EVALUATE
+435:    com.ciyi.app, u0: -9m22s562ms, 
+441:    tag=*walarm*:DeviceIdleController.deep
+472:          type=ELAPSED_WAKEUP tag=*walarm*:DeviceIdleController.light 
+476:          type=ELAPSED_WAKEUP tag=*walarm*:DeviceIdleController.sensing 
+484:          type=RTC_WAKEUP tag=*walarm*:com.android.settings.battery.action.PERIODIC_JOB_UPDATE 
+488:          type=RTC_WAKEUP tag=*walarm*:EventConditionProvider.EVALUATE 
+492:          type=RTC_WAKEUP tag=*walarm*:ScheduleConditionProvider.EVALUATE 
+496:          type=ELAPSED_WAKEUP tag=*walarm*:WificondScannerImpl Scan Timeout 
+500:          type=ELAPSED_WAKEUP tag=*walarm*:JS idleness 
+504:          type=RTC_WAKEUP tag=*walarm*:com.android.settings.battery.action.PERIODIC_JOB_UPDATE 
+508:          type=ELAPSED_WAKEUP tag=*walarm*:DeviceIdleController.deep 
+513:          type=ELAPSED_WAKEUP tag=*walarm*:BluetoothMetricsLogger 
+517:          type=ELAPSED_WAKEUP tag=*walarm*:BluetoothMetricsLogger 
+521:          type=ELAPSED_WAKEUP tag=*walarm*:BluetoothMetricsLogger 
+525:          type=ELAPSED_WAKEUP tag=*walarm*:BluetoothMetricsLogger 
+529:          type=ELAPSED_WAKEUP tag=*walarm*:BluetoothMetricsLogger 
+533:          type=ELAPSED_WAKEUP tag=*walarm*:BluetoothMetricsLogger 
+537:          type=ELAPSED_WAKEUP tag=*walarm*:BluetoothMetricsLogger 
+541:          type=ELAPSED_WAKEUP tag=*walarm*:BluetoothMetricsLogger 
+545:          type=ELAPSED_WAKEUP tag=*walarm*:BluetoothMetricsLogger 
+549:          type=ELAPSED_WAKEUP tag=*walarm*:BluetoothMetricsLogger 
+563:      *walarm*:com.android.settings.battery.action.PERIODIC_JOB_UPDATE
+567:      *walarm*:ScheduleConditionProvider.EVALUATE
+569:      *walarm*:com.android.providers.calendar.intent.CalendarProvider2
+571:      *walarm*:WriteBufferAlarm
+578:    +1s178ms running, 1 wakeups, 1 alarms: u0a149:com.ciyi.app
+579:      *walarm*:com.ciyi.app.action.REMINDER_ALARM
+588:      *walarm*:ScheduleConditionProvider.EVALUATE
+590:      *walarm*:WriteBufferAlarm
+600:      *walarm*:DeviceIdleController.motion
+603:      *walarm*:com.android.settings.battery.action.PERIODIC_JOB_UPDATE
+606:      *walarm*:com.android.providers.calendar.intent.CalendarProvider2
+607:  u0a149:com.ciyi.app +1s178ms running, 1 wakeups:
+609:      *walarm*:com.ciyi.app.action.REMINDER_ALARM

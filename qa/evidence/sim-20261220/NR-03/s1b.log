@@ -1,0 +1,50 @@
+===== S1 retry fixture host=2026-12-20T11:23:50+0800 =====
+## focus after close/home
+  mCurrentFocus=Window{d28226c u0 Application Not Responding: com.android.systemui}
+  mFocusedApp=ActivityRecord{cbee7dc u0 com.android.launcher3/.uioverrides.QuickstepLauncher t1793}
+## date before
+Mon Dec 21 20:37:16 GMT 2026
+## set-time
+## date after
+Tue Dec 22 20:24:05 GMT 2026
+    <int name="reminder_minute" value="0" />
+    <int name="reminder_hour" value="22" />
+    <boolean name="reminder_enabled" value="true" />
+    <long name="reminder_scheduled_at" value="1797971400000" />
+    <boolean name="reminder_pop" value="true" />
+    <boolean name="reminder_sound" value="true" />
+    <boolean name="reminder_master_enabled" value="true" />
+    <string name="reminder_delivery_history">[{&quot;kind&quot;:&quot;DAILY_GOAL&quot;,&quot;occurrenceAt&quot;:1797885000000,&quot;deliveredAt&quot;:1797885259967,&quot;snoozed&quot;:false}]</string>
+    <boolean name="reminder_vibrate" value="true" />
+282:    RTC_WAKEUP #3: Alarm{b136cb1 type 0 origWhen 1797971400000 whenElapsed 11407104 com.ciyi.app}
+283:      tag=*walarm*:com.ciyi.app.action.REMINDER_ALARM
+287:      operation=PendingIntent{4496596: PendingIntentRecord{8382517 com.ciyi.app broadcastIntent}}
+281-      listener=com.android.server.alarm.AlarmManagerService$2@8a90bac
+282-    RTC_WAKEUP #3: Alarm{b136cb1 type 0 origWhen 1797971400000 whenElapsed 11407104 com.ciyi.app}
+283:      tag=*walarm*:com.ciyi.app.action.REMINDER_ALARM
+284-      type=RTC_WAKEUP origWhen=2026-12-22 20:30:00.000 window=+10m0s0ms repeatInterval=0 count=0 flags=0x0
+285-      policyWhenElapsed: requester=+5m53s175ms app_standby=-3m4s191ms device_idle=-- battery_saver=-1m47s209ms
+286-      whenElapsed=+5m53s175ms maxWhenElapsed=+15m53s175ms
+287-      operation=PendingIntent{4496596: PendingIntentRecord{8382517 com.ciyi.app broadcastIntent}}
+288-    RTC_WAKEUP #4: Alarm{1fefd04 type 0 origWhen 1797971528705 whenElapsed 11535809 android}
+289-      tag=*walarm*:EventConditionProvider.EVALUATE
+290-      type=RTC_WAKEUP origWhen=2026-12-22 20:32:08.705 window=0 exactAllowReason=policy_permission repeatInterval=0 count=0 flags=0x9
+291-      policyWhenElapsed: requester=+8m1s880ms app_standby=-4m11s695ms device_idle=-- battery_saver=--
+## pid
+5412
+## logcat ciyi/TIME_SET lines
+267:12-22 20:24:02.463  4373  4373 D ConditionProviders.SCP: onReceive android.intent.action.TIME_SET
+310:12-22 20:24:03.947  5189  5189 D WM-RescheduleReceiver: Received intent Intent { act=android.intent.action.TIME_SET flg=0x25200010 cmp=com.android.providers.media.module/androidx.work.impl.backgro
+323:12-22 20:24:04.216  6156  6156 D WM-RescheduleReceiver: Received intent Intent { act=android.intent.action.TIME_SET flg=0x25200010 cmp=com.android.rkpdapp/androidx.work.impl.background.systemalarm
+538:12-22 20:24:08.826  4373  4430 D ActivityManager: sync unfroze 5412 com.ciyi.app for 3
+===== S1b enter host=2026-12-20T11:25:07+0800 =====
+Tue Dec 22 20:25:04 GMT 2026
+  mWakefulness=Awake
+  mCurrentFocus=null
+  mFocusedApp=ActivityRecord{cbee7dc u0 com.android.launcher3/.uioverrides.QuickstepLauncher t1793}
+Tue Dec 22 20:25:14 GMT 2026
+Tue Dec 22 20:25:18 GMT 2026
+Tue Dec 22 20:25:20 GMT 2026
+    <long name="reminder_scheduled_at" value="1797971400000" />
+    <string name="reminder_delivery_history">[{&quot;kind&quot;:&quot;DAILY_GOAL&quot;,&quot;occurrenceAt&quot;:1797885000000,&quot;deliveredAt&quot;:1797885259967,&quot;snoozed&quot;:false}]</string>
+===== S1b enter done host=2026-12-20T11:25:27+0800 =====

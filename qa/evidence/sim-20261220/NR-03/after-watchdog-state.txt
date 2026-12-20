@@ -1,0 +1,47 @@
+## now(host) 2026-12-20T11:21:15+0800
+## device date
+Mon Dec 21 20:34:32 GMT 2026
+## uptime
+10881.41 36807.65
+## boot_id
+2571e249-b7b1-4bb6-817a-6f05aa186f0d
+## sys.boot_completed
+1
+## auto_time / auto_time_zone / tz
+0
+0
+GMT
+## deviceidle enabled
+0
+## deviceidle get deep
+ACTIVE
+## battery
+  AC powered: true
+  USB powered: false
+  Wireless powered: false
+  Dock powered: false
+  status: 2
+  level: 100
+## wakefulness
+  mWakefulness=Awake
+  mHoldingDisplaySuspendBlocker=true
+## ciyi pid
+5412
+## ciyi alarms
+358:    RTC_WAKEUP #15: Alarm{b136cb1 type 0 origWhen 1797971400000 whenElapsed 97008867 com.ciyi.app}
+359:      tag=*walarm*:com.ciyi.app.action.REMINDER_ALARM
+363:      operation=PendingIntent{4496596: PendingIntentRecord{8382517 com.ciyi.app broadcastIntent}}
+## prefs scheduled/delivery
+    <int name="reminder_minute" value="0" />
+    <int name="reminder_hour" value="22" />
+    <boolean name="reminder_enabled" value="true" />
+    <long name="reminder_scheduled_at" value="1797971400000" />
+    <boolean name="reminder_pop" value="true" />
+    <boolean name="reminder_sound" value="true" />
+    <boolean name="reminder_master_enabled" value="true" />
+    <string name="reminder_delivery_history">[{&quot;kind&quot;:&quot;DAILY_GOAL&quot;,&quot;occurrenceAt&quot;:1797885000000,&quot;deliveredAt&quot;:1797885259967,&quot;snoozed&quot;:false}]</string>
+    <boolean name="reminder_vibrate" value="true" />
+## FATAL com.ciyi.app in diag3-logcat-full.txt
+0
+## ciyi app lines (non-verbose) count
+1

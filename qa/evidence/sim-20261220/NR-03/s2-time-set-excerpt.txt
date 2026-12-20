@@ -1,0 +1,42 @@
+## S2 inject: logcat 摘录（源：NR-03/s2-inj05-logcat.txt，L9470-9510；22:35:00 TIME_SET → unfroze 5412 com.ciyi.app）
+12-23 20:31:47.325  4373  5644 D SystemClockTime: Setting time of day to sec=1798065300
+12-23 22:35:00.145  4373  4430 D ActivityManager: sync unfroze 6637 com.android.settings for 10
+12-23 22:35:00.194  4373  4373 D DevicePolicyManager: updateSystemUpdateFreezePeriodsRecord
+12-23 22:35:00.220  4373  4373 D ConditionProviders.SCP: onReceive android.intent.action.TIME_SET
+12-23 22:35:00.240  4373  4430 D ActivityManager: sync unfroze 5702 com.android.calendar for 3
+12-23 22:35:00.262  4373  4430 D ActivityManager: sync unfroze 5191 com.android.permissioncontroller for 3
+12-23 22:35:00.338  4373  4557 I UsageStatsService: User[0] Time changed in by 7392 seconds
+12-23 22:35:00.339  4373  4557 I UsageStatsService: User[0] Flushing usage stats to disk
+12-23 22:35:00.368  4373  4430 D ActivityManager: sync unfroze 6156 com.android.rkpdapp for 3
+12-23 22:35:00.402  4285  4285 I netd    : tetherGetStats() -> {[]} <56.92ms>
+12-23 22:35:00.426  5189  5189 D WM-RescheduleReceiver: Received intent Intent { act=android.intent.action.TIME_SET flg=0x25200010 cmp=com.android.providers.media.module/androidx.work.impl.b
+12-23 22:35:00.437  4373  4398 W Looper  : Slow dispatch took 257ms android.ui h=com.android.server.am.ActivityManagerService$UiHandler c=null m=68
+12-23 22:35:00.450  4373  4398 W Looper  : Slow delivery took 262ms android.ui h=com.android.server.am.ActivityManagerService$UiHandler c=null m=68
+12-23 22:35:00.464  4373  4373 D ConditionProviders.SCP: evaluateSubscriptionLocked cal=ScheduleCalendar[mDays={1, 2, 3, 4, 5, 6, 7}, mSchedule=ScheduleInfo{days=[1, 2, 3, 4, 5, 6, 7], start
+12-23 22:35:00.499  4373  4373 D ConditionProviders.SCP: notifyCondition condition://android/schedule?days=1.2.3.4.5.6.7&start=22.0&end=7.0&exitAtAlarm=true STATE_TRUE reason=meetsSchedule
+12-23 22:35:00.512  6156  6156 D WM-RescheduleReceiver: Received intent Intent { act=android.intent.action.TIME_SET flg=0x25200010 cmp=com.android.rkpdapp/androidx.work.impl.background.syste
+12-23 22:35:00.526  4373  6265 W system_server: Long monitor contention with owner AlarmManager (4571) at void com.android.server.alarm.AlarmManagerService$AlarmThread.run()(AlarmManagerServ
+12-23 22:35:00.535  4373  4398 W Looper  : Drained
+12-23 22:35:00.623  4373  4373 D ConditionProviders.SCP: Scheduling evaluate for Thu Dec 24 07:00:00 GMT 2026 (1798095600000), in +8h24m59s779ms, now=Wed Dec 23 22:35:00 GMT 2026 (1798065300
+12-23 22:35:00.641  4373  4430 D ActivityManager: sync unfroze 5479 com.android.statementservice for 3
+12-23 22:35:00.690  4373  4373 W Looper  : Slow dispatch took 470ms main h=android.app.ActivityThread$H c=android.app.LoadedApk$ReceiverDispatcher$Args$$ExternalSyntheticLambda0@8cd89db m=0
+12-23 22:35:00.693  4373  4373 W Looper  : Slow delivery took 471ms main h=android.app.ActivityThread$H c=android.app.LoadedApk$ReceiverDispatcher$Args$$ExternalSyntheticLambda0@9e69c78 m=0
+12-23 22:35:00.700  6637  6637 D BootBroadcastReceiver: refresh job and clear data from action=android.intent.action.TIME_SET
+12-23 22:35:00.774  5479  5479 D WM-RescheduleReceiver: Received intent Intent { act=android.intent.action.TIME_SET flg=0x25200010 cmp=com.android.statementservice/androidx.work.impl.backgro
+12-23 22:35:00.805  6637  8171 D DatabaseUtils: clear data after current time = 1798065300803
+12-23 22:35:00.816  4373  4653 W ContentProviderHelper: Slow operation: 90ms so far, now at getContentProviderImpl: after updateOomAdj
+12-23 22:35:00.817  4373  4653 W ContentProviderHelper: Slow operation: 91ms so far, now at getContentProviderImpl: done!
+12-23 22:35:00.873  4373  4430 D ActivityManager: sync unfroze 5412 com.ciyi.app for 3
+12-23 22:35:00.953  6637  6637 D PeriodicJobReceiver: refresh periodic job from action=com.android.settings.battery.action.PERIODIC_JOB_UPDATE
+12-23 22:35:00.978  4373  4373 W Looper  : Slow dispatch took 274ms main h=com.android.server.notification.NotificationManagerService$WorkerHandler c=com.android.server.notification.Notifica
+12-23 22:35:00.979  4373  4373 D ConditionProviders.SCP: onReceive ScheduleConditionProvider.EVALUATE
+12-23 22:35:00.993  4373  4373 D ConditionProviders.SCP: evaluateSubscriptionLocked cal=ScheduleCalendar[mDays={1, 2, 3, 4, 5, 6, 7}, mSchedule=ScheduleInfo{days=[1, 2, 3, 4, 5, 6, 7], start
+12-23 22:35:00.996  4373  4373 D ConditionProviders.SCP: notifyCondition condition://android/schedule?days=1.2.3.4.5.6.7&start=22.0&end=7.0&exitAtAlarm=true STATE_TRUE reason=meetsSchedule
+12-23 22:35:01.001  4373  4373 D ConditionProviders.SCP: Scheduling evaluate for Thu Dec 24 07:00:00 GMT 2026 (1798095600000), in +8h24m59s11ms, now=Wed Dec 23 22:35:00 GMT 2026 (17980653009
+12-23 22:35:01.017  4373  4557 I UsageStatsDatabase: Time changed by +2h3m12s674ms. files deleted: 0 files moved: 15
+12-23 22:35:01.229  6637  6637 D PeriodicJobManager: schedule next alarm job at Dec 23, 2026, 23:00:00
+12-23 22:35:01.245  5191  5191 D PermissionStorageTimeChangeReceiver: Time changed by 7392 seconds
+12-23 22:35:01.256  4373  4373 W Looper  : Drained
+12-23 22:35:01.316  4373  5644 I AppWidgetServiceImpl: getAppWidgetIds() 0
+12-23 22:35:01.326  4373  5647 I AppWidgetServiceImpl: notifyAppWidgetViewDataChanged() 0
+12-23 22:35:01.373  6637  8171 D PeriodicJobManager: schedule next alarm job at Dec 23, 2026, 23:00:00

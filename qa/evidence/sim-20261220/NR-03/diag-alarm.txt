@@ -1,0 +1,160 @@
+Current Alarm Manager state:
+  Settings:
+    version=1 
+    min_futurity=+5s0ms
+    min_interval=+1m0s0ms
+    max_interval=+365d0h0m0s0ms
+    min_window=+10m0s0ms
+    listener_timeout=+5s0ms
+    allow_while_idle_quota=72 
+    allow_while_idle_window=+1h0m0s0ms
+    allow_while_idle_compat_quota=7 
+    allow_while_idle_compat_window=+1h0m0s0ms
+    allow_while_idle_whitelist_duration=+10s0ms
+    max_alarms_per_uid=500 
+    app_standby_window=+1h0m0s0ms
+    standby_quota_active=720 
+    standby_quota_working=10 
+    standby_quota_frequent=2 
+    standby_quota_rare=1 
+    standby_quota_never=0 
+    standby_quota_restricted=1 
+    app_standby_restricted_window=+1d0h0m0s0ms
+    time_tick_allowed_while_idle=true 
+    priority_alarm_delay=+9m0s0ms
+    min_device_idle_fuzz=+2m0s0ms
+    max_device_idle_fuzz=+15m0s0ms
+    temporary_quota_bump=0 
+    delay_nonwakeup_alarms_while_screen_off=true 
+    cached_listener_removal_delay=+10s0ms
+  
+  Feature Flags:
+    com.android.server.alarm.use_frozen_state_to_drop_listener_alarms=true 
+    com.android.server.alarm.start_user_before_scheduled_alarms=false 
+  
+  App Standby Parole: true
+  
+  Current AppStateTracker State:
+    Force all apps standby: false
+    Small Battery Device: false
+    Force all apps standby for small battery device: false
+    Plugged In: false
+    Active uids: []
+    Except-idle + user exemption list appids: [2000, 10066, 10068, 10073, 10074, 10079, 10100, 10119, 10136, 10147]
+    User exemption list appids: []
+    Temp exemption list appids: []
+    Exempted bucket packages:
+    
+    Restricted packages:
+    Stats:
+      UID_FG_STATE_CHANGED: count=0, total=0.0ms, avg=0.000ms, max calls/s=0 max dur/s=0.0ms max time=0.0ms
+      UID_ACTIVE_STATE_CHANGED: count=0, total=0.0ms, avg=0.000ms, max calls/s=0 max dur/s=0.0ms max time=0.0ms
+      RUN_ANY_CHANGED: count=0, total=0.0ms, avg=0.000ms, max calls/s=0 max dur/s=0.0ms max time=0.0ms
+      ALL_UNEXEMPTED: count=0, total=0.0ms, avg=0.000ms, max calls/s=0 max dur/s=0.0ms max time=0.0ms
+      ALL_EXEMPTION_LIST_CHANGED: count=0, total=0.0ms, avg=0.000ms, max calls/s=0 max dur/s=0.0ms max time=0.0ms
+      TEMP_EXEMPTION_LIST_CHANGED: count=0, total=0.0ms, avg=0.000ms, max calls/s=0 max dur/s=0.0ms max time=0.0ms
+      EXEMPTED_BUCKET_CHANGED: count=0, total=0.0ms, avg=0.000ms, max calls/s=0 max dur/s=0.0ms max time=0.0ms
+      FORCE_ALL_CHANGED: count=0, total=0.0ms, avg=0.000ms, max calls/s=0 max dur/s=0.0ms max time=0.0ms
+      IS_UID_ACTIVE_CACHED: count=0, total=0.0ms, avg=0.000ms, max calls/s=0 max dur/s=0.0ms max time=0.0ms
+      IS_UID_ACTIVE_RAW: count=0, total=0.0ms, avg=0.000ms, max calls/s=0 max dur/s=0.0ms max time=0.0ms
+  
+  nowRTC=1797885093331=2026-12-21 20:31:33.331 nowELAPSED=10702197
+  mLastTimeChangeClockTime=0=1970-01-01 00:00:00.000
+  mLastTimeChangeRealtime=0
+  mLastTickReceived=1970-01-01 00:00:00.000
+  mLastTickSet=2026-12-21 20:31:29.727
+  
+  Recent TIME_TICK history:
+    -
+    -
+    -
+    -
+    -
+    -
+    -
+    -
+    -
+    -
+  
+  RuntimeStarted=2026-12-21 20:30:26.967  (Runtime restarted)
+  Runtime uptime (elapsed): +1m6s364ms
+  Runtime uptime (uptime): +1m6s364ms
+  
+  Max wakeup delay: +1h0m0s0ms
+  Time since last dispatch: +2h58m22s197ms
+  Next non-wakeup delivery time: --
+  Next non-wakeup alarm: +26s670ms = 10728867 = 2026-12-21 20:32:00.001
+    set at -3s600ms
+  Next wakeup alarm: +6s934ms = 10709131 = 2026-12-21 20:31:40.265
+    set at -3s65ms
+  Next kernel non-wakeup alarm: +26s648ms
+  Next kernel wakeup alarm: +6s912ms
+  Last wakeup: -- = 0
+  Last trigger: -- = 0
+  Num time change events: 0
+  
+  App ids requesting SCHEDULE_EXACT_ALARM: {1000, 2000, 10112}
+  
+  Last OP_SCHEDULE_EXACT_ALARM: []
+  
+  Next alarm clock information: 
+  
+  4 pending alarms: 
+    ELAPSED_WAKEUP #1: Alarm{77191b9 type 2 origWhen 10709131 whenElapsed 10709131 android}
+      tag=*walarm*:WriteBufferAlarm
+      type=ELAPSED_WAKEUP origWhen=+6s934ms window=0 repeatInterval=0 count=0 flags=0x8
+      policyWhenElapsed: requester=+6s934ms app_standby=-3s65ms device_idle=-- battery_saver=--
+      whenElapsed=+6s934ms maxWhenElapsed=+6s934ms
+      listener=android.app.AlarmManager$ListenerWrapper@3d799fe
+    ELAPSED #2: Alarm{c2c255f type 3 origWhen 10728867 whenElapsed 10728867 android}
+      tag=*alarm*:TIME_TICK
+      type=ELAPSED origWhen=+26s670ms window=0 exactAllowReason=allow-listed repeatInterval=0 count=0 flags=0x9
+      policyWhenElapsed: requester=+26s670ms app_standby=-3s603ms device_idle=-- battery_saver=--
+      whenElapsed=+26s670ms maxWhenElapsed=+26s670ms
+      listener=com.android.server.alarm.AlarmManagerService$2@8a90bac
+    RTC #3: Alarm{4909075 type 1 origWhen 1797897600000 whenElapsed 23208866 android}
+      tag=*alarm*:android.intent.action.DATE_CHANGED
+      type=RTC origWhen=2026-12-22 00:00:00.000 window=0 exactAllowReason=allow-listed repeatInterval=0 count=0 flags=0x1
+      policyWhenElapsed: requester=+3h28m26s669ms app_standby=-3s600ms device_idle=-- battery_saver=--
+      whenElapsed=+3h28m26s669ms maxWhenElapsed=+3h28m26s669ms
+      operation=PendingIntent{d0f580a: PendingIntentRecord{e17b87b android broadcastIntent}}
+    ELAPSED_WAKEUP #4: Alarm{4713698 type 2 origWhen 97086727 whenElapsed 97086727 android}
+      tag=*walarm*:AutomaticOnOffKeepaliveTracker
+      type=ELAPSED_WAKEUP origWhen=+23h59m44s530ms window=+1h0m0s0ms repeatInterval=0 count=0 flags=0x8
+      policyWhenElapsed: requester=+23h59m44s530ms app_standby=-15s462ms device_idle=-- battery_saver=--
+      whenElapsed=+23h59m44s530ms maxWhenElapsed=+1d0h59m44s530ms
+      listener=android.app.AlarmManager$ListenerWrapper@466bef1
+  LazyAlarmStore stats:
+    GET_NEXT_DELIVERY_TIME: count=4, total=1.3ms, avg=0.329ms, max calls/s=0 max dur/s=0.0ms max time=1.2ms
+    GET_NEXT_WAKEUP_DELIVERY_TIME: count=4, total=0.2ms, avg=0.053ms, max calls/s=1 max dur/s=0.1ms max time=0.1ms
+    GET_COUNT: count=0, total=0.0ms, avg=0.000ms, max calls/s=0 max dur/s=0.0ms max time=0.0ms
+  
+  Pending user blocked background alarms: 
+    none
+  
+  Pending alarms per uid: [1000:4]
+  
+  App Alarm history:
+  
+  Temporary Quota Reserves:
+  
+  Past-due non-wakeup alarms: (none)
+    Number of delayed alarms: 0, total delay time: 0
+    Max delay time: 0, max non-interactive time: 0
+  
+  Broadcast ref count: 0
+  PendingIntent send count: 0
+  PendingIntent finish count: 0
+  Listener send count: 0
+  Listener finish count: 0
+  
+  Allow while idle history:
+  
+  Allow while idle compat history:
+  
+  
+  Alarm Stats:
+  
+  Alarm manager stats:
+    REORDER_ALARMS_FOR_STANDBY: count=0, total=0.0ms, avg=0.000ms, max calls/s=0 max dur/s=0.0ms max time=0.0ms
+    HAS_SCHEDULE_EXACT_ALARM: count=0, total=0.0ms, avg=0.000ms, max calls/s=0 max dur/s=0.0ms max time=0.0ms

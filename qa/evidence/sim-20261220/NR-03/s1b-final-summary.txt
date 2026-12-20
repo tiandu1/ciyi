@@ -1,0 +1,46 @@
+## prefs reminder
+    <int name="reminder_minute" value="0" />
+    <int name="reminder_hour" value="22" />
+    <boolean name="reminder_enabled" value="true" />
+    <long name="reminder_scheduled_at" value="1798057800000" />
+    <boolean name="reminder_pop" value="true" />
+    <boolean name="reminder_sound" value="true" />
+    <boolean name="reminder_master_enabled" value="true" />
+    <string name="reminder_delivery_history">[{&quot;kind&quot;:&quot;DAILY_GOAL&quot;,&quot;occurrenceAt&quot;:1797885000000,&quot;deliveredAt&quot;:1797885259967,&quot;snoozed&quot;:false},{&quot;kind&quot;:&quot;DAILY_GOAL&quot;,&quot;occurrenceAt&quot;:1797971400000,&quot;deliveredAt&quot;:1797971782688,&quot;snoozed&quot;:false}]</string>
+    <boolean name="reminder_vibrate" value="true" />
+## alarm
+404-    RTC_WAKEUP #22: Alarm{8baf36c type 0 origWhen 1798057800000 whenElapsed 97807104 com.ciyi.app}
+405:      tag=*walarm*:com.ciyi.app.action.REMINDER_ALARM
+406-      type=RTC_WAKEUP origWhen=2026-12-23 20:30:00.000 window=+10m0s0ms repeatInterval=0 count=0 flags=0x0
+407-      policyWhenElapsed: requester=+23h51m42s474ms app_standby=-1m54s706ms device_idle=-- battery_saver=-1m54s706ms
+408-      whenElapsed=+23h51m42s474ms maxWhenElapsed=+1d0h1m42s474ms
+409-      operation=PendingIntent{f4cbd35: PendingIntentRecord{8382517 com.ciyi.app broadcastIntent}}
+410-    RTC #23: Alarm{4a771f1 type 1 origWhen 1798164000000 whenElapsed 204007104 android}
+411-      tag=*alarm*:BatteryStatsImpl
+--
+558-    +1s178ms running, 1 wakeups, 1 alarms: u0a149:com.ciyi.app
+559:      *walarm*:com.ciyi.app.action.REMINDER_ALARM
+560-    +741ms running, 0 wakeups, 1 alarms: 1000:android
+561-      *alarm*:*job.flexibility_check*
+562-  
+563-  Alarm Stats:
+564-  1000:android +35s389ms running, 6 wakeups:
+565-    +21s705ms 0 wakes 10 alarms, last -1m55s877ms:
+--
+588-    +1s178ms 1 wakes 1 alarms, last -1m55s877ms:
+589:      *walarm*:com.ciyi.app.action.REMINDER_ALARM
+590-  
+591-  Alarm manager stats:
+592-    REORDER_ALARMS_FOR_STANDBY: count=186, total=539.3ms, avg=2.900ms, max calls/s=35 max dur/s=315.8ms max time=315.8ms
+593-    HAS_SCHEDULE_EXACT_ALARM: count=2, total=0.1ms, avg=0.048ms, max calls/s=0 max dur/s=0.0ms max time=0.1ms
+## notif ciyi
+3:    NotificationRecord(0x0619da58: pkg=com.ciyi.app user=UserHandle{0} id=7303 tag=null importance=4 key=0|com.ciyi.app|7303|null|10149: Notification(channel=ciyi_reminder.4.1.1 shortcut=null contentView=null vibrate=null sound=
+19:            when=1797971782737/1797971782737
+31:                android.title=String (今日目标还未完成)
+33:                android.text=String (完成后今日打卡，进度可在统计页查看)
+88:            when=0/0
+97:                android.title=String (Serial console enabled)
+99:                android.text=String (Performance is impacted. To disable, check bootloader.)
+256:        NotificationChannelGroup{mId='safety_center_channels', mName=Security & privacy, mDescription=, mBlocked=false, mChannels=[], mUserLockedFields=0}
+## fatal all-logcat
+0

@@ -1,0 +1,53 @@
+===== S1 enter doze host=2026-12-20 11:13:53 =====
+before: date=[Mon Dec 21 20:27:09 GMT 2026] epoch=1797884829 wake=[  mWakefulness=Awake] focus=[  mCurrentFocus=Window{fb712a4 u0 com.android.launcher3/com.android.launcher3.uioverrides.QuickstepLauncher}]
+===== S1 enter doze host=2026-12-20 11:14:04 =====
+before: date=[Mon Dec 21 20:27:21 GMT 2026] epoch=1797884841 wake=[  mWakefulness=Awake] focus=[  mCurrentFocus=Window{fb712a4 u0 com.android.launcher3/com.android.launcher3.uioverrides.QuickstepLauncher}]
+battery-before: 
+focus-after-home=[  mCurrentFocus=Window{fb712a4 u0 com.android.launcher3/com.android.launcher3.uioverrides.QuickstepLauncher}]
+wake-after-sleep=[  mWakefulness=Asleep]
+battery-unplug-out=[]
+cmd deviceidle force-idle → [Unable to go deep idle; not enabled ]
+deep=ACTIVE
+  mLightEnabled=false  mDeepEnabled=false
+  mForceIdle=false
+  mState=ACTIVE mLightState=ACTIVE
+--- ciyi alarm at doze entry:
+      listener=com.android.server.alarm.AlarmManagerService$2@8621a1d
+    RTC_WAKEUP #2: Alarm{5282492 type 0 origWhen 1797885000000 whenElapsed 10608866 com.ciyi.app}
+      tag=*walarm*:com.ciyi.app.action.REMINDER_ALARM
+      type=RTC_WAKEUP origWhen=2026-12-21 20:30:00.000 window=+10m0s0ms repeatInterval=0 count=0 flags=0x0
+      policyWhenElapsed: requester=+2m27s583ms app_standby=-1s483ms device_idle=-- battery_saver=-50s24ms
+      whenElapsed=+2m27s583ms maxWhenElapsed=+12m27s583ms
+      operation=PendingIntent{8283e63: PendingIntentRecord{fb6ea60 com.ciyi.app broadcastIntent}}
+scheduled_at=name="reminder_scheduled_at" value="1797885000000"
+delivery_history=
+notif_ciyi=1
+pid=3170
+enter: date=[Mon Dec 21 20:27:35 GMT 2026] epoch=1797884855
+===== S1 enter doze done =====
+===== force-idle 2026-12-20 11:14:49 device: date=[Mon Dec 21 20:28:04 GMT 2026] epoch=1797884885 =====
+enabled-before: all=0 deep=0 light=0
+cmd deviceidle enable all → [Deep idle mode enabled Light idle mode enable ]
+enabled-after: all=1 deep=1 light=1
+  mLightEnabled=true  mDeepEnabled=true
+  mForceIdle=false
+  mState=INACTIVE mLightState=INACTIVE
+cmd deviceidle force-idle deep → [Now forced in to deep idle mode ]
+deep=IDLE
+  mLightEnabled=true  mDeepEnabled=true
+  mForceIdle=true
+  mState=IDLE mLightState=OVERRIDE
+wake=[  mWakefulness=Asleep]
+--- ciyi alarm at doze entry:
+      operation=PendingIntent{1572e06: PendingIntentRecord{c89cc7 android broadcastIntent}}
+    RTC_WAKEUP #2: Alarm{5282492 type 0 origWhen 1797885000000 whenElapsed 11398631 com.ciyi.app}
+      tag=*walarm*:com.ciyi.app.action.REMINDER_ALARM
+      type=RTC_WAKEUP origWhen=2026-12-21 20:30:00.000 window=+10m0s0ms repeatInterval=0 count=0 flags=0x0
+      policyWhenElapsed: requester=+1m45s754ms app_standby=-43s312ms device_idle=+14m55s519ms battery_saver=-16s618ms
+      whenElapsed=+14m55s519ms maxWhenElapsed=+14m55s519ms
+      operation=PendingIntent{8283e63: PendingIntentRecord{fb6ea60 com.ciyi.app broadcastIntent}}
+scheduled_at=name="reminder_scheduled_at" value="1797885000000"
+delivery_history=
+notif_ciyi=1
+enter: date=[Mon Dec 21 20:28:16 GMT 2026] epoch=1797884897 pid=3170
+===== force-idle done =====

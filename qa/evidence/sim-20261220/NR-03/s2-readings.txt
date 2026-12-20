@@ -1,0 +1,84 @@
+## s2-fixture
+scheduled_at=1798057800000
+history_occurrenceAt=[1797885000000 1797971400000 ] deliveredAt=[1797885259967 1797971782688 ]
+ciyi_notif_records=(not captured for this tag)
+  RTC_WAKEUP #3: Alarm{9ec7644 type 0 origWhen 1798057800000 whenElapsed 12318744 com.ciyi.app}
+  tag=*walarm*:com.ciyi.app.action.REMINDER_ALARM
+  type=RTC_WAKEUP origWhen=2026-12-23 20:30:00.000 window=+10m0s0ms repeatInterval=0 count=0 flags=0x0
+  policyWhenElapsed: requester=+5m54s402ms app_standby=-4s243ms device_idle=-- battery_saver=-4s244ms
+  whenElapsed=+5m54s402ms maxWhenElapsed=+15m54s402ms
+  operation=PendingIntent{24f432d: PendingIntentRecord{8382517 com.ciyi.app broadcastIntent}}
+  ELAPSED #4: Alarm{d1217d3 type 3 origWhen 12510562 whenElapsed 12510562 android}
+
+## s2-enter
+scheduled_at=1798057800000
+history_occurrenceAt=[1797885000000 1797971400000 ] deliveredAt=[1797885259967 1797971782688 ]
+ciyi_notif_records=(not captured for this tag)
+  RTC_WAKEUP #5: Alarm{9ec7644 type 0 origWhen 1798057800000 whenElapsed 12867911 com.ciyi.app}
+  tag=*walarm*:com.ciyi.app.action.REMINDER_ALARM
+  type=RTC_WAKEUP origWhen=2026-12-23 20:30:00.000 window=+10m0s0ms repeatInterval=0 count=0 flags=0x0
+  policyWhenElapsed: requester=+5m49s234ms app_standby=-2s607ms device_idle=+14m58s401ms battery_saver=-9s412ms
+  whenElapsed=+14m58s401ms maxWhenElapsed=+15m49s234ms
+  operation=PendingIntent{24f432d: PendingIntentRecord{8382517 com.ciyi.app broadcastIntent}}
+  ELAPSED_WAKEUP #6: Alarm{d175764 type 2 origWhen 12867911 whenElapsed 12867911 android}
+
+## s2-c1
+scheduled_at=1798057800000
+history_occurrenceAt=[1797885000000 1797971400000 ] deliveredAt=[1797885259967 1797971782688 ]
+ciyi_notif_records=1 when=1797971782737/1797971782737
+  RTC_WAKEUP #4: Alarm{9ec7644 type 0 origWhen 1798057800000 whenElapsed 12867911 com.ciyi.app}
+  tag=*walarm*:com.ciyi.app.action.REMINDER_ALARM
+  type=RTC_WAKEUP origWhen=2026-12-23 20:30:00.000 window=+10m0s0ms repeatInterval=0 count=0 flags=0x0
+  policyWhenElapsed: requester=-32s571ms app_standby=-6m24s412ms device_idle=+8m36s596ms battery_saver=-5m11s474ms
+  whenElapsed=+8m36s596ms maxWhenElapsed=+9m27s429ms
+  operation=PendingIntent{24f432d: PendingIntentRecord{8382517 com.ciyi.app broadcastIntent}}
+  ELAPSED_WAKEUP #5: Alarm{d175764 type 2 origWhen 12867911 whenElapsed 12867911 android}
+
+## s2-inj05
+scheduled_at=1798144200000
+history_occurrenceAt=[1797885000000 1797971400000 ] deliveredAt=[1797885259967 1797971782688 ]
+ciyi_notif_records=1 when=1797971782737/1797971782737
+  RTC_WAKEUP #21: Alarm{c5a0e3 type 0 origWhen 1798144200000 whenElapsed 91326070 com.ciyi.app}
+  tag=*walarm*:com.ciyi.app.action.REMINDER_ALARM
+  type=RTC_WAKEUP origWhen=2026-12-24 20:30:00.000 window=+10m0s0ms repeatInterval=0 count=0 flags=0x0
+  policyWhenElapsed: requester=+21h54m53s228ms app_standby=-4s922ms device_idle=+7m15s69ms battery_saver=-4s922ms
+  whenElapsed=+21h54m53s228ms maxWhenElapsed=+22h4m53s228ms
+  operation=PendingIntent{dbcdae0: PendingIntentRecord{8382517 com.ciyi.app broadcastIntent}}
+  ELAPSED_WAKEUP #22: Alarm{4713698 type 2 origWhen 97086727 whenElapsed 97086727 android}
+
+## s2-inj60
+scheduled_at=1798144200000
+history_occurrenceAt=[1797885000000 1797971400000 ] deliveredAt=[1797885259967 1797971782688 ]
+ciyi_notif_records=1 when=1797971782737/1797971782737
+  RTC_WAKEUP #20: Alarm{c5a0e3 type 0 origWhen 1798144200000 whenElapsed 91326070 com.ciyi.app}
+  tag=*walarm*:com.ciyi.app.action.REMINDER_ALARM
+  type=RTC_WAKEUP origWhen=2026-12-24 20:30:00.000 window=+10m0s0ms repeatInterval=0 count=0 flags=0x0
+  policyWhenElapsed: requester=+21h53m56s620ms app_standby=-1m1s530ms device_idle=+6m18s461ms battery_saver=-1m1s530ms
+  whenElapsed=+21h53m56s620ms maxWhenElapsed=+22h3m56s620ms
+  operation=PendingIntent{dbcdae0: PendingIntentRecord{8382517 com.ciyi.app broadcastIntent}}
+  ELAPSED_WAKEUP #21: Alarm{4713698 type 2 origWhen 97086727 whenElapsed 97086727 android}
+
+## s2-u0
+scheduled_at=1798144200000
+history_occurrenceAt=[1797885000000 1797971400000 ] deliveredAt=[1797885259967 1797971782688 ]
+ciyi_notif_records=1 when=1797971782737/1797971782737
+  RTC_WAKEUP #19: Alarm{c5a0e3 type 0 origWhen 1798144200000 whenElapsed 91326070 com.ciyi.app}
+  tag=*walarm*:com.ciyi.app.action.REMINDER_ALARM
+  type=RTC_WAKEUP origWhen=2026-12-24 20:30:00.000 window=+10m0s0ms repeatInterval=0 count=0 flags=0x0
+  policyWhenElapsed: requester=+21h53m49s709ms app_standby=-1s115ms device_idle=-1s686ms battery_saver=-1m8s441ms
+  whenElapsed=+21h53m49s709ms maxWhenElapsed=+22h3m49s709ms
+  operation=PendingIntent{dbcdae0: PendingIntentRecord{8382517 com.ciyi.app broadcastIntent}}
+  ELAPSED_WAKEUP #20: Alarm{4713698 type 2 origWhen 97086727 whenElapsed 97086727 android}
+
+## s2-u60
+scheduled_at=1798144200000
+history_occurrenceAt=[1797885000000 1797971400000 ] deliveredAt=[1797885259967 1797971782688 ]
+ciyi_notif_records=1 when=1797971782737/1797971782737
+  RTC_WAKEUP #19: Alarm{c5a0e3 type 0 origWhen 1798144200000 whenElapsed 91326070 com.ciyi.app}
+  tag=*walarm*:com.ciyi.app.action.REMINDER_ALARM
+  type=RTC_WAKEUP origWhen=2026-12-24 20:30:00.000 window=+10m0s0ms repeatInterval=0 count=0 flags=0x0
+  policyWhenElapsed: requester=+21h52m48s804ms app_standby=-1m2s20ms device_idle=-1m2s591ms battery_saver=-50s276ms
+  whenElapsed=+21h52m48s804ms maxWhenElapsed=+22h2m48s804ms
+  operation=PendingIntent{dbcdae0: PendingIntentRecord{8382517 com.ciyi.app broadcastIntent}}
+  ELAPSED_WAKEUP #20: Alarm{4713698 type 2 origWhen 97086727 whenElapsed 97086727 android}
+
