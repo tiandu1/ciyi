@@ -1,0 +1,9 @@
+===== RV-85 install 2026-12-21 00:41:24 =====
+--- pre-install state: pm=[] data=[ls: /data/data/com.ciyi.app: No such file or directory]
+--- pre-install settings: anim=0/0/0 font=1.0 rot=0
+-rw-r--r-- 1 U9312 197121 10865094 Dec 21 00:30 /a/projects/ciyi/dist/ciyi-1.28.8-85-release-3017592aad5f26d2e94da7dbb0fbb079299ddcd2ea8799d5e5da865b0d79fe0b.apk
+3017592aad5f26d2e94da7dbb0fbb079299ddcd2ea8799d5e5da865b0d79fe0b */a/projects/ciyi/dist/ciyi-1.28.8-85-release-3017592aad5f26d2e94da7dbb0fbb079299ddcd2ea8799d5e5da865b0d79fe0b.apk
+Performing Streamed Install
+Success
+--- post-install: pm=[package:/data/app/~~kFfE5cWJwx-hkVcDPWHcrg==/com.ciyi.app-gFrEhWl72_vdF1K1nIGRdw==/base.apk ] data=[drwx------ 7 u0_a150 u0_a150 4096 2026-12-20 16:51 /data/data/com.ciyi.app]
+--- version:     versionCode=85 minSdk=26 targetSdk=37     versionName=1.28.8 

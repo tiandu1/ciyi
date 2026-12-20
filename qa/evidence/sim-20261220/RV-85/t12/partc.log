@@ -1,0 +1,18 @@
+===== T12 Part C 2026-12-21 01:29:28
+DB before: 3|3|3|5|2
+feed_ready
+drawer 智能集合 visible=1
+tap 智能集合 at [233 2015]
+tap 新入待学 card at [475 926]
+first row: "" | "打开 abandon" |  | View | false | [0,322][1080,498]
+parsed bounds: lx=0 ly=322 rx2=1080 ry2=498
+long-press row at (540,410)
+selection: "已选 1 个" | "" |  | TextView | false | [149,76][315,142] "" | "已选 abandon" |  | View | false | [0,454][1080,630] "" | "未选 ability" |  | View | false | [0,630][1080,806] "" | "未选 absence" |  | View | false | [0,806][1080,982] "" | "未选 absolutely" |  | View | false | [0,982][1080,1158] 
+tap 标已掌握 at [851 1994]
+after batch: "已标记已掌握 1 个词" | "" |  | TextView | false | [61,372][699,438] "撤销" | "" |  | TextView | false | [740,378][818,433] "×" | "" |  | TextView | false | [929,378][950,433] 
+DB after batch: 4|3|3|5|2
+tap 撤销 at [779 406]
+after batch undo: 
+DB after batch undo: 3|3|3|5|2
+fatal=0 anr=0
+===== Part C done 2026-12-21 01:30:44

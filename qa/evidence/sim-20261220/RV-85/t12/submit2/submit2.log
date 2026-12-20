@@ -1,0 +1,13 @@
+===== T12 Part A focus (submit) 2026-12-21 01:28:14
+DB before(p|rl|undo): 2|2|2
+feed_ready
+card before: 单词卡片 against，轻点选档位，左滑看释义，右滑打开抽屉
+shot1 at T0+800ms
+shot2 at T0+3413ms
+ui_dump done at T0+8202ms: card=[单词卡片 system，轻点选档位，左滑看释义，右滑打开抽屉]
+  feedback_hits=0
+  bottom-related: 
+shot3 at T0+10078ms
+DB after(p|rl|undo): 3|3|3
+fatal=0
+===== done 2026-12-21 01:28:44

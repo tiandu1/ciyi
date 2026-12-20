@@ -1,0 +1,16 @@
+===== DF-08 samples 2026-12-21 01:36:18
+pushed qa-bad-df08-missing-wordtags.json: -rw-rw---- 1 u0_a137 media_rw 513 2026-12-20 16:50 /sdcard/Download/qa-bad-df08-missing-wordtags.json 
+pushed qa-bad-df08-legacy-v2.json: -rw-rw---- 1 u0_a137 media_rw 297 2026-12-20 16:50 /sdcard/Download/qa-bad-df08-legacy-v2.json 
+launch_feed ok=1 elapsed=11587ms pid=5558
+tap 从备份恢复 at [540 1398]
+picker focus:   mCurrentFocus=Window{4d1d082 u0 com.android.documentsui/com.android.documentsui.picker.PickActivity}
+pick 'qa-bad-df08-missing-wordtags.json' title bounds=[204 1278 496 1331] tap=(350,1304)
+d1 nodes: "包含词库、进度、复习与拼写记录、卡片夹、个人内容和白名单设置。SHA-256 只校验完整性，不代表来源认证。" | "" |  | TextView | false | [99,472][981,604] "从备份恢复" | "" |  | TextView | false | [456,1370][624,1425] "备份缺少字段 word_tags" | "" |  | TextView | false | [99,1485][459,1551] 
+tap 从备份恢复(2) at [540 1398]
+pick 'qa-bad-df08-legacy-v2.json' title bounds=[689 1278 981 1331] tap=(835,1304)
+d2 nodes: "从备份恢复" | "" |  | TextView | false | [166,576][396,659] "qa-bad-df08-legacy-v2.json" | "" |  | TextView | false | [166,703][537,761] "1 个词库 · 1 个单词" | "" |  | TextView | false | [166,789][482,847] "取消" | "" |  | TextView | false | [345,1605][423,1660] "替换全部" | "" |  | TextView | false | [519,1605][661,1660] "合并导入" | "" |  | TextView | false | [727,1605][881,1660] 
+tap 取消 at [384 1633]
+after cancel dialog_present=0
+fatal=0 anr=0
+cleanup: ls: /sdcard/Download/qa-bad-df08-*: No such file or directory 
+===== DF-08 done 2026-12-21 01:38:39

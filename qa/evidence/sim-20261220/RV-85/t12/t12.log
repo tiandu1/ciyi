@@ -1,0 +1,36 @@
+===== T12 verify (1.28.8(85)) 2026-12-21 01:20:54 wm=[Physical size: 1080x2340 ] density=[Physical density: 440 ] font_scale=1.0 accel_rot=1 user_rot=0 theme=theme_mode">DARK
+version:     versionCode=85 minSdk=26 targetSdk=37     versionName=1.28.8 
+DB baseline(before): progress=0 review_log=0 undo_stack=0 learning_events=1|1
+===== Part A: submit feedback removal =====
+feed_ready 1797787274060
+a0 before: card=[单词卡片背面 system]
+swipe_up submit at T0=1797787283432
+grab a1-submit at T0+4754ms feedback_hits=0 card=[单词卡片背面 system]
+grab a2-submit at T0+11497ms feedback_hits=0 card=[单词卡片背面 system]
+grab a3-submit at T0+17989ms feedback_hits=0 card=[单词卡片背面 system]
+DB after submit: progress=0 review_log=0 undo_stack=0 learning_events=1|1
+--- re-grade (改判) ---
+back to prev: card=[单词卡片背面 system] has_生词=1
+tap 生词 at [202 1860]
+swipe_up regrade at T1=1797787314823
+grab a4-regrade at T0+4881ms feedback_hits=0 card=[单词卡片 part，轻点选档位，左滑看释义，右滑打开抽屉]
+grab a5-regrade at T0+11743ms feedback_hits=0 card=[单词卡片 part，轻点选档位，左滑看释义，右滑打开抽屉]
+DB after regrade: progress=1 review_log=1 undo_stack=1 learning_events=2|1
+fatal_after_A=0
+===== Part B: drawer undo =====
+drawer undo entry found=1; nodes: "撤销上一次标记" | "" |  | TextView | false | [155,2196][428,2208] 
+DB pre-undo: progress=1 review_log=1 undo_stack=1 learning_events=2|1
+submitted card was: 单词卡片背面 system
+tap 撤销上一次标记 at [292 2202]
+after undo nodes: "" | "打开词库与设置" |  | View | true | [17,72][149,204] 
+DB post-undo(in-session): progress=0 review_log=0 undo_stack=0 learning_events=2|2
+DB post-undo(after stop): progress=0 review_log=0 undo_stack=0 learning_events=2|2
+undo detail: 0  / 0 
+fatal_after_B=0
+===== Part C: collection BatchUndoBar =====
+feed_ready 1797787399434
+drawer 智能集合 visible=1
+tap 智能集合 at [233 2015]
+smart page: "智能集合" | "" |  | TextView | false | [149,76][313,142] "" | "新入待学：1072 词" |  | View | false | [61,863][1019,1044] "新入待学" | "" |  | TextView | false | [105,893][844,959] "" | "多义待巩固：0 词" |  | View | false | [61,1281][1019,1462] 
+tap 新入待学 card at [475 926]
+first row: "" | "打开 abandon" |  | View | false | [0,322][1080,498]

@@ -1,0 +1,105 @@
+===== RV-85 wrapup 2026-12-21 01:39:14 =====
+pre: id=uid=0(root) gid=0(root) pid= ver=    versionCode=85 minSdk=26 targetSdk=37     versionName=1.28.8  wm=[Physical size: 1080x2340 ] density=[Physical density: 440 ] font_scale=1.0 accel_rot=1 user_rot=0 theme=theme_mode">DARK
+--- sdcard qa/t11r/ui: ls: /sdcard/qa-*.json: No such file or directory ls: /sdcard/t11r-*: No such file or directory ls: /sdcard/window_dump.xml: No such file or directory -rw-rw---- 1 u0_a137 media_rw 21567 2026-12-20 17:38 /sdcard/ui.xml 
+--- tmp qa: -rw-rw-rw- 1 root root 5361664 2026-12-20 14:52 /data/local/tmp/qa_t11r_fixture.db -rw-rw-rw- 1 root root    5071 2026-12-20 14:58 /data/local/tmp/qa_t11r_prefs.xml 
+List of devices attached
+emulator-5554	device
+SELinux: Loaded file context from:
+		/system/etc/selinux/plat_file_contexts
+		/system_ext/etc/selinux/system_ext_file_contexts
+		/vendor/etc/selinux/vendor_file_contexts
+restorecon_ok
+### [2026-12-21T01:39:26+0800] restore verified: 7 files identical
+[ok] 还原完成且逐文件哈希一致（7 个文件）→ RV-85/after-restore.sha256
+restore rc=0
+    == post-restore (rooted) 2026-12-21 01:39:27 ==
+    -- shared_prefs:
+    drwxrwx--x 2 u0_a150 u0_a150 u:object_r:app_data_file:s0  4096 2026-12-06 17:22 /data/data/com.ciyi.app/shared_prefs
+    total 12
+    -rw-rw---- 1 u0_a150 u0_a150 u:object_r:app_data_file:s0  4903 2026-12-07 13:57 ciyi_prefs.xml
+    -- databases:
+    total 5540
+    -rw-rw---- 1 u0_a150 u0_a150 u:object_r:app_data_file:s0  5320704 2026-12-07 13:57 ciyi.db
+    -rw-rw---- 1 u0_a150 u0_a150 u:object_r:app_data_file:s0    32768 2026-12-20 14:45 ciyi.db-shm
+    -rw-rw---- 1 u0_a150 u0_a150 u:object_r:app_data_file:s0   304912 2026-12-19 21:20 ciyi.db-wal
+    -- restore-diff bytes: 0
+    -- base==after: IDENTICAL
+List of devices attached
+emulator-5554	device
+[ok] 收尾完成
+    == post-finalize 2026-12-21 01:39:37 ==
+    id: uid=2000(shell) gid=2000(shell)
+    pid: 
+    version:     versionCode=85 minSdk=26 targetSdk=37     versionName=1.28.8 
+    date: Sun Dec 20 17:39:37 GMT 2026 tz: GMT auto_time: 1
+    wm: Physical size: 1080x2340  density: Physical density: 440 
+    font_scale: 1.0 accel_rot: 1 user_rot: 0
+    -- Download:
+    total 37580
+    drwxrws--- 2 u0_a137 media_rw    4096 2026-11-30 13:13 FastMinding
+    -rw-rw---- 1 u0_a137 media_rw  239680 2026-11-14 05:25 ciyi-backup-20261114-0525.json
+    -rw-rw---- 1 u0_a137 media_rw 2722610 2026-11-15 15:29 ciyi-backup-20261115-1528.json
+    -rw-rw---- 1 u0_a137 media_rw 2851213 2026-11-16 11:04 ciyi-backup-20261116-1104.json
+    -rw-rw---- 1 u0_a137 media_rw 2851215 2026-11-16 12:02 ciyi-backup-20261116-1202.json
+    -rw-rw---- 1 u0_a137 media_rw 2890979 2026-11-16 13:52 ciyi-backup-20261116-1352.json
+    -rw-rw---- 1 u0_a137 media_rw 2890980 2026-11-16 13:55 ciyi-backup-20261116-1354.json
+    -rw-rw---- 1 u0_a137 media_rw 2897766 2026-11-17 04:40 ciyi-backup-20261117-0439.json
+    -rw-rw---- 1 u0_a137 media_rw 2898507 2026-11-17 06:00 ciyi-backup-20261117-0556.json
+    -rw-rw---- 1 u0_a137 media_rw 2898859 2026-11-17 07:02 ciyi-backup-20261117-0702.json
+    -rw-rw---- 1 u0_a137 media_rw 2918816 2026-11-17 08:13 ciyi-backup-20261117-0812.json
+    -rw-rw---- 1 u0_a137 media_rw 2699319 2026-11-27 19:01 ciyi-backup-20261127-1900.json
+    -rw-rw---- 1 u0_a137 media_rw 5257087 2026-12-19 20:54 ciyi-backup-20261219-2054.json
+    -rw-rw---- 1 u0_a137 media_rw     794 2026-11-14 16:10 ciyi-fixture.apkg
+    -rw-rw---- 1 u0_a137 media_rw  708195 2026-11-15 15:49 ciyi-gz-test.json.gz
+    -rw-rw---- 1 u0_a137 media_rw     336 2026-11-14 07:28 ciyi-my-words-20261114-0728.csv
+    -rw-rw---- 1 u0_a137 media_rw     528 2026-11-14 16:23 ciyi-pack-fixture-20261114-1623.zip
+    -rw-rw---- 1 u0_a137 media_rw  717170 2026-11-17 07:13 ciyi115-restore-point.json.gz
+    -rw-rw---- 1 u0_a137 media_rw 2881554 2026-11-17 07:21 ciyi115-tampered.json
+    -rw-rw---- 1 u0_a137 media_rw    1092 2026-11-13 18:49 ciyi_template.csv
+    -rw-rw---- 1 u0_a137 media_rw     499 2026-11-14 16:10 fixture-pack.zip
+    -rw-rw---- 1 u0_a137 media_rw     129 2026-11-19 04:25 sense78.json
+    -rw-rw---- 1 u0_a137 media_rw     243 2026-11-14 07:26 test-import.csv
+    -- /data/local/tmp:
+    total 30656
+    drwxrwx--x 3 shell   shell      4096 2026-12-20 17:39 .
+    drwxr-x--x 5 root    root       4096 2026-11-13 18:49 ..
+    -rw-rw-rw- 1 shell   shell   2211840 2026-11-26 22:51 ciyi-clean-baseline.db
+    -rw-rw-rw- 1 shell   shell   4466688 2026-11-27 00:39 ciyi-pre-device.tar
+    -rw-rw-rw- 1 shell   shell      3117 2026-11-26 10:55 ciyi-prefs-baseline.xml
+    -rw-r--r-- 1 root    root    2228224 2026-11-27 21:18 ciyi-v1233-baseline.db
+    -rw-rw-rw- 1 shell   shell      4955 2026-11-27 21:24 ciyi-v1233-challenge-prefs.xml
+    -rw-rw---- 1 u0_a149 u0_a149   32768 2026-11-27 21:35 ciyi-v1233-pre-restore-shm
+    -rw-rw---- 1 u0_a149 u0_a149   98912 2026-11-27 21:27 ciyi-v1233-pre-restore-wal
+    -rw-r--r-- 1 shell   shell      4903 2026-11-27 21:19 ciyi-v1233-restore-prefs.xml
+    -rw-r--r-- 1 shell   shell   2228224 2026-11-27 21:19 ciyi-v1233-restore.db
+    -rw-rw---- 1 u0_a149 u0_a149   32768 2026-11-28 05:38 ciyi-v1244-settings-dev1-pre-restore-shm
+    -rw-rw---- 1 u0_a149 u0_a149  524288 2026-11-28 05:38 ciyi-v1244-settings-dev1-pre-restore-wal
+    -rw-rw---- 1 u0_a149 u0_a149   32768 2026-11-28 05:57 ciyi-v1244-settings-dev2-pre-restore-shm
+    -rw-rw---- 1 u0_a149 u0_a149   74192 2026-11-28 05:56 ciyi-v1244-settings-dev2-pre-restore-wal
+    -rw-rw-rw- 1 root    root    5320704 2026-12-07 13:52 ciyi.db
+    -rw-rw-rw- 1 root    root         54 2026-12-07 13:52 ciyi.db-shm
+    -rw-rw-rw- 1 root    root         54 2026-12-07 13:52 ciyi.db-wal
+    -rw-rw-rw- 1 shell   shell   2228224 2026-11-28 18:32 ciyi1244fix-ciyi.db
+    -rw-rw-rw- 1 shell   shell      4903 2026-11-28 18:32 ciyi1244fix-ciyi_prefs.xml
+    -rw-rw-rw- 1 shell   shell   3477504 2026-11-19 04:25 ciyi78-db
+    -rw-rw-rw- 1 shell   shell      3068 2026-11-19 04:25 ciyi78-prefs
+    -rw-rw-rw- 1 shell   shell      4839 2026-11-27 18:59 ciyi_prefs-final-restore.xml
+    -rw-rw-rw- 1 shell   shell      4016 2026-11-27 19:12 ciyi_prefs-legacy.xml
+    -rw-rw-rw- 1 shell   shell      4839 2026-11-27 18:59 ciyi_prefs-restore.xml
+    -rw-rw-rw- 1 root    root       4903 2026-12-07 13:52 ciyi_prefs.xml
+    drwxrwxrwx 3 shell   shell      4096 2026-11-13 18:51 dalvik-cache
+    -rw-rw-rw- 1 root    root    2203648 2026-11-15 14:47 fixture.db
+    -rw-rw-rw- 1 shell   shell     16056 2026-11-26 15:49 fm-after-title.xml
+    -rw-rw-rw- 1 shell   shell      6149 2026-11-26 15:49 fm-editor.xml
+    -rw-rw-rw- 1 shell   shell      7181 2026-11-26 15:48 fm-ui.xml
+    -rw-rw-rw- 1 shell   shell   3477504 2026-11-19 05:19 quiz79-db
+    -rw-rw-rw- 1 shell   shell      3068 2026-11-19 05:19 quiz79-prefs
+    -rw-rw-rw- 1 shell   shell      3068 2026-11-19 05:51 quiz79-theme.xml
+    -rw-rw-rw- 1 root    root    2203648 2026-11-15 14:42 restore.db
+    -rw-rw-rw- 1 root    root     270336 2026-11-14 05:12 v1.db
+    -- sdcard qa/t11r/ui:
+    ls: /sdcard/qa-*.json: No such file or directory
+    ls: /sdcard/t11r-*: No such file or directory
+    ls: /sdcard/ui.xml: No such file or directory
+    ls: /sdcard/window_dump.xml: No such file or directory
+===== wrapup done 2026-12-21 01:39:44

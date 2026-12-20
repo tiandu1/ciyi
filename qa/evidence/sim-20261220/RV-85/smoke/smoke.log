@@ -1,0 +1,16 @@
+===== RV-85 smoke 2026-12-21 01:33:10 wm=[Physical size: 1080x2340 ] density=[Physical density: 440 ] font_scale=1.0 accel_rot=1 user_rot=0 theme=theme_mode">DARK
+version:     versionCode=85 minSdk=26 targetSdk=37     versionName=1.28.8 
+STEP1 feed ready=1 elapsed=11046ms pid=4896
+"" | "打开词库与设置" |  | View | true | [17,72][149,204]
+"" | "学习统计" |  | View | true | [715,72][847,204]
+"" | "导入词本" |  | View | true | [847,72][979,204]
+STEP2 stats: "今日目标 10 个不同单词" | "" |  | TextView | false | [282,577][655,643] "还差 6 个 · 今天已学 4 个" | "" |  | TextView | false | [282,654][587,696] "有效学习时长" | "" |  | TextView | false | [83,1652][260,1718] 
+STEP2 back=1
+"词忆" | "" |  | TextView | false | [61,149][207,249]
+"设置" | "" |  | TextView | false | [155,426][233,492]
+STEP4 settings: "搜索设置项 · 改动自动保存" | "" |  | TextView | false | [149,145][467,211] "设置预设" | "" |  | TextView | false | [235,823][377,878] 
+STEP4b backup-card visible=1 (scrolls=6)
+STEP5 back-arrow=[83 143]
+STEP5 back-to-feed=1
+fatal=0 anr=0
+===== smoke done 2026-12-21 01:35:34 elapsed_total=137284ms

@@ -1,0 +1,76 @@
+===== DF-06 verify (1.28.8(85)) 2026-12-21 01:16:21 wm=[Physical size: 1080x2340 ] density=[Physical density: 440 ] font_scale=1.0 accel_rot=1 user_rot=0 theme=theme_mode">DARK
+version:     versionCode=85 minSdk=26 targetSdk=37     versionName=1.28.8 
+pkg uid: 10150:10150 pid=
+--- capture stats baseline (separate session)
+feed_ready 1797786999245 elapsed=10198ms
+stats-baseline: "今日目标 10 个不同单词" | "" |  | TextView | false | [282,577][655,643] "还差 10 个 · 今天已学 0 个" | "" |  | TextView | false | [282,654][603,696] "有效学习时长" | "" |  | TextView | false | [83,1652][260,1718] 
+===== run 1 01:16:53 =====
+feed_ready 1797787024916 elapsed=8387ms
+r1 before: pid=2232 face=[单词卡片背面 system]
+locker started 01:17:15 (hold 30s)
+flip swiped 01:17:18
+poll1 pid=[2232]
+poll2 pid=[2232] fatal=0 seen=[保存或载入未完成 进度刷新失败，已保留上次结果，可重试 重新载入已保存的位置 ]
+poll3 pid=[2232]
+poll4 pid=[2232] fatal=0 seen=[保存或载入未完成 重新载入已保存的位置 ]
+r1 after: pid=[2232] fatal=0 anr=0
+--- r1 after key nodes:
+"" | "单词卡片背面 system" |  | View | false | [0,0][1080,2340]
+"轻点选档位 · 上滑提交 · 右滑回正面" | "" |  | TextView | false | [182,1959][315,2025]
+"保存或载入未完成，学习已暂停" | "" |  | TextView | false | [274,1955][806,2021]
+"重新载入已保存的位置" | "" |  | TextView | false | [348,2060][732,2115]
+--- r1 ciyi logcat:
+12-20 17:17:21.855  2232  2232 W CiyiGoal: 进度刷新失败，保留上次结果
+12-20 17:17:21.855  2232  2232 W CiyiGoal: android.database.sqlite.SQLiteDatabaseLockedException: database is locked (code 5 SQLITE_BUSY)
+12-20 17:17:21.855  2232  2232 W CiyiGoal: 	at android.database.sqlite.SQLiteConnection.nativeExecute(Native Method)
+12-20 17:17:21.855  2232  2232 W CiyiGoal: 	at android.database.sqlite.SQLiteConnection.execute(SQLiteConnection.java:743)
+12-20 17:17:21.855  2232  2232 W CiyiGoal: 	at android.database.sqlite.SQLiteSession.beginTransactionUnchecked(SQLiteSession.java:336)
+12-20 17:17:21.855  2232  2232 W CiyiGoal: 	at android.database.sqlite.SQLiteSession.beginTransaction(SQLiteSession.java:311)
+12-20 17:17:21.855  2232  2232 W CiyiGoal: 	at android.database.sqlite.SQLiteDatabase.beginTransaction(SQLiteDatabase.java:819)
+12-20 17:17:21.855  2232  2232 W CiyiGoal: 	at android.database.sqlite.SQLiteDatabase.beginTransaction(SQLiteDatabase.java:802)
+wait lock release 3s ...
+lock released probe=[1 ]
+retry btn center=[540 2088]
+overlay gone poll1
+r1 recovered: pid=[2232] fatal=0 nodes=["" | "单词卡片背面 system" |  | View | false | [0,0][1080,2340] ]
+--- r1 logcat after recovery:
+12-20 17:17:21.855  2232  2232 W CiyiGoal: 	at kotlinx.coroutines.scheduling.CoroutineScheduler.runSafely(CoroutineScheduler.kt:589)
+12-20 17:17:21.855  2232  2232 W CiyiGoal: 	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.executeTask(CoroutineScheduler.kt:823)
+12-20 17:17:21.855  2232  2232 W CiyiGoal: 	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.runWorker(CoroutineScheduler.kt:720)
+12-20 17:17:21.855  2232  2232 W CiyiGoal: 	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.run(CoroutineScheduler.kt:707)
+===== run 2 01:18:12 =====
+feed_ready 1797787109537 elapsed=14298ms
+r2 before: pid=2583 face=[单词卡片背面 system]
+locker started 01:18:39 (hold 30s)
+flip swiped 01:18:42
+poll1 pid=[2583]
+poll2 pid=[2583] fatal=0 seen=[保存或载入未完成 进度刷新失败，已保留上次结果，可重试 重新载入已保存的位置 ]
+poll3 pid=[2583]
+poll4 pid=[2583] fatal=0 seen=[保存或载入未完成 重新载入已保存的位置 ]
+r2 after: pid=[2583] fatal=0 anr=0
+--- r2 after key nodes:
+"" | "单词卡片背面 system" |  | View | false | [0,0][1080,2340]
+"轻点选档位 · 上滑提交 · 右滑回正面" | "" |  | TextView | false | [182,1959][315,2025]
+"保存或载入未完成，学习已暂停" | "" |  | TextView | false | [274,1955][806,2021]
+"重新载入已保存的位置" | "" |  | TextView | false | [348,2060][732,2115]
+--- r2 ciyi logcat:
+12-20 17:18:46.487  2583  2583 W CiyiGoal: 进度刷新失败，保留上次结果
+12-20 17:18:46.487  2583  2583 W CiyiGoal: android.database.sqlite.SQLiteDatabaseLockedException: database is locked (code 5 SQLITE_BUSY)
+12-20 17:18:46.487  2583  2583 W CiyiGoal: 	at android.database.sqlite.SQLiteConnection.nativeExecute(Native Method)
+12-20 17:18:46.487  2583  2583 W CiyiGoal: 	at android.database.sqlite.SQLiteConnection.execute(SQLiteConnection.java:743)
+12-20 17:18:46.487  2583  2583 W CiyiGoal: 	at android.database.sqlite.SQLiteSession.beginTransactionUnchecked(SQLiteSession.java:336)
+12-20 17:18:46.487  2583  2583 W CiyiGoal: 	at android.database.sqlite.SQLiteSession.beginTransaction(SQLiteSession.java:311)
+12-20 17:18:46.487  2583  2583 W CiyiGoal: 	at android.database.sqlite.SQLiteDatabase.beginTransaction(SQLiteDatabase.java:819)
+12-20 17:18:46.487  2583  2583 W CiyiGoal: 	at android.database.sqlite.SQLiteDatabase.beginTransaction(SQLiteDatabase.java:802)
+wait lock release 3s ...
+lock released probe=[1 ]
+retry btn center=[540 2088]
+overlay gone poll1
+r2 recovered: pid=[2583] fatal=0 nodes=["" | "单词卡片背面 system" |  | View | false | [0,0][1080,2340] ]
+--- r2 logcat after recovery:
+12-20 17:18:46.487  2583  2583 W CiyiGoal: 	at kotlinx.coroutines.scheduling.CoroutineScheduler.runSafely(CoroutineScheduler.kt:589)
+12-20 17:18:46.487  2583  2583 W CiyiGoal: 	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.executeTask(CoroutineScheduler.kt:823)
+12-20 17:18:46.487  2583  2583 W CiyiGoal: 	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.runWorker(CoroutineScheduler.kt:720)
+12-20 17:18:46.487  2583  2583 W CiyiGoal: 	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.run(CoroutineScheduler.kt:707)
+stats-after: "今日目标 10 个不同单词" | "" |  | TextView | false | [282,577][655,643] "还差 10 个 · 今天已学 0 个" | "" |  | TextView | false | [282,654][603,696] "有效学习时长" | "" |  | TextView | false | [83,1652][260,1718] 
+===== DF-06 verify done 2026-12-21 01:19:50

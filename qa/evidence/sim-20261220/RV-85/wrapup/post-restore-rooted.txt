@@ -1,0 +1,12 @@
+== post-restore (rooted) 2026-12-21 01:39:27 ==
+-- shared_prefs:
+drwxrwx--x 2 u0_a150 u0_a150 u:object_r:app_data_file:s0  4096 2026-12-06 17:22 /data/data/com.ciyi.app/shared_prefs
+total 12
+-rw-rw---- 1 u0_a150 u0_a150 u:object_r:app_data_file:s0  4903 2026-12-07 13:57 ciyi_prefs.xml
+-- databases:
+total 5540
+-rw-rw---- 1 u0_a150 u0_a150 u:object_r:app_data_file:s0  5320704 2026-12-07 13:57 ciyi.db
+-rw-rw---- 1 u0_a150 u0_a150 u:object_r:app_data_file:s0    32768 2026-12-20 14:45 ciyi.db-shm
+-rw-rw---- 1 u0_a150 u0_a150 u:object_r:app_data_file:s0   304912 2026-12-19 21:20 ciyi.db-wal
+-- restore-diff bytes: 0
+-- base==after: IDENTICAL

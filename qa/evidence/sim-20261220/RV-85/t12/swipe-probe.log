@@ -1,0 +1,12 @@
+===== swipe probe 2026-12-21 01:26:51
+feed_ready 1797787623679
+p0 card=单词卡片 part，轻点选档位，左滑看释义，右滑打开抽屉
+swipe_up(1500->600,260ms) 01:27:12
+p1 card=单词卡片 area，轻点选档位，左滑看释义，右滑打开抽屉
+swipe_up(1700->500,450ms) 01:27:19
+p2 card=单词卡片 against，轻点选档位，左滑看释义，右滑打开抽屉
+swipe_up(1300->900,500ms) 01:27:25
+p3 card=单词卡片 against，轻点选档位，左滑看释义，右滑打开抽屉
+db: progress=2 review_log=2
+focus:   mCurrentFocus=Window{52773e1 u0 com.ciyi.app/com.ciyi.app.MainActivity}
+===== probe done 2026-12-21 01:27:33

@@ -1,0 +1,15 @@
+===== T12 regrade focus 2026-12-21 01:31:39
+feed_ready
+start card=[单词卡片 system，轻点选档位，左滑看释义，右滑打开抽屉] latest_review=[5|5]
+after submit: card=[单词卡片 provide，轻点选档位，左滑看释义，右滑打开抽屉] latest_review=[2|5]
+back to submitted card: card=[单词卡片 system，轻点选档位，左滑看释义，右滑打开抽屉] has_生词=0
+flip-> card=[单词卡片背面 system] has_生词=1
+tap 生词 at [202 1860]
+regrade shot1 T0+881ms
+regrade shot2 T0+3290ms
+regrade ui_dump T0+7805ms: card=[单词卡片 provide，轻点选档位，左滑看释义，右滑打开抽屉] feedback_hits=0
+bottom-related: 
+regrade shot3 T0+9510ms
+latest_review after regrade=[2|1]
+fatal=0
+===== done 2026-12-21 01:32:32

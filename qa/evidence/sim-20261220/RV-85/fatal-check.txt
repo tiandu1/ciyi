@@ -1,0 +1,23 @@
+## 各阶段 FATAL/ANR（逐阶段 logcat -c 后由脚本计数）
+-- df06/df06.log
+   poll2 pid=[2583] fatal=0 seen=[保存或载入未完成 进度刷新失败，已保留上次结果，可重试 重新载入已保存的位置 ]
+   poll4 pid=[2583] fatal=0 seen=[保存或载入未完成 重新载入已保存的位置 ]
+   r2 after: pid=[2583] fatal=0 anr=0
+   r2 recovered: pid=[2583] fatal=0 nodes=["" | "单词卡片背面 system" |  | View | false | [0,0][1080,2340] ]
+-- t12/t12.log
+   fatal_after_A=0
+   fatal_after_B=0
+-- t12/partc.log
+   fatal=0 anr=0
+-- t12/swipe-probe.log
+-- t12/submit2/submit2.log
+   fatal=0
+-- t12/regrade/regrade.log
+   fatal=0
+-- smoke/smoke.log
+   fatal=0 anr=0
+-- df08/df08.log
+   fatal=0 anr=0
+-- smoke/smoke-logcat.txt: fatal=0 anr_ciyi=0 lines=1423
+
+## 说明：截图 png、原始 XML dump、完整 logcat、base.tar 留工作目录不入库。
