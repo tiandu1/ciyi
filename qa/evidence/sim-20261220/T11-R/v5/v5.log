@@ -1,0 +1,37 @@
+===== v5 start 2026-12-20 23:09:40 wm=[Physical size: 1080x2340 ] density=[Physical density: 440 ] font_scale=1.0 accel_rot=0 user_rot=1 theme=theme_mode">DARK
+db counts before: 400|30|1
+launch_feed ok=1 elapsed=11811ms pid=6229
+banner_seen poll=1 elapsed=3226ms
+--- v5 A: 单词卡片 government，轻点选档位，左滑看释义，右滑打开抽屉
+# label=v5-a dpi=440 md_px=33 nodes=50 navTop=0
+banner inner=[439, 397, 1901, 750] outer(md=33px)=[406, 364, 1934, 783] h_inner=353 h_outer=419
+banner reason=积压约 400 词、按当前节奏要 8 天才清得完；建议先少学或不学新词，把复习量提上来。
+banner btn 采纳=[480, 657, 558, 712] 忽略=[662, 657, 740, 712]
+headerBottom=342 (from 打开词库与设置:204,搜索词条:204,学习统计:204,导入词本:204,进度详情:342)
+card face=front cd="单词卡片 government，轻点选档位，左滑看释义，右滑打开抽屉" headword="government"
+wordHead=ABSENT
+phonetic=ABSENT
+contentTop=ABSENT
+A1 wordHead ABSENT -> NA
+A2 phonetic ABSENT -> NA
+A4 banner_outer_top>=headerBottom : 364>=342 PASS gap=22px
+A5 banner on-screen: outer=[406, 364, 1934, 783] top>=0 PASS bottom<=navTop(0) FAIL ; wordHead.bottom<=navTop NA
+A4b outer_top==headerBottom+8dp: 364 vs 364 PASS
+--- v5 B: 单词卡片 government，轻点选档位，左滑看释义，右滑打开抽屉
+# label=v5-b dpi=440 md_px=33 nodes=50 navTop=0
+banner inner=[439, 397, 1901, 750] outer(md=33px)=[406, 364, 1934, 783] h_inner=353 h_outer=419
+banner reason=积压约 400 词、按当前节奏要 8 天才清得完；建议先少学或不学新词，把复习量提上来。
+banner btn 采纳=[480, 657, 558, 712] 忽略=[662, 657, 740, 712]
+headerBottom=342 (from 打开词库与设置:204,搜索词条:204,学习统计:204,导入词本:204,进度详情:342)
+card face=front cd="单词卡片 government，轻点选档位，左滑看释义，右滑打开抽屉" headword="government"
+wordHead=ABSENT
+phonetic=ABSENT
+contentTop=ABSENT
+A1 wordHead ABSENT -> NA
+A2 phonetic ABSENT -> NA
+A4 banner_outer_top>=headerBottom : 364>=342 PASS gap=22px
+A5 banner on-screen: outer=[406, 364, 1934, 783] top>=0 PASS bottom<=navTop(0) FAIL ; wordHead.bottom<=navTop NA
+A4b outer_top==headerBottom+8dp: 364 vs 364 PASS
+db counts after: 400|30|1
+pid=6229 fatal=0 anr=0
+===== v5 done 2026-12-20 23:10:17 =====

@@ -1,0 +1,24 @@
+===== C0 (1.28.6(83)) start 2026-12-20 22:52:52 =====
+--- version:     versionCode=83 minSdk=26 targetSdk=37     versionName=1.28.6 
+launch_feed ok=1 elapsed=15378ms pid=3010
+banner_seen poll=1 elapsed=3503ms
+--- c0 nodes (banner/card area):
+"" | "单词卡片背面 system" |  | View | false | [0,0][1080,2340]
+"system" | "" |  | TextView | false | [88,456][390,569]
+"n." | "" |  | TextView | false | [88,586][94,652]
+"Not all of us were satisfied with the system." | "" |  | TextView | false | [88,962][843,1026]
+"" | "打开词库与设置" |  | View | true | [17,142][149,274]
+"" | "学习统计" |  | View | true | [715,142][847,274]
+"" | "进度详情" |  | View | false | [0,280][1080,412]
+"" | "每日队列自适应建议：积压约 400 词、按当前节奏要 8 天才清得完；建议先少学或不学新词，把复习量提上来。" |  | View | false | [94,467][986,820]
+"自适应建议" | "" |  | TextView | false | [94,467][246,533]
+"积压约 400 词、按当前节奏要 8 天才清得完；建议先少学或不学新词，把复习量提上来。" | "" |  | TextView | false | [94,550][986,660]
+"采纳" | "" |  | TextView | false | [135,727][213,782]
+"忽略" | "" |  | TextView | false | [317,727][395,782]
+--- pid=3010 fatal=0 anr=0
+===== C0 done 2026-12-20 22:53:19 =====
+--- C0 bounds summary (1.28.6(83), banner visible):
+banner cdesc bounds=[94,467][986,820]; wordHead(system)=[88,456][390,569]; phonetic(/ˈsistəm/, 同为浮层覆盖前布局，取自 c0-after-dismiss)=[216,586][377,652]; meaning=[88,718][992,890]; header bottom(进度详情)=412
+A1 control: banner.bottom=820 > wordHead.top=456 => OVERLAP 364px（T11 复现成功，夹具有效）
+note: 83 上横幅显示期间 uiautomator 节点树把 'n.' 压成 [88,586][94,652] 且缺 '·'/音标节点；点 忽略 后节点恢复 [88,586][119,652] / [163,586][172,652] / [216,586][377,652]（c0-after-dismiss）
+--- after dismiss fatal=0

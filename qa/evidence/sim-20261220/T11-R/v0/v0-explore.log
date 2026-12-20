@@ -1,0 +1,20 @@
+===== v0 explore 2026-12-20 22:59:07 =====
+version:     versionCode=84 minSdk=26 targetSdk=37     versionName=1.28.7 
+launch_feed ok=1 elapsed=15545ms pid=3943
+banner_seen poll=1 elapsed=3593ms
+saved /a/projects/ciyi_qa_work/sim-20261220/T11-R/v0/v0-initial.{xml,nodes.txt,png} 22:59:33
+--- key nodes:
+"" | "单词卡片背面 system" |  | View | false | [0,0][1080,2340]
+"n." | "" |  | TextView | false | [88,1049][119,1115]
+"/ˈsistəm/" | "" |  | TextView | false | [216,1049][377,1115]
+"轻点选档位 · 上滑提交 · 右滑回正面" | "" |  | TextView | false | [182,1959][748,2025]
+"" | "打开词库与设置" |  | View | true | [17,142][149,274]
+"" | "学习统计" |  | View | true | [715,142][847,274]
+"" | "进度详情" |  | View | false | [0,280][1080,412]
+"" | "每日队列自适应建议：积压约 400 词、按当前节奏要 8 天才清得完；建议先少学或不学新词，把复习量提上来。" |  | View | false | [94,467][986,820]
+"自适应建议" | "" |  | TextView | false | [94,467][246,533]
+"积压约 400 词、按当前节奏要 8 天才清得完；建议先少学或不学新词，把复习量提上来。" | "" |  | TextView | false | [94,550][986,660]
+"采纳" | "" |  | TextView | false | [135,727][213,782]
+"忽略" | "" |  | TextView | false | [317,727][395,782]
+pid=3943 fatal=0 anr=0
+===== v0 explore done 2026-12-20 22:59:35 =====

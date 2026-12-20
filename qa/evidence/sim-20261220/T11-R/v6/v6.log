@@ -1,0 +1,41 @@
+===== V6 theme-light start 2026-12-20 23:11:49 wm=[Physical size: 1080x2340 ] density=[Physical density: 440 ] font_scale=1.0 accel_rot=0 user_rot=1 theme=theme_mode">DARK
+cfg=reset applied; now: wm=[Physical size: 1080x2340 ] density=[Physical density: 440 ] font_scale=1.0 accel_rot=1 user_rot=0
+launch_feed ok=1 elapsed=9769ms pid=6552
+tap 浅色 at [471 1405]
+theme after tap: theme_mode">LIGHT
+launch_feed ok=1 elapsed=10844ms pid=6707
+banner_seen poll=1 elapsed=3252ms
+--- v6 A: 单词卡片背面 government
+# label=v6-a dpi=440 md_px=33 nodes=71 screen=1080x2340 navTop=2208
+banner inner=[94, 467, 986, 820] outer(md=33px)=[61, 434, 1019, 853] h_inner=353 h_outer=419
+banner reason=积压约 400 词、按当前节奏要 8 天才清得完；建议先少学或不学新词，把复习量提上来。
+banner btn 采纳=[135, 727, 213, 782] 忽略=[317, 727, 395, 782]
+headerBottom=412 (from 打开词库与设置:274,搜索词条:274,学习统计:274,导入词本:274,进度详情:412)
+card face=back cd="单词卡片背面 government" headword="government"
+wordHead=[88, 919, 435, 1000]
+phonetic="/ˈgʌvənmənt/" [216, 1017, 450, 1083]
+contentTop="government" [88, 919, 435, 1000]
+A1 banner_outer_bottom<=wordHead.top : 853<=919 PASS gap=66px (inner 口径 820<=919 PASS)
+A2 banner_outer_bottom<=phonetic.top : 853<=1017 PASS gap=164px
+A3 banner_outer_bottom<=contentTop : 853<=919 PASS gap=66px
+A4 banner_outer_top>=headerBottom : 434>=412 PASS gap=22px
+A5 banner on-screen: outer=[61, 434, 1019, 853] top>=0 PASS bottom<=navTop(2208) PASS ; wordHead.bottom<=navTop PASS
+A4b outer_top==headerBottom+8dp: 434 vs 434 PASS
+--- v6 B: 单词卡片 government，轻点选档位，左滑看释义，右滑打开抽屉
+# label=v6-b dpi=440 md_px=33 nodes=49 screen=1080x2340 navTop=2208
+banner inner=[94, 467, 986, 820] outer(md=33px)=[61, 434, 1019, 853] h_inner=353 h_outer=419
+banner reason=积压约 400 词、按当前节奏要 8 天才清得完；建议先少学或不学新词，把复习量提上来。
+banner btn 采纳=[135, 727, 213, 782] 忽略=[317, 727, 395, 782]
+headerBottom=412 (from 打开词库与设置:274,搜索词条:274,学习统计:274,导入词本:274,进度详情:412)
+card face=front cd="单词卡片 government，轻点选档位，左滑看释义，右滑打开抽屉" headword="government"
+wordHead=[88, 919, 659, 1049]
+phonetic="/ˈgʌvənmənt/" [216, 1077, 485, 1143]
+contentTop="government" [88, 919, 659, 1049]
+A1 banner_outer_bottom<=wordHead.top : 853<=919 PASS gap=66px (inner 口径 820<=919 PASS)
+A2 banner_outer_bottom<=phonetic.top : 853<=1077 PASS gap=224px
+A3 banner_outer_bottom<=contentTop : 853<=919 PASS gap=66px
+A4 banner_outer_top>=headerBottom : 434>=412 PASS gap=22px
+A5 banner on-screen: outer=[61, 434, 1019, 853] top>=0 PASS bottom<=navTop(2208) PASS ; wordHead.bottom<=navTop PASS
+A4b outer_top==headerBottom+8dp: 434 vs 434 PASS
+db counts=400|30|1 pid=6707 fatal=0 anr=0
+===== V6 done 2026-12-20 23:12:55

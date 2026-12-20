@@ -1,0 +1,30 @@
+## 各阶段 logcat FATAL/ANR（logcat 全文未持久化：逐阶段 logcat -c 后由脚本计数，原文留工作目录/未归档）
+-- control-1286/c0.log
+   --- pid=3010 fatal=0 anr=0
+   --- after dismiss fatal=0
+-- v0/v0.log
+   pid=4125 fatal=0 anr=0
+-- v1/v1.log
+   pid=4804 fatal=0 anr=0
+-- v2/v2.log
+   pid=5089 fatal=0 anr=0
+-- v3/v3.log
+   pid=5397 fatal=0 anr=0
+-- v4/v4.log
+   pid=5962 fatal=0 anr=0
+-- v5/v5.log
+   pid=6229 fatal=0 anr=0
+-- v6/v6.log
+   db counts=400|30|1 pid=6707 fatal=0 anr=0
+-- v7/v7.log
+   pid=7127 fatal=0 anr=0
+-- v8/v8.log
+   pid=7802 fatal=0 anr=0
+   fatal=0 anr=0
+-- v9/v9.log
+   pid=8397 fatal=0 anr=0
+   fatal=0 anr=0
+
+## wrapup/logcat-final-84.txt（末 600 行，留工作目录）: fatal_exception=0 anr_ciyi=0 lines=532
+
+## 说明：截图 png（40+）、原始 XML、完整 logcat、录屏 mp4、夹具 DB、base.tar 留工作目录不入库。

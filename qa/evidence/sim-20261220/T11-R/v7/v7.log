@@ -1,0 +1,38 @@
+===== V7 animation start 2026-12-20 23:14:12 wm=[Physical size: 1080x2340 ] density=[Physical density: 440 ] font_scale=1.0 accel_rot=1 user_rot=0 theme=theme_mode">DARK
+screenrecord present: /system/bin/screenrecord 
+--- enter: force-stop → (screenrecord 14s + burst 45 frames) → am start
+am start issued at host=1797779657612 dev=1797779656333
+enter burst done at host=1797779705886 frames=45
+enter rec: -rw-rw---- 1 u0_a137 media_rw 272955 2026-12-20 15:14 /sdcard/t11r-enter.mp4 
+enter pull: adb: error: cannot create file/directory '/a/projects/ciyi_qa_work/sim-20261220/T11-R/v7/enter/t11r-enter.mp4': No such file or directory 
+after enter: banner PRESENT
+# label=v7-after-enter dpi=440 md_px=33 nodes=49 screen=1080x2340 navTop=2208
+banner inner=[94, 467, 986, 820] outer(md=33px)=[61, 434, 1019, 853] h_inner=353 h_outer=419
+banner reason=积压约 400 词、按当前节奏要 8 天才清得完；建议先少学或不学新词，把复习量提上来。
+banner btn 采纳=[135, 727, 213, 782] 忽略=[317, 727, 395, 782]
+headerBottom=412 (from 打开词库与设置:274,搜索词条:274,学习统计:274,导入词本:274,进度详情:412)
+card face=front cd="单词卡片 government，轻点选档位，左滑看释义，右滑打开抽屉" headword="government"
+wordHead=[88, 919, 659, 1049]
+phonetic="/ˈgʌvənmənt/" [216, 1077, 485, 1143]
+contentTop="government" [88, 919, 659, 1049]
+A1 banner_outer_bottom<=wordHead.top : 853<=919 PASS gap=66px (inner 口径 820<=919 PASS)
+A2 banner_outer_bottom<=phonetic.top : 853<=1077 PASS gap=224px
+A3 banner_outer_bottom<=contentTop : 853<=919 PASS gap=66px
+A4 banner_outer_top>=headerBottom : 434>=412 PASS gap=22px
+A5 banner on-screen: outer=[61, 434, 1019, 853] top>=0 PASS bottom<=navTop(2208) PASS ; wordHead.bottom<=navTop PASS
+A4b outer_top==headerBottom+8dp: 434 vs 434 PASS
+忽略 center=[356 755] host=1797779718178 dev=1797779716929
+tap 忽略 at (356 755) host=1797779720368 dev=1797779719200
+exit burst done at host=1797779742294 frames=24
+exit rec: -rw-rw---- 1 u0_a137 media_rw 86818 2026-12-20 15:15 /sdcard/t11r-exit.mp4 
+exit pull: adb: error: cannot create file/directory '/a/projects/ciyi_qa_work/sim-20261220/T11-R/v7/exit/t11r-exit.mp4': No such file or directory 
+after exit: banner ABSENT
+# label=v7-after-exit dpi=440 md_px=33 nodes=39 screen=1080x2340 navTop=2208
+banner ABSENT
+headerBottom=412 (from 打开词库与设置:274,搜索词条:274,学习统计:274,导入词本:274,进度详情:412)
+card face=front cd="单词卡片 government，轻点选档位，左滑看释义，右滑打开抽屉" headword="government"
+wordHead=[88, 456, 659, 586]
+phonetic="/ˈgʌvənmənt/" [216, 614, 485, 680]
+contentTop="government" [88, 456, 659, 586]
+pid=7127 fatal=0 anr=0
+===== V7 done 2026-12-20 23:15:54

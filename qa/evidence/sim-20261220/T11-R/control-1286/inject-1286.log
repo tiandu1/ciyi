@@ -1,0 +1,11 @@
+===== inject 2026-12-20 22:52:32 =====
+--- avd= version=    versionCode=83 minSdk=26 targetSdk=37     versionName=1.28.6 
+--- pre-inject device db sha: 7d533402f8ed7d75b2a932365b5e8ba668cadf012492a8e4363b599f6b26df5d  /data/data/com.ciyi.app/databases/ciyi.db fad3a6f85201d881a691b3f29919c1a19d1dd4bbbb5a3386f9f49a48ed88ad2c  /data/data/com.ciyi.app/databases/ciyi.db-wal 445b46a418663c51d1b46a6465c00961c264c08a62c14a831087dc9e6b042d58  /data/data/com.ciyi.app/databases/ciyi.db-shm 
+--- db-before saved: 7d533402f8ed7d75b2a932365b5e8ba668cadf012492a8e4363b599f6b26df5d *ciyi.db fad3a6f85201d881a691b3f29919c1a19d1dd4bbbb5a3386f9f49a48ed88ad2c *ciyi.db-wal 445b46a418663c51d1b46a6465c00961c264c08a62c14a831087dc9e6b042d58 *ciyi.db-shm 
+--- prefs fixture sha: 76af7c26138641f83df286dee8acbdf368f72adaa259b8dcea78a77b24ccbd33 bytes=5071 ; limits:     <boolean name="adaptive_suggestions_enabled" value="true" />     <int name="daily_review_limit" value="50" />     <int name="daily_new_limit" value="10" /> 
+--- host fixture db sha=be166fbfa8c09c6a1b0c5f21d482b9e8480377841eac61f45a3d96ac6da9093e bytes=5361664
+--- push: A:/projects/ciyi_qa_work/sim-20261220/T11-R/fixture/ciyi-fixture.db: 1 file pushed, 0 skipped. 26.0 MB/s (5361664 bytes in 0.197s) 
+--- device fixture db sha=be166fbfa8c09c6a1b0c5f21d482b9e8480377841eac61f45a3d96ac6da9093e match=YES
+--- total 5240 -rw-rw---- 1 u0_a149 u0_a149 u:object_r:app_data_file:s0:c149,c256,c512,c768  5361664 2026-12-20 14:52 ciyi.db 
+--- progress/review_log via sqlite3: 400|30 
+===== inject done 2026-12-20 22:52:41 =====

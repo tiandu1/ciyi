@@ -1,0 +1,6 @@
+===== reinject 2026-12-20 23:20:32 =====
+db sha host=be166fbfa8c09c6a1b0c5f21d482b9e8480377841eac61f45a3d96ac6da9093e device=be166fbfa8c09c6a1b0c5f21d482b9e8480377841eac61f45a3d96ac6da9093e match=YES
+prefs sha host=76af7c26138641f83df286dee8acbdf368f72adaa259b8dcea78a77b24ccbd33 device=76af7c26138641f83df286dee8acbdf368f72adaa259b8dcea78a77b24ccbd33 match=YES
+prefs:     <boolean name="adaptive_suggestions_enabled" value="true" />     <string name="theme_mode">DARK</string>     <int name="daily_review_limit" value="50" />     <int name="daily_new_limit" value="10" /> 
+db counts(progress|review_log): 400|30
+===== reinject done 2026-12-20 23:20:38

@@ -1,0 +1,63 @@
+===== V9 忽略 start 2026-12-20 23:20:30 wm=[Physical size: 1080x2340 ] density=[Physical density: 440 ] font_scale=1.0 accel_rot=1 user_rot=0 theme=theme_mode">DARK
+===== reinject 2026-12-20 23:20:32 =====
+A:/projects/ciyi_qa_work/sim-20261220/T11-R/fixture/ciyi-fixture.db: 1 file pushed, 0 skipped. 16.9 MB/s (5361664 bytes in 0.302s)
+db sha host=be166fbfa8c09c6a1b0c5f21d482b9e8480377841eac61f45a3d96ac6da9093e device=be166fbfa8c09c6a1b0c5f21d482b9e8480377841eac61f45a3d96ac6da9093e match=YES
+A:/projects/ciyi_qa_work/sim-20261220/T11-R/fixture/prefs-fixture.xml: 1 file pushed, 0 skipped. 5.9 MB/s (5071 bytes in 0.001s)
+prefs sha host=76af7c26138641f83df286dee8acbdf368f72adaa259b8dcea78a77b24ccbd33 device=76af7c26138641f83df286dee8acbdf368f72adaa259b8dcea78a77b24ccbd33 match=YES
+prefs:     <boolean name="adaptive_suggestions_enabled" value="true" />     <string name="theme_mode">DARK</string>     <int name="daily_review_limit" value="50" />     <int name="daily_new_limit" value="10" /> 
+db counts(progress|review_log): 400|30
+===== reinject done 2026-12-20 23:20:38
+launch_feed ok=1 elapsed=15529ms pid=8397
+banner_seen poll=1 elapsed=3991ms
+--- v9-1 before(dismiss)
+# label=v9-1-before dpi=440 md_px=33 nodes=71 screen=1080x2340 navTop=2208
+banner inner=[94, 467, 986, 820] outer(md=33px)=[61, 434, 1019, 853] h_inner=353 h_outer=419
+banner reason=积压约 400 词、按当前节奏要 8 天才清得完；建议先少学或不学新词，把复习量提上来。
+banner btn 采纳=[135, 727, 213, 782] 忽略=[317, 727, 395, 782]
+headerBottom=412 (from 打开词库与设置:274,搜索词条:274,学习统计:274,导入词本:274,进度详情:412)
+card face=back cd="单词卡片背面 system" headword="system"
+wordHead=[88, 919, 390, 1032]
+phonetic="/ˈsistəm/" [216, 1049, 377, 1115]
+contentTop="system" [88, 919, 390, 1032]
+A1 banner_outer_bottom<=wordHead.top : 853<=919 PASS gap=66px (inner 口径 820<=919 PASS)
+A2 banner_outer_bottom<=phonetic.top : 853<=1049 PASS gap=196px
+A3 banner_outer_bottom<=contentTop : 853<=919 PASS gap=66px
+A4 banner_outer_top>=headerBottom : 434>=412 PASS gap=22px
+A5 banner on-screen: outer=[61, 434, 1019, 853] top>=0 PASS bottom<=navTop(2208) PASS ; wordHead.bottom<=navTop PASS
+A4b outer_top==headerBottom+8dp: 434 vs 434 PASS
+忽略 center=[356 755]
+banner_gone poll=1 elapsed=3539ms
+dismiss→banner gone elapsed=4026ms (含轮询 dump 开销)
+--- v9-2 after-dismiss
+# label=v9-2-after-dismiss dpi=440 md_px=33 nodes=61 screen=1080x2340 navTop=2208
+banner ABSENT
+headerBottom=412 (from 打开词库与设置:274,搜索词条:274,学习统计:274,导入词本:274,进度详情:412)
+card face=back cd="单词卡片背面 system" headword="system"
+wordHead=[88, 456, 390, 569]
+phonetic="/ˈsistəm/" [216, 586, 377, 652]
+contentTop="system" [88, 456, 390, 569]
+prefs after dismiss(expect 10/50):     <int name="daily_review_limit" value="50" />     <int name="daily_new_limit" value="10" /> 
+same-session reappear=0 (expect 0)
+db counts after dismiss: 400|30|1
+pid=8397 fatal=0 anr=0
+launch_feed ok=1 elapsed=17118ms pid=8686
+banner_seen poll=1 elapsed=3548ms
+--- v9-3 relaunch (banner expected again per session-only dismiss)
+# label=v9-3-relaunch dpi=440 md_px=33 nodes=71 screen=1080x2340 navTop=2208
+banner inner=[94, 467, 986, 820] outer(md=33px)=[61, 434, 1019, 853] h_inner=353 h_outer=419
+banner reason=积压约 400 词、按当前节奏要 8 天才清得完；建议先少学或不学新词，把复习量提上来。
+banner btn 采纳=[135, 727, 213, 782] 忽略=[317, 727, 395, 782]
+headerBottom=412 (from 打开词库与设置:274,搜索词条:274,学习统计:274,导入词本:274,进度详情:412)
+card face=back cd="单词卡片背面 system" headword="system"
+wordHead=[88, 919, 390, 1032]
+phonetic="/ˈsistəm/" [216, 1049, 377, 1115]
+contentTop="system" [88, 919, 390, 1032]
+A1 banner_outer_bottom<=wordHead.top : 853<=919 PASS gap=66px (inner 口径 820<=919 PASS)
+A2 banner_outer_bottom<=phonetic.top : 853<=1049 PASS gap=196px
+A3 banner_outer_bottom<=contentTop : 853<=919 PASS gap=66px
+A4 banner_outer_top>=headerBottom : 434>=412 PASS gap=22px
+A5 banner on-screen: outer=[61, 434, 1019, 853] top>=0 PASS bottom<=navTop(2208) PASS ; wordHead.bottom<=navTop PASS
+A4b outer_top==headerBottom+8dp: 434 vs 434 PASS
+prefs after relaunch:     <int name="daily_review_limit" value="50" />     <int name="daily_new_limit" value="10" /> 
+fatal=0 anr=0
+===== V9 done 2026-12-20 23:22:08

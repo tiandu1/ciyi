@@ -1,0 +1,79 @@
+===== V0 start 2026-12-20 23:01:01 =====
+version:     versionCode=84 minSdk=26 targetSdk=37     versionName=1.28.7 
+wm: Physical size: 1080x2340  Physical density: 440  font_scale=1.0 theme=theme_mode">DARK
+db counts before(progress|review_log|learning_events): 400|30|1
+launch_feed ok=1 elapsed=14543ms pid=4125
+banner_seen poll=1 elapsed=3420ms
+--- V0-1 initial
+node:fs:483
+    return binding.readFileUtf8(path, stringToFlags(options.flag));
+                   ^
+
+Error: ENOENT: no such file or directory, open 'A:\projects\ciyi_qa_work\sim-20261220\T11-R\v0\v0-1-initial'
+    at Object.readFileSync (node:fs:483:20)
+    at Object.<anonymous> (A:\projects\ciyi_qa_work\sim-20261220\tools\t11r-assert.cjs:10:16)
+    at Module._compile (node:internal/modules/cjs/loader:1929:14)
+    at Object..js (node:internal/modules/cjs/loader:2060:10)
+    at Module.load (node:internal/modules/cjs/loader:1651:32)
+    at Module._load (node:internal/modules/cjs/loader:1443:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)
+    at node:internal/main/run_main_module:33:47 {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'A:\\projects\\ciyi_qa_work\\sim-20261220\\T11-R\\v0\\v0-1-initial'
+}
+
+Node.js v24.22.1
+face now: 单词卡片背面 system
+swipe right -> 单词卡片 system，轻点选档位，左滑看释义，右滑打开抽屉
+--- V0-2 front
+node:fs:483
+    return binding.readFileUtf8(path, stringToFlags(options.flag));
+                   ^
+
+Error: ENOENT: no such file or directory, open 'A:\projects\ciyi_qa_work\sim-20261220\T11-R\v0\v0-2-front'
+    at Object.readFileSync (node:fs:483:20)
+    at Object.<anonymous> (A:\projects\ciyi_qa_work\sim-20261220\tools\t11r-assert.cjs:10:16)
+    at Module._compile (node:internal/modules/cjs/loader:1929:14)
+    at Object..js (node:internal/modules/cjs/loader:2060:10)
+    at Module.load (node:internal/modules/cjs/loader:1651:32)
+    at Module._load (node:internal/modules/cjs/loader:1443:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)
+    at node:internal/main/run_main_module:33:47 {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'A:\\projects\\ciyi_qa_work\\sim-20261220\\T11-R\\v0\\v0-2-front'
+}
+
+Node.js v24.22.1
+--- swipe down to other card (no submit)
+card now: 单词卡片 government，轻点选档位，左滑看释义，右滑打开抽屉
+--- V0-3 other-card
+node:fs:483
+    return binding.readFileUtf8(path, stringToFlags(options.flag));
+                   ^
+
+Error: ENOENT: no such file or directory, open 'A:\projects\ciyi_qa_work\sim-20261220\T11-R\v0\v0-3-other-card'
+    at Object.readFileSync (node:fs:483:20)
+    at Object.<anonymous> (A:\projects\ciyi_qa_work\sim-20261220\tools\t11r-assert.cjs:10:16)
+    at Module._compile (node:internal/modules/cjs/loader:1929:14)
+    at Object..js (node:internal/modules/cjs/loader:2060:10)
+    at Module.load (node:internal/modules/cjs/loader:1651:32)
+    at Module._load (node:internal/modules/cjs/loader:1443:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)
+    at node:internal/main/run_main_module:33:47 {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'A:\\projects\\ciyi_qa_work\\sim-20261220\\T11-R\\v0\\v0-3-other-card'
+}
+
+Node.js v24.22.1
+db counts after(expect same): 400|30|1
+pid=4125 fatal=0 anr=0
+===== V0 done 2026-12-20 23:01:52 =====

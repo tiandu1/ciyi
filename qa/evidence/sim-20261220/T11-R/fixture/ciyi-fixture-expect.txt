@@ -1,0 +1,7 @@
+nowMs=1797778339724 (2026-12-20T14:52:19.724Z)
+bank=1 tier1=true injected_progress=400 overdueBacklog=400 learnedCount=400
+review_log_window_total=30 distinct=30 accuracy=1.0 lapseRate=0.0 avgDailyCompleted=1
+hasEnoughSignal=true perDay=50 days=8 rule=1(backlog>7d)
+proposedNewLimit=5 proposedReviewLimit=58 confidence=NORMAL
+expected_reason=积压约 400 词、按当前节奏要 8 天才清得完；建议先少学或不学新词，把复习量提上来。
+expected_cdesc=每日队列自适应建议：积压约 400 词、按当前节奏要 8 天才清得完；建议先少学或不学新词，把复习量提上来。

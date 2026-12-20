@@ -1,0 +1,14 @@
+# label=v3-b dpi=440 md_px=33 nodes=41 navTop=728
+banner inner=[94, 271, 986, 624] outer(md=33px)=[61, 238, 1019, 657] h_inner=353 h_outer=419
+banner reason=积压约 400 词、按当前节奏要 8 天才清得完；建议先少学或不学新词，把复习量提上来。
+banner btn 采纳=[135, 531, 213, 586] 忽略=[317, 531, 395, 586]
+headerBottom=204 (from 打开词库与设置:204,搜索词条:204,学习统计:204,导入词本:204)
+card face=back cd="单词卡片背面 government" headword="government"
+wordHead=ABSENT
+phonetic=ABSENT
+contentTop=ABSENT
+A1 wordHead ABSENT -> NA
+A2 phonetic ABSENT -> NA
+A4 banner_outer_top>=headerBottom : 238>=204 PASS gap=34px
+A5 banner on-screen: outer=[61, 238, 1019, 657] top>=0 PASS bottom<=navTop(728) PASS ; wordHead.bottom<=navTop NA
+A4b outer_top==headerBottom+8dp: 238 vs 226 DIFF

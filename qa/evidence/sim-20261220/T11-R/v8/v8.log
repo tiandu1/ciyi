@@ -1,0 +1,56 @@
+===== V8 采纳 start 2026-12-20 23:17:46 wm=[Physical size: 1080x2340 ] density=[Physical density: 440 ] font_scale=1.0 accel_rot=1 user_rot=0 theme=theme_mode">DARK
+===== reinject 2026-12-20 23:17:48 =====
+A:/projects/ciyi_qa_work/sim-20261220/T11-R/fixture/ciyi-fixture.db: 1 file pushed, 0 skipped. 7.4 MB/s (5361664 bytes in 0.691s)
+db sha host=be166fbfa8c09c6a1b0c5f21d482b9e8480377841eac61f45a3d96ac6da9093e device=be166fbfa8c09c6a1b0c5f21d482b9e8480377841eac61f45a3d96ac6da9093e match=YES
+A:/projects/ciyi_qa_work/sim-20261220/T11-R/fixture/prefs-fixture.xml: 1 file pushed, 0 skipped. 4.8 MB/s (5071 bytes in 0.001s)
+prefs sha host=76af7c26138641f83df286dee8acbdf368f72adaa259b8dcea78a77b24ccbd33 device=76af7c26138641f83df286dee8acbdf368f72adaa259b8dcea78a77b24ccbd33 match=YES
+prefs:     <boolean name="adaptive_suggestions_enabled" value="true" />     <string name="theme_mode">DARK</string>     <int name="daily_review_limit" value="50" />     <int name="daily_new_limit" value="10" /> 
+/a/projects/ciyi_qa_work/sim-20261220/tools/t11r-reinject.sh: line 28: db_counts: command not found
+db counts: 
+===== reinject done 2026-12-20 23:17:57
+launch_feed ok=1 elapsed=25610ms pid=7802
+banner_seen poll=1 elapsed=5330ms
+--- v8-1 before(apply)
+# label=v8-1-before dpi=440 md_px=33 nodes=71 screen=1080x2340 navTop=2208
+banner inner=[94, 467, 986, 820] outer(md=33px)=[61, 434, 1019, 853] h_inner=353 h_outer=419
+banner reason=积压约 400 词、按当前节奏要 8 天才清得完；建议先少学或不学新词，把复习量提上来。
+banner btn 采纳=[135, 727, 213, 782] 忽略=[317, 727, 395, 782]
+headerBottom=412 (from 打开词库与设置:274,搜索词条:274,学习统计:274,导入词本:274,进度详情:412)
+card face=back cd="单词卡片背面 system" headword="system"
+wordHead=[88, 919, 390, 1032]
+phonetic="/ˈsistəm/" [216, 1049, 377, 1115]
+contentTop="system" [88, 919, 390, 1032]
+A1 banner_outer_bottom<=wordHead.top : 853<=919 PASS gap=66px (inner 口径 820<=919 PASS)
+A2 banner_outer_bottom<=phonetic.top : 853<=1049 PASS gap=196px
+A3 banner_outer_bottom<=contentTop : 853<=919 PASS gap=66px
+A4 banner_outer_top>=headerBottom : 434>=412 PASS gap=22px
+A5 banner on-screen: outer=[61, 434, 1019, 853] top>=0 PASS bottom<=navTop(2208) PASS ; wordHead.bottom<=navTop PASS
+A4b outer_top==headerBottom+8dp: 434 vs 434 PASS
+采纳 center=[174 755]
+banner_gone poll=1 elapsed=6830ms
+apply→banner gone elapsed=7684ms (含轮询 dump 开销)
+--- v8-2 after-apply
+# label=v8-2-after-apply dpi=440 md_px=33 nodes=61 screen=1080x2340 navTop=2208
+banner ABSENT
+headerBottom=412 (from 打开词库与设置:274,搜索词条:274,学习统计:274,导入词本:274,进度详情:412)
+card face=back cd="单词卡片背面 system" headword="system"
+wordHead=[88, 456, 390, 569]
+phonetic="/ˈsistəm/" [216, 586, 377, 652]
+contentTop="system" [88, 456, 390, 569]
+prefs after apply:     <int name="daily_review_limit" value="58" />     <int name="daily_new_limit" value="5" /> 
+message 已按建议调整每日队列 count=0
+db counts after apply: 400|30|1
+pid=7802 fatal=0 anr=0
+launch_feed ok=1 elapsed=17297ms pid=8037
+relaunch after apply: banner_seen=0 (expect 0)
+--- v8-3 relaunch
+# label=v8-3-relaunch dpi=440 md_px=33 nodes=61 screen=1080x2340 navTop=2208
+banner ABSENT
+headerBottom=412 (from 打开词库与设置:274,搜索词条:274,学习统计:274,导入词本:274,进度详情:412)
+card face=back cd="单词卡片背面 system" headword="system"
+wordHead=[88, 456, 390, 569]
+phonetic="/ˈsistəm/" [216, 586, 377, 652]
+contentTop="system" [88, 456, 390, 569]
+prefs after relaunch:     <int name="daily_review_limit" value="58" />     <int name="daily_new_limit" value="5" /> 
+fatal=0 anr=0
+===== V8 done 2026-12-20 23:20:12

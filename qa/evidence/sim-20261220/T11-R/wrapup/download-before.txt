@@ -1,0 +1,24 @@
+total 37580
+drwxrws--- 2 u0_a137 media_rw    4096 2026-11-30 13:13 FastMinding
+-rw-rw---- 1 u0_a137 media_rw  239680 2026-11-14 05:25 ciyi-backup-20261114-0525.json
+-rw-rw---- 1 u0_a137 media_rw 2722610 2026-11-15 15:29 ciyi-backup-20261115-1528.json
+-rw-rw---- 1 u0_a137 media_rw 2851213 2026-11-16 11:04 ciyi-backup-20261116-1104.json
+-rw-rw---- 1 u0_a137 media_rw 2851215 2026-11-16 12:02 ciyi-backup-20261116-1202.json
+-rw-rw---- 1 u0_a137 media_rw 2890979 2026-11-16 13:52 ciyi-backup-20261116-1352.json
+-rw-rw---- 1 u0_a137 media_rw 2890980 2026-11-16 13:55 ciyi-backup-20261116-1354.json
+-rw-rw---- 1 u0_a137 media_rw 2897766 2026-11-17 04:40 ciyi-backup-20261117-0439.json
+-rw-rw---- 1 u0_a137 media_rw 2898507 2026-11-17 06:00 ciyi-backup-20261117-0556.json
+-rw-rw---- 1 u0_a137 media_rw 2898859 2026-11-17 07:02 ciyi-backup-20261117-0702.json
+-rw-rw---- 1 u0_a137 media_rw 2918816 2026-11-17 08:13 ciyi-backup-20261117-0812.json
+-rw-rw---- 1 u0_a137 media_rw 2699319 2026-11-27 19:01 ciyi-backup-20261127-1900.json
+-rw-rw---- 1 u0_a137 media_rw 5257087 2026-12-19 20:54 ciyi-backup-20261219-2054.json
+-rw-rw---- 1 u0_a137 media_rw     794 2026-11-14 16:10 ciyi-fixture.apkg
+-rw-rw---- 1 u0_a137 media_rw  708195 2026-11-15 15:49 ciyi-gz-test.json.gz
+-rw-rw---- 1 u0_a137 media_rw     336 2026-11-14 07:28 ciyi-my-words-20261114-0728.csv
+-rw-rw---- 1 u0_a137 media_rw     528 2026-11-14 16:23 ciyi-pack-fixture-20261114-1623.zip
+-rw-rw---- 1 u0_a137 media_rw  717170 2026-11-17 07:13 ciyi115-restore-point.json.gz
+-rw-rw---- 1 u0_a137 media_rw 2881554 2026-11-17 07:21 ciyi115-tampered.json
+-rw-rw---- 1 u0_a137 media_rw    1092 2026-11-13 18:49 ciyi_template.csv
+-rw-rw---- 1 u0_a137 media_rw     499 2026-11-14 16:10 fixture-pack.zip
+-rw-rw---- 1 u0_a137 media_rw     129 2026-11-19 04:25 sense78.json
+-rw-rw---- 1 u0_a137 media_rw     243 2026-11-14 07:26 test-import.csv

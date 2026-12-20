@@ -1,0 +1,15 @@
+# label=v1-b dpi=320 md_px=24 nodes=65 navTop=1184
+banner inner=[68, 314, 652, 570] outer(md=24px)=[44, 290, 676, 594] h_inner=256 h_outer=304
+banner reason=积压约 400 词、按当前节奏要 8 天才清得完；建议先少学或不学新词，把复习量提上来。
+banner btn 采纳=[97, 502, 155, 542] 忽略=[229, 502, 287, 542]
+headerBottom=274 (from 打开词库与设置:174,搜索词条:174,学习统计:174,导入词本:174,进度详情:274)
+card face=back cd="单词卡片背面 government" headword="government"
+wordHead=[64, 642, 313, 700]
+phonetic="/ˈgʌvənmənt/" [156, 712, 331, 760]
+contentTop="government" [64, 642, 313, 700]
+A1 banner_outer_bottom<=wordHead.top : 594<=642 PASS gap=48px (inner 口径 570<=642 PASS)
+A2 banner_outer_bottom<=phonetic.top : 594<=712 PASS gap=118px
+A3 banner_outer_bottom<=contentTop : 594<=642 PASS gap=48px
+A4 banner_outer_top>=headerBottom : 290>=274 PASS gap=16px
+A5 banner on-screen: outer=[44, 290, 676, 594] top>=0 PASS bottom<=navTop(1184) PASS ; wordHead.bottom<=navTop PASS
+A4b outer_top==headerBottom+8dp: 290 vs 290 PASS

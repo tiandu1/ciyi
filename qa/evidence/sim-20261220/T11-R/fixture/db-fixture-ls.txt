@@ -1,0 +1,2 @@
+total 5240
+-rw-rw---- 1 u0_a149 u0_a149 u:object_r:app_data_file:s0:c149,c256,c512,c768  5361664 2026-12-20 14:58 ciyi.db

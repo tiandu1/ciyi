@@ -1,0 +1,7 @@
+# label=v7-after-exit dpi=440 md_px=33 nodes=39 screen=1080x2340 navTop=2208
+banner ABSENT
+headerBottom=412 (from 打开词库与设置:274,搜索词条:274,学习统计:274,导入词本:274,进度详情:412)
+card face=front cd="单词卡片 government，轻点选档位，左滑看释义，右滑打开抽屉" headword="government"
+wordHead=[88, 456, 659, 586]
+phonetic="/ˈgʌvənmənt/" [216, 614, 485, 680]
+contentTop="government" [88, 456, 659, 586]
