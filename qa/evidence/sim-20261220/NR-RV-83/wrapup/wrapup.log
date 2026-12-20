@@ -1,0 +1,148 @@
+===== wrapup start 2026-12-20 13:57:14 =====
+--- id=uid=0(root) gid=0(root) pid=26282
+--- version:     versionCode=83 minSdk=26 targetSdk=37     versionName=1.28.6 
+--- Download before (qa-*):
+    -rw-rw---- 1 u0_a137 media_rw    239680 2026-11-14 05:25 ciyi-backup-20261114-0525.json
+    -rw-rw---- 1 u0_a137 media_rw   2722610 2026-11-15 15:29 ciyi-backup-20261115-1528.json
+    -rw-rw---- 1 u0_a137 media_rw   2851213 2026-11-16 11:04 ciyi-backup-20261116-1104.json
+    -rw-rw---- 1 u0_a137 media_rw   2851215 2026-11-16 12:02 ciyi-backup-20261116-1202.json
+    -rw-rw---- 1 u0_a137 media_rw   2890979 2026-11-16 13:52 ciyi-backup-20261116-1352.json
+    -rw-rw---- 1 u0_a137 media_rw   2890980 2026-11-16 13:55 ciyi-backup-20261116-1354.json
+    -rw-rw---- 1 u0_a137 media_rw   2897766 2026-11-17 04:40 ciyi-backup-20261117-0439.json
+    -rw-rw---- 1 u0_a137 media_rw   2898507 2026-11-17 06:00 ciyi-backup-20261117-0556.json
+    -rw-rw---- 1 u0_a137 media_rw   2898859 2026-11-17 07:02 ciyi-backup-20261117-0702.json
+    -rw-rw---- 1 u0_a137 media_rw   2918816 2026-11-17 08:13 ciyi-backup-20261117-0812.json
+    -rw-rw---- 1 u0_a137 media_rw   2699319 2026-11-27 19:01 ciyi-backup-20261127-1900.json
+    -rw-rw---- 1 u0_a137 media_rw   5257087 2026-12-19 20:54 ciyi-backup-20261219-2054.json
+    -rw-rw---- 1 u0_a137 media_rw       794 2026-11-14 16:10 ciyi-fixture.apkg
+    -rw-rw---- 1 u0_a137 media_rw    708195 2026-11-15 15:49 ciyi-gz-test.json.gz
+    -rw-rw---- 1 u0_a137 media_rw       336 2026-11-14 07:28 ciyi-my-words-20261114-0728.csv
+    -rw-rw---- 1 u0_a137 media_rw       528 2026-11-14 16:23 ciyi-pack-fixture-20261114-1623.zip
+    -rw-rw---- 1 u0_a137 media_rw   5237045 2026-12-19 20:56 qa-bad-changed-payload.json
+    -rw-rw---- 1 u0_a137 media_rw   5237034 2026-12-19 20:56 qa-bad-future.json
+    -rw-rw---- 1 u0_a137 media_rw 136314890 2026-12-19 20:56 qa-bad-huge.json
+    -rw-rw---- 1 u0_a137 media_rw   3154252 2026-12-19 20:56 qa-bad-truncated.json
+    -rw-rw---- 1 u0_a137 media_rw   5257087 2026-12-19 20:55 qa-good-v13.json
+--- /data/local/tmp before: total 30656 drwxrwx--x 3 shell   shell      4096 2026-12-20 04:11 . drwxr-x--x 5 root    root       4096 2026-11-13 18:49 .. -rw-rw-rw- 1 shell   shell   2211840 2026-11-26 22:51 ciyi-clean-baseline.db -rw-rw-rw- 1 shell   shell   4466688 2026-11-27 00:39 ciyi-pre-device.tar -rw-rw-rw- 1 shell   she
+--- /sdcard/ui.xml: -rw-rw---- 1 u0_a137 media_rw 25448 2026-12-20 05:56 /sdcard/ui.xml
+1) qa-good-v13.json sha=c7bcff08e5d8ee79b91077a538410fc98a779b1b84ebed0fc280ce4e09271fc3 expect=c7bcff08e5d8ee79b91077a538410fc98a779b1b84ebed0fc280ce4e09271fc3 match=YES
+   rm done; now: ls: /sdcard/Download/qa-good-v13.json: No such file or directory
+2) ui.xml after: ls: /sdcard/ui.xml: No such file or directory
+===== sop.sh restore =====
+List of devices attached
+emulator-5554	device
+SELinux: Loaded file context from:
+		/system/etc/selinux/plat_file_contexts
+		/system_ext/etc/selinux/system_ext_file_contexts
+		/vendor/etc/selinux/vendor_file_contexts
+restorecon_ok
+### [2026-12-20T13:57:23+0800] restore verified: 7 files identical
+[ok] 还原完成且逐文件哈希一致（7 个文件）→ /a/projects/ciyi_qa_work/sim-20261220/NR-RV-83/after-restore.sha256
+3) restore rc=0
+    == post-restore (pre-finalize, rooted) 2026-12-20 13:57:24 ==
+    -- shared_prefs:
+    drwxrwx--x 2 u0_a149 u0_a149 u:object_r:app_data_file:s0  4096 2026-12-06 17:22 /data/data/com.ciyi.app/shared_prefs
+    total 12
+    -rw-rw---- 1 u0_a149 u0_a149 u:object_r:app_data_file:s0  4903 2026-12-07 13:57 ciyi_prefs.xml
+    -- databases:
+    total 5540
+    -rw-rw---- 1 u0_a149 u0_a149 u:object_r:app_data_file:s0  5320704 2026-12-07 13:57 ciyi.db
+    -rw-rw---- 1 u0_a149 u0_a149 u:object_r:app_data_file:s0    32768 2026-12-20 05:18 ciyi.db-shm
+    -rw-rw---- 1 u0_a149 u0_a149 u:object_r:app_data_file:s0   304912 2026-12-19 21:20 ciyi.db-wal
+    -- backups:
+    total 2076
+    -rw------- 1 u0_a149 u0_a149 702595 2026-12-02 09:27 auto-20261202-092754-f0696bda-600f-43fb-bf32-756fc2e8e614.json.gz
+    -rw------- 1 u0_a149 u0_a149 702603 2026-12-02 11:18 auto-20261202-111802-0de7b826-af9b-415c-8a1c-7a3c1d5126a1.json.gz
+    -rw------- 1 u0_a149 u0_a149 702599 2026-12-03 10:00 auto-20261203-100038-f43ddf42-2dc0-47b4-a5c9-b3ce9910f0fb.json.gz
+    -- base-files.sha256:
+    e28fc366368aa1f4cb6ced39d89922911079548821e8194a904d580749dafd0f  databases/ciyi.db
+    d81f16042a16fc630b703a87b366ff86b19bbab0e37f86014fa6fef668e66b62  databases/ciyi.db-shm
+    c92beb1495fc23c1f93cee002d2100394e59b697f653ffa20139a945c671feef  databases/ciyi.db-wal
+    5f42df8fa3b9f54b549932b35b83303d06cc0200ae7bbf89dafa261746131e8e  files/backups/auto-20261202-092754-f0696bda-600f-43fb-bf32-756fc2e8e614.json.gz
+    14ee40e9978e35c62f1bb4ccba8d8461688b6e678fefe6775e20e978a267d04c  files/backups/auto-20261202-111802-0de7b826-af9b-415c-8a1c-7a3c1d5126a1.json.gz
+    543a9ed74b64d45082bd91c8cc63cd351bfee25faf51c3114e59048ea6fbdb8d  files/backups/auto-20261203-100038-f43ddf42-2dc0-47b4-a5c9-b3ce9910f0fb.json.gz
+    c18f2de0149eb0ea3c49638b59921a50ec59f32c256e823196aba1067dd5f7b9  shared_prefs/ciyi_prefs.xml
+    -- after-restore.sha256:
+    e28fc366368aa1f4cb6ced39d89922911079548821e8194a904d580749dafd0f  databases/ciyi.db
+    d81f16042a16fc630b703a87b366ff86b19bbab0e37f86014fa6fef668e66b62  databases/ciyi.db-shm
+    c92beb1495fc23c1f93cee002d2100394e59b697f653ffa20139a945c671feef  databases/ciyi.db-wal
+    5f42df8fa3b9f54b549932b35b83303d06cc0200ae7bbf89dafa261746131e8e  files/backups/auto-20261202-092754-f0696bda-600f-43fb-bf32-756fc2e8e614.json.gz
+    14ee40e9978e35c62f1bb4ccba8d8461688b6e678fefe6775e20e978a267d04c  files/backups/auto-20261202-111802-0de7b826-af9b-415c-8a1c-7a3c1d5126a1.json.gz
+    543a9ed74b64d45082bd91c8cc63cd351bfee25faf51c3114e59048ea6fbdb8d  files/backups/auto-20261203-100038-f43ddf42-2dc0-47b4-a5c9-b3ce9910f0fb.json.gz
+    c18f2de0149eb0ea3c49638b59921a50ec59f32c256e823196aba1067dd5f7b9  shared_prefs/ciyi_prefs.xml
+    -- restore-diff.txt bytes: 0
+===== sop.sh finalize --rooted =====
+List of devices attached
+emulator-5554	device
+[ok] 收尾完成
+    == post-finalize state 2026-12-20 13:57:32 ==
+    id: uid=2000(shell) gid=2000(shell)
+    pid: 
+    version:     versionCode=83 minSdk=26 targetSdk=37     versionName=1.28.6 
+    date: Sun Dec 20 05:57:32 GMT 2026 tz: GMT auto_time: 1
+    -- Download:
+    total 37580
+    drwxrws--- 2 u0_a137 media_rw    4096 2026-11-30 13:13 FastMinding
+    -rw-rw---- 1 u0_a137 media_rw  239680 2026-11-14 05:25 ciyi-backup-20261114-0525.json
+    -rw-rw---- 1 u0_a137 media_rw 2722610 2026-11-15 15:29 ciyi-backup-20261115-1528.json
+    -rw-rw---- 1 u0_a137 media_rw 2851213 2026-11-16 11:04 ciyi-backup-20261116-1104.json
+    -rw-rw---- 1 u0_a137 media_rw 2851215 2026-11-16 12:02 ciyi-backup-20261116-1202.json
+    -rw-rw---- 1 u0_a137 media_rw 2890979 2026-11-16 13:52 ciyi-backup-20261116-1352.json
+    -rw-rw---- 1 u0_a137 media_rw 2890980 2026-11-16 13:55 ciyi-backup-20261116-1354.json
+    -rw-rw---- 1 u0_a137 media_rw 2897766 2026-11-17 04:40 ciyi-backup-20261117-0439.json
+    -rw-rw---- 1 u0_a137 media_rw 2898507 2026-11-17 06:00 ciyi-backup-20261117-0556.json
+    -rw-rw---- 1 u0_a137 media_rw 2898859 2026-11-17 07:02 ciyi-backup-20261117-0702.json
+    -rw-rw---- 1 u0_a137 media_rw 2918816 2026-11-17 08:13 ciyi-backup-20261117-0812.json
+    -rw-rw---- 1 u0_a137 media_rw 2699319 2026-11-27 19:01 ciyi-backup-20261127-1900.json
+    -rw-rw---- 1 u0_a137 media_rw 5257087 2026-12-19 20:54 ciyi-backup-20261219-2054.json
+    -rw-rw---- 1 u0_a137 media_rw     794 2026-11-14 16:10 ciyi-fixture.apkg
+    -rw-rw---- 1 u0_a137 media_rw  708195 2026-11-15 15:49 ciyi-gz-test.json.gz
+    -rw-rw---- 1 u0_a137 media_rw     336 2026-11-14 07:28 ciyi-my-words-20261114-0728.csv
+    -rw-rw---- 1 u0_a137 media_rw     528 2026-11-14 16:23 ciyi-pack-fixture-20261114-1623.zip
+    -rw-rw---- 1 u0_a137 media_rw  717170 2026-11-17 07:13 ciyi115-restore-point.json.gz
+    -rw-rw---- 1 u0_a137 media_rw 2881554 2026-11-17 07:21 ciyi115-tampered.json
+    -rw-rw---- 1 u0_a137 media_rw    1092 2026-11-13 18:49 ciyi_template.csv
+    -rw-rw---- 1 u0_a137 media_rw     499 2026-11-14 16:10 fixture-pack.zip
+    -rw-rw---- 1 u0_a137 media_rw     129 2026-11-19 04:25 sense78.json
+    -rw-rw---- 1 u0_a137 media_rw     243 2026-11-14 07:26 test-import.csv
+    -- /data/local/tmp:
+    total 30656
+    drwxrwx--x 3 shell   shell      4096 2026-12-20 04:11 .
+    drwxr-x--x 5 root    root       4096 2026-11-13 18:49 ..
+    -rw-rw-rw- 1 shell   shell   2211840 2026-11-26 22:51 ciyi-clean-baseline.db
+    -rw-rw-rw- 1 shell   shell   4466688 2026-11-27 00:39 ciyi-pre-device.tar
+    -rw-rw-rw- 1 shell   shell      3117 2026-11-26 10:55 ciyi-prefs-baseline.xml
+    -rw-r--r-- 1 root    root    2228224 2026-11-27 21:18 ciyi-v1233-baseline.db
+    -rw-rw-rw- 1 shell   shell      4955 2026-11-27 21:24 ciyi-v1233-challenge-prefs.xml
+    -rw-rw---- 1 u0_a149 u0_a149   32768 2026-11-27 21:35 ciyi-v1233-pre-restore-shm
+    -rw-rw---- 1 u0_a149 u0_a149   98912 2026-11-27 21:27 ciyi-v1233-pre-restore-wal
+    -rw-r--r-- 1 shell   shell      4903 2026-11-27 21:19 ciyi-v1233-restore-prefs.xml
+    -rw-r--r-- 1 shell   shell   2228224 2026-11-27 21:19 ciyi-v1233-restore.db
+    -rw-rw---- 1 u0_a149 u0_a149   32768 2026-11-28 05:38 ciyi-v1244-settings-dev1-pre-restore-shm
+    -rw-rw---- 1 u0_a149 u0_a149  524288 2026-11-28 05:38 ciyi-v1244-settings-dev1-pre-restore-wal
+    -rw-rw---- 1 u0_a149 u0_a149   32768 2026-11-28 05:57 ciyi-v1244-settings-dev2-pre-restore-shm
+    -rw-rw---- 1 u0_a149 u0_a149   74192 2026-11-28 05:56 ciyi-v1244-settings-dev2-pre-restore-wal
+    -rw-rw-rw- 1 root    root    5320704 2026-12-07 13:52 ciyi.db
+    -rw-rw-rw- 1 root    root         54 2026-12-07 13:52 ciyi.db-shm
+    -rw-rw-rw- 1 root    root         54 2026-12-07 13:52 ciyi.db-wal
+    -rw-rw-rw- 1 shell   shell   2228224 2026-11-28 18:32 ciyi1244fix-ciyi.db
+    -rw-rw-rw- 1 shell   shell      4903 2026-11-28 18:32 ciyi1244fix-ciyi_prefs.xml
+    -rw-rw-rw- 1 shell   shell   3477504 2026-11-19 04:25 ciyi78-db
+    -rw-rw-rw- 1 shell   shell      3068 2026-11-19 04:25 ciyi78-prefs
+    -rw-rw-rw- 1 shell   shell      4839 2026-11-27 18:59 ciyi_prefs-final-restore.xml
+    -rw-rw-rw- 1 shell   shell      4016 2026-11-27 19:12 ciyi_prefs-legacy.xml
+    -rw-rw-rw- 1 shell   shell      4839 2026-11-27 18:59 ciyi_prefs-restore.xml
+    -rw-rw-rw- 1 root    root       4903 2026-12-07 13:52 ciyi_prefs.xml
+    drwxrwxrwx 3 shell   shell      4096 2026-11-13 18:51 dalvik-cache
+    -rw-rw-rw- 1 root    root    2203648 2026-11-15 14:47 fixture.db
+    -rw-rw-rw- 1 shell   shell     16056 2026-11-26 15:49 fm-after-title.xml
+    -rw-rw-rw- 1 shell   shell      6149 2026-11-26 15:49 fm-editor.xml
+    -rw-rw-rw- 1 shell   shell      7181 2026-11-26 15:48 fm-ui.xml
+    -rw-rw-rw- 1 shell   shell   3477504 2026-11-19 05:19 quiz79-db
+    -rw-rw-rw- 1 shell   shell      3068 2026-11-19 05:19 quiz79-prefs
+    -rw-rw-rw- 1 shell   shell      3068 2026-11-19 05:51 quiz79-theme.xml
+    -rw-rw-rw- 1 root    root    2203648 2026-11-15 14:42 restore.db
+    -rw-rw-rw- 1 root    root     270336 2026-11-14 05:12 v1.db
+    -- /sdcard/ui.xml:
+    ls: /sdcard/ui.xml: No such file or directory
+===== wrapup done 2026-12-20 13:57:35 =====

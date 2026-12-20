@@ -1,0 +1,23 @@
+# O-1 logcat 摘录（全文在仓库外 sim-20261220/NR-RV-83/o1/logcat-*.txt；每份完整计数见 fatal-check.txt）
+
+## logcat-p1-blocked-toggle.txt
+5:12-20 05:50:13.306 E/SharedPreferencesImpl(24630): Couldn't rename file /data/user/0/com.ciyi.app/shared_prefs/ciyi_prefs.xml to backup file /data/user/0/com.ciyi.app/shared_prefs/ciyi_prefs.xml.bak
+6:12-20 05:50:13.308 W/Reminder(24630): 提醒排程写入失败，跳过本次闹钟设置
+matches=2
+
+## logcat-p2-blocked-restart.txt
+5:12-20 05:50:13.306 E/SharedPreferencesImpl(24630): Couldn't rename file /data/user/0/com.ciyi.app/shared_prefs/ciyi_prefs.xml to backup file /data/user/0/com.ciyi.app/shared_prefs/ciyi_prefs.xml.bak
+6:12-20 05:50:13.308 W/Reminder(24630): 提醒排程写入失败，跳过本次闹钟设置
+matches=2
+
+## logcat-p3-unlocked-toggle.txt
+matches=0
+
+## logcat-p4-unlocked-restart.txt
+matches=0
+
+## logcat-p5-toggle-off.txt
+matches=0
+
+## logcat-final.txt
+matches=0

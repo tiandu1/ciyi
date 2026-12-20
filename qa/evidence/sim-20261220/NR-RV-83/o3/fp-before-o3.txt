@@ -1,0 +1,7 @@
+# fingerprint 2026-12-20T13:39:01+0800 label=before-o3
+0603d2c13568006d321276016ba2e724ae3455c507ccdb1b0b0012a90c6e918d  /data/data/com.ciyi.app/databases/ciyi.db
+d3d41a104d2632cea036419c4dca7f69a2194f8258e978eb4fdbd1830315ecdd  /data/data/com.ciyi.app/shared_prefs/ciyi_prefs.xml
+-rw-rw---- 1 u0_a149 u0_a149  32768 2026-12-20 05:37 /data/data/com.ciyi.app/databases/ciyi.db-shm
+-rw-rw---- 1 u0_a149 u0_a149 461472 2026-12-20 05:37 /data/data/com.ciyi.app/databases/ciyi.db-wal
+4
+banks=4 lexicon=7826 bank_words=19158 progress=0 review_log=0 learning_events=1 word_tags=0 card_folders=1 folder_items=0 spell_log=0 undo_stack=0 study_resume=1 learning_meta=1

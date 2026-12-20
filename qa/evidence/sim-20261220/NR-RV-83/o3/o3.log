@@ -1,0 +1,31 @@
+===== O-3 start 2026-12-20 13:39:00 =====
+--- pre fp: banks=4 lexicon=7826 bank_words=19158 progress=0 review_log=0 learning_events=1 word_tags=0 card_folders=1 folder_items=0 spell_log=0 undo_stack=0 study_resume=1 learning_meta=1
+--- pre prefs sha: d3d41a104d2632cea036419c4dca7f69a2194f8258e978eb4fdbd1830315ecdd
+P0 success bounds=[99 2202 516 2208]
+P0 success bounds=[99 1923 516 1989]
+P0 success visible: "已恢复：新增 0 词 · 0 条进度" | "" |  | TextView | false | [99,1923][516,1989]   bounds=99 1923 516 1989
+P0 t+3s success visible: "已恢复：新增 0 词 · 0 条进度" | "" |  | TextView | false | [99,1923][516,1989]   bounds=99 1923 516 1989
+===== BAD SAMPLE truncated expected=[备份文件不是合法 JSON] 2026-12-20 13:39:22 =====
+  picker closed +1288ms
+  [t1] at +6775ms old=[已恢复：]残留=NO expected_hit=YES
+  [t1] status_nodes: "备份文件不是合法 JSON" | "" |  | TextView | false | [99,1923][456,1989] 
+  expected first seen: t1
+  [hit] already at t1: "备份文件不是合法 JSON" | "" |  | TextView | false | [99,1923][456,1989] 
+  [truncated-t+3s] at +12812ms  "备份文件不是合法 JSON" | "" |  | TextView | false | [99,1923][456,1989] 
+  [truncated-t+5s] at +18263ms  "备份文件不是合法 JSON" | "" |  | TextView | false | [99,1923][456,1989] 
+  RESULT truncated: t1_old=NO expected_t1=YES hit=t1 t+3s=YES t+5s=YES old_at_t+3s=NO old_at_t+5s=NO
+P1 pid=19354
+===== BAD SAMPLE changed-payload expected=[sha256 校验不通过，文件可能已损坏或被修改] 2026-12-20 13:40:03 =====
+  picker closed +1082ms
+  [t1] at +6222ms old=[备份文件不是合法 JSON]残留=NO old2=[已恢复：]残留=no expected_hit=NO
+  [t1] status_nodes: 
+  expected first seen: poll1@+11300ms
+  [hit] status_nodes: "sha256 校验不通过，文件可能已损坏或被修改" | "" |  | TextView | false | [99,1923][778,1989] 
+  [changed-payload-t+3s] at +21273ms  "sha256 校验不通过，文件可能已损坏或被修改" | "" |  | TextView | false | [99,1923][778,1989] 
+  [changed-payload-t+5s] at +26549ms  "sha256 校验不通过，文件可能已损坏或被修改" | "" |  | TextView | false | [99,1923][778,1989] 
+  RESULT changed-payload: t1_old=NO expected_t1=NO hit=poll1@+11300ms t+3s=YES t+5s=YES old_at_t+3s=NO old_at_t+5s=NO
+P2 pid=19354 pid_same=YES
+--- after fp: banks=4 lexicon=7826 bank_words=19158 progress=0 review_log=0 learning_events=1 word_tags=0 card_folders=1 folder_items=0 spell_log=0 undo_stack=0 study_resume=1 learning_meta=1
+--- after prefs sha: d3d41a104d2632cea036419c4dca7f69a2194f8258e978eb4fdbd1830315ecdd
+fatal_hits=0 anr_hits=0
+===== O-3 done 2026-12-20 13:41:05 =====

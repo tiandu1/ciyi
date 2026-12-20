@@ -1,0 +1,81 @@
+===== O-1 (clean) start 2026-12-20 13:48:14 =====
+--- pre: id=uid=0(root) gid=0(root) pid=19354
+RECOVER chmod 700: drwx------ 2 u0_a149 u0_a149 u:object_r:app_data_file:s0  4096 2026-12-20 05:37 /data/data/com.ciyi.app/shared_prefs
+RECOVER row: checked=false bounds=[55,1339,1025,1515]
+P0 prefs sha=d3d41a104d2632cea036419c4dca7f69a2194f8258e978eb4fdbd1830315ecdd bytes=5171
+P0 drwx------ 2 u0_a149 u0_a149 u:object_r:app_data_file:s0  4096 2026-12-20 05:37 /data/data/com.ciyi.app/shared_prefs
+P0 alarm: REMINDER_ALARM_tag=0 ciyi_any=0 u0a149_any=1 |   Pending alarms per uid: [1000:17, 1002:1, u0a79:1]
+P1 inject: dr-x------ 2 u0_a149 u0_a149 u:object_r:app_data_file:s0  4096 2026-12-20 05:37 /data/data/com.ciyi.app/shared_prefs
+P1 tap 每日目标提醒 switch -> (540 1427) at 13:50:13
+P1 after tap: checked=true (in-memory)
+P1 logcat: Reminder_w=1 rename_err=1 FATAL=0 ANR=0
+    12-20 05:50:13.306 E/SharedPreferencesImpl(24630): Couldn't rename file /data/user/0/com.ciyi.app/shared_prefs/ciyi_prefs.xml to backup file /data/user/0/com.ciyi.app/shared_prefs/ciyi_prefs.xml.bak
+    12-20 05:50:13.308 W/Reminder(24630): 提醒排程写入失败，跳过本次闹钟设置
+P1 alarm: REMINDER_ALARM_tag=0 ciyi_any=0 u0a149_any=1 |   Pending alarms per uid: [1000:17, 1002:1, u0a79:1]
+P1 prefs sha=d3d41a104d2632cea036419c4dca7f69a2194f8258e978eb4fdbd1830315ecdd bytes=5171 identical_to_s0=YES
+P1 shared_prefs: total 28 dr-x------ 2 u0_a149 u0_a149 4096 2026-12-20 05:37 . drwx------ 7 u0_a149 u0_a149 4096 2026-12-20 05:16 .. -rw-rw---- 1 u0_a149 u0_a149 5171 2026-12-20 05:37 ciyi_prefs.xml 
+P1 pid before=24630 after=24630 same=YES
+===== P2 restart (still blocked) =====
+P2 after restart: checked=false bounds=[55,1447,1025,1623]
+P2 logcat: Reminder_w=1 rename_err=1 FATAL=0 ANR=0
+    12-20 05:50:13.306 E/SharedPreferencesImpl(24630): Couldn't rename file /data/user/0/com.ciyi.app/shared_prefs/ciyi_prefs.xml to backup file /data/user/0/com.ciyi.app/shared_prefs/ciyi_prefs.xml.bak
+    12-20 05:50:13.308 W/Reminder(24630): 提醒排程写入失败，跳过本次闹钟设置
+P2 alarm: REMINDER_ALARM_tag=0 ciyi_any=0 u0a149_any=1 |   Pending alarms per uid: [1000:17, 1002:1, u0a79:1]
+P2 prefs sha=d3d41a104d2632cea036419c4dca7f69a2194f8258e978eb4fdbd1830315ecdd bytes=5171 identical_to_s0=YES
+P2 ls-ld: dr-x------ 2 u0_a149 u0_a149 u:object_r:app_data_file:s0  4096 2026-12-20 05:37 /data/data/com.ciyi.app/shared_prefs
+===== O-1 p12 done 2026-12-20 13:52:18 =====
+===== O-1 p35 start 2026-12-20 13:52:31 =====
+P3 start row: checked=false bounds=[55,1230,1025,1406] tag=(540 1318)
+===== P3 unlock chmod 700 + toggle ON =====
+P3 unlock: drwx------ 2 u0_a149 u0_a149 u:object_r:app_data_file:s0  4096 2026-12-20 05:37 /data/data/com.ciyi.app/shared_prefs
+P3 tap 每日目标提醒 switch -> (540 1318) at 13:54:12
+P3 after tap: checked=true
+P3 logcat: Reminder_w=0 rename_err=0 FATAL=0 ANR=0
+P3 alarm: REMINDER_ALARM_tag=1 ciyi_any=3 u0a149_any=2 |   Pending alarms per uid: [1000:17, 1002:1, u0a79:1, u0a149:1]
+    337-      whenElapsed=+3h59m21s974ms maxWhenElapsed=+4h59m21s974ms
+    338-      listener=android.os.BinderProxy@c51d471
+    339-    RTC_WAKEUP #12: Alarm{e1c7094 type 0 origWhen 1797798600000 whenElapsed 59989000 com.ciyi.app}
+    340:      tag=*walarm*:com.ciyi.app.action.REMINDER_ALARM
+    341-      type=RTC_WAKEUP origWhen=2026-12-20 20:30:00.000 window=+10m0s0ms repeatInterval=0 count=0 flags=0x0
+    342-      policyWhenElapsed: requester=+14h35m39s181ms app_standby=-9s758ms device_idle=-- battery_saver=-9s758ms
+    343-      whenElapsed=+14h35m39s181ms maxWhenElapsed=+14h45m39s181ms
+    344-      operation=PendingIntent{2e1373d: PendingIntentRecord{ee74b32 com.ciyi.app broadcastIntent}}
+    345-    ELAPSED #13: Alarm{df81256 type 3 origWhen 65028558 whenElapsed 65028558 android}
+    346-      tag=*alarm*:NetworkTimeUpdateService.POLL
+P3 prefs sha=894006d2b28eedee7dea8831a089d2af26b6e6925e1f0e834f2e2bceefeb7c71 bytes=5234 identical_to_s0=NO
+    name="reminders">{"version":1,"enabled":true,"rules":[{"kind":"DUE","enabled":true,"minute":1320,"days":[1,2,3,4,5,6,7]},{"kind":"DAILY_GOAL","enabled&q
+    name="reminder_scheduled_at" value="1797798600000" />
+P3 pid before=25229 after=25229 same=YES
+===== P4 restart (unlocked) =====
+P4 after restart: checked=true bounds=[55,1259,1025,1435]
+P4 logcat: Reminder_w=0 rename_err=0 FATAL=0 ANR=0
+P4 alarm: REMINDER_ALARM_tag=2 ciyi_any=4 u0a149_any=3 |   Pending alarms per uid: [1000:17, 1002:1, u0a79:1, u0a149:1]
+    337-      whenElapsed=+3h57m27s846ms maxWhenElapsed=+4h57m27s846ms
+    338-      listener=android.os.BinderProxy@c51d471
+    339-    RTC_WAKEUP #12: Alarm{ab3c49f type 0 origWhen 1797798600000 whenElapsed 59989000 com.ciyi.app}
+    340:      tag=*walarm*:com.ciyi.app.action.REMINDER_ALARM
+    341-      type=RTC_WAKEUP origWhen=2026-12-20 20:30:00.000 window=+10m0s0ms repeatInterval=0 count=0 flags=0x0
+    342-      policyWhenElapsed: requester=+14h33m45s53ms app_standby=-1m44s761ms device_idle=-- battery_saver=-1m44s761ms
+    343-      whenElapsed=+14h33m45s53ms maxWhenElapsed=+14h43m45s53ms
+    344-      operation=PendingIntent{66d59ec: PendingIntentRecord{67d61b5 com.ciyi.app broadcastIntent}}
+    345-    ELAPSED #13: Alarm{df81256 type 3 origWhen 65028558 whenElapsed 65028558 android}
+    346-      tag=*alarm*:NetworkTimeUpdateService.POLL
+    --
+    476-    u0a149:
+    477-      #1: Reason=pi_cancelled elapsed=-1m51s80ms rtc=2026-12-20 05:54:23.867
+    478-        Snapshot:
+    479:          type=RTC_WAKEUP tag=*walarm*:com.ciyi.app.action.REMINDER_ALARM 
+    480-          policyWhenElapsed: requester=+14h33m45s53ms app_standby=-2m3s886ms device_idle=-- battery_saver=-2m3s886ms
+P4 prefs sha=894006d2b28eedee7dea8831a089d2af26b6e6925e1f0e834f2e2bceefeb7c71 identical_to_p3=YES
+===== P5 toggle OFF (restore pre-state) =====
+P5 tap 每日目标提醒 switch -> (540 1347) at 13:56:18
+P5 after tap: checked=false
+P5 logcat: Reminder_w=0 rename_err=0 FATAL=0 ANR=0
+P5 alarm: REMINDER_ALARM_tag=2 ciyi_any=2 u0a149_any=2 |   Pending alarms per uid: [1000:17, 1002:1, u0a79:1]
+    42:    Active uids: [u0a113 u0a120 u0a122 u0a135 u0a137 u0a149]
+    470:    u0a149:
+    475:      #2: Reason=pi_cancelled elapsed=-2m2s719ms rtc=2026-12-20 05:54:23.867
+P5 prefs sha=d3d41a104d2632cea036419c4dca7f69a2194f8258e978eb4fdbd1830315ecdd bytes=5171 identical_to_s0=YES
+    name="reminders">{"version":1,"enabled":true,"rules":[{"kind":"DUE","enabled":true,"minute":1320,"days":[1,2,3,4,5,6,7]},{"kind":"DAILY_GOAL","enabled&q
+P5 final: pid=26282 FATAL=0 ANR=0
+===== O-1 p35 done 2026-12-20 13:56:30 =====

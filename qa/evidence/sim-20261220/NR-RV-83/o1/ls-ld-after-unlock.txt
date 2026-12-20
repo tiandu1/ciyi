@@ -1,0 +1,1 @@
+drwx------ 2 u0_a149 u0_a149 u:object_r:app_data_file:s0  4096 2026-12-20 05:37 /data/data/com.ciyi.app/shared_prefs

@@ -1,0 +1,16 @@
+## logcat 全文（仓库外：sim-20261220/NR-RV-83/）FATAL/ANR 计数
+smoke/smoke-logcat.txt lines=816 fatal_exception=0 anr_ciyi=0 process_ciyi_crash=0 uiautomator_mentions=13
+nr06/logcat-nr06.txt lines=592 fatal_exception=0 anr_ciyi=0 process_ciyi_crash=0 uiautomator_mentions=7
+o2/logcat-o2c.txt lines=2556 fatal_exception=0 anr_ciyi=0 process_ciyi_crash=0 uiautomator_mentions=36
+o3/logcat-o3.txt lines=1579 fatal_exception=0 anr_ciyi=0 process_ciyi_crash=0 uiautomator_mentions=21
+o1/logcat-p1-blocked-toggle.txt lines=73 fatal_exception=0 anr_ciyi=0 process_ciyi_crash=0 uiautomator_mentions=1
+o1/logcat-p2-blocked-restart.txt lines=1591 fatal_exception=0 anr_ciyi=0 process_ciyi_crash=0 uiautomator_mentions=22
+o1/logcat-p3-unlocked-toggle.txt lines=72 fatal_exception=0 anr_ciyi=0 process_ciyi_crash=0 uiautomator_mentions=1
+o1/logcat-p4-unlocked-restart.txt lines=1616 fatal_exception=0 anr_ciyi=0 process_ciyi_crash=0 uiautomator_mentions=22
+o1/logcat-p5-toggle-off.txt lines=73 fatal_exception=0 anr_ciyi=0 process_ciyi_crash=0 uiautomator_mentions=1
+o1/logcat-final.txt lines=74 fatal_exception=0 anr_ciyi=0 process_ciyi_crash=0 uiautomator_mentions=1
+
+## 排除项：o1/raw-broken-run/（QA 脚本引号故障的作废首跑，仅留工作目录，不入库）；raw logcat 计数如下：
+raw-broken-run/logcat-p1-blocked-toggle.txt lines=81 fatal_exception=0 anr_ciyi=0 process_ciyi_crash=0
+
+## 说明：原始 uiautomator XML dump（38 份 *.txt 非 nodes）、截图（38 张 png）、完整 logcat、alarm 全文、base.tar 留工作目录不入库。

@@ -1,0 +1,22 @@
+### [2026-12-20T13:19:05+0800] preflight done
+### [2026-12-20T13:19:08+0800] $ /a/Apps/android-sdk/platform-tools/adb.exe -s emulator-5554 shell am force-stop com.ciyi.app
+
+### exit=0
+
+### [2026-12-20T13:19:12+0800] snapshot OK
+base.tar sha256: ba4935833ce47351c39ff2d1d2373761528a461abd7bef10054359d9dcd07f30  bytes: 7778816
+files: 7  HAS_BACKUPS_DIR=yes
+e28fc366368aa1f4cb6ced39d89922911079548821e8194a904d580749dafd0f  databases/ciyi.db
+d81f16042a16fc630b703a87b366ff86b19bbab0e37f86014fa6fef668e66b62  databases/ciyi.db-shm
+c92beb1495fc23c1f93cee002d2100394e59b697f653ffa20139a945c671feef  databases/ciyi.db-wal
+5f42df8fa3b9f54b549932b35b83303d06cc0200ae7bbf89dafa261746131e8e  files/backups/auto-20261202-092754-f0696bda-600f-43fb-bf32-756fc2e8e614.json.gz
+14ee40e9978e35c62f1bb4ccba8d8461688b6e678fefe6775e20e978a267d04c  files/backups/auto-20261202-111802-0de7b826-af9b-415c-8a1c-7a3c1d5126a1.json.gz
+543a9ed74b64d45082bd91c8cc63cd351bfee25faf51c3114e59048ea6fbdb8d  files/backups/auto-20261203-100038-f43ddf42-2dc0-47b4-a5c9-b3ce9910f0fb.json.gz
+c18f2de0149eb0ea3c49638b59921a50ec59f32c256e823196aba1067dd5f7b9  shared_prefs/ciyi_prefs.xml
+### [2026-12-20T13:57:20+0800] $ /a/Apps/android-sdk/platform-tools/adb.exe -s emulator-5554 shell am force-stop com.ciyi.app
+
+### exit=0
+
+restorecon_ok
+### [2026-12-20T13:57:23+0800] restore verified: 7 files identical
+### [2026-12-20T13:57:31+0800] finalize done (rooted=1): force-stop + unroot + clean /data/local/tmp/qa_* + logcat -c

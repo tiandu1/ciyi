@@ -1,0 +1,62 @@
+# O-1 alarm 摘录（全文在仓库外 sim-20261220/NR-RV-83/o1/alarm-*.txt）
+
+## alarm-before.txt
+  Pending alarms per uid: [1000:17, 1002:1, u0a79:1]
+-- ciyi app alarm block:
+-- REMINDER_ALARM tag lines:
+-- u0a149 history:
+
+## alarm-p1-blocked.txt
+  Pending alarms per uid: [1000:17, 1002:1, u0a79:1]
+-- ciyi app alarm block:
+-- REMINDER_ALARM tag lines:
+-- u0a149 history:
+
+## alarm-p2-restart-blocked.txt
+  Pending alarms per uid: [1000:17, 1002:1, u0a79:1]
+-- ciyi app alarm block:
+-- REMINDER_ALARM tag lines:
+-- u0a149 history:
+
+## alarm-p3-after-unlock-toggle.txt
+  Pending alarms per uid: [1000:17, 1002:1, u0a79:1, u0a149:1]
+-- ciyi app alarm block:
+339:    RTC_WAKEUP #12: Alarm{e1c7094 type 0 origWhen 1797798600000 whenElapsed 59989000 com.ciyi.app}
+340-      tag=*walarm*:com.ciyi.app.action.REMINDER_ALARM
+341-      type=RTC_WAKEUP origWhen=2026-12-20 20:30:00.000 window=+10m0s0ms repeatInterval=0 count=0 flags=0x0
+342-      policyWhenElapsed: requester=+14h35m39s181ms app_standby=-9s758ms device_idle=-- battery_saver=-9s758ms
+343-      whenElapsed=+14h35m39s181ms maxWhenElapsed=+14h45m39s181ms
+344-      operation=PendingIntent{2e1373d: PendingIntentRecord{ee74b32 com.ciyi.app broadcastIntent}}
+345-    ELAPSED #13: Alarm{df81256 type 3 origWhen 65028558 whenElapsed 65028558 android}
+-- REMINDER_ALARM tag lines:
+340:      tag=*walarm*:com.ciyi.app.action.REMINDER_ALARM
+-- u0a149 history:
+
+## alarm-p4-restart-unlocked.txt
+  Pending alarms per uid: [1000:17, 1002:1, u0a79:1, u0a149:1]
+-- ciyi app alarm block:
+339:    RTC_WAKEUP #12: Alarm{ab3c49f type 0 origWhen 1797798600000 whenElapsed 59989000 com.ciyi.app}
+340-      tag=*walarm*:com.ciyi.app.action.REMINDER_ALARM
+341-      type=RTC_WAKEUP origWhen=2026-12-20 20:30:00.000 window=+10m0s0ms repeatInterval=0 count=0 flags=0x0
+342-      policyWhenElapsed: requester=+14h33m45s53ms app_standby=-1m44s761ms device_idle=-- battery_saver=-1m44s761ms
+343-      whenElapsed=+14h33m45s53ms maxWhenElapsed=+14h43m45s53ms
+344-      operation=PendingIntent{66d59ec: PendingIntentRecord{67d61b5 com.ciyi.app broadcastIntent}}
+345-    ELAPSED #13: Alarm{df81256 type 3 origWhen 65028558 whenElapsed 65028558 android}
+-- REMINDER_ALARM tag lines:
+340:      tag=*walarm*:com.ciyi.app.action.REMINDER_ALARM
+479:          type=RTC_WAKEUP tag=*walarm*:com.ciyi.app.action.REMINDER_ALARM 
+-- u0a149 history:
+      #1: Reason=pi_cancelled elapsed=-1m51s80ms rtc=2026-12-20 05:54:23.867
+          type=RTC_WAKEUP tag=*walarm*:com.ciyi.app.action.REMINDER_ALARM 
+
+## alarm-p5-toggle-off.txt
+  Pending alarms per uid: [1000:17, 1002:1, u0a79:1]
+-- ciyi app alarm block:
+-- REMINDER_ALARM tag lines:
+473:          type=RTC_WAKEUP tag=*walarm*:com.ciyi.app.action.REMINDER_ALARM 
+477:          type=RTC_WAKEUP tag=*walarm*:com.ciyi.app.action.REMINDER_ALARM 
+-- u0a149 history:
+      #1: Reason=alarm_cancelled elapsed=-9s238ms rtc=2026-12-20 05:56:17.348
+          type=RTC_WAKEUP tag=*walarm*:com.ciyi.app.action.REMINDER_ALARM 
+      #2: Reason=pi_cancelled elapsed=-2m2s719ms rtc=2026-12-20 05:54:23.867
+          type=RTC_WAKEUP tag=*walarm*:com.ciyi.app.action.REMINDER_ALARM 

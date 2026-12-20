@@ -1,0 +1,52 @@
+===== SMOKE 1.28.6(83) start 2026-12-20 13:22:48 =====
+--- version:     versionCode=83 minSdk=26 targetSdk=37     versionName=1.28.6 
+--- baseline fp: banks=4 lexicon=7826 bank_words=19158 progress=0 review_log=0 learning_events=1 word_tags=0 card_folders=1 folder_items=0 spell_log=0 undo_stack=0 study_resume=4 learning_meta=0
+STEP1 feed ready=1 elapsed=16636ms pid=19354
+"" | "打开词库与设置" |  | View | true | [17,72][149,204]
+"" | "刷卡 学习模式" |  | View | false | [161,72][319,204]
+"刷卡" | "" |  | TextView | false | [205,105][275,171]
+"" | "拼写 学习模式" |  | View | false | [319,72][477,204]
+"拼写" | "" |  | TextView | false | [363,105][433,171]
+"" | "搜索词条" |  | View | true | [583,72][715,204]
+"" | "学习统计" |  | View | true | [715,72][847,204]
+"" | "导入词本" |  | View | true | [847,72][979,204]
+STEP2 stats OK
+"学习统计" | "" |  | TextView | false | [149,76][313,142]
+"今日目标 10 个不同单词" | "" |  | TextView | false | [282,577][655,643]
+"还差 10 个 · 今天已学 0 个" | "" |  | TextView | false | [282,654][603,696]
+"有效学习时长" | "" |  | TextView | false | [83,1652][260,1718]
+STEP2 back-to-feed=1
+"设置" | "" |  | TextView | false | [155,426][233,492]
+"搜索设置项 · 分组折叠 · 恢复默认" | "" |  | TextView | false | [155,495][561,561]
+"" | "词库 分组，已展开" |  | View | false | [61,628][825,760]
+"词库" | "" |  | TextView | false | [61,667][142,722]
+STEP4 settings OK
+"搜索设置项 · 改动自动保存" | "" |  | TextView | false | [149,145][467,211]
+"设置预设" | "" |  | TextView | false | [235,823][377,878]
+STEP4b backup-card-visible=1 (scrolls=8)
+"" | "备份与换机分组，已收起" |  | View | false | [44,1672][904,1854]
+"备份与换机" | "" |  | TextView | false | [88,1694][293,1760]
+STEP4b expanded: 从备份恢复=0 导出完整备份=0
+STEP5 BACK-ARROW xy=[83 143]
+STEP5 back-to-feed=1
+pid_after=19354
+fatal_hits=0 anr_hits=0
+===== SMOKE done elapsed_total=140250ms =====
+--- content diff vs base:
+DIFF study_resume {"rows":4,"sha256":"28d4fcdaae357d0cca4f6bb56958cd1393d907caecfe1e3c15052b39ccd4bd3d"} {"rows":4,"sha256":"46608ef9decdc53d1d268f0d3e6c71a2fe75d53fe7f0aff70480cc5055e2a6e4"}
+tables_compared=22 diff=1
+--- study_resume diff:
+base_rows=4 after_rows=4
+CHANGED scope=1/-1/false/true/true/REVIEW_RECOMMENDED/true
+  $.cards[1].durationMs: 2569467 -> 2584911
+  (json length 9131 -> 9131)
+--- base raw (scopes)
+  [1/-1/false/false/true/REVIEW_RECOMMENDED/true] len=9129 sha=a9ec1b4b6b8b
+  [1/-1/false/true/true/NEW_HEAVY/true] len=1220 sha=d2832d6fc864
+  [1/-1/false/true/true/REVIEW_RECOMMENDED/true] len=9131 sha=4854ac0f3f7f
+  [spell/1/-1/true/true] len=181 sha=531e46dd8e33
+--- after raw (scopes)
+  [1/-1/false/false/true/REVIEW_RECOMMENDED/true] len=9129 sha=a9ec1b4b6b8b
+  [1/-1/false/true/true/NEW_HEAVY/true] len=1220 sha=d2832d6fc864
+  [1/-1/false/true/true/REVIEW_RECOMMENDED/true] len=9131 sha=884d65851138
+  [spell/1/-1/true/true] len=181 sha=531e46dd8e33

@@ -1,0 +1,32 @@
+== post-restore (pre-finalize, rooted) 2026-12-20 13:57:24 ==
+-- shared_prefs:
+drwxrwx--x 2 u0_a149 u0_a149 u:object_r:app_data_file:s0  4096 2026-12-06 17:22 /data/data/com.ciyi.app/shared_prefs
+total 12
+-rw-rw---- 1 u0_a149 u0_a149 u:object_r:app_data_file:s0  4903 2026-12-07 13:57 ciyi_prefs.xml
+-- databases:
+total 5540
+-rw-rw---- 1 u0_a149 u0_a149 u:object_r:app_data_file:s0  5320704 2026-12-07 13:57 ciyi.db
+-rw-rw---- 1 u0_a149 u0_a149 u:object_r:app_data_file:s0    32768 2026-12-20 05:18 ciyi.db-shm
+-rw-rw---- 1 u0_a149 u0_a149 u:object_r:app_data_file:s0   304912 2026-12-19 21:20 ciyi.db-wal
+-- backups:
+total 2076
+-rw------- 1 u0_a149 u0_a149 702595 2026-12-02 09:27 auto-20261202-092754-f0696bda-600f-43fb-bf32-756fc2e8e614.json.gz
+-rw------- 1 u0_a149 u0_a149 702603 2026-12-02 11:18 auto-20261202-111802-0de7b826-af9b-415c-8a1c-7a3c1d5126a1.json.gz
+-rw------- 1 u0_a149 u0_a149 702599 2026-12-03 10:00 auto-20261203-100038-f43ddf42-2dc0-47b4-a5c9-b3ce9910f0fb.json.gz
+-- base-files.sha256:
+e28fc366368aa1f4cb6ced39d89922911079548821e8194a904d580749dafd0f  databases/ciyi.db
+d81f16042a16fc630b703a87b366ff86b19bbab0e37f86014fa6fef668e66b62  databases/ciyi.db-shm
+c92beb1495fc23c1f93cee002d2100394e59b697f653ffa20139a945c671feef  databases/ciyi.db-wal
+5f42df8fa3b9f54b549932b35b83303d06cc0200ae7bbf89dafa261746131e8e  files/backups/auto-20261202-092754-f0696bda-600f-43fb-bf32-756fc2e8e614.json.gz
+14ee40e9978e35c62f1bb4ccba8d8461688b6e678fefe6775e20e978a267d04c  files/backups/auto-20261202-111802-0de7b826-af9b-415c-8a1c-7a3c1d5126a1.json.gz
+543a9ed74b64d45082bd91c8cc63cd351bfee25faf51c3114e59048ea6fbdb8d  files/backups/auto-20261203-100038-f43ddf42-2dc0-47b4-a5c9-b3ce9910f0fb.json.gz
+c18f2de0149eb0ea3c49638b59921a50ec59f32c256e823196aba1067dd5f7b9  shared_prefs/ciyi_prefs.xml
+-- after-restore.sha256:
+e28fc366368aa1f4cb6ced39d89922911079548821e8194a904d580749dafd0f  databases/ciyi.db
+d81f16042a16fc630b703a87b366ff86b19bbab0e37f86014fa6fef668e66b62  databases/ciyi.db-shm
+c92beb1495fc23c1f93cee002d2100394e59b697f653ffa20139a945c671feef  databases/ciyi.db-wal
+5f42df8fa3b9f54b549932b35b83303d06cc0200ae7bbf89dafa261746131e8e  files/backups/auto-20261202-092754-f0696bda-600f-43fb-bf32-756fc2e8e614.json.gz
+14ee40e9978e35c62f1bb4ccba8d8461688b6e678fefe6775e20e978a267d04c  files/backups/auto-20261202-111802-0de7b826-af9b-415c-8a1c-7a3c1d5126a1.json.gz
+543a9ed74b64d45082bd91c8cc63cd351bfee25faf51c3114e59048ea6fbdb8d  files/backups/auto-20261203-100038-f43ddf42-2dc0-47b4-a5c9-b3ce9910f0fb.json.gz
+c18f2de0149eb0ea3c49638b59921a50ec59f32c256e823196aba1067dd5f7b9  shared_prefs/ciyi_prefs.xml
+-- restore-diff.txt bytes: 0

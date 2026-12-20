@@ -1,0 +1,51 @@
+===== O-1a explore 2026-12-20 13:42:28 =====
+--- id: uid=0(root) gid=0(root) groups=0(root),1004(input),1007(log),1011(adb),1015(sdcard_rw),1028(sdcard_r),1078(ext_data_rw),1079(ext_obb_rw),3001(net_bt_admin),3002(net_bt),3003(inet),3006(net_bw_stats),3009(readproc),3011(uhid),3012(readtracefs) context=u:r:su:s0  pid=19354
+--- device date: Sun Dec 20 05:42:27 GMT 2026
+--- alarm (REMINDER_ALARM lines): 0
+--- alarm (ciyi lines): 0
+        Active uids: [u0a62 u0a65 u0a74 u0a113 u0a120 u0a122 u0a135 u0a137 u0a149]
+      Pending alarms per uid: [1000:17, 1002:1, u0a79:1]
+drwxrwx--x 2 u0_a149 u0_a149 u:object_r:app_data_file:s0  4096 2026-12-20 05:37 /data/data/com.ciyi.app/shared_prefs
+total 12
+-rw-rw---- 1 u0_a149 u0_a149 u:object_r:app_data_file:s0:c149,c256,c512,c768  5171 2026-12-20 05:37 ciyi_prefs.xml
+--- prefs-before sha256: d3d41a104d2632cea036419c4dca7f69a2194f8258e978eb4fdbd1830315ecdd bytes=5171
+--- prefs reminder keys: name="reminders">{&quot;version&quot;:1,&quot;enabled&quot;:true,&quot;rules&quot;:[{&quot;kind&quot;:&quot;DUE&quot;,&quot;enabled&quot;:true,&quot;minute&quot;:1320,&quot;days&quot;:[1,2,3,4,5,6,7]},{&quot;kind&quot;:&quot;DAILY_GOAL&quot;,&quot;enabled&quot;:false,&quot;minute&quot;:1230,&quot;days&quot;:[1,2,3,4,5,6,7]},{&quot;kind&quot;:&quot;NEW_WORDS&quot;,&quot;enabled&quot;:false,&quot;minute&quot;:510,&quot;days&quot;:[1,2,3,4,5,6,7]},{&quot;kind&quot;:&quot;CUSTOM&quot;,&quot;enabled&quot;:false,&quot;minute&quot;:1260,&quot;days&quot;:[1,2,3,4,5,6,7]}],&quot;quietStart&quot;:1320,&quot;quietEnd&quot;:480,&quot;dailyLimit&quot;:4,&quot;snoozeMinutes&quot;:10,&quot;sound&quot;:true,&quot;vibrate&quot;:true,&quot;pop&quot;:true} 
+top reached (i=9)
+"设置预设" | "" |  | TextView | false | [235,823][377,878]
+"" | "外观分组，已展开" |  | View | false | [44,988][716,1170]
+"" | "卡片字段分组，已展开" |  | View | false | [44,1841][904,2023]
+本地提醒 visible=1 (i=8)
+tap '本地提醒' -> 170 1722
+每日目标提醒 bounds=[55 1708 283 1774]
+--- nodes around 本地提醒:
+"" | "" | android:id/content | FrameLayout | false | [0,0][1080,2340]
+"" | "每日目标分组，已收起" |  | View | false | [44,66][904,119]
+"打卡口径、时长、分界与漏学补偿" | "" |  | TextView | false | [88,66][508,97]
+"" | "个人挑战分组，已收起" |  | View | false | [44,152][904,334]
+"个人挑战" | "" |  | TextView | false | [88,174][252,240]
+"独立目标，不影响每日打卡" | "" |  | TextView | false | [88,246][424,312]
+"" | "本地提醒分组，已展开" |  | View | false | [44,367][716,549]
+"本地提醒" | "" |  | TextView | false | [88,389][252,455]
+"默认关闭 · 不联网 · 条件满足才发送" | "" |  | TextView | false | [88,461][522,527]
+"恢复整组" | "" |  | TextView | false | [749,431][871,486]
+"主动提醒" | "" |  | TextView | false | [55,574][207,640]
+"不联网 · 条件不满足时不发送 · 关闭后完全静默" | "" |  | TextView | false | [55,640][610,706]
+"恢复默认" | "" |  | TextView | false | [870,767][992,822]
+"到期复习提醒" | "" |  | TextView | false | [55,885][283,951]
+"有到期卡时才发送 · 不联网" | "" |  | TextView | false | [55,951][373,1017]
+"恢复默认" | "" |  | TextView | false | [870,1078][992,1133]
+"到期复习时间" | "" |  | TextView | false | [61,1196][271,1262]
+"到点检查条件 · 不满足仍不发送" | "" |  | TextView | false | [61,1262][433,1328]
+"22:00" | "" |  | TextView | false | [852,1229][936,1295]
+"恢复默认" | "" |  | TextView | false | [870,1389][992,1444]
+"到期复习星期" | "" |  | TextView | false | [61,1507][271,1573]
+"未选星期不发送 · 周一至周日" | "" |  | TextView | false | [61,1573][406,1639]
+"每天" | "" |  | TextView | false | [868,1540][936,1606]
+"每日目标提醒" | "" |  | TextView | false | [55,1708][283,1774]
+"开启后：当天目标未完成时才发送" | "" |  | TextView | false | [55,1774][460,1840]
+"新词提醒" | "" |  | TextView | false | [55,1909][207,1975]
+"开启后：还有新词可学时才发送" | "" |  | TextView | false | [55,1975][433,2041]
+"自定义提醒" | "" |  | TextView | false | [55,2110][245,2176]
+"开启后：按所选时间发送" | "" |  | TextView | false | [55,2176][352,2208]
+"" | "" | android:id/navigationBarBackground | View | false | [0,2208][1080,2340]
+===== O-1a done =====

@@ -1,0 +1,14 @@
+base_rows=4 after_rows=4
+CHANGED scope=1/-1/false/true/true/REVIEW_RECOMMENDED/true
+  $.cards[1].durationMs: 2569467 -> 2584911
+  (json length 9131 -> 9131)
+--- base raw (scopes)
+  [1/-1/false/false/true/REVIEW_RECOMMENDED/true] len=9129 sha=a9ec1b4b6b8b
+  [1/-1/false/true/true/NEW_HEAVY/true] len=1220 sha=d2832d6fc864
+  [1/-1/false/true/true/REVIEW_RECOMMENDED/true] len=9131 sha=4854ac0f3f7f
+  [spell/1/-1/true/true] len=181 sha=531e46dd8e33
+--- after raw (scopes)
+  [1/-1/false/false/true/REVIEW_RECOMMENDED/true] len=9129 sha=a9ec1b4b6b8b
+  [1/-1/false/true/true/NEW_HEAVY/true] len=1220 sha=d2832d6fc864
+  [1/-1/false/true/true/REVIEW_RECOMMENDED/true] len=9131 sha=884d65851138
+  [spell/1/-1/true/true] len=181 sha=531e46dd8e33

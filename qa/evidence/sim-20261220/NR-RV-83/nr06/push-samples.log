@@ -1,0 +1,27 @@
+===== push bad samples 2026-12-20 13:25:56 =====
+--- push qa-bad-truncated.json
+A:/projects/ciyi_qa_work/sim-20261220/NR-06/samples/bad-truncated.json: 1 file pushed, 0 skipped. 37.2 MB/s (3154252 bytes in 0.081s)
+--- push qa-bad-changed-payload.json
+A:/projects/ciyi_qa_work/sim-20261220/NR-06/samples/bad-changed-payload.json: 1 file pushed, 0 skipped. 37.2 MB/s (5237045 bytes in 0.134s)
+--- push qa-bad-future.json
+A:/projects/ciyi_qa_work/sim-20261220/NR-06/samples/bad-future.json: 1 file pushed, 0 skipped. 43.9 MB/s (5237034 bytes in 0.114s)
+--- push qa-bad-huge.json
+A:/projects/ciyi_qa_work/sim-20261220/NR-06/samples/bad-huge.json: 1 file pushed, 0 skipped. 749.0 MB/s (136314890 bytes in 0.174s)
+--- media scan broadcasts
+--- device listing + hashes
+-rw-rw---- 1 u0_a137 media_rw   5237045 2026-12-19 20:56 /sdcard/Download/qa-bad-changed-payload.json
+-rw-rw---- 1 u0_a137 media_rw   5237034 2026-12-19 20:56 /sdcard/Download/qa-bad-future.json
+-rw-rw---- 1 u0_a137 media_rw 136314890 2026-12-19 20:56 /sdcard/Download/qa-bad-huge.json
+-rw-rw---- 1 u0_a137 media_rw   3154252 2026-12-19 20:56 /sdcard/Download/qa-bad-truncated.json
+-rw-rw---- 1 u0_a137 media_rw   5257087 2026-12-19 20:55 /sdcard/Download/qa-good-v13.json
+c7bcff08e5d8ee79b91077a538410fc98a779b1b84ebed0fc280ce4e09271fc3  qa-good-v13.json
+4050be44990a105887b5cde08f33449977397ea151bc4bc23478b34665b896ee  qa-bad-truncated.json
+8f365154ec189a89f14233ac67905527c1bbad1154cc5b1a1fbb5d83dd3d9921  qa-bad-changed-payload.json
+a0f2961411fa5282238a444c001d1d20594445250ee6526dc243b46d582d8678  qa-bad-future.json
+f896dbf5f837e7872e262f49789a7b7abb1f836803590f8c8e90545d9546268b  qa-bad-huge.json
+--- host hashes
+c7bcff08e5d8ee79b91077a538410fc98a779b1b84ebed0fc280ce4e09271fc3 *good-v13.json
+4050be44990a105887b5cde08f33449977397ea151bc4bc23478b34665b896ee *samples/bad-truncated.json
+8f365154ec189a89f14233ac67905527c1bbad1154cc5b1a1fbb5d83dd3d9921 *samples/bad-changed-payload.json
+a0f2961411fa5282238a444c001d1d20594445250ee6526dc243b46d582d8678 *samples/bad-future.json
+f896dbf5f837e7872e262f49789a7b7abb1f836803590f8c8e90545d9546268b *samples/bad-huge.json

@@ -1,0 +1,17 @@
+===== NR-06 huge sample expected=[备份内容超过 128 MB，已拒绝读取] 2026-12-20 13:41:21 =====
+--- pre fp: banks=4 lexicon=7826 bank_words=19158 progress=0 review_log=0 learning_events=1 word_tags=0 card_folders=1 folder_items=0 spell_log=0 undo_stack=0 study_resume=1 learning_meta=1
+--- pre prefs sha: d3d41a104d2632cea036419c4dca7f69a2194f8258e978eb4fdbd1830315ecdd
+--- pre-screen status: "sha256 校验不通过，文件可能已损坏或被修改" | "" |  | TextView | false | [99,1923][778,1989] 
+  picker closed +1152ms
+  [t1] at +6425ms old1=[备份文件不是合法 JSON]残留=NO old2=[sha256 校验不通过，文件可能已损坏或被修改]残留=NO expected_hit=YES
+  [t1] status_nodes: "备份内容超过 128 MB，已拒绝读取" | "" |  | TextView | false | [99,1923][618,1989] 
+  expected first seen: t1
+  [hit] already at t1: "备份内容超过 128 MB，已拒绝读取" | "" |  | TextView | false | [99,1923][618,1989] 
+  [huge-t+3s] at +12673ms  "备份内容超过 128 MB，已拒绝读取" | "" |  | TextView | false | [99,1923][618,1989] 
+  [huge-t+5s] at +18036ms  "备份内容超过 128 MB，已拒绝读取" | "" |  | TextView | false | [99,1923][618,1989] 
+  RESULT huge: expected_t1=YES hit=t1 t+3s=YES t+5s=YES
+  pid=19354
+--- after fp: banks=4 lexicon=7826 bank_words=19158 progress=0 review_log=0 learning_events=1 word_tags=0 card_folders=1 folder_items=0 spell_log=0 undo_stack=0 study_resume=1 learning_meta=1
+--- after prefs sha: d3d41a104d2632cea036419c4dca7f69a2194f8258e978eb4fdbd1830315ecdd
+fatal_hits=0 anr_hits=0
+===== NR-06 huge done 2026-12-20 13:42:04 =====

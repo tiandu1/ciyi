@@ -1,0 +1,16 @@
+===== O-2c start 2026-12-20 13:34:51 =====
+--- state at start: success_hit=0
+C0 before re-open: success_hit=1
+C1 after cancel: dialog=0 success_hit=0 err_hit=0 从备份恢复=1
+D0 tap 合并导入 -> 804 1633
+D1 merge2 dialog closed after 46867ms (polls=11)
+D2 merge2 success_hit=1
+"已恢复：新增 0 词 · 0 条进度" | "" |  | TextView | false | [99,2202][516,2208]
+D3 merge2 t+5s success_hit=1
+"已恢复：新增 0 词 · 0 条进度" | "" |  | TextView | false | [99,2202][516,2208]
+D4 after merge2 fp: banks=4 lexicon=7826 bank_words=19158 progress=0 review_log=0 learning_events=1 word_tags=0 card_folders=1 folder_items=0 spell_log=0 undo_stack=0 study_resume=1 learning_meta=1
+D5 after merge2 prefs sha: d3d41a104d2632cea036419c4dca7f69a2194f8258e978eb4fdbd1830315ecdd
+D6 prefs keys: name="pending_imported_settings_applied_v1">bbfedcae-002d-4fab-a0c2-6186b9ccc4d7 name="algo_mode">SM2 
+D7 pid=19354
+D8 fatal_hits=0
+===== O-2c done 2026-12-20 13:38:17 =====

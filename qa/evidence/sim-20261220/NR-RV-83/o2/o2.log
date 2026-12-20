@@ -1,0 +1,28 @@
+===== O-2 start 2026-12-20 13:27:25 =====
+--- pre fp: banks=4 lexicon=7826 bank_words=19158 progress=0 review_log=0 learning_events=1 word_tags=0 card_folders=1 folder_items=0 spell_log=0 undo_stack=0 study_resume=4 learning_meta=0
+--- pre prefs: c18f2de0149eb0ea3c49638b59921a50ec59f32c256e823196aba1067dd5f7b9
+A0 settings backup card reached: 从备份恢复=1 备份与换机=3
+A1 preview dialog texts:
+  "从备份恢复" | "" |  | TextView | false | [166,576][396,659]
+  "qa-good-v13.json" | "" |  | TextView | false | [166,703][404,761]
+  "4 个词库 · 7826 个单词" | "" |  | TextView | false | [166,789][545,847]
+  "0 条学习进度 · 0 条复习记录" | "" |  | TextView | false | [166,858][575,916]
+  "导出时间 2026-12-19 20:54" | "" |  | TextView | false | [166,927][507,985]
+  "操作前会保存自动快照。" | "" |  | TextView | false | [166,1240][474,1298]
+  "本机有 3 个未完成会话（刷卡 170 张 · 未提交计时 45 分）。恢复后这些进度会放弃，从队首重新开始。" | "" |  | TextView | false | [166,1320][914,1420]
+  "0 条个人内容 · 0 个合并冲突" | "" |  | TextView | false | [166,1442][575,1500]
+  "替换全部" | "" |  | TextView | false | [519,1605][661,1660]
+  "合并导入" | "" |  | TextView | false | [727,1605][881,1660]
+B0 tap 合并导入 -> 804 1633
+B1 dialog closed after 52135ms (polls=12)
+B2 t1: success_hit=YES
+"已恢复：新增 0 词 · 0 条进度" | "" |  | TextView | false | [99,2202][516,2208]
+B3 t+3s: success_hit=YES
+"已恢复：新增 0 词 · 0 条进度" | "" |  | TextView | false | [99,2202][516,2208]
+B4 t+5s: success_hit=YES
+"已恢复：新增 0 词 · 0 条进度" | "" |  | TextView | false | [99,2202][516,2208]
+B5 pid=19354
+B6 after merge fp: banks=4 lexicon=7826 bank_words=19158 progress=0 review_log=0 learning_events=1 word_tags=0 card_folders=1 folder_items=0 spell_log=0 undo_stack=0 study_resume=1 learning_meta=1
+B7 after merge prefs sha: 56c2bc0685262821d7dd4869b41dde38921d48b3edc396638973dca632809180
+C0 before re-open: success_hit=1
+ABORT: dialog2 not shown
