@@ -223,34 +223,38 @@ class MigrationChainEquivalenceTest {
 
     @Test fun dbHelperDispatchWiringCoversEveryMigrationInOrder() {
         val repository = source("src/main/java/com/ciyi/app/data/WordRepository.kt")
+        val runner = source("src/main/java/com/ciyi/app/data/MigrationRunner.kt")
         val dispatchPattern = Regex("MigrationV\\d+\\.(?:CREATE_V\\d+|FROM_V1)")
 
+        // T-03：DbHelper 只做 Android exec 桥接，分派全部委托给可 JVM 测试的 MigrationRunner。
         val onCreateBody = bracedBlockAfter(repository, "override fun onCreate(db: SQLiteDatabase)")
-        assertEquals(
-            (2..15).map { "MigrationV$it.CREATE_V$it" },
-            dispatchPattern.findAll(onCreateBody).map { it.value }.toList(),
+        assertTrue(
+            onCreateBody,
+            onCreateBody.contains("MigrationRunner.createSchema { db.execSQL(it) }")
         )
-
         val onUpgradeBody = bracedBlockAfter(
             repository, "override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int)"
         )
-        val v1Block = bracedBlockAfter(onUpgradeBody, "if (oldVersion < 2)")
-        assertTrue(v1Block, v1Block.contains("MigrationV2.FROM_V1.forEach { db.execSQL(it) }"))
-        (3..15).forEach { n ->
-            val block = bracedBlockAfter(onUpgradeBody, "if (oldVersion < $n)")
-            assertTrue("onUpgrade V$n block: $block", block.contains("MigrationV$n.CREATE_V$n.forEach { db.execSQL(it) }"))
-        }
-        assertEquals(
-            listOf("MigrationV2.FROM_V1") + (3..15).map { "MigrationV$it.CREATE_V$it" },
-            dispatchPattern.findAll(onUpgradeBody).map { it.value }.toList(),
+        assertTrue(
+            onUpgradeBody,
+            onUpgradeBody.contains("MigrationRunner.upgrade(oldVersion, newVersion, { db.execSQL(it) })")
         )
-
+        assertTrue("v1 迁移前仍快照", onUpgradeBody.contains("AutoBackup.beforeMigration(appContext, db)"))
         val onDowngradeBody = bracedBlockAfter(
             repository, "override fun onDowngrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int)"
         )
-        assertTrue(onDowngradeBody.contains("throw IllegalStateException"))
+        assertTrue(onDowngradeBody.contains("MigrationRunner.downgrade(oldVersion, newVersion)"))
+        assertFalse(
+            "DbHelper 不再直接持有迁移 DDL 分派",
+            dispatchPattern.containsMatchIn(onCreateBody + onUpgradeBody)
+        )
 
-        val databaseVersion = Regex("const val DATABASE_VERSION = (\\d+)").find(repository)?.groupValues?.get(1)?.toInt()
+        val bound = Regex("""(\d+) -> MigrationV(\d+)\.CREATE_V(\d+)""").findAll(runner)
+            .map { Triple(it.groupValues[1].toInt(), it.groupValues[2].toInt(), it.groupValues[3].toInt()) }
+            .toList()
+        assertEquals("MigrationRunner 常量表必须按 V2..V15 完整映射", (2..15).map { Triple(it, it, it) }, bound)
+        assertTrue(runner.contains("MigrationV2.FROM_V1.forEach(exec)"))
+        val databaseVersion = Regex("const val DATABASE_VERSION = (\\d+)").find(runner)?.groupValues?.get(1)?.toInt()
         assertEquals(MigrationChainFixtures.LATEST_VERSION, databaseVersion)
         assertEquals(15, MigrationChainFixtures.LATEST_VERSION)
         assertEquals((2..15).toSet(), MigrationChainFixtures.CREATE_BY_VERSION.keys)

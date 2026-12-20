@@ -75,6 +75,7 @@ import com.ciyi.app.data.PersonalWordContent
 import com.ciyi.app.data.PersonalContentChoice
 import com.ciyi.app.data.PersonalContentConflict
 import com.ciyi.app.data.Reminder
+import com.ciyi.app.data.restoredSessionKeysToClear
 import com.ciyi.app.data.ResumeCounts
 import com.ciyi.app.data.ResumeSummary
 import com.ciyi.app.data.SearchHit
@@ -2662,7 +2663,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     private fun clearRestoredSessionPrefs(): Boolean = prefs.edit().apply {
-        prefs.all.keys.filter { it.startsWith("resume_") || it.startsWith("last_ord_") }.forEach { remove(it) }
+        restoredSessionKeysToClear(prefs.all.keys).forEach { remove(it) }
     }.commit()
 
     private fun decodeText(bytes: ByteArray): String = TextDecoding.decode(bytes)

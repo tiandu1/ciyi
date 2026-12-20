@@ -878,26 +878,13 @@ class WordRepository(context: Context) {
         val db = helper.writableDatabase
         db.beginTransaction()
         try {
-            val journal = journal(db)
-            val useFsrs = AlgorithmState.useFsrs(AndroidJournalDatabase(db))
-            val marked = marks.map { m ->
-                journal.markEntry(m.key, m.wordId, m.bankId, m.grade, m.at, useFsrs, m.practice, m.durationMs)
-            }
-            db.execSQL("INSERT OR REPLACE INTO study_resume(scope,state) VALUES(?,?)", arrayOf(scope, state))
-            // 没写库的重复提交若也入栈，会把这条老记录的凭据搬到栈顶，撤销就打不到刚才真正标记的那张卡。
-            undo(db).push(marked.filter { it.changed }.map { undoEntryOf(db, it.event) })
+            val events = MarkStudyStore(AndroidJournalDatabase(db)).saveStudy(scope, state, marks)
             db.setTransactionSuccessful()
-            return marked.map { it.event }
+            return events
         } finally { db.endTransaction() }
     }
 
     fun undoCount(): Int = undo(helper.readableDatabase).count()
-
-    private fun undoEntryOf(db: SQLiteDatabase, e: ReviewHistory.Event): UndoEntry {
-        val headword = db.rawQuery("SELECT headword FROM lexicon WHERE id=?", arrayOf(e.wordId.toString()))
-            .use { if (it.moveToFirst()) it.getString(0) else "" }
-        return UndoEntry(e.wordId, e.bankId, e.logId ?: -e.id, e.at, headword, e.before, e.key)
-    }
 
     /** 1.7 及以前栈存在 Preferences 里，升级后第一次读取时搬进表，之后该键不再写入。 */
     fun importLegacyUndoStack(json: String?): Int {
@@ -906,11 +893,9 @@ class WordRepository(context: Context) {
         val db = helper.writableDatabase
         db.beginTransaction()
         try {
-            val stack = undo(db)
-            if (stack.count() > 0) return 0
-            stack.push(entries)
+            val count = MarkStudyStore(AndroidJournalDatabase(db)).importLegacyUndoStack(json)
             db.setTransactionSuccessful()
-            return stack.count()
+            return count
         } finally { db.endTransaction() }
     }
 
@@ -981,11 +966,9 @@ class WordRepository(context: Context) {
         val db = helper.writableDatabase
         db.beginTransaction()
         try {
-            val entry = undo(db).pop() ?: return null
-            val outcome = journal(db).undoOf(entry)
-            if (outcome.restoredGrade != null) undo(db).push(entry)
+            val result = MarkStudyStore(AndroidJournalDatabase(db)).undoLatestMark()
             db.setTransactionSuccessful()
-            return UndoResult(entry, outcome.restoredGrade)
+            return result
         } finally { db.endTransaction() }
     }
 
@@ -997,7 +980,7 @@ class WordRepository(context: Context) {
         val db = helper.writableDatabase
         db.beginTransaction()
         try {
-            val entry = undo(db).pop()
+            val entry = MarkStudyStore(AndroidJournalDatabase(db)).discardLatestMark()
             db.setTransactionSuccessful()
             return entry
         } finally { db.endTransaction() }
@@ -1882,6 +1865,7 @@ class WordRepository(context: Context) {
     /**
      * 恢复合并规则与迁移一致：同词补齐空字段、进度取 reps 更大者（平局取更晚 due_at），
      * 日志仅在合并模式下按 (词, 库, 时间, 评级) 去重。整个过程单事务，失败整体回滚。
+     * 事务编排本体见 [RestoreRunner]（T9 seam，便于 JVM 行为测试）。
      */
     fun restore(
         backup: BackupCodec.Backup,
@@ -1890,361 +1874,28 @@ class WordRepository(context: Context) {
         pending: PendingImportedSettings
     ): RestoreResult {
         val db = helper.writableDatabase
-        var banksAdded = 0
-        var wordsAdded = 0
-        var linksAdded = 0
-        var progressAdded = 0
-        var logsAdded = 0
-        var bookmarksAdded = 0
-
         db.beginTransaction()
         try {
-            val currentAlgorithm = activeAlgorithm() ?: AlgoMode.valueOf(appContext
-                .getSharedPreferences("ciyi_prefs", Context.MODE_PRIVATE).getString("algo_mode", AlgoMode.SM2.name)!!)
-            val importedAlgorithm = ImportedSettings.algorithm(backup.settings, currentAlgorithm)
-            check(mode != RestoreMode.MERGE || importedAlgorithm == currentAlgorithm) {
-                "备份与当前调度算法不同，请先切换为 ${importedAlgorithm.name} 再合并，或使用替换恢复"
-            }
-            AutoBackup.snapshotV2(appContext, db, if (mode == RestoreMode.REPLACE) "before-replace" else "before-merge")
-            db.execSQL("INSERT OR REPLACE INTO learning_meta(key,value) VALUES('algorithm',?)", arrayOf(importedAlgorithm.name))
-            db.delete("study_resume", null, null)
-            if (mode == RestoreMode.REPLACE) {
-                db.delete("word_tags", null, null)
-                db.delete("sense_recall_events", null, null)
-                db.delete("sense_tags", null, null)
-                db.delete("sense_examples", null, null)
-                db.delete("word_senses", null, null)
-                db.delete("achievement_unlocks", null, null)
-                db.delete("learning_events", null, null)
-                db.delete("spell_log", null, null)
-                db.delete("streak_makeups", null, null)
-                db.delete("folder_items", null, null)
-                db.delete("card_folders", null, null)
-                db.delete("bookmarks", null, null)
-                db.delete("review_log", null, null)
-                db.delete("progress", null, null)
-                db.delete("bank_words", null, null)
-                db.delete("personal_word_content", null, null)
-                db.delete("lexicon", null, null)
-                db.delete("banks", null, null)
-            }
-
-            val bankMap = HashMap<Long, Long>()
-            for (i in 0 until backup.banks.length()) {
-                val row = backup.banks.getJSONObject(i)
-                val code = row.optString("code").ifBlank { "bank_" + row.optLong("id") }
-                val local = bankIdByCode(db, code) ?: run {
-                    banksAdded++
-                    db.insertOrThrow(
-                        "banks", null,
-                        ContentValues().apply {
-                            put("code", code)
-                            put("name", row.optString("name", code))
-                            put("builtin", row.optInt("builtin", 0))
-                            put("version", row.optInt("version", 1))
-                            put("created_at", row.optLong("created_at", System.currentTimeMillis()))
-                        }
-                    )
-                }
-                bankMap[row.optLong("id")] = local
-            }
-
-            val lexMap = HashMap<Long, Long>()
-            for (i in 0 until backup.lexicon.length()) {
-                val row = backup.lexicon.getJSONObject(i)
-                val headword = row.optString("headword").trim()
-                if (headword.isEmpty()) continue
-                val existed = lexiconId(db, headword) != null
-                val local = upsertLexicon(
-                    db,
-                    SeedWord(
-                        headword,
-                        row.optString("phonetic"),
-                        row.optString("pos"),
-                        row.optString("meaning"),
-                        row.optString("example"),
-                        row.optString("example_zh"),
-                        row.optString("mnemonic"),
-                        row.optInt("tier", 0).takeIf { it == 1 || it == 2 }
-                    )
-                )
-                if (!existed) wordsAdded++
-                lexMap[row.optLong("id")] = local
-            }
-            personalContentStore(db).restore(backup.personalContent, lexMap, choices)
-
-            for (i in 0 until backup.bankWords.length()) {
-                val row = backup.bankWords.getJSONObject(i)
-                val bank = bankMap[row.optLong("bank_id")] ?: continue
-                val lex = lexMap[row.optLong("lexicon_id")] ?: continue
-                val values = ContentValues().apply {
-                    put("bank_id", bank)
-                    put("lexicon_id", lex)
-                    put("ord", row.optInt("ord", 0))
-                }
-                val inserted = db.insertWithOnConflict(
-                    "bank_words", null, values, SQLiteDatabase.CONFLICT_IGNORE
-                )
-                if (inserted != -1L) linksAdded++
-            }
-
-            val importMoment = System.currentTimeMillis()
-            for (i in 0 until backup.progress.length()) {
-                val row = backup.progress.getJSONObject(i)
-                val lex = lexMap[row.optLong("lexicon_id")] ?: continue
-                val rowState = row.optInt("state", 0)
-                val rowLastReview = row.optLong("last_review_at", 0L)
-                val incoming = ProgressSnapshot(
-                    state = rowState,
-                    ease = row.optDouble("ease", 2.5),
-                    intervalDays = row.optInt("interval_days", 0),
-                    reps = row.optInt("reps", 0),
-                    lapses = row.optInt("lapses", 0),
-                    // 「已学过却没有排期」的行会让队列算待复习、7 天预览却不进桶，落库前先补成真实时刻。
-                    dueAt = ScheduleRows.repairedDueAt(rowState, row.optLong("due_at", 0L), rowLastReview, importMoment),
-                    lastReviewAt = rowLastReview,
-                    lastGrade = row.optInt("last_grade", -1),
-                    fsrsState = row.optInt("fsrs_state", 0),
-                    fsrsStability = row.optDouble("fsrs_stability", 0.0),
-                    fsrsDifficulty = row.optDouble("fsrs_difficulty", 0.0),
-                    fsrsIntervalDays = row.optInt("fsrs_interval_days", 0),
-                    fsrsLastReviewAt = row.optLong("fsrs_last_review_at", 0L),
-                    sm2State = row.optInt("sm2_state", row.optInt("state", 0)),
-                    sm2IntervalDays = row.optInt("sm2_interval_days", row.optInt("interval_days", 0))
-                )
-                val local = snapshotOf(db, lex)
-                if (mode == RestoreMode.MERGE && local != null &&
-                    (local.reps > incoming.reps ||
-                        (local.reps == incoming.reps && local.dueAt >= incoming.dueAt))
-                ) continue
-                writeProgress(db, lex, incoming)
-                progressAdded++
-            }
-
-            val eventRows = (0 until backup.learningEvents.length()).map { backup.learningEvents.getJSONObject(it) }
-            val existingEvents = eventRows.mapNotNull { row ->
-                val old = journal(db).events("event_key=?", arrayOf(row.getString("event_key"))).singleOrNull()
-                    ?: return@mapNotNull null
-                check(old.wordId == lexMap[row.getLong("lexicon_id")] && old.grade == row.getInt("grade") &&
-                    old.at == row.getLong("at") && old.kind.name == row.getString("kind") &&
-                    old.bankId == (if (row.getLong("bank_id") < 0) -1L else bankMap[row.getLong("bank_id")]) &&
-                    old.useFsrs == (row.getInt("use_fsrs") == 1) &&
-                    old.before == ReviewHistory.decode(row.getString("before_json")) &&
-                    old.after == ReviewHistory.decode(row.getString("after_json")) &&
-                    old.revoked == (row.getInt("revoked") == 1) && old.audit == row.getString("audit") &&
-                    old.durationMs == if (row.isNull("duration_ms")) null else row.getLong("duration_ms")) {
-                    "同一学习事件存在不同修订，合并已取消；可选择替换恢复"
-                }
-                row.getString("event_key") to old
-            }.toMap()
-            val eventsByLog = eventRows.filter { !it.isNull("log_id") }.associateBy { it.getLong("log_id") }
-            val logMap = HashMap<Long, Long>()
-            val usedLogIds = HashSet<Long>()
-            for (i in 0 until backup.reviewLog.length()) {
-                val row = backup.reviewLog.getJSONObject(i)
-                val lex = lexMap[row.optLong("lexicon_id")] ?: continue
-                val sourceBank = row.optLong("bank_id")
-                val bank = if (sourceBank < 0) -1L else bankMap[sourceBank] ?: error("复习记录引用了不存在的词库")
-                val at = row.optLong("at", 0L)
-                val grade = row.optInt("grade", 0)
-                val oldId = row.optLong("id", -1)
-                val sourceEvent = eventsByLog[oldId]
-                val existing = sourceEvent?.let { existingEvents[it.getString("event_key")] }
-                if (existing?.logId != null) {
-                    logMap[oldId] = existing.logId
-                    usedLogIds.add(existing.logId)
-                    continue
-                }
-                if (mode == RestoreMode.MERGE) {
-                    val matchId = matchingLog(db, lex, bank, at, grade, sourceEvent == null, usedLogIds)
-                    if (matchId != null) {
-                        if (oldId > 0) {
-                            logMap[oldId] = matchId
-                            usedLogIds.add(matchId)
-                        }
-                        continue
-                    }
-                }
-                val insertedLog = db.insertOrThrow(
-                    "review_log", null,
-                    ContentValues().apply {
-                        put("lexicon_id", lex)
-                        put("bank_id", bank)
-                        put("grade", grade)
-                        put("prev_state", row.optInt("prev_state", 0))
-                        put("prev_interval", row.optInt("prev_interval", 0))
-                        put("new_interval", row.optInt("new_interval", 0))
-                        put("ease", row.optDouble("ease", 2.5))
-                        put("at", at)
-                    }
-                )
-                if (oldId > 0) {
-                    logMap[oldId] = insertedLog
-                    usedLogIds.add(insertedLog)
-                }
-                logsAdded++
-            }
-            journal(db).restore(backup.learningEvents, lexMap, bankMap, logMap, mode == RestoreMode.MERGE)
-            SpellingStore(AndroidJournalDatabase(db)).restore(backup.spellLog, lexMap, bankMap)
-            for (i in 0 until backup.makeups.length()) {
-                val row = backup.makeups.getJSONObject(i)
-                db.execSQL(
-                    "INSERT OR IGNORE INTO streak_makeups(day,created_at) VALUES(?,?)",
-                    arrayOf(row.getLong("day"), row.getLong("created_at"))
-                )
-            }
-            if (mode == RestoreMode.MERGE) {
-                val store = journal(db)
-                db.rawQuery("SELECT lexicon_id FROM progress", null).use { c ->
-                    while (c.moveToNext()) {
-                        val word = c.getLong(0)
-                        if (store.events("lexicon_id=?", arrayOf(word.toString())).isEmpty())
-                            store.append(word, -1, ReviewHistory.Kind.BASELINE, baseline = snapshotOf(db, word))
-                    }
-                }
-            }
-
-            val folderMap = HashMap<Long, Long>()
-            val matchedFolders = HashSet<Long>()
-            for (i in 0 until backup.folders.length()) {
-                val row = backup.folders.getJSONObject(i)
-                val name = row.optString("name").trim().take(24).ifBlank { MigrationV5.DEFAULT_FOLDER_NAME }
-                val isDefault = row.optInt("is_default", 0) == 1
-                val createdAt = row.optLong("created_at", 0L)
-                val matched = if (mode == RestoreMode.MERGE) {
-                    matchingFolder(db, name, createdAt, matchedFolders)
-                } else null
-                val local = matched ?: db.insertOrThrow(
-                    "card_folders", null,
-                    ContentValues().apply {
-                        put("name", name)
-                        put("is_default", 0)
-                        put("created_at", createdAt)
-                        put("sort", row.optLong("sort", 0L))
-                    }
-                )
-                if (isDefault && mode == RestoreMode.REPLACE) {
-                    db.execSQL("UPDATE card_folders SET is_default=0")
-                    db.execSQL("UPDATE card_folders SET is_default=1 WHERE id=?", arrayOf(local))
-                }
-                folderMap[row.optLong("id")] = local
-                matchedFolders.add(local)
-            }
-            if (!hasDefaultFolder(db)) {
-                val first = folderMap.values.minOrNull()
-                if (first != null) {
-                    db.execSQL("UPDATE card_folders SET is_default=1 WHERE id=?", arrayOf(first))
-                } else {
-                    defaultFolderIdIn(db)
-                }
-            }
-            for (i in 0 until backup.folderItems.length()) {
-                val row = backup.folderItems.getJSONObject(i)
-                val folder = folderMap[row.optLong("folder_id")] ?: continue
-                val lex = lexMap[row.optLong("lexicon_id")] ?: continue
-                val inserted = db.insertWithOnConflict(
-                    "folder_items", null,
-                    ContentValues().apply {
-                        put("folder_id", folder)
-                        put("lexicon_id", lex)
-                        put("created_at", row.optLong("created_at", System.currentTimeMillis()))
-                    },
-                    SQLiteDatabase.CONFLICT_IGNORE
-                )
-                if (inserted != -1L) bookmarksAdded++
-            }
-            if (backup.bookmarks.length() > 0) {
-                val target = defaultFolderIdIn(db)
-                for (i in 0 until backup.bookmarks.length()) {
-                    val row = backup.bookmarks.getJSONObject(i)
-                    val lex = lexMap[row.optLong("lexicon_id")] ?: continue
-                    val inserted = db.insertWithOnConflict(
-                        "folder_items", null,
-                        ContentValues().apply {
-                            put("folder_id", target)
-                            put("lexicon_id", lex)
-                            put("created_at", row.optLong("created_at", System.currentTimeMillis()))
-                        },
-                        SQLiteDatabase.CONFLICT_IGNORE
-                    )
-                    if (inserted != -1L) bookmarksAdded++
-                }
-            }
-            val projectedAt = System.currentTimeMillis()
             val prefs = appContext.getSharedPreferences("ciyi_prefs", Context.MODE_PRIVATE)
-            val restoredSettings = ImportedSettings.merge(LocalSettingsStore.read(prefs), pending.settings)
-            val challengeStart = pending.challengeStartDay.takeIf { it >= 0L }
-                ?: prefs.getLong("challenge_start_day", -1L)
-            val wordIds = DailyGoalStore(AndroidJournalDatabase(db)).wordIdsByDay(
-                restoredSettings.dayBoundaryHour, sinceAt = 0L, untilAt = projectedAt
+            val asJournal = AndroidJournalDatabase(db)
+            val currentAlgorithm = AlgorithmState.of(asJournal) ?: AlgoMode.valueOf(
+                prefs.getString("algo_mode", AlgoMode.SM2.name)!!
             )
-            val challenge = Challenge.progress(
-                wordIdsByDay = wordIds,
-                enabled = restoredSettings.challengeEnabled,
-                startDay = challengeStart,
-                days = restoredSettings.challengeDays,
-                targetWords = restoredSettings.challengeTargetWords,
-                today = DailyGoal.epochDay(projectedAt, restoredSettings.dayBoundaryHour)
-            )
-            val achievements = AchievementStore(AndroidJournalDatabase(db))
-            achievements.restore(backup.achievements, replace = mode == RestoreMode.REPLACE)
-            achievements.project(restoredSettings.dayBoundaryHour, projectedAt, challenge.met)
-            restoreContexts(db, backup, lexMap)
-            clearUndoHistory(AndroidJournalDatabase(db))
-            PendingSettingsStore(AndroidJournalDatabase(db)).stage(pending)
+            val result = RestoreRunner(
+                db = asJournal,
+                backup = backup,
+                mode = mode,
+                choices = choices,
+                pending = pending,
+                currentAlgorithm = currentAlgorithm,
+                plainSettings = { LocalSettingsStore.read(prefs) },
+                challengeStartDayPref = { prefs.getLong("challenge_start_day", -1L) },
+                beforeRestore = { kind -> AutoBackup.snapshotV2(appContext, db, kind) }
+            ).execute()
             db.setTransactionSuccessful()
+            return result
         } finally {
             db.endTransaction()
-        }
-        return RestoreResult(
-            banksAdded, wordsAdded, linksAdded, progressAdded, logsAdded, bookmarksAdded
-        )
-    }
-
-    private fun restoreContexts(db: SQLiteDatabase, backup: BackupCodec.Backup, lexMap: HashMap<Long, Long>) {
-        for (i in 0 until backup.senses.length()) {
-            val row = backup.senses.getJSONObject(i)
-            val localLex = lexMap[row.optLong("lexicon_id", -1)] ?: continue
-            db.execSQL(
-                "INSERT OR IGNORE INTO word_senses(id,lexicon_id,position,pos,definition,source,created_at) VALUES(?,?,?,?,?,?,?)",
-                arrayOf(row.getString("id"), localLex, row.optInt("position", 0),
-                    row.optString("pos", ""), row.optString("definition", ""),
-                    row.optString("source", ""), row.optLong("created_at", 0))
-            )
-        }
-        for (i in 0 until backup.examples.length()) {
-            val row = backup.examples.getJSONObject(i)
-            db.execSQL(
-                "INSERT OR IGNORE INTO sense_examples(id,sense_id,position,text,translation,source) VALUES(?,?,?,?,?,?)",
-                arrayOf(row.getString("id"), row.getString("sense_id"), row.optInt("position", 0),
-                    row.optString("text", ""), row.optString("translation", ""), row.optString("source", ""))
-            )
-        }
-        for (i in 0 until backup.senseTags.length()) {
-            val row = backup.senseTags.getJSONObject(i)
-            db.execSQL(
-                "INSERT OR IGNORE INTO sense_tags(sense_id,tag) VALUES(?,?)",
-                arrayOf(row.getString("sense_id"), row.getString("tag"))
-            )
-        }
-        for (i in 0 until backup.senseRecalls.length()) {
-            val row = backup.senseRecalls.getJSONObject(i)
-            val localLex = lexMap[row.optLong("lexicon_id", -1)] ?: continue
-            db.execSQL(
-                "INSERT OR IGNORE INTO sense_recall_events(event_key,sense_id,lexicon_id,grade,at,duration_ms,revoked) " +
-                    "VALUES(?,?,?,?,?,?,?)",
-                arrayOf(row.getString("event_key"), row.getString("sense_id"), localLex,
-                    row.optInt("grade", 0), row.optLong("at", 0), row.optLong("duration_ms", 0),
-                    row.optInt("revoked", 0))
-            )
-        }
-        for (i in 0 until backup.wordTags.length()) {
-            val row = backup.wordTags.getJSONObject(i)
-            val localLex = lexMap[row.optLong("lexicon_id", -1)] ?: continue
-            db.execSQL(
-                "INSERT OR IGNORE INTO word_tags(lexicon_id,tag) VALUES(?,?)",
-                arrayOf(localLex, row.getString("tag"))
-            )
         }
     }
 
@@ -2253,20 +1904,6 @@ class WordRepository(context: Context) {
 
     internal fun acknowledgeImportedSettings(pending: PendingImportedSettings): Boolean =
         PendingSettingsStore(AndroidJournalDatabase(helper.writableDatabase)).acknowledge(pending)
-
-    private fun matchingFolder(db: SQLiteDatabase, name: String, createdAt: Long, used: Set<Long>): Long? {
-        db.rawQuery(FolderQueries.MATCH_FOLDER, arrayOf(name, createdAt.toString())).use { c ->
-            while (c.moveToNext()) {
-                val id = c.getLong(0)
-                if (id !in used) return id
-            }
-        }
-        return null
-    }
-
-    private fun hasDefaultFolder(db: SQLiteDatabase): Boolean {
-        db.rawQuery("SELECT 1 FROM card_folders WHERE is_default=1 LIMIT 1", null).use { c -> return c.moveToFirst() }
-    }
 
     private fun defaultFolderIdIn(db: SQLiteDatabase): Long {
         db.rawQuery("SELECT id,is_default FROM card_folders ORDER BY is_default DESC, id LIMIT 1", null).use { c ->
@@ -2317,25 +1954,6 @@ class WordRepository(context: Context) {
         check(inserted != -1L) { "无法保存学习进度" }
     }
 
-    private fun matchingLog(db: SQLiteDatabase, lexiconId: Long, bankId: Long, at: Long, grade: Int,
-                            allowBound: Boolean, used: Set<Long>): Long? {
-        val boundFilter = if (allowBound) "" else
-            "AND id NOT IN (SELECT log_id FROM learning_events WHERE log_id IS NOT NULL)"
-        db.rawQuery(
-            """SELECT id FROM review_log
-               WHERE lexicon_id=? AND bank_id=? AND at=? AND grade=?
-                 $boundFilter
-               ORDER BY id""",
-            arrayOf(lexiconId.toString(), bankId.toString(), at.toString(), grade.toString())
-        ).use { c ->
-            while (c.moveToNext()) {
-                val id = c.getLong(0)
-                if (id !in used) return id
-            }
-        }
-        return null
-    }
-
     // ------------------------------------------------------------------ SQLiteOpenHelper
 
     private class DbHelper(private val appContext: Context) :
@@ -2349,71 +1967,18 @@ class WordRepository(context: Context) {
         }
 
         override fun onCreate(db: SQLiteDatabase) {
-            MigrationV2.CREATE_V2.forEach { db.execSQL(it) }
-            MigrationV3.CREATE_V3.forEach { db.execSQL(it) }
-            MigrationV4.CREATE_V4.forEach { db.execSQL(it) }
-            MigrationV5.CREATE_V5.forEach { db.execSQL(it) }
-            MigrationV6.CREATE_V6.forEach { db.execSQL(it) }
-            MigrationV7.CREATE_V7.forEach { db.execSQL(it) }
-            MigrationV8.CREATE_V8.forEach { db.execSQL(it) }
-            MigrationV9.CREATE_V9.forEach { db.execSQL(it) }
-            MigrationV10.CREATE_V10.forEach { db.execSQL(it) }
-            MigrationV11.CREATE_V11.forEach { db.execSQL(it) }
-            MigrationV12.CREATE_V12.forEach { db.execSQL(it) }
-            MigrationV13.CREATE_V13.forEach { db.execSQL(it) }
-            MigrationV14.CREATE_V14.forEach { db.execSQL(it) }
-            MigrationV15.CREATE_V15.forEach { db.execSQL(it) }
+            MigrationRunner.createSchema { db.execSQL(it) }
         }
 
         override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
-            if (oldVersion < 2) {
-                // 迁移前自动快照，失败不阻塞升级（快照失败时仍继续，旧表也会保留）
-                runCatching { AutoBackup.beforeMigration(appContext, db) }
-                MigrationV2.FROM_V1.forEach { db.execSQL(it) }
-            }
-            if (oldVersion < 3) {
-                MigrationV3.CREATE_V3.forEach { db.execSQL(it) }
-            }
-            if (oldVersion < 4) {
-                MigrationV4.CREATE_V4.forEach { db.execSQL(it) }
-            }
-            if (oldVersion < 5) {
-                MigrationV5.CREATE_V5.forEach { db.execSQL(it) }
-            }
-            if (oldVersion < 6) {
-                MigrationV6.CREATE_V6.forEach { db.execSQL(it) }
-            }
-            if (oldVersion < 7) {
-                MigrationV7.CREATE_V7.forEach { db.execSQL(it) }
-            }
-            if (oldVersion < 8) {
-                MigrationV8.CREATE_V8.forEach { db.execSQL(it) }
-            }
-            if (oldVersion < 9) {
-                MigrationV9.CREATE_V9.forEach { db.execSQL(it) }
-            }
-            if (oldVersion < 10) {
-                MigrationV10.CREATE_V10.forEach { db.execSQL(it) }
-            }
-            if (oldVersion < 11) {
-                MigrationV11.CREATE_V11.forEach { db.execSQL(it) }
-            }
-            if (oldVersion < 12) {
-                MigrationV12.CREATE_V12.forEach { db.execSQL(it) }
-            }
-            if (oldVersion < 13) {
-                MigrationV13.CREATE_V13.forEach { db.execSQL(it) }
-            }
-            if (oldVersion < 14) {
-                MigrationV14.CREATE_V14.forEach { db.execSQL(it) }
-            }
-            if (oldVersion < 15) {
-                MigrationV15.CREATE_V15.forEach { db.execSQL(it) }
+            // 迁移前自动快照，失败不阻塞升级（快照失败时仍继续，旧表也会保留）
+            MigrationRunner.upgrade(oldVersion, newVersion, { db.execSQL(it) }) {
+                AutoBackup.beforeMigration(appContext, db)
             }
         }
 
         override fun onDowngrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
-            throw IllegalStateException("不支持数据库降级：$oldVersion -> $newVersion")
+            MigrationRunner.downgrade(oldVersion, newVersion)
         }
     }
 

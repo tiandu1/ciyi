@@ -100,12 +100,19 @@ class UndoSlotClearingTest {
 
     @Test fun destructiveSitesRouteThroughClearUndoHistory() {
         val repository = source("src/main/java/com/ciyi/app/data/WordRepository.kt")
-        listOf("resetBankProgress", "deleteBank", "restore").forEach { name ->
+        listOf("resetBankProgress", "deleteBank").forEach { name ->
             val body = functionBody(repository, name)
             assertTrue(name, body.contains("clearUndoHistory(AndroidJournalDatabase(db))"))
             assertFalse(name, body.contains("undo(db).clear()"))
         }
+        // T9：restore 编排本体挪进 RestoreRunner（接收 JournalDatabase），清栈调用随行。
+        assertTrue("restore 委托 RestoreRunner", functionBody(repository, "restore").contains("RestoreRunner("))
+        val runner = source("src/main/java/com/ciyi/app/data/RestoreRunner.kt")
+        val execute = runner.substringAfter("fun execute(").substringBefore("private fun insertIgnore(")
+        assertTrue("restore 路径清两类撤销凭据", execute.contains("clearUndoHistory(db)"))
+        assertFalse(execute.contains("undo(db).clear()"))
         assertFalse("不得再出现裸 undo(db).clear()", repository.contains("undo(db).clear()"))
+        assertFalse(runner.contains("undo(db).clear()"))
     }
 
     @Test fun viewModelClearsBatchUndoHintOnDestructivePaths() {
