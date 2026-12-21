@@ -11,6 +11,7 @@ import androidx.benchmark.macro.junit4.MacrobenchmarkRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
+import androidx.test.uiautomator.UiObject2
 import androidx.test.uiautomator.Until
 import java.io.File
 import org.junit.Rule
@@ -154,15 +155,37 @@ class CiyiBenchmarks {
         val firstRow = device.findObject(By.descStartsWith("打开 "))
             ?: failWithHierarchy("新入待学词表为空")
         firstRow.longClick()
-        // 每次点击后等待页头「已选 N 个」推进，避免无障碍树尚未刷新时重复命中同一行导致连点抵消。
+        // 每次只点位于可点区域（多选工具栏之下、底部批量栏之上）的「未选」行；可见行不够时对列表区小滚再选。
+        // 不改「选 20 个」语义（不用全选替代：全选=400 会改变场景口径）。
         if (!waitForSelectedCount(1)) failWithHierarchy("长按后未进入多选态（未出现「已选 1 个」）")
-        for (count in 2..20) {
-            val next = device.findObject(By.descStartsWith("未选 "))
-                ?: failWithHierarchy("可选词不足 20 个：停在已选 ${count - 1} 个")
-            next.click()
-            if (!waitForSelectedCount(count)) {
-                failWithHierarchy("连点未推进到已选 $count 个（点击后未出现「已选 $count 个」）")
+        var selected = 1
+        var scrolls = 0
+        val deadline = SystemClock.uptimeMillis() + BM05_SELECT_DEADLINE_MS
+        while (selected < 20 && SystemClock.uptimeMillis() < deadline) {
+            val target = findClickableUnselectedRow()
+            if (target != null) {
+                target.click()
+                val next = selected + 1
+                if (!waitForSelectedCount(next)) {
+                    failWithHierarchy("连点未推进到已选 $next 个（点击后未出现「已选 $next 个」）")
+                }
+                selected = next
+            } else {
+                if (scrolls >= BM05_MAX_SCROLLS) {
+                    failWithHierarchy("已选 $selected 个后找不到可点「未选」行（已滚动 $scrolls 次）")
+                }
+                val x = device.displayWidth / 2
+                device.swipe(
+                    x, (device.displayHeight * 0.60f).toInt(),
+                    x, (device.displayHeight * 0.45f).toInt(),
+                    SWIPE_STEPS
+                )
+                SystemClock.sleep(SWIPE_PAUSE_MS)
+                scrolls++
             }
+        }
+        if (selected < 20) {
+            failWithHierarchy("${BM05_SELECT_DEADLINE_MS}ms 内未选满 20 个（停在已选 $selected 个，滚动 $scrolls 次）")
         }
         // 批量操作栏是 Column 底部固定页脚（不在 LazyColumn 内，始终在视口内）；页头「已选 20 个」或页脚「已选 20 个词」任一命中即通过。
         val batchBar = device.wait(Until.hasObject(By.text("已选 20 个词")), WAIT_TIMEOUT_MS)
@@ -205,6 +228,20 @@ class CiyiBenchmarks {
         }
         checkNotNull(target) { "抽屉中未找到入口：$label（滑动 $swipes 次）" }.click()
         SystemClock.sleep(400)
+    }
+
+    /**
+     * BM-05：找出位于可点区域内的「未选 」行——visibleBounds 需在顶部多选工具栏（「全选」行）之下、
+     * 底部批量栏（最下方的「已选 …」文案）之上；返回 null 表示当前可见行都被遮挡/已在区域外，需小滚列表。
+     */
+    private fun MacrobenchmarkScope.findClickableUnselectedRow(): UiObject2? {
+        val toolbarBottom = device.findObject(By.text("全选"))?.visibleBounds?.bottom ?: return null
+        val batchBarTop = device.findObjects(By.textStartsWith("已选 "))
+            .maxByOrNull { it.visibleBounds.top }?.visibleBounds?.top ?: return null
+        return device.findObjects(By.descStartsWith("未选 ")).firstOrNull { node ->
+            val bounds = node.visibleBounds
+            bounds.height() > 0 && bounds.top > toolbarBottom && bounds.bottom < batchBarTop
+        }
     }
 
     /** 多选态计数判定：页头「已选 N 个」或底部批量栏「已选 N 个词」任一命中。 */
@@ -257,5 +294,7 @@ class CiyiBenchmarks {
         const val LOG_TAG = "CiyiBenchmark"
         const val HIERARCHY_LOG_CHARS = 6000
         const val SELECTION_STEP_TIMEOUT_MS = 3_000L
+        const val BM05_MAX_SCROLLS = 6
+        const val BM05_SELECT_DEADLINE_MS = 25_000L
     }
 }
