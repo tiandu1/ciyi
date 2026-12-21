@@ -1,6 +1,7 @@
 package com.ciyi.app.benchmark
 
 import android.os.SystemClock
+import android.util.Log
 import androidx.benchmark.macro.CompilationMode
 import androidx.benchmark.macro.FrameTimingMetric
 import androidx.benchmark.macro.MacrobenchmarkScope
@@ -8,8 +9,10 @@ import androidx.benchmark.macro.StartupMode
 import androidx.benchmark.macro.StartupTimingMetric
 import androidx.benchmark.macro.junit4.MacrobenchmarkRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.Until
+import java.io.File
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -61,7 +64,11 @@ class CiyiBenchmarks {
         }
     }
 
-    /** BM-03 智能集合页：打开抽屉→智能集合→列表滚动 5 次。 */
+    /**
+     * BM-03 集合词表滚动（新入待学）：打开抽屉→智能集合→新入待学词表（400 行）→列表滚动 5 次。
+     * 说明：智能集合首页仅 6 卡，1080×2340 下内容不满屏、swipe 不产生重绘（trace 无 renderthread slices，
+     * QA 01:05 证据），故改测真正可滚的 400 行词表；方法名保留供 QA 选择器稳定使用。
+     */
     @Test
     fun bm03_smartCollectionsScroll() = benchmarkRule.measureRepeated(
         packageName = TARGET_PACKAGE,
@@ -74,7 +81,11 @@ class CiyiBenchmarks {
             startActivityAndWait()
             awaitFeedReady()
             openDrawerAndTap("智能集合")
-            waitForDescStartsWith("今日到期")
+            waitForDescStartsWith("新入待学")
+            checkNotNull(device.findObject(By.descStartsWith("新入待学"))) {
+                "未找到「新入待学」集合卡（检查基线夹具）"
+            }.click()
+            waitForDescStartsWith("打开 ")
         }
     ) {
         val x = device.displayWidth / 2
@@ -140,17 +151,23 @@ class CiyiBenchmarks {
             waitForDescStartsWith("打开 ")
         }
     ) {
-        val firstRow = checkNotNull(device.findObject(By.descStartsWith("打开 "))) { "新入待学词表为空" }
+        val firstRow = device.findObject(By.descStartsWith("打开 "))
+            ?: failWithHierarchy("新入待学词表为空")
         firstRow.longClick()
-        check(device.wait(Until.hasObject(By.descStartsWith("未选 ")), WAIT_TIMEOUT_MS)) {
-            "长按后未进入多选态"
-        }
-        repeat(19) {
-            val next = device.findObject(By.descStartsWith("未选 ")) ?: error("可选词不足 20 个")
+        // 每次点击后等待页头「已选 N 个」推进，避免无障碍树尚未刷新时重复命中同一行导致连点抵消。
+        if (!waitForSelectedCount(1)) failWithHierarchy("长按后未进入多选态（未出现「已选 1 个」）")
+        for (count in 2..20) {
+            val next = device.findObject(By.descStartsWith("未选 "))
+                ?: failWithHierarchy("可选词不足 20 个：停在已选 ${count - 1} 个")
             next.click()
+            if (!waitForSelectedCount(count)) {
+                failWithHierarchy("连点未推进到已选 $count 个（点击后未出现「已选 $count 个」）")
+            }
         }
-        check(device.wait(Until.hasObject(By.text("已选 20 个词")), WAIT_TIMEOUT_MS)) {
-            "未出现「已选 20 个词」批量操作栏"
+        // 批量操作栏是 Column 底部固定页脚（不在 LazyColumn 内，始终在视口内）；页头「已选 20 个」或页脚「已选 20 个词」任一命中即通过。
+        val batchBar = device.wait(Until.hasObject(By.text("已选 20 个词")), WAIT_TIMEOUT_MS)
+        if (!batchBar && !device.wait(Until.hasObject(By.text("已选 20 个")), WAIT_TIMEOUT_MS)) {
+            failWithHierarchy("未出现「已选 20 个词」批量操作栏或页头「已选 20 个」")
         }
     }
 
@@ -190,6 +207,44 @@ class CiyiBenchmarks {
         SystemClock.sleep(400)
     }
 
+    /** 多选态计数判定：页头「已选 N 个」或底部批量栏「已选 N 个词」任一命中。 */
+    private fun MacrobenchmarkScope.waitForSelectedCount(count: Int, timeoutMs: Long = SELECTION_STEP_TIMEOUT_MS): Boolean {
+        val deadline = SystemClock.uptimeMillis() + timeoutMs
+        while (SystemClock.uptimeMillis() <= deadline) {
+            if (device.findObject(By.text("已选 $count 个")) != null ||
+                device.findObject(By.text("已选 $count 个词")) != null
+            ) return true
+            SystemClock.sleep(80)
+        }
+        return false
+    }
+
+    private fun MacrobenchmarkScope.failWithHierarchy(message: String): Nothing {
+        dumpHierarchy(message)
+        error(message)
+    }
+
+    /** 失败诊断：当前窗口层级写到 benchmark 进程 cacheDir，并把前若干字符写入 logcat（tag=CiyiBenchmark）。 */
+    private fun MacrobenchmarkScope.dumpHierarchy(reason: String) {
+        try {
+            val context = InstrumentationRegistry.getInstrumentation().context
+            val dir = File(context.cacheDir, "bm-diagnostics").apply { mkdirs() }
+            val file = File(dir, "hierarchy-${System.currentTimeMillis()}.xml")
+            device.dumpWindowHierarchy(file)
+            val text = try {
+                if (file.exists()) file.readText() else ""
+            } catch (e: Exception) {
+                ""
+            }
+            Log.e(LOG_TAG, "窗口层级转储（$reason）：${file.absolutePath}（${file.length()} B）")
+            if (text.isNotEmpty()) {
+                Log.e(LOG_TAG, "窗口层级（$reason）：\n${text.take(HIERARCHY_LOG_CHARS)}")
+            }
+        } catch (t: Throwable) {
+            Log.e(LOG_TAG, "窗口层级转储失败（$reason）：${t.message}")
+        }
+    }
+
     private companion object {
         const val TARGET_PACKAGE = "com.ciyi.app"
         const val ITERATIONS = 5
@@ -199,5 +254,8 @@ class CiyiBenchmarks {
         const val SWIPE_PAUSE_MS = 350L
         const val DRAWER_MAX_SWIPES = 8
         const val DRAWER_DEADLINE_MS = 25_000L
+        const val LOG_TAG = "CiyiBenchmark"
+        const val HIERARCHY_LOG_CHARS = 6000
+        const val SELECTION_STEP_TIMEOUT_MS = 3_000L
     }
 }
