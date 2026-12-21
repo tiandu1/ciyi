@@ -38,7 +38,7 @@ class CiyiBenchmarks {
         startActivityAndWait()
     }
 
-    /** BM-02 大词库刷词：进入 feed 就绪后连续 10 次上滑翻卡，量首屏与翻卡帧。 */
+    /** BM-02 大词库刷词：进入 feed 就绪后连续 10 次上滑翻卡（60 steps≈300ms 快滑，与 app 上滑提交手势一致），量首屏与翻卡帧。 */
     @Test
     fun bm02_largeBankFeedSwipe() = benchmarkRule.measureRepeated(
         packageName = TARGET_PACKAGE,
@@ -56,7 +56,7 @@ class CiyiBenchmarks {
         val fromY = (device.displayHeight * 0.72f).toInt()
         val toY = (device.displayHeight * 0.28f).toInt()
         repeat(10) {
-            device.swipe(x, fromY, x, toY, 300)
+            device.swipe(x, fromY, x, toY, SWIPE_STEPS)
             SystemClock.sleep(450)
         }
     }
@@ -81,7 +81,7 @@ class CiyiBenchmarks {
         val fromY = (device.displayHeight * 0.72f).toInt()
         val toY = (device.displayHeight * 0.32f).toInt()
         repeat(5) {
-            device.swipe(x, fromY, x, toY, 300)
+            device.swipe(x, fromY, x, toY, SWIPE_STEPS)
             SystemClock.sleep(350)
         }
     }
@@ -110,7 +110,7 @@ class CiyiBenchmarks {
         val fromY = (device.displayHeight * 0.72f).toInt()
         val toY = (device.displayHeight * 0.32f).toInt()
         repeat(5) {
-            device.swipe(x, fromY, x, toY, 300)
+            device.swipe(x, fromY, x, toY, SWIPE_STEPS)
             SystemClock.sleep(350)
         }
         val first = checkNotNull(device.findObject(By.descStartsWith("打开 "))) { "多义词表为空" }
@@ -168,15 +168,25 @@ class CiyiBenchmarks {
     private fun MacrobenchmarkScope.openDrawerAndTap(label: String) {
         waitForDescStartsWith("打开词库与设置")
         checkNotNull(device.findObject(By.desc("打开词库与设置"))) { "未找到抽屉入口" }.click()
-        val deadline = SystemClock.uptimeMillis() + WAIT_TIMEOUT_MS
+        val deadline = SystemClock.uptimeMillis() + DRAWER_DEADLINE_MS
+        var swipes = 0
         var target = device.findObject(By.textContains(label))
-        while (target == null && SystemClock.uptimeMillis() < deadline) {
+        while (target == null && swipes < DRAWER_MAX_SWIPES && SystemClock.uptimeMillis() < deadline) {
+            // 兜底：新装/缺 drawer_sections 时「学习工具」分组默认收起，智能集合等入口未渲染；见到就先展开。
+            device.findObject(By.desc("学习工具 分组，已收起"))?.click()
+            target = device.findObject(By.textContains(label))
+            if (target != null) break
             val x = device.displayWidth / 2
-            device.swipe(x, (device.displayHeight * 0.78f).toInt(), x, (device.displayHeight * 0.42f).toInt(), 300)
-            SystemClock.sleep(300)
+            device.swipe(
+                x, (device.displayHeight * 0.78f).toInt(),
+                x, (device.displayHeight * 0.30f).toInt(),
+                SWIPE_STEPS
+            )
+            SystemClock.sleep(SWIPE_PAUSE_MS)
+            swipes++
             target = device.findObject(By.textContains(label))
         }
-        checkNotNull(target) { "抽屉中未找到入口：$label" }.click()
+        checkNotNull(target) { "抽屉中未找到入口：$label（滑动 $swipes 次）" }.click()
         SystemClock.sleep(400)
     }
 
@@ -184,5 +194,10 @@ class CiyiBenchmarks {
         const val TARGET_PACKAGE = "com.ciyi.app"
         const val ITERATIONS = 5
         const val WAIT_TIMEOUT_MS = 10_000L
+        // UiDevice.swipe 第 5 参是 steps 不是毫秒：每步约 sleep 5ms，60 steps ≈ 300ms 快滑带惯性（300 steps ≈ 1.5s 慢拖）。
+        const val SWIPE_STEPS = 60
+        const val SWIPE_PAUSE_MS = 350L
+        const val DRAWER_MAX_SWIPES = 8
+        const val DRAWER_DEADLINE_MS = 25_000L
     }
 }
