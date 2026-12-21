@@ -160,15 +160,24 @@ class CiyiBenchmarks {
         if (!waitForSelectedCount(1)) failWithHierarchy("长按后未进入多选态（未出现「已选 1 个」）")
         var selected = 1
         var scrolls = 0
+        val clickedNames = LinkedHashSet<String>()
         val deadline = SystemClock.uptimeMillis() + BM05_SELECT_DEADLINE_MS
         while (selected < 20 && SystemClock.uptimeMillis() < deadline) {
-            val target = findClickableUnselectedRow()
-            if (target != null) {
+            val picked = findClickableUnselectedRow(clickedNames)
+            if (picked != null) {
+                val (target, name) = picked
                 target.click()
+                clickedNames += name
+                // 页头与行 desc 可能不同帧刷新：先等该行 desc 翻转为「已选 X」，再等计数推进；
+                // 否则下一轮可能把刚点行当「未选 X」再点一次变成反选。
+                if (!device.wait(Until.hasObject(By.desc("已选 $name")), SELECTION_FLIP_TIMEOUT_MS)) {
+                    failWithHierarchy("点击「$name」后行 desc 未翻转为「已选 $name」")
+                }
                 val next = selected + 1
                 if (!waitForSelectedCount(next)) {
-                    failWithHierarchy("连点未推进到已选 $next 个（点击后未出现「已选 $next 个」）")
+                    failWithHierarchy("连点未推进到已选 $next 个（点击「$name」后未出现「已选 $next 个」）")
                 }
+                SystemClock.sleep(SELECTION_SETTLE_MS)
                 selected = next
             } else {
                 if (scrolls >= BM05_MAX_SCROLLS) {
@@ -230,18 +239,30 @@ class CiyiBenchmarks {
         SystemClock.sleep(400)
     }
 
+    private fun MacrobenchmarkScope.extractUnselectedName(node: UiObject2): String? {
+        val desc = node.contentDescription ?: return null
+        if (!desc.startsWith(UNSELECTED_PREFIX)) return null
+        return desc.removePrefix(UNSELECTED_PREFIX).takeIf { it.isNotEmpty() }
+    }
+
     /**
      * BM-05：找出位于可点区域内的「未选 」行——visibleBounds 需在顶部多选工具栏（「全选」行）之下、
-     * 底部批量栏（最下方的「已选 …」文案）之上；返回 null 表示当前可见行都被遮挡/已在区域外，需小滚列表。
+     * 底部批量栏（最下方的「已选 …」文案）之上，且 headword 不在 clickedNames（双保险防重复命中/反选）；
+     * 返回 null 表示当前可见行都被遮挡/已在区域外，需小滚列表。
      */
-    private fun MacrobenchmarkScope.findClickableUnselectedRow(): UiObject2? {
+    private fun MacrobenchmarkScope.findClickableUnselectedRow(clickedNames: Set<String>): Pair<UiObject2, String>? {
         val toolbarBottom = device.findObject(By.text("全选"))?.visibleBounds?.bottom ?: return null
         val batchBarTop = device.findObjects(By.textStartsWith("已选 "))
             .maxByOrNull { it.visibleBounds.top }?.visibleBounds?.top ?: return null
-        return device.findObjects(By.descStartsWith("未选 ")).firstOrNull { node ->
+        for (node in device.findObjects(By.descStartsWith(UNSELECTED_PREFIX))) {
+            val name = extractUnselectedName(node) ?: continue
+            if (name in clickedNames) continue
             val bounds = node.visibleBounds
-            bounds.height() > 0 && bounds.top > toolbarBottom && bounds.bottom < batchBarTop
+            if (bounds.height() > 0 && bounds.top > toolbarBottom && bounds.bottom < batchBarTop) {
+                return node to name
+            }
         }
+        return null
     }
 
     /** 多选态计数判定：页头「已选 N 个」或底部批量栏「已选 N 个词」任一命中。 */
@@ -261,24 +282,59 @@ class CiyiBenchmarks {
         error(message)
     }
 
-    /** 失败诊断：当前窗口层级写到 benchmark 进程 cacheDir，并把前若干字符写入 logcat（tag=CiyiBenchmark）。 */
+    /**
+     * 失败诊断：当前窗口层级同时写 benchmark 进程 cacheDir 与外部可见目录
+     * `/sdcard/Android/media/com.ciyi.app.benchmark/bm-diagnostics/`（getExternalMediaDirs，卸载不删），
+     * logcat（tag=CiyiBenchmark）输出路径与前若干字符，优先 app 包节点行再补其它窗口。
+     */
+    @Suppress("DEPRECATION")
     private fun MacrobenchmarkScope.dumpHierarchy(reason: String) {
+        val stamp = System.currentTimeMillis()
+        val context = InstrumentationRegistry.getInstrumentation().context
+        val internalFile = File(File(context.cacheDir, "bm-diagnostics").apply { mkdirs() }, "hierarchy-$stamp.xml")
+        val externalFile = try {
+            context.externalMediaDirs.firstOrNull()?.let { File(it, "bm-diagnostics").apply { mkdirs() } }
+                ?.let { File(it, "hierarchy-$stamp.xml") }
+        } catch (t: Throwable) {
+            Log.e(LOG_TAG, "外部层级目录不可用（$reason）：${t.message}")
+            null
+        }
+        val copies = mutableListOf<String>()
+        var text = ""
         try {
-            val context = InstrumentationRegistry.getInstrumentation().context
-            val dir = File(context.cacheDir, "bm-diagnostics").apply { mkdirs() }
-            val file = File(dir, "hierarchy-${System.currentTimeMillis()}.xml")
-            device.dumpWindowHierarchy(file)
-            val text = try {
-                if (file.exists()) file.readText() else ""
-            } catch (e: Exception) {
-                ""
-            }
-            Log.e(LOG_TAG, "窗口层级转储（$reason）：${file.absolutePath}（${file.length()} B）")
-            if (text.isNotEmpty()) {
-                Log.e(LOG_TAG, "窗口层级（$reason）：\n${text.take(HIERARCHY_LOG_CHARS)}")
+            device.dumpWindowHierarchy(internalFile)
+            if (internalFile.exists()) {
+                copies += internalFile.absolutePath
+                text = try {
+                    internalFile.readText()
+                } catch (e: Exception) {
+                    ""
+                }
             }
         } catch (t: Throwable) {
-            Log.e(LOG_TAG, "窗口层级转储失败（$reason）：${t.message}")
+            Log.e(LOG_TAG, "内部层级转储失败（$reason）：${t.message}")
+        }
+        if (externalFile != null) {
+            try {
+                if (text.isNotEmpty()) externalFile.writeText(text) else device.dumpWindowHierarchy(externalFile)
+                if (externalFile.exists()) copies += externalFile.absolutePath
+            } catch (t: Throwable) {
+                Log.e(LOG_TAG, "外部层级副本写入失败（$reason）：${externalFile.absolutePath} ${t.message}")
+            }
+        }
+        Log.e(LOG_TAG, "窗口层级转储（$reason）：${if (copies.isEmpty()) "无" else copies.joinToString("；")}")
+        if (text.isNotEmpty()) {
+            val lines = text.lines()
+            val appMarker = "package=\"$TARGET_PACKAGE\""
+            val appLines = lines.filter { it.contains(appMarker) }
+            val otherLines = lines.filterNot { it.contains(appMarker) }
+            val prioritized = buildString {
+                appendLine("app 窗口节点 ${appLines.size} 行（优先）：")
+                appLines.forEach { appendLine(it.trim()) }
+                appendLine("其它窗口节点 ${otherLines.size} 行：")
+                otherLines.forEach { appendLine(it.trim()) }
+            }
+            Log.e(LOG_TAG, "窗口层级（$reason）：\n${prioritized.take(HIERARCHY_LOG_CHARS)}")
         }
     }
 
@@ -296,5 +352,8 @@ class CiyiBenchmarks {
         const val SELECTION_STEP_TIMEOUT_MS = 3_000L
         const val BM05_MAX_SCROLLS = 6
         const val BM05_SELECT_DEADLINE_MS = 25_000L
+        const val UNSELECTED_PREFIX = "未选 "
+        const val SELECTION_FLIP_TIMEOUT_MS = 1_500L
+        const val SELECTION_SETTLE_MS = 200L
     }
 }
