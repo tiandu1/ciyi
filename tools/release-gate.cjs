@@ -264,12 +264,21 @@ function parseBadging(output) {
   return { applicationId, versionName, versionCode, permissions, debuggable };
 }
 
-function findDebugKeystore() {
-  const candidates = [];
-  if (process.env.ANDROID_USER_HOME) candidates.push(path.join(process.env.ANDROID_USER_HOME, 'debug.keystore'));
-  if (process.platform === 'win32' && process.env.USERPROFILE) candidates.push(path.join(process.env.USERPROFILE, '.android', 'debug.keystore'));
-  if (process.env.HOME) candidates.push(path.join(process.env.HOME, '.android', 'debug.keystore'));
-  return candidates.find(file => fs.existsSync(file)) || null;
+function releaseSigningConfig() {
+  const localProperties = path.join(root, 'local.properties');
+  const props = fs.existsSync(localProperties) ? parseProperties(localProperties) : {};
+  const value = (envName, propName) => (process.env[envName] && process.env[envName].trim()) || (props[propName] && props[propName].trim()) || '';
+  const storeFileRaw = value('CIYI_RELEASE_STORE_FILE', 'ciyi.release.storeFile');
+  const storePassword = value('CIYI_RELEASE_STORE_PASSWORD', 'ciyi.release.storePassword');
+  const keyAlias = value('CIYI_RELEASE_KEY_ALIAS', 'ciyi.release.keyAlias');
+  const missing = [];
+  if (!storeFileRaw) missing.push('CIYI_RELEASE_STORE_FILE / ciyi.release.storeFile');
+  if (!storePassword) missing.push('CIYI_RELEASE_STORE_PASSWORD / ciyi.release.storePassword');
+  if (!keyAlias) missing.push('CIYI_RELEASE_KEY_ALIAS / ciyi.release.keyAlias');
+  if (missing.length) fail(`缺少 release 签名配置（${missing.join('、')}），无法核对 release 证书`);
+  const storeFile = path.isAbsolute(storeFileRaw) ? storeFileRaw : path.resolve(root, storeFileRaw);
+  if (!fs.existsSync(storeFile)) fail(`未找到 release keystore：${storeFile}`);
+  return { storeFile, storePassword, keyAlias };
 }
 
 function verifySigner(apk, buildTools, javaHome) {
@@ -280,15 +289,18 @@ function verifySigner(apk, buildTools, javaHome) {
   const output = `${result.stdout || ''}${result.stderr || ''}`;
   const digest = output.match(/Signer #1 certificate SHA-256 digest:\s*([a-fA-F0-9]+)/)?.[1]?.toLowerCase();
   if (!digest) fail('apksigner 未返回签名证书 SHA-256');
-  const keystore = findDebugKeystore();
-  if (!keystore) fail('未找到 debug.keystore，无法核对个人开发签名证书');
+  const signing = releaseSigningConfig();
   const keytool = executable(path.join(javaHome, 'bin'), 'keytool');
   if (!keytool) fail('JDK 缺少 keytool');
-  const cert = run(keytool, ['-list', '-v', '-keystore', keystore, '-storepass', 'android', '-alias', 'androiddebugkey']);
-  requireSuccess(cert, 'debug 签名证书读取', `${cert.stdout || ''}${cert.stderr || ''}`);
+  const cert = run(
+    keytool,
+    ['-J-Duser.language=en', '-list', '-v', '-keystore', signing.storeFile, '-storepass:env', 'CIYI_GATE_STORE_PASSWORD', '-alias', signing.keyAlias],
+    { env: { ...process.env, CIYI_GATE_STORE_PASSWORD: signing.storePassword } }
+  );
+  requireSuccess(cert, 'release 签名证书读取', `${cert.stdout || ''}${cert.stderr || ''}`);
   const expected = `${cert.stdout || ''}${cert.stderr || ''}`.match(/SHA256:\s*([a-fA-F0-9:]+)/)?.[1]?.replace(/:/g, '').toLowerCase();
-  if (!expected || expected !== digest) fail(`APK 签名证书与本机 debug.keystore 不一致：${digest}`);
-  return { sha256: digest, matchesDebugKeystore: true, keystore };
+  if (!expected || expected !== digest) fail(`APK 签名证书与本机 release keystore 不一致：${digest}`);
+  return { sha256: digest, matchesReleaseKeystore: true, keystore: signing.storeFile, alias: signing.keyAlias };
 }
 
 function verifyApk(apk, version, buildTools, javaHome, wrapper, startedAt = 0) {
@@ -437,8 +449,11 @@ function verifyEvidenceMetadata(metadata, version) {
   }
   const expectedName = `ciyi-${version.versionName}-${version.versionCode}-release-${metadata.sha256}.apk`;
   if (path.basename((metadata.deliveryPath || '').replace(/\\/g, '/')) !== expectedName) fail('sidecar deliveryPath 文件名与版本/哈希不一致');
-  if (!metadata.signer || !/^[a-f0-9]{64}$/.test(metadata.signer.sha256 || '') || metadata.signer.matchesDebugKeystore !== true) {
-    fail('sidecar 缺少已核验的开发签名身份');
+  const signer = metadata.signer;
+  const signerVerified = signer && /^[a-f0-9]{64}$/.test(signer.sha256 || '') &&
+    (signer.matchesReleaseKeystore === true || signer.matchesDebugKeystore === true);
+  if (!signerVerified) {
+    fail('sidecar 缺少已核验的发布签名身份');
   }
   const wrapper = verifyWrapper();
   if (metadata.wrapper?.jarSha256 !== wrapper.jarSha256 || metadata.wrapper?.distributionSha256Sum !== wrapper.distributionSha256Sum || metadata.wrapper?.distributionUrl !== wrapper.distributionUrl) {
