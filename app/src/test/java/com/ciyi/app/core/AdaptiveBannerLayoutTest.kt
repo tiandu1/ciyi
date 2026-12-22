@@ -1,6 +1,7 @@
 package com.ciyi.app.core
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class AdaptiveBannerLayoutTest {
@@ -65,12 +66,39 @@ class AdaptiveBannerLayoutTest {
     }
 
     @Test fun tightFaceDetectsShortViewportWithCompactBanner() {
-        // F-86-1：短屏 313dp 高 + 顶栏 78.5 + 底栏 66 + 紧凑横幅 64 - 保守 48 = 56.5 < 160 → 极矮态。
-        assertEquals(true, AdaptiveBannerLayout.isTightFace(313f, 78.5f, 66f, 64f))
-        assertEquals(true, AdaptiveBannerLayout.isTightFace(313f, 78.5f, 66f, 0f))
-        // 常规竖屏（850dp 高，带完整横幅）不进入极矮态。
-        assertEquals(false, AdaptiveBannerLayout.isTightFace(850f, 90f, 66f, 168f))
-        assertEquals(false, AdaptiveBannerLayout.isTightFace(640f, 90f, 66f, 76f))
+        // F-86-1：实际量测 1080×860/900/760（宽>高，走横屏分支）：topInset=顶栏 78.5+横幅 64=142.5，nav 48。
+        assertEquals(true, AdaptiveBannerLayout.isTightFace(312.7f, 142.5f, 66f, 48f)) // 860: 56.2 < 100
+        assertEquals(true, AdaptiveBannerLayout.isTightFace(327.3f, 142.5f, 72f, 48f)) // 900: 64.8 < 100
+        assertEquals(true, AdaptiveBannerLayout.isTightFace(276.4f, 142.5f, 66f, 48f)) // 760: 19.9 < 100
+        // 正常横屏 2340×1080（393dp 高，nav 在侧边=0）不进入极矮态：132.3 >= 100。
+        assertEquals(false, AdaptiveBannerLayout.isTightFace(392.7f, 188.4f, 72f, 0f))
+        // 常规竖屏（850dp 高、完整横幅 168dp）与短屏无横幅（120.2dp 可用）不进入极矮态。
+        assertEquals(false, AdaptiveBannerLayout.isTightFace(850f, 258f, 66f, 48f))
+        assertEquals(false, AdaptiveBannerLayout.isTightFace(312.7f, 78.5f, 66f, 48f))
+    }
+
+    @Test fun compactChromeAndTightBackLeaveReadableViewport() {
+        // F-86-1：视口高 <360dp 启用紧凑底栏（约 34dp）；tight 下取消横屏 44/72dp 保底。
+        assertEquals(true, AdaptiveBannerLayout.shouldCompactChrome(276.4f))
+        assertEquals(true, AdaptiveBannerLayout.shouldCompactChrome(312.7f))
+        assertEquals(true, AdaptiveBannerLayout.shouldCompactChrome(327.3f))
+        assertEquals(false, AdaptiveBannerLayout.shouldCompactChrome(392.7f))
+        assertEquals(false, AdaptiveBannerLayout.shouldCompactChrome(850f))
+        assertEquals(false, AdaptiveBannerLayout.shouldCompactChrome(0f))
+        val compactBottom = 34f
+        for (height in listOf(276.4f, 312.7f, 327.3f)) {
+            val topInset = 78.5f + 64f
+            val navInset = 48f
+            // tight 判定用横屏保底底栏（860/760:66dp；900:72dp）计算，与 FeedScreen 真实调用一致。
+            val baseBottom = if (height > 320f) 72f else 66f
+            assertTrue(
+                "极矮视口 $height dp 应命中 tightFace",
+                AdaptiveBannerLayout.isTightFace(height, topInset, baseBottom, navInset)
+            )
+            val available = height - topInset - compactBottom - navInset
+            // 背面紧凑词头约 41dp；可用高度必须容得下完整词头（首屏可见），且远大于 0（不再是 0/13px 细条）。
+            assertTrue("极矮视口 $height dp 背面可用高度不足：$available", available >= 48f)
+        }
     }
 
     @Test fun compactSingleLineBannerFitsShortScreenCapWithoutClipping() {

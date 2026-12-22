@@ -179,10 +179,10 @@ class DesignTokensWiringTest {
                     "top = headerHeight + bannerInset + if (shortViewport || crowdedFace || bannerActive) 0.dp else CiyiTokens.Spacing.lg",
                     "top = headerHeight + bannerInset + CiyiTokens.Spacing.lg"
                 ),
-            "else if (shortViewport) maxOf(bottomBarHeight, 44.dp) else maxOf(bottomBarHeight, 72.dp)" to
+            "bottom = if (tightFace) bottomBarHeight else tightBaseBottom" to
                 feed.replace(
-                    "bottom = if (!landscape) bottomBarHeight\n                else if (shortViewport) maxOf(bottomBarHeight, 44.dp) else maxOf(bottomBarHeight, 72.dp)",
-                    "bottom = if (!landscape) bottomBarHeight\n                else 72.dp"
+                    "bottom = if (tightFace) bottomBarHeight else tightBaseBottom",
+                    "bottom = tightBaseBottom"
                 ),
         )
         for (needle in checks) assertFalse(needle.first, needle.second.contains(needle.first))
@@ -196,7 +196,8 @@ class DesignTokensWiringTest {
         assertTrue(source.contains("bottomBarHeight = bottomBarHeight"))
         assertTrue(source.contains("bottomBarHeight: Dp"))
         assertTrue(source.contains("onScrimHeightChanged = { bottomBarHeight = it }"))
-        assertTrue(source.contains("bottom = if (!landscape) bottomBarHeight"))
+        assertTrue(source.contains("bottom = if (tightFace) bottomBarHeight else tightBaseBottom"))
+        assertTrue(source.contains("val tightBaseBottom = if (!landscape) bottomBarHeight"))
         val bar = source.substringAfter("private fun BottomBar(")
         val measure = ".onSizeChanged { onScrimHeightChanged(with(density) { it.height.toDp() }) }"
         assertTrue(bar.contains(measure))
@@ -204,8 +205,11 @@ class DesignTokensWiringTest {
             "测高点必须在 navigationBarsPadding 内层，报 scrim 本体高",
             bar.indexOf(".navigationBarsPadding()") < bar.indexOf(measure)
         )
-        val reservationRemoved = source.replace("bottom = if (!landscape) bottomBarHeight", "bottom = if (!landscape) 0.dp")
-        assertFalse("竖屏底留白不再罩 scrim", reservationRemoved.contains("bottom = if (!landscape) bottomBarHeight"))
+        val reservationRemoved = source.replace(
+            "bottom = if (tightFace) bottomBarHeight else tightBaseBottom",
+            "bottom = 0.dp"
+        )
+        assertFalse("底留白不再罩 scrim", reservationRemoved.contains("bottom = if (tightFace) bottomBarHeight else tightBaseBottom"))
         val measureRemoved = bar.replace(measure, "")
         assertFalse("scrim 测高被删掉后底留白回到瞎猜", measureRemoved.contains(measure))
         val measureOutside = bar.replaceFirst(".navigationBarsPadding()", "")

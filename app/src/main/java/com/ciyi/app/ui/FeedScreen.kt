@@ -23,11 +23,13 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -211,6 +213,8 @@ private fun FeedPager(
         val viewportHeightDp = with(density) { boxSize.height.toDp().value }
         val compactBanner = viewportHeightDp > 0f &&
             AdaptiveBannerLayout.shouldUseCompact(viewportWidthDp, viewportHeightDp)
+        // F-86-1：极矮视口（如 wm size 1080×860/900/760 + 紧凑横幅）底栏用紧凑内边距，释放纵向空间给背面正文。
+        val compactBottomBar = AdaptiveBannerLayout.shouldCompactChrome(viewportHeightDp)
         val bannerMaxSlotDp = if (viewportHeightDp <= 0f) Float.POSITIVE_INFINITY
         else AdaptiveBannerLayout.maxSlotHeight(viewportHeightDp, headerHeight.value, bottomBarHeight.value)
         val bannerInset = AdaptiveBannerLayout.slotHeight(
@@ -444,6 +448,7 @@ private fun FeedPager(
         BottomBar(
             modifier = Modifier.align(Alignment.BottomCenter),
             message = vm.message,
+            compact = compactBottomBar,
             onScrimHeightChanged = { bottomBarHeight = it }
         )
 
@@ -505,6 +510,7 @@ private fun FeedPager(
 private fun BottomBar(
     modifier: Modifier = Modifier,
     message: String?,
+    compact: Boolean = false,
     onScrimHeightChanged: (Dp) -> Unit = {}
 ) {
     val density = LocalDensity.current
@@ -523,10 +529,10 @@ private fun BottomBar(
                         listOf(Color.Transparent, CiyiBg.copy(alpha = 0.94f), CiyiBg)
                     )
                 )
-                .padding(top = 30.dp, bottom = 18.dp),
+                .padding(top = if (compact) 10.dp else 30.dp, bottom = if (compact) 6.dp else 18.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Box(Modifier.heightIn(min = 18.dp), contentAlignment = Alignment.Center) {
+            Box(Modifier.heightIn(min = if (compact) 16.dp else 18.dp), contentAlignment = Alignment.Center) {
                 val caption = message
                 if (caption != null) {
                     Text(
@@ -696,9 +702,16 @@ private fun WordPage(
             (maxHeight - headerHeight - bottomBarHeight - bannerInset) <
                 headwordBlock.dp + CiyiTokens.Size.touchTarget + 24.dp + CiyiTokens.Spacing.md * 2
         val backCrowded = crowdedFace || landscapeCrowded
-        // F-86-1：短屏+横幅等极矮视口下，背面固定档位行会把正文区挤成 0；此时背面改用整体滚动列（见 BackFace）。
-        val tightFace = !landscape && AdaptiveBannerLayout.isTightFace(
-            maxHeight.value, headerHeight.value, bottomBarHeight.value, bannerInset.value
+        // F-86-1：极矮视口（含 wm size 1080×860/900/760 的宽>高分支）下，背面固定档位行会把正文区挤成 0；
+        // 用实测 nav inset + 顶/底占位预算判定 tightFace（不排除 landscape），命中后背面改走单一滚动列，
+        // 并取消横屏 44/72dp 底栏保底，直接按紧凑底栏实测高记账。
+        val tightTopInset = headerHeight + bannerInset +
+            if (shortViewport || crowdedFace || bannerActive) 0.dp else CiyiTokens.Spacing.lg
+        val tightBaseBottom = if (!landscape) bottomBarHeight
+        else if (shortViewport) maxOf(bottomBarHeight, 44.dp) else maxOf(bottomBarHeight, 72.dp)
+        val actualNavBottom = with(density) { WindowInsets.navigationBars.getBottom(density).toDp() }
+        val tightFace = AdaptiveBannerLayout.isTightFace(
+            maxHeight.value, tightTopInset.value, tightBaseBottom.value, actualNavBottom.value
         )
         // 1.27.1 反向回忆：该卡是否看中文忆英文。
         val reverse = recallReverseFor(settings.recallDirection, card.uid)
@@ -710,8 +723,7 @@ private fun WordPage(
                 // 横幅占位槽（bannerInset）在短屏/拥挤态同样保留，避免建议横幅叠在词头上。
             top = headerHeight + bannerInset + if (shortViewport || crowdedFace || bannerActive) 0.dp else CiyiTokens.Spacing.lg,
                 // 底留白必须罩住 BottomBar scrim 实测高：否则背面短提示落进渐变不透明段，对比掉到 1.05（§70.30 F2）。
-                bottom = if (!landscape) bottomBarHeight
-                else if (shortViewport) maxOf(bottomBarHeight, 44.dp) else maxOf(bottomBarHeight, 72.dp)
+                bottom = if (tightFace) bottomBarHeight else tightBaseBottom
             )
             .navigationBarsPadding()
             .graphicsLayer { if (showingBack) rotationY = 180f }
@@ -934,35 +946,66 @@ private fun BackFace(
     }
     val details: @Composable () -> Unit = { CardDetails(word, settings, onMarkSenseRecalled) }
     if (landscape) {
+        val landscapeHint: @Composable () -> Unit = {
+            FaintHint("轻点选档位 · 上滑提交 · 右滑回正面")
+        }
         Column(modifier) {
-            // 内容 Row 用 weight 吃掉档位行之外的剩余高度，内部 OverflowColumn 溢出时可滚；
-            // 拥挤态不再设固定最小高（R1-UI-01：横幅紧凑占位后固定 120dp 会把档位行挤出卡面）。
-            Row(Modifier.weight(1f).fillMaxWidth()) {
+            if (tightFace) {
+                // F-86-1：极矮横屏分支（wm size 1080×860/900/760 等宽>高 + 紧凑横幅）把左右正文 Row、
+                // 评分档位与短提示收进同一滚动列：首屏可见词头/释义，上滑可滚动到档位，避免固定档位行把正文 Row 压成 0。
                 OverflowColumn(
-                    Modifier.weight(0.42f).fillMaxHeight(),
+                    Modifier.weight(1f).fillMaxWidth(),
                     scrollEnabled = interactive,
-                    verticalArrangement = Arrangement.Center
+                    verticalArrangement = Arrangement.Top
                 ) {
-                    if (card.review) {
-                        ReviewPill(if (card.repeat) "重现" else "复习")
-                        Spacer(Modifier.height(CiyiTokens.Spacing.md))
+                    Row(Modifier.fillMaxWidth()) {
+                        Column(Modifier.weight(0.42f)) {
+                            if (card.review) {
+                                ReviewPill(if (card.repeat) "重现" else "复习")
+                                Spacer(Modifier.height(CiyiTokens.Spacing.md))
+                            }
+                            WordTitle(word, settings, ttsStatus, speaking, onSpeak, compact = true, speakEnabled = interactive)
+                        }
+                        Spacer(Modifier.width(CiyiTokens.Spacing.xl))
+                        Column(Modifier.weight(0.58f)) { details() }
                     }
-                    WordTitle(word, settings, ttsStatus, speaking, onSpeak, compact = true, speakEnabled = interactive)
+                    Spacer(Modifier.height(CiyiTokens.Spacing.md))
+                    grades()
+                    if (!crowded) {
+                        Spacer(Modifier.height(CiyiTokens.Spacing.md))
+                        landscapeHint()
+                    }
                 }
-                Spacer(Modifier.width(CiyiTokens.Spacing.xl))
-                OverflowColumn(
-                    Modifier.weight(0.58f).fillMaxHeight(),
-                    scrollEnabled = interactive,
-                    verticalArrangement = Arrangement.Center
-                ) { details() }
-            }
-            // 评分行不再进滚动列：它一被卷进去，横屏就只剩 19 px 的一条标签，且滚一滚就把上滑手势吃掉。
-            Spacer(Modifier.height(CiyiTokens.Spacing.md))
-            grades()
-            // 横屏背面同样不再叠画常驻说明，短提示改在流内；矮视口拥挤态下连短提示也让位给内容 Row。
-            if (!crowded) {
+            } else {
+                // 内容 Row 用 weight 吃掉档位行之外的剩余高度，内部 OverflowColumn 溢出时可滚；
+                // 拥挤态不再设固定最小高（R1-UI-01：横幅紧凑占位后固定 120dp 会把档位行挤出卡面）。
+                Row(Modifier.weight(1f).fillMaxWidth()) {
+                    OverflowColumn(
+                        Modifier.weight(0.42f).fillMaxHeight(),
+                        scrollEnabled = interactive,
+                        verticalArrangement = Arrangement.Center
+                    ) {
+                        if (card.review) {
+                            ReviewPill(if (card.repeat) "重现" else "复习")
+                            Spacer(Modifier.height(CiyiTokens.Spacing.md))
+                        }
+                        WordTitle(word, settings, ttsStatus, speaking, onSpeak, compact = true, speakEnabled = interactive)
+                    }
+                    Spacer(Modifier.width(CiyiTokens.Spacing.xl))
+                    OverflowColumn(
+                        Modifier.weight(0.58f).fillMaxHeight(),
+                        scrollEnabled = interactive,
+                        verticalArrangement = Arrangement.Center
+                    ) { details() }
+                }
+                // 评分行不再进滚动列：它一被卷进去，横屏就只剩 19 px 的一条标签，且滚一滚就把上滑手势吃掉。
                 Spacer(Modifier.height(CiyiTokens.Spacing.md))
-                FaintHint("轻点选档位 · 上滑提交 · 右滑回正面")
+                grades()
+                // 横屏背面同样不再叠画常驻说明，短提示改在流内；矮视口拥挤态下连短提示也让位给内容 Row。
+                if (!crowded) {
+                    Spacer(Modifier.height(CiyiTokens.Spacing.md))
+                    landscapeHint()
+                }
             }
         }
     } else {

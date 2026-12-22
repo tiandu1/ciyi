@@ -17,22 +17,28 @@ object AdaptiveBannerLayout {
     const val COMPACT_VIEWPORT_HEIGHT_DP = 480f
     /** 横幅占位后卡片正文至少保留的预算高度（dp）。 */
     const val MIN_CARD_CONTENT_DP = 96f
-    /** 极矮视口判定：扣除保守底部安全区后可用高度低于该值（dp）时，背面内容与档位收进同一滚动列。 */
-    const val TIGHT_FACE_BUDGET_DP = 160f
-    /** 极矮视口判定时保守预留的底部系统栏高度（dp），避免依赖 Compose insets 读数。 */
+    /** 极矮视口判定：扣除顶/底/系统栏占位后可用卡片高度低于该值（dp）时，背面内容与档位收进同一滚动列。 */
+    const val TIGHT_FACE_BUDGET_DP = 100f
+    /** 极矮视口判定时保守预留的底部系统栏高度（dp），调用方未传实测 nav inset 时使用。 */
     const val NAV_INSET_CONSERVATIVE_DP = 48f
+    /** 视口高度低于该值（dp）时底栏用紧凑内边距，为卡片释放纵向空间（F-86-1）。 */
+    const val COMPACT_CHROME_HEIGHT_DP = 360f
 
     fun shouldUseCompact(viewportWidthDp: Float, viewportHeightDp: Float): Boolean =
         viewportWidthDp > viewportHeightDp || viewportHeightDp < COMPACT_VIEWPORT_HEIGHT_DP
 
-    /** F-86-1：短屏+横幅等极矮场景下，背面固定档位行会把正文区挤成 0；此时改走整体滚动列。 */
+    /** F-86-1：矮视口（含 wm size 1080×860/900/760 的横屏分支）+ 横幅时，背面固定档位行会把正文区压成 0。 */
+    fun shouldCompactChrome(viewportHeightDp: Float): Boolean =
+        viewportHeightDp > 0f && viewportHeightDp < COMPACT_CHROME_HEIGHT_DP
+
+    /** 极矮判定：viewportHeight - (顶栏+横幅+顶留白) - 底栏占位 - 实际/保守 nav inset < 100dp。 */
     fun isTightFace(
         viewportHeightDp: Float,
-        headerHeightDp: Float,
-        bottomBarHeightDp: Float,
-        bannerInsetDp: Float
+        topInsetDp: Float,
+        bottomInsetDp: Float,
+        navInsetDp: Float = NAV_INSET_CONSERVATIVE_DP
     ): Boolean =
-        (viewportHeightDp - headerHeightDp - bottomBarHeightDp - bannerInsetDp - NAV_INSET_CONSERVATIVE_DP) < TIGHT_FACE_BUDGET_DP
+        (viewportHeightDp - topInsetDp - bottomInsetDp - navInsetDp) < TIGHT_FACE_BUDGET_DP
 
     /** 占位上限：视口高 - 顶栏 - 底栏 - 卡片正文保底高度，钳到 ≥0。 */
     fun maxSlotHeight(viewportHeightDp: Float, headerHeightDp: Float, bottomBarHeightDp: Float): Float =

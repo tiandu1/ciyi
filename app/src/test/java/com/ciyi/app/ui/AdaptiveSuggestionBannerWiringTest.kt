@@ -56,12 +56,30 @@ class AdaptiveSuggestionBannerWiringTest {
         assertTrue(tightBackFaceWired(source))
         // 变异：去掉 tightFace 接线 → 断言转红。
         assertFalse(tightBackFaceWired(source.replaceFirst("tightFace = tightFace", "tightFace = false")))
-        // 变异：极矮分支失效（退回固定档位行）→ 断言转红。
-        assertFalse(tightBackFaceWired(source.replaceFirst("if (tightFace) {", "if (false) {")))
-        // 变异：短屏判定不再看横幅/几何预算 → 断言转红。
+        // 变异：横屏极矮分支失效（退回固定档位行）→ 断言转红。
         assertFalse(tightBackFaceWired(source.replaceFirst(
-            "val tightFace = !landscape && AdaptiveBannerLayout.isTightFace(",
+            "            if (tightFace) {\n                // F-86-1：极矮横屏分支",
+            "            if (false) {\n                // F-86-1：极矮横屏分支"
+        )))
+        // 变异：极矮判定不再看真实预算（固定 false）→ 断言转红。
+        assertFalse(tightBackFaceWired(source.replaceFirst(
+            "val tightFace = AdaptiveBannerLayout.isTightFace(",
             "val tightFace = false && AdaptiveBannerLayout.isTightFace("
+        )))
+        // 变异：tightFace 不再压掉横屏底栏保底 → 断言转红。
+        assertFalse(tightBackFaceWired(source.replaceFirst(
+            "bottom = if (tightFace) bottomBarHeight else tightBaseBottom",
+            "bottom = tightBaseBottom"
+        )))
+    }
+
+    @Test fun ultraShortViewportUsesCompactBottomBarToFreeBackFaceSpace() {
+        val source = feed
+        assertTrue(compactBottomBarWired(source))
+        assertFalse(compactBottomBarWired(source.replaceFirst("compact = compactBottomBar,", "compact = false,")))
+        assertFalse(compactBottomBarWired(source.replaceFirst(
+            "val compactBottomBar = AdaptiveBannerLayout.shouldCompactChrome(viewportHeightDp)",
+            "val compactBottomBar = false"
         )))
     }
 
@@ -179,17 +197,26 @@ class AdaptiveSuggestionBannerWiringTest {
 
     private fun tightBackFaceWired(source: String): Boolean {
         val back = source.substringAfter("private fun BackFace(")
-        val tightBlock = back.substringAfter("if (tightFace) {").substringBefore("} else {\n                OverflowColumn(")
-        return source.contains("val tightFace = !landscape && AdaptiveBannerLayout.isTightFace(") &&
-            source.contains("maxHeight.value, headerHeight.value, bottomBarHeight.value, bannerInset.value") &&
+        val tightIfs = Regex("""if \(tightFace\) \{""").findAll(back).count()
+        return source.contains("val tightFace = AdaptiveBannerLayout.isTightFace(") &&
+            source.contains("maxHeight.value, tightTopInset.value, tightBaseBottom.value, actualNavBottom.value") &&
+            source.contains("WindowInsets.navigationBars.getBottom(density).toDp()") &&
+            source.contains("bottom = if (tightFace) bottomBarHeight else tightBaseBottom") &&
             source.contains("tightFace: Boolean = false") &&
             source.contains("tightFace = tightFace") &&
-            back.contains("if (tightFace) {") &&
-            tightBlock.contains("Modifier.weight(1f).fillMaxWidth()") &&
-            tightBlock.contains("verticalArrangement = Arrangement.Top") &&
-            tightBlock.contains("portraitContent()") &&
-            tightBlock.contains("grades()")
+            tightIfs == 2 &&
+            back.contains("Row(Modifier.fillMaxWidth())") &&
+            back.contains("verticalArrangement = Arrangement.Top") &&
+            back.contains("portraitContent()") &&
+            back.contains("grades()")
     }
+
+    private fun compactBottomBarWired(source: String): Boolean =
+        source.contains("val compactBottomBar = AdaptiveBannerLayout.shouldCompactChrome(viewportHeightDp)") &&
+            source.contains("compact = compactBottomBar,") &&
+            source.contains("private fun BottomBar(\n    modifier: Modifier = Modifier,\n    message: String?,\n    compact: Boolean = false,") &&
+            source.contains("padding(top = if (compact) 10.dp else 30.dp, bottom = if (compact) 6.dp else 18.dp)") &&
+            source.contains("heightIn(min = if (compact) 16.dp else 18.dp)")
 
     private fun slotIsClipped(source: String): Boolean =
         source.contains("val animatedBannerHeight by animateDpAsState(") &&
