@@ -1,0 +1,4 @@
+# host curl 对照 2026-12-23 07:32:04（宿主机出口，非模拟器 NAT）
+run1 https://tiandu1.github.io/ciyi/ code=200 dns=0.005685s conn=0.107658s tls=0.237937s total=0.591510s size=140B ip=185.199.109.153
+run2 https://tiandu1.github.io/ciyi/ code=200 dns=0.022868s conn=0.124635s tls=0.252524s total=0.355001s size=140B ip=185.199.109.153
+run3 https://tiandu1.github.io/ciyi/ code=200 dns=0.020651s conn=0.119178s tls=0.237800s total=0.335538s size=140B ip=185.199.109.153

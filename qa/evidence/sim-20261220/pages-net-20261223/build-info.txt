@@ -1,0 +1,3 @@
+# probe.jar build info 2026-12-23 07:32:06
+compiled: JDK17 javac --release 8 + build-tools 36.0.0 d8 --release
+probe.jar sha256=dafa1a8474ea57de6081adf41fb34107fa25a6725fcf18e28876ab701f88aac0 bytes=3030

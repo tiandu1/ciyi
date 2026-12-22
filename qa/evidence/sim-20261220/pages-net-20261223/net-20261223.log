@@ -1,0 +1,64 @@
+===== Pages net probe 2026-12-23 07:13:23 =====
+--- device/network state
+Tue Dec 22 23:13:19 GMT 2026
+15
+1
+Active default network: 100
+  NetworkAgentInfo{network{100}  handle{432902426637}  ni{MOBILE[HSPA] CONNECTED extra: fast.t-mobile.com} created=2026-12-22T15:10:17.072Z Score(Policies : EVER_EVALUATED ; KeepConnected : 0)  created 74426 partialConnectivity 28756335  lp{{InterfaceName: eth0 LinkAddresses: [ 10.0.2.15/24 ] DnsAddresses: [ /10.0.2.3 ] UsePrivateDns: true ValidatedPrivateDnsAddresses: [10.0.2.3] Domains: null MTU: 1500 TcpBufferSizes: 2097152,6291456,16777216,512000,2097152,8388608 Routes: [ 0.0.0.0/0 -> 10.0.2.2 eth0 mtu 1500,10.0.2.0/24 -> 0.0.0.0 eth0 mtu 0 ]}}  nc{[ Transports: CELLULAR Capabilities: MMS&SUPL&IA&XCAP&INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VPN&NOT_ROAMING&FOREGROUND&NOT_CONGESTED&NOT_SUSPENDED&PARTIAL_CONNECTIVITY&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED LinkUpBandwidth>=1800Kbps LinkDnBandwidth>=4300Kbps Specifier: <TelephonyNetworkSpecifier [mSubId = 1]> SubscriptionIds: {1} UnderlyingNetworks: Null]}  factorySerialNumber=4}
+0
+--- interface/route
+16: wlan0: <NO-CARRIER,BROADCAST,MULTICAST,UP> mtu 1500 qdisc noqueue state DOWN group default qlen 1000
+    link/ether 02:15:b2:00:00:00 brd ff:ff:ff:ff:ff:ff
+10.0.2.0/24 dev eth0 proto kernel scope link src 10.0.2.15 
+--- ping (ICMP, may be blocked)
+PING tiandu1.github.io (185.199.111.153) 56(84) bytes of data.
+
+--- tiandu1.github.io ping statistics ---
+3 packets transmitted, 0 received, 100% packet loss, time 2051ms
+
+--- push probe.jar
+A:/projects/ciyi_qa_work/sim-20261220/pages-net-20261223/probe.jar: 1 file pushed, 0 skipped. 4.9 MB/s (3030 bytes in 0.001s)
+--- [A] cold start ×10 attempts, interval 1500ms, timeout 8000ms: https://tiandu1.github.io/ciyi/
+probe url=https://tiandu1.github.io/ciyi/ host=tiandu1.github.io port=443 attempts=10 intervalMs=1500 timeoutMs=8000
+dns_servers=[(n/a)]
+attempt=1 dnsMs=161 ip=185.199.111.153,185.199.109.153,185.199.108.153,185.199.110.153,2606:50c0:8003::153,2606:50c0:8000::153,2606:50c0:8001::153,2606:50c0:8002::153 tcpMs=109 tlsMs=186 httpCode=200 bytes=140 httpMs=624
+attempt=2 dnsMs=13 ip=185.199.111.153,185.199.109.153,185.199.108.153,185.199.110.153,2606:50c0:8003::153,2606:50c0:8000::153,2606:50c0:8001::153,2606:50c0:8002::153 tcpMs=103 tlsMs=115 httpCode=200 bytes=140 httpMs=325
+attempt=3 dnsMs=7 ip=185.199.111.153,185.199.109.153,185.199.108.153,185.199.110.153,2606:50c0:8003::153,2606:50c0:8000::153,2606:50c0:8001::153,2606:50c0:8002::153 tcpMs=94 tlsMs=107 httpCode=200 bytes=140 httpMs=326
+attempt=4 dnsMs=12 ip=185.199.111.153,185.199.109.153,185.199.108.153,185.199.110.153,2606:50c0:8003::153,2606:50c0:8000::153,2606:50c0:8001::153,2606:50c0:8002::153 tcpMs=101 tlsMs=122 httpCode=200 bytes=140 httpMs=295
+attempt=5 dnsMs=6 ip=185.199.111.153,185.199.109.153,185.199.108.153,185.199.110.153,2606:50c0:8003::153,2606:50c0:8000::153,2606:50c0:8001::153,2606:50c0:8002::153 tcpMs=95 tlsMs=109 httpCode=200 bytes=140 httpMs=298
+attempt=6 dnsMs=5 ip=185.199.111.153,185.199.109.153,185.199.108.153,185.199.110.153,2606:50c0:8003::153,2606:50c0:8000::153,2606:50c0:8001::153,2606:50c0:8002::153 tcpMs=108 tlsMs=113 httpCode=200 bytes=140 httpMs=354
+attempt=7 dnsMs=11 ip=185.199.111.153,185.199.109.153,185.199.108.153,185.199.110.153,2606:50c0:8003::153,2606:50c0:8000::153,2606:50c0:8001::153,2606:50c0:8002::153 tcpMs=101 tlsMs=110 httpCode=200 bytes=140 httpMs=296
+attempt=8 dnsMs=11 ip=185.199.111.153,185.199.109.153,185.199.108.153,185.199.110.153,2606:50c0:8003::153,2606:50c0:8000::153,2606:50c0:8001::153,2606:50c0:8002::153 tcpMs=105 tlsMs=121 httpCode=200 bytes=140 httpMs=314
+attempt=9 dnsMs=5 ip=185.199.111.153,185.199.109.153,185.199.108.153,185.199.110.153,2606:50c0:8003::153,2606:50c0:8000::153,2606:50c0:8001::153,2606:50c0:8002::153 tcpMs=97 tlsMs=105 httpCode=200 bytes=140 httpMs=316
+attempt=10 dnsMs=6 ip=185.199.111.153,185.199.109.153,185.199.108.153,185.199.110.153,2606:50c0:8003::153,2606:50c0:8000::153,2606:50c0:8001::153,2606:50c0:8002::153 tcpMs=95 tlsMs=115 httpCode=200 bytes=140 httpMs=311
+--- [B] burst ×10 attempts, interval 300ms: https://tiandu1.github.io/ciyi/
+probe url=https://tiandu1.github.io/ciyi/ host=tiandu1.github.io port=443 attempts=10 intervalMs=300 timeoutMs=8000
+dns_servers=[(n/a)]
+attempt=1 dnsMs=12 ip=185.199.111.153,185.199.109.153,185.199.108.153,185.199.110.153,2606:50c0:8003::153,2606:50c0:8000::153,2606:50c0:8001::153,2606:50c0:8002::153 tcpMs=89 tlsMs=153 httpCode=200 bytes=140 httpMs=343
+attempt=2 dnsMs=0 ip=185.199.111.153,185.199.109.153,185.199.108.153,185.199.110.153,2606:50c0:8003::153,2606:50c0:8000::153,2606:50c0:8001::153,2606:50c0:8002::153 tcpMs=90 tlsMs=101 httpCode=200 bytes=140 httpMs=323
+attempt=3 dnsMs=0 ip=185.199.111.153,185.199.109.153,185.199.108.153,185.199.110.153,2606:50c0:8003::153,2606:50c0:8000::153,2606:50c0:8001::153,2606:50c0:8002::153 tcpMs=94 tlsMs=105 httpCode=200 bytes=140 httpMs=308
+attempt=4 dnsMs=10 ip=185.199.111.153,185.199.109.153,185.199.108.153,185.199.110.153,2606:50c0:8003::153,2606:50c0:8000::153,2606:50c0:8001::153,2606:50c0:8002::153 tcpMs=99 tlsMs=114 httpCode=200 bytes=140 httpMs=295
+attempt=5 dnsMs=0 ip=185.199.111.153,185.199.109.153,185.199.108.153,185.199.110.153,2606:50c0:8003::153,2606:50c0:8000::153,2606:50c0:8001::153,2606:50c0:8002::153 tcpMs=101 tlsMs=118 httpCode=200 bytes=140 httpMs=328
+attempt=6 dnsMs=0 ip=185.199.111.153,185.199.109.153,185.199.108.153,185.199.110.153,2606:50c0:8003::153,2606:50c0:8000::153,2606:50c0:8001::153,2606:50c0:8002::153 tcpMs=94 tlsMs=112 httpCode=200 bytes=140 httpMs=319
+attempt=7 dnsMs=7 ip=185.199.111.153,185.199.109.153,185.199.108.153,185.199.110.153,2606:50c0:8003::153,2606:50c0:8000::153,2606:50c0:8001::153,2606:50c0:8002::153 tcpMs=100 tlsMs=106 httpCode=200 bytes=140 httpMs=299
+attempt=8 dnsMs=1 ip=185.199.111.153,185.199.109.153,185.199.108.153,185.199.110.153,2606:50c0:8003::153,2606:50c0:8000::153,2606:50c0:8001::153,2606:50c0:8002::153 tcpMs=97 tlsMs=112 httpCode=200 bytes=140 httpMs=323
+attempt=9 dnsMs=0 ip=185.199.111.153,185.199.109.153,185.199.108.153,185.199.110.153,2606:50c0:8003::153,2606:50c0:8000::153,2606:50c0:8001::153,2606:50c0:8002::153 tcpMs=95 tlsMs=116 httpCode=200 bytes=140 httpMs=323
+attempt=10 dnsMs=11 ip=185.199.111.153,185.199.109.153,185.199.108.153,185.199.110.153,2606:50c0:8003::153,2606:50c0:8000::153,2606:50c0:8001::153,2606:50c0:8002::153 tcpMs=106 tlsMs=117 httpCode=200 bytes=140 httpMs=308
+--- [C] failure path: unresolvable host (8s timeout): https://nonexistent-qa.invalid/ciyi/
+probe url=https://nonexistent-qa.invalid/ciyi/ host=nonexistent-qa.invalid port=443 attempts=2 intervalMs=500 timeoutMs=8000
+dns_servers=[(n/a)]
+attempt=1 dnsMs=129 ip=- dnsErr=UnknownHostException:Unable to resolve host "nonexistent-qa.invalid": No address associated with hostname tcpMs=-1 tlsMs=-1 httpCode=-1 bytes=-1 httpMs=-1 tlsErr=UnknownHostException:nonexistent-qa.invalid httpErr=UnknownHostException:Unable to resolve host "nonexistent-qa.invalid": No address associated with hostname
+attempt=2 dnsMs=0 ip=- dnsErr=UnknownHostException:Unable to resolve host "nonexistent-qa.invalid": No address associated with hostname tcpMs=-1 tlsMs=-1 httpCode=-1 bytes=-1 httpMs=-1 tlsErr=UnknownHostException:nonexistent-qa.invalid httpErr=UnknownHostException:Unable to resolve host "nonexistent-qa.invalid": No address associated with hostname
+--- [D] failure path: closed port 444 (timeout 8000ms): https://tiandu1.github.io:444/ciyi/
+probe url=https://tiandu1.github.io:444/ciyi/ host=tiandu1.github.io port=444 attempts=2 intervalMs=500 timeoutMs=8000
+dns_servers=[(n/a)]
+attempt=1 dnsMs=7 ip=185.199.111.153,185.199.109.153,185.199.108.153,185.199.110.153,2606:50c0:8003::153,2606:50c0:8000::153,2606:50c0:8001::153,2606:50c0:8002::153 tcpMs=-1 tlsMs=-1 httpCode=-1 bytes=-1 httpMs=-1 tlsErr=SocketTimeoutException:failed to connect to tiandu1.github.io/185.199.111.153 (port 444) from /10.0.2.15 (port 44380) after 8000ms httpErr=SocketTimeoutException:failed to connect to tiandu1.github.io/2606:50c0:8002::153 (port 444) from /fec0::5054:ff:fe12:3456 (port 54550) after 8000ms
+attempt=2 dnsMs=9 ip=185.199.111.153,185.199.109.153,185.199.108.153,185.199.110.153,2606:50c0:8003::153,2606:50c0:8000::153,2606:50c0:8001::153,2606:50c0:8002::153 tcpMs=-1 tlsMs=-1 httpCode=-1 bytes=-1 httpMs=-1 tlsErr=SocketTimeoutException:failed to connect to tiandu1.github.io/185.199.111.153 (port 444) from /10.0.2.15 (port 44176) after 8000ms httpErr=SocketTimeoutException:failed to connect to tiandu1.github.io/2606:50c0:8002::153 (port 444) from /fec0::5054:ff:fe12:3456 (port 54568) after 8000ms
+--- [E] recovery: immediate retry after failure: https://tiandu1.github.io/ciyi/ ×3
+probe url=https://tiandu1.github.io/ciyi/ host=tiandu1.github.io port=443 attempts=3 intervalMs=500 timeoutMs=8000
+dns_servers=[(n/a)]
+attempt=1 dnsMs=11 ip=185.199.111.153,185.199.109.153,185.199.108.153,185.199.110.153,2606:50c0:8003::153,2606:50c0:8000::153,2606:50c0:8001::153,2606:50c0:8002::153 tcpMs=98 tlsMs=187 httpCode=200 bytes=140 httpMs=592
+attempt=2 dnsMs=0 ip=185.199.111.153,185.199.109.153,185.199.108.153,185.199.110.153,2606:50c0:8003::153,2606:50c0:8000::153,2606:50c0:8001::153,2606:50c0:8002::153 tcpMs=93 tlsMs=109 httpCode=200 bytes=140 httpMs=320
+attempt=3 dnsMs=10 ip=185.199.111.153,185.199.109.153,185.199.108.153,185.199.110.153,2606:50c0:8003::153,2606:50c0:8000::153,2606:50c0:8001::153,2606:50c0:8002::153 tcpMs=105 tlsMs=117 httpCode=200 bytes=140 httpMs=318
+--- cleanup
+===== done 2026-12-23 07:16:37 =====
