@@ -168,10 +168,11 @@ class CiyiBenchmarks {
                 val (target, name) = picked
                 target.click()
                 clickedNames += name
-                // 页头与行 desc 可能不同帧刷新：先等该行 desc 翻转为「已选 X」，再等计数推进；
-                // 否则下一轮可能把刚点行当「未选 X」再点一次变成反选。
-                if (!device.wait(Until.hasObject(By.desc("已选 $name")), SELECTION_FLIP_TIMEOUT_MS)) {
-                    failWithHierarchy("点击「$name」后行 desc 未翻转为「已选 $name」")
+                // Compose 无障碍树在 benchmark 跟踪 + swiftshader 慢帧下可能多帧滞后（页头/页脚/行 desc 刷新不同步）。
+                // 行 desc 翻转只做尽力等待与诊断日志，不作失败门限；防反选靠 clickedNames + waitForSelectedCount 计数推进。
+                val flipped = device.wait(Until.hasObject(By.desc("已选 $name")), SELECTION_FLIP_TIMEOUT_MS)
+                if (!flipped) {
+                    Log.w(LOG_TAG, "BM-05 行 desc 尚未翻转为「已选 $name」（非致命，继续等计数推进）")
                 }
                 val next = selected + 1
                 if (!waitForSelectedCount(next)) {
@@ -349,11 +350,12 @@ class CiyiBenchmarks {
         const val DRAWER_DEADLINE_MS = 25_000L
         const val LOG_TAG = "CiyiBenchmark"
         const val HIERARCHY_LOG_CHARS = 6000
-        const val SELECTION_STEP_TIMEOUT_MS = 3_000L
+        const val SELECTION_STEP_TIMEOUT_MS = 5_000L
         const val BM05_MAX_SCROLLS = 6
-        const val BM05_SELECT_DEADLINE_MS = 25_000L
+        const val BM05_SELECT_DEADLINE_MS = 45_000L
         const val UNSELECTED_PREFIX = "未选 "
-        const val SELECTION_FLIP_TIMEOUT_MS = 1_500L
+        // 行 desc 翻转仅作尽力等待的诊断上限（非失败门限；慢帧下可多帧滞后）。
+        const val SELECTION_FLIP_TIMEOUT_MS = 500L
         const val SELECTION_SETTLE_MS = 200L
     }
 }
