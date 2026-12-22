@@ -67,14 +67,31 @@ class AdaptiveBannerLayoutTest {
 
     @Test fun tightFaceDetectsShortViewportWithCompactBanner() {
         // F-86-1：实际量测 1080×860/900/760（宽>高，走横屏分支）：topInset=顶栏 78.5+横幅 64=142.5，nav 48。
-        assertEquals(true, AdaptiveBannerLayout.isTightFace(312.7f, 142.5f, 66f, 48f)) // 860: 56.2 < 100
-        assertEquals(true, AdaptiveBannerLayout.isTightFace(327.3f, 142.5f, 72f, 48f)) // 900: 64.8 < 100
-        assertEquals(true, AdaptiveBannerLayout.isTightFace(276.4f, 142.5f, 66f, 48f)) // 760: 19.9 < 100
-        // 正常横屏 2340×1080（393dp 高，nav 在侧边=0）不进入极矮态：132.3 >= 100。
+        assertEquals(true, AdaptiveBannerLayout.isTightFace(312.7f, 142.5f, 66f, 48f))
+        assertEquals(true, AdaptiveBannerLayout.isTightFace(327.3f, 142.5f, 72f, 48f))
+        assertEquals(true, AdaptiveBannerLayout.isTightFace(276.4f, 142.5f, 66f, 48f))
+        // 正常横屏 2340×1080（393dp 高，nav 在侧边=0）不进入极矮态：132.3 >= 120。
         assertEquals(false, AdaptiveBannerLayout.isTightFace(392.7f, 188.4f, 72f, 0f))
-        // 常规竖屏（850dp 高、完整横幅 168dp）与短屏无横幅（120.2dp 可用）不进入极矮态。
+        // 常规竖屏（850dp 高、完整横幅 168dp）不进入极矮态。
         assertEquals(false, AdaptiveBannerLayout.isTightFace(850f, 258f, 66f, 48f))
-        assertEquals(false, AdaptiveBannerLayout.isTightFace(312.7f, 78.5f, 66f, 48f))
+        // 860 去横幅（shortViewport=true，topGap=0，baseBottom=44）：142.2 >= 120 → 保持原布局且词头 113px 可读。
+        assertEquals(false, AdaptiveBannerLayout.isTightFace(312.7f, 78.5f, 44f, 48f))
+    }
+
+    @Test fun removingBannerStillUsesTightFaceAt900And760ToKeepWordReadable() {
+        // F-88-1：去横幅（bannerInset=0）时 900/760 可用高度落入临界区（112.8/105.9dp）：
+        // 必须仍命中 tightFace（预算 120dp），否则落横屏非 tight 固定档位行把正文压成 46/27px。
+        assertEquals(true, AdaptiveBannerLayout.isTightFace(327.3f, 78.5f + 16f, 72f, 48f)) // 900: 112.8 < 120
+        assertEquals(true, AdaptiveBannerLayout.isTightFace(276.4f, 78.5f, 44f, 48f)) // 760: 105.9 < 120
+        // 正常横屏 2340×1080 + 横幅可用约 132.4dp（实测 Row 199px + 档位 132 + 间距 33 = 364px=132.4dp）不误伤。
+        assertEquals(false, AdaptiveBannerLayout.isTightFace(392.7f, 188.4f, 72f, 0f))
+        // tight 命中后底栏按紧凑 32dp 记账，900/760 实际背面视口仍容得下紧凑词头（约 41dp）。
+        val cases = listOf(Triple(327.3f, 94.5f, 72f), Triple(276.4f, 78.5f, 44f))
+        for ((height, topInset, baseBottom) in cases) {
+            assertEquals(true, AdaptiveBannerLayout.isTightFace(height, topInset, baseBottom, 48f))
+            val actual = height - topInset - 32f - 48f
+            assertTrue("$height dp 去横幅后背面视口不足：$actual", actual >= 48f)
+        }
     }
 
     @Test fun compactChromeAndTightBackLeaveReadableViewport() {
