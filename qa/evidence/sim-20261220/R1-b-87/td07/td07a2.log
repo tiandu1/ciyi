@@ -1,0 +1,95 @@
+===== td07a2 2026-12-22 21:38:34 uid=10203:10203 ver=[    versionCode=87 minSdk=26 targetSdk=37     versionName=1.28.10 ]
+baseline restored: e28fc366368aa1f4cb6ced39d89922911079548821e8194a904d580749dafd0f  databases/ciyi.db
+DB before:
+  db: folders=1  tags=0  manual=0  folder_items=0 
+launch_feed ok=1 elapsed=9982ms pid=26705
+feed card=[单词卡片背面 system]
+===== 1 markSenseRecalled =====
+  [locked] tap 标记回忆 [198 1182]
+  locked msg_ui=[]
+  logw=[markSenseRecalled 失败：database is locked (code 5 SQLITE_BUSY)] pid=26705
+  db: folders=1  tags=0  manual=0  folder_items=0 
+  lock released
+  retry tap 标记回忆 [198 1182]
+  after retry: 已标记/回忆过 nodes=["" | "标记回忆过：系统；体系；制度；方式；秩序；分类原则" |  | Vi "标记回忆" | "" |  | TextView | false | [121,1154][275,1209] ]
+  db: folders=1  tags=0  manual=1  folder_items=0 
+  pid=26705 fatal=0
+===== open detail =====
+  search EditText=[50 325 1030 479]
+  pick result 'system' (non-EditText, y>=400) = [460 732]
+  detail: 标签=0 放入卡片夹=2 手动标记=0 head=["system" | "" |  | TextView | false | [66,358][628,468] "Not all of us were satisfied with the system." | "" |  | TextView | false | [66 ]
+"system" | "" |  | TextView | false | [66,358][628,468]
+===== 2 deleteManualRecall =====
+  recalls: "手动标记" | "" |  | TextView | false | [66,1825][186,1891] "手动 · 12-22 13:39" | "" |  | TextView | false | [155,2067][395,2133] "" | "删除手动回忆：系统；体系；制度；方式；秩序；分类原则" |  | View | false | [765 
+  del btn [845 2034]
+  [locked] tap 删除手动回忆 [845 2034]
+  locked msg_ui=[]
+  logw=[deleteManualRecall 失败：database is locked (code 5 SQLITE_BUSY)]
+  db: folders=1  tags=0  manual=1  folder_items=0 
+  lock released
+  retry del [845 2034]
+  db: folders=1  tags=0  manual=0  folder_items=0 
+  手动标记 still=0
+===== 3 addWordTag =====
+  添加标签 btn [927 1927]
+  typed EditText=[text="qatag"]
+  确定按钮 '添加' exact [774 2044]
+  [locked] tap 添加 [774 2044]
+  locked msg_ui=[]
+  logw=[]
+  db: folders=1  tags=0  manual=0  folder_items=0 
+  lock released
+  retry open 添加标签 []
+  retry tap 添加 [774 2044]
+  after retry: chip_qatag=1
+  db: folders=1  tags=0  manual=0  folder_items=0 
+  dup: tap 添加 [774 2044]
+  dup msg_ui=[]
+  db: folders=1  tags=0  manual=0  folder_items=0 
+===== 4 addToFolder / 5 removeFromFolder =====
+  detail bookmark chip [869 413]
+  dialog head: "「system」的卡片夹" | "" |  | TextView | false | [166,943][619,1026] "放入卡片夹" | "" |  | TextView | false | [688,1109][881,1164] "完成" | "" |  | TextView | false | [795,1307][873,1362] 
+  db: folders=1  tags=0  manual=0  folder_items=0 
+  dialog 放入按钮 [785 1137]
+  [locked] tap 放入卡片夹 [785 1137]
+  locked msg_ui=[]
+  logw=[addToFolder 失败：database is locked (code 5 SQLITE_BUSY)]
+  db: folders=1  tags=0  manual=0  folder_items=0 
+  lock released
+  retry tap 放入卡片夹 [785 1137]
+  after retry: 移出btn=1
+  db: folders=1  tags=0  manual=0  folder_items=1 
+  remove btn [785 1137]
+  [locked] tap 移出卡片夹 [785 1137]
+  locked msg_ui=[]
+  logw=[removeFromFolder 失败：database is locked (code 5 SQLITE_BUSY)]
+  db: folders=1  tags=0  manual=0  folder_items=1 
+  lock released
+  retry tap 移出卡片夹 [785 1137]
+  after retry: 放入btn=1
+  db: folders=1  tags=0  manual=0  folder_items=0 
+  tap 完成 [834 1335]
+===== 6 createFolder =====
+  tap 卡片夹 [214 2052]
+  folders page: <?xml version='1.0' encoding='UTF-8' standalone='yes' ?><hierarchy rotation="0"><node inde 
+  db: folders=1  tags=0  manual=0  folder_items=0 
+  tap 新建卡片夹 [246 603]
+  tap 确定 [834 956]
+  [locked] tap 确定
+  locked msg_ui=[]
+  logw=[createFolder 失败：database is locked (code 5 SQLITE_BUSY)]
+  db: folders=1  tags=0  manual=0  folder_items=0 
+  lock released
+  retry tap 新建卡片夹 [246 603]
+  retry tap 确定 [834 956]
+  after retry: qafolder_visible=1
+  db: folders=2  tags=0  manual=0  folder_items=0 
+===== 30s smoke =====
+  smoke feed: card=[单词卡片背面 system]
+  tap 熟词 [664 1860]
+  after submit card=[]
+  stats: 
+  smoke end: pid=26705 fatal=0 anr=0
+  DB final: progress=0  review_log=0  study_resume=4 
+  db: folders=2  tags=0  manual=0  folder_items=0 
+===== td07a2 done 2026-12-22 21:46:12 =====

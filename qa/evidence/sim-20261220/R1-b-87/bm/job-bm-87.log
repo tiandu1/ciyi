@@ -1,0 +1,107 @@
+=== job bm87 start 2026-12-22 22:24:45 ===
+--- [1/5] bm01-87
+post pm: app=[package:/data/app/~~Lmh5cscycKsqjGL-cwLK4Q==/com.ciyi.app-QP1sJcykjxZepumadyfSGA==/base.apk] bench=[package:/data/app/~~J3CsWGNXWAAVoO-7OHFufg==/com.ciyi.app.benchmark-4sLJz8dHrjujvojs4_yKUQ==/base.apk]
+uid=10204:10204
+HASH CHECK: 7 files IDENTICAL to baseline OK
+prefs key: name="setup_guide_seen" value="true"  name="core_only" value="true"  name="drawer_sections">词� name="current_bank" value="1"  name="theme_mode">DARK< name="daily_review_limit" value="0"  name="daily_new_limit" value="0"  
+db: banks=4 progress=0 senses=7826 review_log=0
+===== prep2 done 2026-12-22 22:25:23 =====
+drwxrwx--x 4 shell shell    4096 2026-12-22 14:28 ..
+-rw-r--r-- 1 root  root  7038903 2026-12-22 14:28 CiyiBenchmarks_bm01_coldStartup_iter000_2026-12-22-14-26-13.perfetto-trace
+-rw-r--r-- 1 root  root  6314365 2026-12-22 14:28 CiyiBenchmarks_bm01_coldStartup_iter001_2026-12-22-14-26-46.perfetto-trace
+-rw-r--r-- 1 root  root  6320156 2026-12-22 14:28 CiyiBenchmarks_bm01_coldStartup_iter002_2026-12-22-14-27-15.perfetto-trace
+-rw-r--r-- 1 root  root  6003334 2026-12-22 14:28 CiyiBenchmarks_bm01_coldStartup_iter003_2026-12-22-14-27-40.perfetto-trace
+-rw-r--r-- 1 root  root  6164012 2026-12-22 14:28 CiyiBenchmarks_bm01_coldStartup_iter004_2026-12-22-14-28-06.perfetto-trace
+-rw-r--r-- 1 root  root     2831 2026-12-22 14:28 com.ciyi.app.benchmark-benchmarkData.json
+-rw-r--r-- 1 root  root       79 2026-12-22 14:28 temporaryScript8900352785662408428.tmp
+pulled results: am-instrument.out com.ciyi.app.benchmark-benchmarkData.json logcat-benchmark.txt 
+pulled traces(bm01-87): 5 files, 31M
+post uninstall pm: app=[] bench=[]
+===== manual run bm01-87 done 2026-12-22 22:28:30 =====
+--- [2/5] bm02-87 (fixture bm02)
+post pm: app=[package:/data/app/~~RXnfvcJOBuxYu1RSWy7Ycw==/com.ciyi.app-BxnoCsTorZdkaV5Dc8E_ew==/base.apk] bench=[package:/data/app/~~tyGGI7pRikPCCtGfu9bOYA==/com.ciyi.app.benchmark-v4E2xtxjEkGLLNXcY1OHsg==/base.apk]
+uid=10206:10206
+HASH CHECK: 7 files IDENTICAL to baseline OK
+prefs key: name="setup_guide_seen" value="true"  name="core_only" value="true"  
+db: banks=4 progress=0 senses=7826 review_log=0
+===== prep2 done 2026-12-22 22:29:08 =====
+uid=10206:10206
+host sha=be166fbfa8c09c6a1b0c5f21d482b9e8480377841eac61f45a3d96ac6da9093e device sha=be166fbfa8c09c6a1b0c5f21d482b9e8480377841eac61f45a3d96ac6da9093e match=YES
+db counts: progress=400 review_log=30 dueNow=400 multi=0
+prefs kept: name="setup_guide_seen" value="true"  name="drawer_sections">词库,学习工具< name="current_bank" value="1"  name="daily_review_limit" value="0"  name="daily_new_limit" value="0"  
+===== fixture inject bm02 done =====
+drwxrwx--x 4 shell shell     4096 2026-12-22 14:39 ..
+-rw-r--r-- 1 root  root  34776684 2026-12-22 14:39 CiyiBenchmarks_bm02_largeBankFeedSwipe_iter000_2026-12-22-14-31-17.perfetto-trace
+-rw-r--r-- 1 root  root  35653135 2026-12-22 14:39 CiyiBenchmarks_bm02_largeBankFeedSwipe_iter001_2026-12-22-14-33-23.perfetto-trace
+-rw-r--r-- 1 root  root  34879337 2026-12-22 14:39 CiyiBenchmarks_bm02_largeBankFeedSwipe_iter002_2026-12-22-14-35-21.perfetto-trace
+-rw-r--r-- 1 root  root  35105372 2026-12-22 14:39 CiyiBenchmarks_bm02_largeBankFeedSwipe_iter003_2026-12-22-14-37-21.perfetto-trace
+-rw-r--r-- 1 root  root  34582913 2026-12-22 14:39 CiyiBenchmarks_bm02_largeBankFeedSwipe_iter004_2026-12-22-14-39-08.perfetto-trace
+-rw-r--r-- 1 root  root    233333 2026-12-22 14:39 com.ciyi.app.benchmark-benchmarkData.json
+-rw-r--r-- 1 root  root        79 2026-12-22 14:39 temporaryScript3080591241872725778.tmp
+pulled results: am-instrument.out com.ciyi.app.benchmark-benchmarkData.json logcat-benchmark.txt 
+pulled traces(bm02-87): 5 files, 167M
+post uninstall pm: app=[] bench=[]
+===== manual run bm02-87 done 2026-12-22 22:39:46 =====
+--- [3/5] bm03-87
+post pm: app=[package:/data/app/~~cyfk_gRNUVRG6ceBPQdfKw==/com.ciyi.app--YjzvQ_79RoNntM3dTHqmA==/base.apk] bench=[package:/data/app/~~iYtmyyY39kr65-6rRQsaig==/com.ciyi.app.benchmark-mLNzlOyor57eGr6aLpRqAw==/base.apk]
+uid=10208:10208
+HASH CHECK: 7 files IDENTICAL to baseline OK
+prefs key: name="setup_guide_seen" value="true"  name="core_only" value="true"  
+db: banks=4 progress=0 senses=7826 review_log=0
+===== prep2 done 2026-12-22 22:40:25 =====
+drwxrwx--x 4 shell shell     4096 2026-12-22 14:47 ..
+-rw-r--r-- 1 root  root  15207140 2026-12-22 14:47 CiyiBenchmarks_bm03_smartCollectionsScroll_iter000_2026-12-22-14-42-00.perfetto-trace
+-rw-r--r-- 1 root  root  15078952 2026-12-22 14:47 CiyiBenchmarks_bm03_smartCollectionsScroll_iter001_2026-12-22-14-43-19.perfetto-trace
+-rw-r--r-- 1 root  root  15180080 2026-12-22 14:47 CiyiBenchmarks_bm03_smartCollectionsScroll_iter002_2026-12-22-14-44-34.perfetto-trace
+-rw-r--r-- 1 root  root  15100858 2026-12-22 14:47 CiyiBenchmarks_bm03_smartCollectionsScroll_iter003_2026-12-22-14-45-53.perfetto-trace
+-rw-r--r-- 1 root  root  15293754 2026-12-22 14:47 CiyiBenchmarks_bm03_smartCollectionsScroll_iter004_2026-12-22-14-47-12.perfetto-trace
+-rw-r--r-- 1 root  root    111820 2026-12-22 14:47 com.ciyi.app.benchmark-benchmarkData.json
+-rw-r--r-- 1 root  root        79 2026-12-22 14:47 temporaryScript5064195302908028542.tmp
+pulled results: am-instrument.out com.ciyi.app.benchmark-benchmarkData.json logcat-benchmark.txt 
+pulled traces(bm03-87): 5 files, 73M
+post uninstall pm: app=[] bench=[]
+===== manual run bm03-87 done 2026-12-22 22:47:35 =====
+--- [4/5] bm04-87 (fixture bm04)
+post pm: app=[package:/data/app/~~WobkASlhsJCexj3b4q_Dew==/com.ciyi.app-uVooMGOACz-S0RqiNfBt3g==/base.apk] bench=[package:/data/app/~~EvZBScjimYKWOPyOAXxC0g==/com.ciyi.app.benchmark-cCCmv9MIrSTmgr4wCX7sGw==/base.apk]
+uid=10210:10210
+HASH CHECK: 7 files IDENTICAL to baseline OK
+prefs key: name="setup_guide_seen" value="true"  name="core_only" value="true"  name="drawer_sections">词库,学习工具< name="current_bank" value="1"  name="theme_mode">DARK< name="daily_review_limit" value="0"  name="daily_new_limit" value="0"  
+db: banks=4 progress=0 senses=7826 review_log=0
+===== prep2 done 2026-12-22 22:48:12 =====
+uid=10210:10210
+host sha=29e7dcd420fa6545473f161fe4a2475fba80395617a795ad96944dc61c587e02 device sha=29e7dcd420fa6545473f161fe4a2475fba80395617a795ad96944dc61c587e02 match=YES
+db counts: progress=120 review_log=0 dueNow=0 multi=120
+prefs kept: name="setup_guide_seen" value="true"  
+===== fixture inject bm04 done =====
+
+staged on device:
+total 31028
+drwxr-xr-x 2 root  root      4096 2026-12-22 14:51 .
+drwxrwx--x 4 shell shell     4096 2026-12-22 14:51 ..
+-rw-r--r-- 1 root  root  16880835 2026-12-22 14:51 CiyiBenchmarks_bm04_multiSenseCollectionWords_iter000_2026-12-22-14-49-58.perfetto-trace
+-rw-r--r-- 1 root  root  14853674 2026-12-22 14:51 CiyiBenchmarks_bm04_multiSenseCollectionWords_iter001_2026-12-22-14-51-19.perfetto-trace
+-rw-r--r-- 1 root  root        79 2026-12-22 14:51 temporaryScript2752446834993592476.tmp
+pulled results: am-instrument.out logcat-benchmark.txt 
+pulled traces(bm04-87): 2 files, 31M
+post uninstall pm: app=[] bench=[]
+===== manual run bm04-87 done 2026-12-22 22:51:33 =====
+--- [5/5] bm05-87
+post pm: app=[package:/data/app/~~hItgnyBjfraA2jP3IoE9iA==/com.ciyi.app-UhmWta056dD4tLzYXaI8bA==/base.apk] bench=[package:/data/app/~~jLkW15NbgpIfmvqiljfYJA==/com.ciyi.app.benchmark-DduFhhin4AtdYdlmIOfMeQ==/base.apk]
+uid=10212:10212
+HASH CHECK: 7 files IDENTICAL to baseline OK
+prefs key: name="setup_guide_seen" value="true"  name="core_only" value="true"  
+db: banks=4 progress=0 senses=7826 review_log=0
+===== prep2 done 2026-12-22 22:52:11 =====
+Tests run: 1,  Failures: 1
+
+
+staged on device:
+total 24
+drwxr-xr-x 2 root  root  4096 2026-12-22 14:52 .
+drwxrwx--x 4 shell shell 4096 2026-12-22 14:52 ..
+-rw-r--r-- 1 root  root    79 2026-12-22 14:52 temporaryScript2771692156019464151.tmp
+pulled results: am-instrument.out logcat-benchmark.txt 
+pulled traces(bm05-87): 0 files, 0
+post uninstall pm: app=[] bench=[]
+===== manual run bm05-87 done 2026-12-22 22:53:06 =====
+=== job bm87 end 2026-12-22 22:53:06 ===

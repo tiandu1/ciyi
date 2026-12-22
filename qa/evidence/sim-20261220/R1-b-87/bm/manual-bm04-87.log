@@ -1,0 +1,36 @@
+===== manual run bm04-87 (bm04_multiSenseCollectionWords) 2026-12-22 22:48:19 =====
+===== manual run bm04-87 (bm04_multiSenseCollectionWords) 2026-12-22 22:48:19 =====
+ver:     versionCode=88 minSdk=26 targetSdk=37     versionName=1.28.11 
+ver:     versionCode=88 minSdk=26 targetSdk=37     versionName=1.28.11 
+apk: app=49ef142841ae1c6db0945d73012105efb1be7623d7358ddf23062458b73b4c53 bench=ad689bccf387be4cd6da71ce23e72aa702dbdf0f7f5acb7cba5df4d9c4416571
+apk: app=49ef142841ae1c6db0945d73012105efb1be7623d7358ddf23062458b73b4c53 bench=ad689bccf387be4cd6da71ce23e72aa702dbdf0f7f5acb7cba5df4d9c4416571
+wm=Physical size: 1080x2340  Physical density: 440  font=1.0 rot=0 anim=0/0/0
+wm=Physical size: 1080x2340  Physical density: 440  font=1.0 rot=0 anim=0/0/0
+state: progress=120 review_log=0 senses=7946
+state: progress=120 review_log=0 senses=7946
+exit=0 elapsed=178s end=2026-12-22 22:51:24
+--- am instrument tail ---
+	at androidx.benchmark.macro.junit4.MacrobenchmarkRule.measureRepeated(MacrobenchmarkRule.kt:108)
+	at androidx.benchmark.macro.junit4.MacrobenchmarkRule.measureRepeated$default(MacrobenchmarkRule.kt:99)
+	at com.ciyi.app.benchmark.CiyiBenchmarks.bm04_multiSenseCollectionWords(CiyiBenchmarks.kt:103)
+
+FAILURES!!!
+Tests run: 1,  Failures: 1
+
+
+staged on device:
+staged on device:
+total 31028
+drwxr-xr-x 2 root  root      4096 2026-12-22 14:51 .
+drwxrwx--x 4 shell shell     4096 2026-12-22 14:51 ..
+-rw-r--r-- 1 root  root  16880835 2026-12-22 14:51 CiyiBenchmarks_bm04_multiSenseCollectionWords_iter000_2026-12-22-14-49-58.perfetto-trace
+-rw-r--r-- 1 root  root  14853674 2026-12-22 14:51 CiyiBenchmarks_bm04_multiSenseCollectionWords_iter001_2026-12-22-14-51-19.perfetto-trace
+-rw-r--r-- 1 root  root        79 2026-12-22 14:51 temporaryScript2752446834993592476.tmp
+pulled results: am-instrument.out logcat-benchmark.txt 
+pulled results: am-instrument.out logcat-benchmark.txt 
+pulled traces(bm04-87): 2 files, 31M
+pulled traces(bm04-87): 2 files, 31M
+post uninstall pm: app=[] bench=[]
+post uninstall pm: app=[] bench=[]
+===== manual run bm04-87 done 2026-12-22 22:51:33 =====
+===== manual run bm04-87 done 2026-12-22 22:51:33 =====

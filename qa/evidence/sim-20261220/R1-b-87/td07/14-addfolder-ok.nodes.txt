@@ -1,0 +1,5 @@
+"" | "" | android:id/content | FrameLayout | false | [100,877][980,1466]
+"「system」的卡片夹" | "" |  | TextView | false | [166,943][619,1026]
+"卡片夹 · 默认" | "" |  | TextView | false | [166,1107][655,1165]
+"移出卡片夹" | "" |  | TextView | false | [688,1109][881,1164]
+"完成" | "" |  | TextView | false | [795,1307][873,1362]

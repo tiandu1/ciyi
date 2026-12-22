@@ -1,0 +1,60 @@
+===== td07 tag3 2026-12-22 23:27:01 =====
+install 87: [Performing Streamed Install Success ]
+ver:     versionCode=87 minSdk=26 targetSdk=37     versionName=1.28.10 
+device apk sha: 758f3f36baba96fccaa2027d8c6921edd37028e99a93f86299cc37ab81e73ced (expect 758f3f36...3ced)
+  base restore: 7 files IDENTICAL OK
+db before: word_tags=0  folders=1  manual=0 
+launch_feed ok=1 elapsed=9098ms pid=8190
+feed card=[单词卡片背面 system]
+===== markSenseRecalled locked (feed bottom bar message) =====
+  mark btn [198 1182]
+  locked: logw=[markSenseRecalled 失败：database is locked (code 5 SQLITE_BUSY)] msg_ui=[] success_ui=1 manual=0  pid=8190
+  lock released
+  retry mark [198 1182]
+  after retry: 标记回忆过=1 manual=1  fatal=0
+  undo mark []
+  after undo: 标记回忆过=1 manual=1 
+===== open detail (search system) =====
+  pick result [460 732]
+  detail: 系统=2 放入卡片夹=2 card=[]
+===== addWordTag locked =====
+  添加标签 btn=[927 1927]
+  ime_shown=yes
+  (IME hidden via BACK)
+  edit text=[text="qatag"]
+  添加 btn=[774 2044] baseline word_tags=0 
+  [locked] tap 添加 [774 2044]
+  locked: logw=[addWordTag 失败：database is locked (code 5 SQLITE_BUSY)]
+  locked: pid=8190 word_tags=0  chip=0 editor_open=0 msg_detail=[]
+  lock released
+  fatal=0
+===== retry add qatag =====
+  retry open 添加标签 [927 1927]
+  ime_shown=yes
+  (IME hidden via BACK)
+  edit text=[text="qatag"]
+  retry tap 添加 [774 2044]
+  after retry: chip=1 word_tags=1  editor_open=0 fatal=0
+===== dup add qatag =====
+  dup open 添加标签 [927 1927]
+  ime_shown=yes
+  (IME hidden via BACK)
+  edit text=[text="qatag"]
+  dup tap 添加 [774 2176]
+  dup on detail: chip=1 word_tags=1  msg_detail=[] logw=[]
+  back k=1: not feed yet ()
+  back k=2: not feed yet ()
+  back to feed(k=3): msg_feed=[]
+  fatal=0
+===== 30s smoke (clean baseline) =====
+  base restore: 7 files IDENTICAL OK
+launch_feed ok=1 elapsed=7652ms pid=9351
+  smoke start card=[单词卡片背面 system]
+  iter1: right->[单词卡片 system，轻点选档位，左滑看释义，右滑打开抽屉] left->[单词卡片背面 system]
+  iter2: right->[单词卡片 system，轻点选档位，左滑看释义，右滑打开抽屉] left->[单词卡片背面 system]
+  iter3: right->[单词卡片 system，轻点选档位，左滑看释义，右滑打开抽屉] left->[单词卡片背面 system]
+  iter4: right->[单词卡片 system，轻点选档位，左滑看释义，右滑打开抽屉] left->[单词卡片背面 system]
+  tap 熟词 [664 1860]
+  after submit: card=[单词卡片 part，轻点选档位，左滑看释义，右滑打开抽屉] progress=1  review_log=1 
+  smoke end: elapsed=75s pid=9351 fatal=0 anr=0 card=[单词卡片 part，轻点选档位，左滑看释义，右滑打开抽屉]
+===== td07 tag3 done 2026-12-22 23:31:48 =====

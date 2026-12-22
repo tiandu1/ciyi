@@ -1,0 +1,47 @@
+
+com.ciyi.app.benchmark.CiyiBenchmarks:
+Error in bm05_batchSelection(com.ciyi.app.benchmark.CiyiBenchmarks):
+java.lang.IllegalStateException: 等待节点超时：descStartsWith(新入待学)
+	at com.ciyi.app.benchmark.CiyiBenchmarks.waitForDescStartsWith(CiyiBenchmarks.kt:211)
+	at com.ciyi.app.benchmark.CiyiBenchmarks.waitForDescStartsWith$default(CiyiBenchmarks.kt:210)
+	at com.ciyi.app.benchmark.CiyiBenchmarks.bm05_batchSelection$lambda$14(CiyiBenchmarks.kt:148)
+	at com.ciyi.app.benchmark.CiyiBenchmarks$$ExternalSyntheticLambda5.invoke(D8$$SyntheticClass:0)
+	at androidx.benchmark.macro.MacrobenchmarkKt$macrobenchmarkWithStartupMode$1.invoke(Macrobenchmark.kt:444)
+	at androidx.benchmark.macro.MacrobenchmarkKt$macrobenchmarkWithStartupMode$1.invoke(Macrobenchmark.kt:401)
+	at androidx.benchmark.macro.MacrobenchmarkPhaseKt.runPhase(MacrobenchmarkPhase.kt:98)
+	at androidx.benchmark.macro.MacrobenchmarkKt$macrobenchmark$4.invoke(Macrobenchmark.kt:267)
+	at androidx.benchmark.macro.MacrobenchmarkKt$macrobenchmark$4.invoke(Macrobenchmark.kt:264)
+	at androidx.benchmark.perfetto.PerfettoTraceProcessor$Companion.runServer-VtjQ1oo(PerfettoTraceProcessor.kt:133)
+	at androidx.benchmark.perfetto.PerfettoTraceProcessor$Companion.runServer(PerfettoTraceProcessor.kt:108)
+	at androidx.benchmark.macro.MacrobenchmarkKt.macrobenchmark(Macrobenchmark.kt:264)
+	at androidx.benchmark.macro.MacrobenchmarkKt.macrobenchmarkWithStartupMode(Macrobenchmark.kt:401)
+	at androidx.benchmark.macro.junit4.MacrobenchmarkRule.measureRepeated(MacrobenchmarkRule.kt:108)
+	at androidx.benchmark.macro.junit4.MacrobenchmarkRule.measureRepeated$default(MacrobenchmarkRule.kt:99)
+	at com.ciyi.app.benchmark.CiyiBenchmarks.bm05_batchSelection(CiyiBenchmarks.kt:137)
+
+
+Time: 38.539
+There was 1 failure:
+1) bm05_batchSelection(com.ciyi.app.benchmark.CiyiBenchmarks)
+java.lang.IllegalStateException: 等待节点超时：descStartsWith(新入待学)
+	at com.ciyi.app.benchmark.CiyiBenchmarks.waitForDescStartsWith(CiyiBenchmarks.kt:211)
+	at com.ciyi.app.benchmark.CiyiBenchmarks.waitForDescStartsWith$default(CiyiBenchmarks.kt:210)
+	at com.ciyi.app.benchmark.CiyiBenchmarks.bm05_batchSelection$lambda$14(CiyiBenchmarks.kt:148)
+	at com.ciyi.app.benchmark.CiyiBenchmarks$$ExternalSyntheticLambda5.invoke(D8$$SyntheticClass:0)
+	at androidx.benchmark.macro.MacrobenchmarkKt$macrobenchmarkWithStartupMode$1.invoke(Macrobenchmark.kt:444)
+	at androidx.benchmark.macro.MacrobenchmarkKt$macrobenchmarkWithStartupMode$1.invoke(Macrobenchmark.kt:401)
+	at androidx.benchmark.macro.MacrobenchmarkPhaseKt.runPhase(MacrobenchmarkPhase.kt:98)
+	at androidx.benchmark.macro.MacrobenchmarkKt$macrobenchmark$4.invoke(Macrobenchmark.kt:267)
+	at androidx.benchmark.macro.MacrobenchmarkKt$macrobenchmark$4.invoke(Macrobenchmark.kt:264)
+	at androidx.benchmark.perfetto.PerfettoTraceProcessor$Companion.runServer-VtjQ1oo(PerfettoTraceProcessor.kt:133)
+	at androidx.benchmark.perfetto.PerfettoTraceProcessor$Companion.runServer(PerfettoTraceProcessor.kt:108)
+	at androidx.benchmark.macro.MacrobenchmarkKt.macrobenchmark(Macrobenchmark.kt:264)
+	at androidx.benchmark.macro.MacrobenchmarkKt.macrobenchmarkWithStartupMode(Macrobenchmark.kt:401)
+	at androidx.benchmark.macro.junit4.MacrobenchmarkRule.measureRepeated(MacrobenchmarkRule.kt:108)
+	at androidx.benchmark.macro.junit4.MacrobenchmarkRule.measureRepeated$default(MacrobenchmarkRule.kt:99)
+	at com.ciyi.app.benchmark.CiyiBenchmarks.bm05_batchSelection(CiyiBenchmarks.kt:137)
+
+FAILURES!!!
+Tests run: 1,  Failures: 1
+
+

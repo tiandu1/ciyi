@@ -1,0 +1,31 @@
+===== 88 f86c 2026-12-22 22:17:23 =====
+== 860 scroll until chips
+  swipe1: 生词= 熟词= 轻点= 标记回忆= card=[]
+  swipe2: 生词= 熟词= 轻点= 标记回忆= card=[]
+  swipe3: 生词= 熟词= 轻点= 标记回忆= card=[]
+  swipe4: 生词= 熟词= 轻点= 标记回忆= card=[]
+  swipe5: 生词= 熟词= 轻点= 标记回忆= card=[]
+  swipe6: 生词= 熟词= 轻点= 标记回忆= card=[]
+  swipe7: 生词= 熟词= 轻点= 标记回忆= card=[]
+  swipe8: 生词= 熟词= 轻点= 标记回忆= card=[]
+  熟词 at [697 573]
+  after tap: 生词=1 熟词=1 轻点=0 标记回忆=2 card=[单词卡片背面 system]
+  fatal=0
+== 760 scroll until chips
+  swipe1: 生词= 熟词= 轻点= 标记回忆= card=[]
+  swipe2: 生词= 熟词= 轻点= 标记回忆= card=[]
+  swipe3: 生词= 熟词= 轻点= 标记回忆= card=[]
+  swipe4: 生词= 熟词= 轻点= 标记回忆= card=[]
+  swipe5: 生词= 熟词= 轻点= 标记回忆= card=[]
+  swipe6: 生词= 熟词= 轻点= 标记回忆= card=[]
+  swipe7: 生词= 熟词= 轻点= 标记回忆= card=[]
+  swipe8: 生词= 熟词= 轻点= 标记回忆= card=[]
+  熟词 at [697 473]
+  after tap: 生词=1 熟词=1 轻点=0 标记回忆=0 card=[单词卡片背面 system]
+  fatal=0
+== 900 忽略后窄行内上滑
+  before: system=[[88,260][390,306]] phonetic=[]
+  sw1: system=[[88,260][390,306]] phonetic=[]
+  sw2: system=[[88,260][390,306]] phonetic=[]
+fatal=0
+===== f86c done 2026-12-22 22:20:47 =====

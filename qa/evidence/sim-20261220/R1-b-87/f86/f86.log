@@ -1,0 +1,69 @@
+===== f86 recheck 2026-12-22 21:20:42 uid=10203:10203 wm=[Physical size: 1080x2340 ] density=[Physical density: 440 ] font_scale=1.0 accel_rot=1 user_rot=0 theme=theme_mode">DARK ver=[    versionCode=87 minSdk=26 targetSdk=37     versionName=1.28.10 ]
+===== short 1080x860 =====
+launch_feed ok=1 elapsed=15137ms pid=23468
+banner_seen poll=1
+short back initial card=[单词卡片背面 system]
+--- nodes (back, initial) ---
+"" | "单词卡片背面 system" |  | View | false | [0,0][1080,860]
+"" | "生词" |  | View | false | [321,425][445,545]
+"生词" | "" |  | TextView | false | [343,452][423,518]
+"" | "模糊" |  | View | false | [478,425][602,545]
+"模糊" | "" |  | TextView | false | [500,452][580,518]
+"" | "熟词" |  | View | false | [635,425][759,545]
+"熟词" | "" |  | TextView | false | [657,452][737,518]
+"" | "打开词库与设置" |  | View | true | [17,72][149,204]
+"" | "刷卡 学习模式" |  | View | false | [161,72][319,204]
+"刷卡" | "" |  | TextView | false | [205,105][275,171]
+"" | "拼写 学习模式" |  | View | false | [319,72][477,204]
+"拼写" | "" |  | TextView | false | [363,105][433,171]
+"四级" | "" |  | TextView | false | [483,105][539,171]
+"" | "搜索词条" |  | View | true | [550,72][682,204]
+"" | "学习统计" |  | View | true | [682,72][814,204]
+"" | "导入词本" |  | View | true | [814,72][946,204]
+"" | "每日队列自适应建议：积压约 400 词、按当前节奏要 8 天才清得完；建议先少学或不学新词，把复习量提上来。" |  | View | false | [94,238][986,370]
+"自适应建议" | "" |  | TextView | false | [94,249][246,315]
+"积压约 400 词、按当前节奏要 8 天才清得完；建议先少学或不学新词，把复习量提上来。" | "" |  | TextView | false | [94,315][655,359]
+"采纳" | "" |  | TextView | false | [696,277][774,332]
+"忽略" | "" |  | TextView | false | [867,277][945,332]
+banner desc node: "" | "每日队列自适应建议：积压约 400 词、按当前节奏要 8 天才清得完；建议先少学或不学新词，把复习量提上来。" |  | View | false | [94,238][986,370]
+"积压约 400 词、按当前节奏要 8 天才清得完；建议先少学或不学新词，把复习量提上来。" | "" |  | TextView | false | [94,315][655,359]
+banner desc(cd): "" | "每日队列自适应建议：积压约 400 词、按当前节奏要 8 天才清得完；建议先少学或不学新词，把复习量提上来。" |  | View | false | [94,238][986,370]
+after scroll1: "" | "单词卡片背面 system" |  | View | false | [0,0][1080,860] "" | "生词" |  | View | false | [321,425][445,545] "生词" | "" |  | TextView | false | [343,452][423,518] "" | "模糊" |  | Vi
+after scroll2 chips: 生词=1 熟词=1 轻点选档位=0
+after flip card=[单词卡片 system，轻点选档位，左滑看释义，右滑打开抽屉]
+"system" | "" |  | TextView | false | [88,392][390,505]
+"n." | "" |  | TextView | false | [615,409][646,475]
+"·" | "" |  | TextView | false | [690,409][699,475]
+"/ˈsistəm/" | "" |  | TextView | false | [743,409][904,475]
+"刷卡" | "" |  | TextView | false | [205,105][275,171]
+"拼写" | "" |  | TextView | false | [363,105][433,171]
+"四级" | "" |  | TextView | false | [483,105][539,171]
+"自适应建议" | "" |  | TextView | false | [94,249][246,315]
+"积压约 400 词、按当前节奏要 8 天才清得完；建议先少学或不学新词，把复习量提�
+"采纳" | "" |  | TextView | false | [696,277][774,332]
+short fatal=0 anr=0
+===== landscape regression =====
+banner_seen poll=1
+land card=[单词卡片背面 system]
+"system" | "" |  | TextView | false | [565,518][867,631]
+"n." | "" |  | TextView | false | [565,648][596,714]
+"·" | "" |  | TextView | false | [640,648][649,714]
+"/ˈsistəm/" | "" |  | TextView | false | [693,648][854,714]
+"n. 系统；体系；制度；方式；秩序；分类原则" | "" |  | TextView | false | [1167,518][1907,690]
+"生词" | "" |  | TextView | false | [1039,783][1119,849]
+"模糊" | "" |  | TextView | false | [1196,783][1276,849]
+"熟词" | "" |  | TextView | false | [1353,783][1433,849]
+"刷卡" | "" |  | TextView | false | [550,105][620,171]
+"拼写" | "" |  | TextView | false | [708,105][778,171]
+"四级" | "" |  | TextView | false | [828,105][884,171]
+"" | "每日队列自适应建议：积压约 400 词、按当前节奏要 8 天才清得完；建议先少学或不学新词，把复习量提上来�
+land legend: 0
+land flipped card=[单词卡片 system，轻点选档位，左滑看释义，右滑打开抽屉]
+land fatal=0
+===== default regression =====
+banner_seen poll=1
+default banner node: "" | "每日队列自适应建议：积压约 400 词、按当前节奏要 8 天才清得完；建议先少学或不学新词，把复习量提上来。" |  | View | false | [94,467][986,820]
+"积压约 400 词、按当前节奏要 8 天才清得完；建议先少学或不学新词，把复习量提上来。" | "" |  | TextView | false | [94,550][986,660]
+default legend: 1 system=["system" | "" |  | TextView | false | [88,875][390,988]]
+fatal=0
+===== f86 recheck done 2026-12-22 21:23:06 =====

@@ -1,0 +1,13 @@
+===== 87 install/verify 2026-12-22 21:19:47 =====
+host apk sha=758f3f36baba96fccaa2027d8c6921edd37028e99a93f86299cc37ab81e73ced bytes=10881478 match=YES
+apksigner: 
+pre: id=uid=0(root) gid=0(root) ver=[    versionCode=86 minSdk=26 targetSdk=37     versionName=1.28.9 ]
+pre hashes vs baseline: IDENTICAL
+install -r 87: [Performing Streamed Install Success ]
+post: ver=[    versionCode=87 minSdk=26 targetSdk=37     versionName=1.28.10     lastUpdateTime=2026-12-22 13:19:57       firstInstallTime=2026-12-22 12:14:57 ]
+    apkSigningVersion=2
+    signatures=PackageSignatures{ff1e125 version:2, signatures:[808be831], past signatures:[]}
+DATA RETENTION: post==pre IDENTICAL (install -r 保留数据 OK)
+post vs baseline: IDENTICAL
+preflight:     versionName=1.28.10 expected_sha256=758f3f36baba96fccaa2027d8c6921edd37028e99a93f86299cc37ab81e73ced match=YES 
+===== 87 install done 2026-12-22 21:20:20 =====

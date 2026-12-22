@@ -1,0 +1,13 @@
+file=spell-keypad.nodes.txt keys=31
+  row1: n=10 y=1581..1713 x=[22..1058] w=1036 keyH=132..132 :: qwertyuiop
+         first=[22,1581][116,1713] last=[967,1581][1058,1713]
+  row2: n=9 y=1735..1867 x=[73..1007] w=934 keyH=132..132 :: asdfghjkl
+         first=[73,1735][167,1867] last=[913,1735][1007,1867]
+  row3: n=8 y=1889..2021 x=[102..978] w=876 keyH=132..132 :: zxcvbnm⌫
+         first=[102,1889][196,2021] last=[837,1889][978,2021]
+  row4: n=3 y=2043..2175 x=[22..1058] w=1036 keyH=132..132 :: -SP✓检查
+         first=[22,2043][213,2175] last=[736,2043][1058,2175]
+  row5: n=1 y=2076..2142 x=[856..938] w=82 keyH=66..66 :: ✓检查
+         first=[856,2076][938,2142] last=[856,2076][938,2142]
+  letters=abcdefghijklmnopqrstuvwxyz (26=true) has⌫=true has-hyphen=true has-space=true has-check=true
+  keypadBounds=[22,1581][1058,2175] width=1036 centerX=540

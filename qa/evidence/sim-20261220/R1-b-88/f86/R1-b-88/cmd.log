@@ -1,0 +1,2 @@
+### [2026-12-22T23:36:11+0800] preflight done
+### [2026-12-22T23:36:16+0800] finalize done (rooted=1): force-stop + unroot + clean /data/local/tmp/qa_* + logcat -c

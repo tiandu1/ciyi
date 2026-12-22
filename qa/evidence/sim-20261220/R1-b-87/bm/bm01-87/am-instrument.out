@@ -1,0 +1,42 @@
+
+com.ciyi.app.benchmark.CiyiBenchmarks:INSTRUMENTATION_STATUS: additionalTestOutputFile_CiyiBenchmarks_bm01_coldStartup_iter000_2026-12-22-14-26-13.perfetto-trace=/storage/emulated/0/Android/media/com.ciyi.app.benchmark/CiyiBenchmarks_bm01_coldStartup_iter000_2026-12-22-14-26-13.perfetto-trace
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: additionalTestOutputFile_CiyiBenchmarks_bm01_coldStartup_iter001_2026-12-22-14-26-46.perfetto-trace=/storage/emulated/0/Android/media/com.ciyi.app.benchmark/CiyiBenchmarks_bm01_coldStartup_iter001_2026-12-22-14-26-46.perfetto-trace
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: additionalTestOutputFile_CiyiBenchmarks_bm01_coldStartup_iter002_2026-12-22-14-27-15.perfetto-trace=/storage/emulated/0/Android/media/com.ciyi.app.benchmark/CiyiBenchmarks_bm01_coldStartup_iter002_2026-12-22-14-27-15.perfetto-trace
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: additionalTestOutputFile_CiyiBenchmarks_bm01_coldStartup_iter003_2026-12-22-14-27-40.perfetto-trace=/storage/emulated/0/Android/media/com.ciyi.app.benchmark/CiyiBenchmarks_bm01_coldStartup_iter003_2026-12-22-14-27-40.perfetto-trace
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: additionalTestOutputFile_CiyiBenchmarks_bm01_coldStartup_iter004_2026-12-22-14-28-06.perfetto-trace=/storage/emulated/0/Android/media/com.ciyi.app.benchmark/CiyiBenchmarks_bm01_coldStartup_iter004_2026-12-22-14-28-06.perfetto-trace
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: EMULATOR_time_to_initial_display_millis_median=13352.6123
+INSTRUMENTATION_STATUS: EMULATOR_time_to_initial_display_millis_min=12535.7159
+INSTRUMENTATION_STATUS: EMULATOR_time_to_initial_display_millis_stddev=2593.1004978933547
+INSTRUMENTATION_STATUS: android.studio.display.benchmark=WARNING: Running on Emulator
+    Benchmark is running on an emulator, which is not representative of
+    real user devices. Use a physical device to benchmark. Emulator
+    benchmark improvements might not carry over to a real user's
+    experience (or even regress real device performance).
+
+CiyiBenchmarks_bm01_coldStartup
+  timeToInitialDisplayMs   min 12,535.7,   median 13,352.6,   max 18,827.6
+
+INSTRUMENTATION_STATUS: android.studio.v2display.benchmark=WARNING: Running on Emulator
+    Benchmark is running on an emulator, which is not representative of
+    real user devices. Use a physical device to benchmark. Emulator
+    benchmark improvements might not carry over to a real user's
+    experience (or even regress real device performance).
+
+CiyiBenchmarks_bm01_coldStartup
+  timeToInitialDisplayMs   [min 12,535.7](file://CiyiBenchmarks_bm01_coldStartup_iter003_2026-12-22-14-27-40.perfetto-trace),   [median 13,352.6](file://CiyiBenchmarks_bm01_coldStartup_iter002_2026-12-22-14-27-15.perfetto-trace),   [max 18,827.6](file://CiyiBenchmarks_bm01_coldStartup_iter000_2026-12-22-14-26-13.perfetto-trace)
+    Traces: Iteration [0](file://CiyiBenchmarks_bm01_coldStartup_iter000_2026-12-22-14-26-13.perfetto-trace) [1](file://CiyiBenchmarks_bm01_coldStartup_iter001_2026-12-22-14-26-46.perfetto-trace) [2](file://CiyiBenchmarks_bm01_coldStartup_iter002_2026-12-22-14-27-15.perfetto-trace) [3](file://CiyiBenchmarks_bm01_coldStartup_iter003_2026-12-22-14-27-40.perfetto-trace) [4](file://CiyiBenchmarks_bm01_coldStartup_iter004_2026-12-22-14-28-06.perfetto-trace)
+
+INSTRUMENTATION_STATUS: android.studio.v2display.benchmark.outputDirPath=/storage/emulated/0/Android/media/com.ciyi.app.benchmark
+INSTRUMENTATION_STATUS_CODE: 2
+.
+
+Time: 166.325
+
+OK (1 test)
+
+

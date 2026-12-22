@@ -1,0 +1,60 @@
+===== td07a 2026-12-22 21:30:31 uid=10203:10203 wm=[Physical size: 1080x2340 ] density=[Physical density: 440 ] font_scale=1.0 accel_rot=1 user_rot=0 theme=theme_mode">DARK ver=[    versionCode=87 minSdk=26 targetSdk=37     versionName=1.28.10 ]
+pid0=24688
+baseline restored: e28fc366368aa1f4cb6ced39d89922911079548821e8194a904d580749dafd0f  databases/ciyi.db c18f2de0149eb0ea3c49638b59921a50ec59f32c256e823196aba1067dd5f7b9  shared_prefs/ciyi_prefs.xml 
+DB before: folders=1  tags2=0  manual= folder_items=0 
+launch_feed ok=1 elapsed=10672ms pid=24933
+feed card=[单词卡片背面 system]
+===== 1 markSenseRecalled =====
+  locked: BEGIN IMMEDIATE 持锁
+  tap 标记回忆 [198 1182]
+  msg_ui: 
+  logw: 12-22 13:30:58.625 24933 24933 W ciyi    : markSenseRecalled 失败：database is locked (code 5 SQLITE_BUSY)
+  db manual(locked)=
+  lock released
+  retry tap 标记回忆 [198 1182]
+  db manual(after retry)= pid=24933 fatal=0
+===== open detail via search =====
+  search EditText bounds=[50 325 1030 479 ]
+  search results: 8 hits; sample: "system" | "" |  | EditText | true | [50,325][1030,479] "system" | "" |  | TextView | false | [61,699][859,765] "systematic" | "" |  | TextView | false | [61,913][859,979] 
+  tap result system [540 402]
+  detail screen: 标签=0 手动标记=0 放入卡片夹=0 head:["单词或中文释义" | "" |  | TextView | false | [149,215][338,281 "system" | "" |  | EditText | true | [50,325][1030,479] ]
+===== 2 deleteManualRecall =====
+  recalls section: 
+  SKIP deleteManualRecall: 删除手动回忆 node not found
+===== 3 addWordTag =====
+  tags section: 
+  添加标签 btn not found
+  tag typed: edit=[text="systemqatag"]
+  under lock tap 添加
+  tap 添加 at []
+  msg_ui: 
+  logw: 
+  db tag(locked)=
+  lock released
+  添加标签 btn not found(retry)
+  retry tap 添加 at []
+  db tag(after retry)= chip=2
+  dup msg:  db tag=
+===== 4 addToFolder / 5 removeFromFolder =====
+  tap bookmark chip []
+  dialog: 
+  db folder_items(before)=0 
+  SKIP addToFolder: dialog button not found
+===== 6 createFolder =====
+  folders page: 
+  db folders(before)=1 
+  新建卡片夹 not found
+  under lock tap 确定 []
+  msg_ui: 
+  logw: 
+  db folders(locked)=1 
+  lock released
+  retry tap 确定 []
+  db folders(after)=1  qafolder_visible=2
+===== 30s smoke =====
+  smoke: feed=1 card=[单词卡片背面 system]
+  smoke submit -> card=[]
+  smoke stats: 
+  smoke end: pid=24933 fatal=0 anr=0
+  DB final: folders=1  tags2=0  manual= folder_items=0  progress=0 
+===== td07a done 2026-12-22 21:36:57 =====

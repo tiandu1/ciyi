@@ -1,0 +1,22 @@
+## R1-b-87 各 *.log fatal/anr 汇总
+./f86/f86.log :: fatal=0
+./probe/probe.log :: fatal=0
+./td07/td07-dupmsg.log :: fatal=0
+./td07/td07-tag.log ::   fatal=0 anr=0
+./td07/td07-tag2.log ::   fatal=0 anr=0
+./td07/td07-tag3.log ::   smoke end: elapsed=75s pid=9351 fatal=0 anr=0 card=[单词卡片 part，轻点选档位，左滑看释义，右滑打开抽屉]
+./td07/td07a.log ::   smoke end: pid=24933 fatal=0 anr=0
+./td07/td07a2.log ::   smoke end: pid=26705 fatal=0 anr=0
+-- wrapup/post-final.txt:
+   version:     versionCode=87 minSdk=26 targetSdk=37     versionName=1.28.10 
+   screen_off_timeout: 60000 stay_on_while_plugged_in: 0
+   fatal_after_finalize: 0
+-- BM 87 环境行:
+   apk: app=49ef142841ae1c6db0945d73012105efb1be7623d7358ddf23062458b73b4c53 bench=ad689bccf387be4cd6da71ce23e72aa702dbdf0f7f5acb7cba5df4d9c4416571
+   state: progress=0 review_log=0 senses=7826
+   state: progress=120 review_log=0 senses=7946
+   state: progress=400 review_log=30 senses=7826
+   ver:     versionCode=88 minSdk=26 targetSdk=37     versionName=1.28.11 
+   wm=Physical size: 1080x2340  Physical density: 440  font=1.0 rot=0 anim=0/0/0
+
+## 说明：png 截图 / raw XML（*.xml）/ base.tar / perfetto traces 留工作目录 A:\projects\ciyi_qa_work\sim-20261220\ 不入库。

@@ -1,0 +1,10 @@
+===== probe 2026-12-22 21:25:47 =====
+== A 860 banner=yes
+A back: card=[单词卡片背面 system] has_system=0 has_meaning=0
+A after 采纳: card=[单词卡片背面 system] has_system=1 has_meaning=1
+== B 900 banner=yes
+B back: card=[单词卡片背面 system] has_system=1 has_meaning=1
+== C 760 banner=yes
+C back: card=[单词卡片背面 system] has_system=0 has_meaning=0
+fatal=0
+===== probe done 2026-12-22 21:27:26 =====

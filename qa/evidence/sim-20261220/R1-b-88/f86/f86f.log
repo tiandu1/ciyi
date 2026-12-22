@@ -1,0 +1,10 @@
+===== 88 fresh install + 900 chips 2026-12-22 23:34:39 =====
+install 88: [Performing Streamed Install Success ]
+ver:     versionCode=88 minSdk=26 targetSdk=37     versionName=1.28.11 
+device apk sha: 3d482b5a1cf7815af2e2d8b7652c31f26107077d0885f00797e0a5cc47f6a67c
+  swipe1: 熟词=0 生词=0 标记回忆=0
+  swipe2: 熟词=0 生词=0 标记回忆=2
+  swipe3: 熟词=1 生词=1 标记回忆=2
+  熟词 at [697 613]
+  after tap: 熟词=1 fatal=0
+===== done 2026-12-22 23:35:48 =====

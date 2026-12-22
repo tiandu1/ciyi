@@ -1,0 +1,44 @@
+===== 88 f86 2026-12-22 22:04:08 uid=10203:10203 ver=[    versionCode=88 minSdk=26 targetSdk=37     versionName=1.28.11 ]
+===== short 860 + banner =====
+banner_seen poll=1
+  back initial card=[单词卡片背面 system] system=[[88,392][390,505]] meaning=[[506,392][992,639]] chips=0 banner=1
+  after scroll1: system=[[88,392][390,505]] meaning=[[506,392][992,639]] chips=0 banner=1
+  after scroll2: system=[[88,392][390,505]] meaning=[[506,392][992,639]] chips=0 banner=1
+  熟词 at []
+  fatal=0 anr=0
+===== short 900 + banner =====
+banner_seen poll=1
+  back initial card=[单词卡片背面 system] system=[[88,392][390,505]] meaning=[[506,392][992,650]] chips=0 banner=1
+  after scroll1: system=[] meaning=[[506,392][992,432]] chips=0 banner=1
+  after scroll2: system=[] meaning=[] chips=0 banner=1
+  熟词 at []
+  fatal=0 anr=0
+===== short 760 + banner =====
+banner_seen poll=1
+  back initial card=[单词卡片背面 system] system=[[88,392][390,505]] meaning=[[506,392][992,539]] chips=0 banner=1
+  after scroll1: system=[[88,392][390,505]] meaning=[[506,392][992,539]] chips=0 banner=1
+  after scroll2: system=[[88,392][390,505]] meaning=[[506,392][992,539]] chips=0 banner=1
+  熟词 at []
+  fatal=0 anr=0
+===== 860 采纳 =====
+  tap 采纳 [735 305]
+  after accept: card=[单词卡片背面 system] system=[[88,216][390,329]] meaning=[[506,216][992,343]] chips=3 banner=0
+===== 900 忽略 =====
+  tap 忽略 [906 305]
+  after ignore: card=[单词卡片背面 system] system=[[88,260][390,306]] meaning=[[506,260][992,306]] chips=3 banner=0
+===== landscape 2340x1080 + banner =====
+banner_seen poll=1
+  land back card=[单词卡片背面 system] system=[[565,518][867,631]] meaning=[[1167,518][1907,690]] chips=3 banner=1 legend=0 phonetic=[[693,648][854,714]]
+  land fatal=0
+===== default 1080x2340 + banner =====
+  default banner node=[[94,467][986,820]] desc=[[94,550][986,660]] system=[[88,875][390,988]] meaning=[[88,1137][992,1309]] chips=3 banner=1 legend=1
+  default front card=[单词卡片 system，轻点选档位，左滑看释义，右滑打开抽屉] sys=[[88,875][578,1056]]
+===== short 860 no-banner（基线数据） =====
+  short no-banner card=[单词卡片背面 system] system=[[88,216][390,329]] meaning=[[506,216][992,343]] chips=3 banner=0
+===== keyboard smoke =====
+file=spell-keypad.nodes.txt keys=31
+  row1: n=10 y=1581..1713 x=[22..1058] w=1036 keyH=132..132 :: qwertyuiop
+  row4: n=3 y=2043..2175 x=[22..1058] w=1036 keyH=132..132 :: -SP✓检查
+  letters=abcdefghijklmnopqrstuvwxyz (26=true) has⌫=true has-hyphen=true has-space=true has-check=true
+  keypadBounds=[22,1581][1058,2175] width=1036 centerX=540
+===== 88 f86 done 2026-12-22 22:10:27 =====

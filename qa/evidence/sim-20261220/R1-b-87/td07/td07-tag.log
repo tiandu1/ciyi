@@ -1,0 +1,23 @@
+===== td07 tag 2026-12-22 21:46:58
+launch_feed ok=1 elapsed=11773ms pid=29049
+result [460 732]
+detail: 
+添加标签 [927 2330]
+ime shown=  mInputShown=false
+after hide-ime: EditText=[text="system"] dialog=[0]
+添加按钮 []
+  tag_qatag=0 
+  [locked] tap 添加 []
+  locked: EditText=[text="system"] msg=[]
+  logw=[] pid=29049
+  tag_qatag=0 
+  lock released
+  retry tap 添加 []
+  after retry: chip_qatag=0
+  tag_qatag=0 
+  dup open 添加标签 []
+  dup tap 添加 []
+  dup msg=[]
+  tag_qatag=0 
+  fatal=0 anr=0
+===== td07 tag done 2026-12-22 21:49:14 =====

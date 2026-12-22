@@ -1,0 +1,99 @@
+--------- beginning of main
+12-22 14:29:20.589  7536  7551 I TestRunner: run started: 1 tests
+12-22 14:29:20.618  7536  7551 I TestRunner: started: bm02_largeBankFeedSwipe(com.ciyi.app.benchmark.CiyiBenchmarks)
+12-22 14:29:23.459  7536  7551 D Benchmark: Profiler MethodTracing, freq 1000, duration 5
+12-22 14:29:23.461  7536  7551 D Benchmark: additionalTestOutputDir=null
+12-22 14:29:23.466  7536  7551 D Benchmark: runOnMainDeadlineSeconds 30
+12-22 14:29:24.090  7536  7551 D Benchmark: Usable output directory: /storage/emulated/0/Android/media/com.ciyi.app.benchmark
+12-22 14:29:24.091  7536  7551 D Benchmark: Output Directory: /storage/emulated/0/Android/media/com.ciyi.app.benchmark
+12-22 14:29:25.314  7536  7551 D Benchmark: Killing process com.ciyi.app
+12-22 14:29:26.081  7536  7551 D Benchmark: Clearing ART profiles for com.ciyi.app
+12-22 14:29:26.083  7536  7551 D Benchmark: Resetting profiles for com.ciyi.app
+12-22 14:29:31.917  7536  7551 D Benchmark: Profile Installer - Skip File Operation: WRITE_SKIP_FILE
+12-22 14:29:32.539  7536  7551 D Benchmark: Killing process com.ciyi.app
+12-22 14:29:32.543  7536  7551 D Benchmark: Killing process com.ciyi.app
+12-22 14:29:34.712  7536  7551 D Benchmark: Killing process com.ciyi.app
+12-22 14:29:36.045  7536  7551 D Benchmark: Starting activity with command: am start  -W "intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10000000;package=com.ciyi.app;component=com.ciyi.app/.MainActivity;end"
+12-22 14:29:41.663  7536  7551 D Benchmark: Result: Starting: Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 pkg=com.ciyi.app cmp=com.ciyi.app/.MainActivity }
+12-22 14:29:41.663  7536  7551 D Benchmark: Status: ok
+12-22 14:29:41.663  7536  7551 D Benchmark: LaunchState: COLD
+12-22 14:29:41.663  7536  7551 D Benchmark: Activity: com.ciyi.app/.MainActivity
+12-22 14:29:41.663  7536  7551 D Benchmark: TotalTime: 5125
+12-22 14:29:41.663  7536  7551 D Benchmark: WaitTime: 5204
+12-22 14:29:41.663  7536  7551 D Benchmark: Complete
+12-22 14:31:19.117  7536  7551 D Benchmark: kill -TERM command output - Output(stdout=, stderr=)
+12-22 14:31:19.335  7536  7551 D Benchmark: Waiting 100 ms for [ProcessPid(processName=perfetto, pid=7810)] to die
+12-22 14:31:19.522  7536  7551 D Benchmark: Waiting 100 ms for [ProcessPid(processName=perfetto, pid=7810)] to die
+12-22 14:31:19.709  7536  7551 D Benchmark: Waiting 100 ms for [ProcessPid(processName=perfetto, pid=7810)] to die
+12-22 14:31:21.767  7536  7551 D Benchmark: Iteration 0 captured UiState{highlight_process=HighlightProcess{cmdline=com.ciyi.app}}
+12-22 14:31:37.260  7536  7551 D Benchmark: Killing process com.ciyi.app
+12-22 14:31:39.687  7536  7551 D Benchmark: Starting activity with command: am start  -W "intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10000000;package=com.ciyi.app;component=com.ciyi.app/.MainActivity;end"
+12-22 14:31:43.593  7536  7551 D Benchmark: Result: Starting: Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 pkg=com.ciyi.app cmp=com.ciyi.app/.MainActivity }
+12-22 14:31:43.593  7536  7551 D Benchmark: Status: ok
+12-22 14:31:43.593  7536  7551 D Benchmark: LaunchState: COLD
+12-22 14:31:43.593  7536  7551 D Benchmark: Activity: com.ciyi.app/.MainActivity
+12-22 14:31:43.593  7536  7551 D Benchmark: TotalTime: 3482
+12-22 14:31:43.593  7536  7551 D Benchmark: WaitTime: 3520
+12-22 14:31:43.593  7536  7551 D Benchmark: Complete
+12-22 14:33:24.424  7536  7551 D Benchmark: kill -TERM command output - Output(stdout=, stderr=)
+12-22 14:33:24.621  7536  7551 D Benchmark: Waiting 100 ms for [ProcessPid(processName=perfetto, pid=7969)] to die
+12-22 14:33:24.798  7536  7551 D Benchmark: Waiting 100 ms for [ProcessPid(processName=perfetto, pid=7969)] to die
+12-22 14:33:24.964  7536  7551 D Benchmark: Waiting 100 ms for [ProcessPid(processName=perfetto, pid=7969)] to die
+12-22 14:33:26.011  7536  7551 D Benchmark: Iteration 1 captured UiState{highlight_process=HighlightProcess{cmdline=com.ciyi.app}}
+12-22 14:33:39.317  7536  7551 D Benchmark: Killing process com.ciyi.app
+12-22 14:33:40.833  7536  7551 D Benchmark: Starting activity with command: am start  -W "intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10000000;package=com.ciyi.app;component=com.ciyi.app/.MainActivity;end"
+12-22 14:33:44.867  7536  7551 D Benchmark: Result: Starting: Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 pkg=com.ciyi.app cmp=com.ciyi.app/.MainActivity }
+12-22 14:33:44.867  7536  7551 D Benchmark: Status: ok
+12-22 14:33:44.867  7536  7551 D Benchmark: LaunchState: COLD
+12-22 14:33:44.867  7536  7551 D Benchmark: Activity: com.ciyi.app/.MainActivity
+12-22 14:33:44.867  7536  7551 D Benchmark: TotalTime: 3557
+12-22 14:33:44.867  7536  7551 D Benchmark: WaitTime: 3583
+12-22 14:33:44.867  7536  7551 D Benchmark: Complete
+12-22 14:35:22.598  7536  7551 D Benchmark: kill -TERM command output - Output(stdout=, stderr=)
+12-22 14:35:22.790  7536  7551 D Benchmark: Waiting 100 ms for [ProcessPid(processName=perfetto, pid=8142)] to die
+12-22 14:35:23.001  7536  7551 D Benchmark: Waiting 100 ms for [ProcessPid(processName=perfetto, pid=8142)] to die
+12-22 14:35:23.201  7536  7551 D Benchmark: Waiting 100 ms for [ProcessPid(processName=perfetto, pid=8142)] to die
+12-22 14:35:24.063  7536  7551 D Benchmark: Iteration 2 captured UiState{highlight_process=HighlightProcess{cmdline=com.ciyi.app}}
+12-22 14:35:36.355  7536  7551 D Benchmark: Killing process com.ciyi.app
+12-22 14:35:37.760  7536  7551 D Benchmark: Starting activity with command: am start  -W "intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10000000;package=com.ciyi.app;component=com.ciyi.app/.MainActivity;end"
+12-22 14:35:41.493  7536  7551 D Benchmark: Result: Starting: Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 pkg=com.ciyi.app cmp=com.ciyi.app/.MainActivity }
+12-22 14:35:41.493  7536  7551 D Benchmark: Status: ok
+12-22 14:35:41.493  7536  7551 D Benchmark: LaunchState: COLD
+12-22 14:35:41.493  7536  7551 D Benchmark: Activity: com.ciyi.app/.MainActivity
+12-22 14:35:41.493  7536  7551 D Benchmark: TotalTime: 3200
+12-22 14:35:41.493  7536  7551 D Benchmark: WaitTime: 3213
+12-22 14:35:41.493  7536  7551 D Benchmark: Complete
+12-22 14:37:22.251  7536  7551 D Benchmark: kill -TERM command output - Output(stdout=, stderr=)
+12-22 14:37:22.470  7536  7551 D Benchmark: Waiting 100 ms for [ProcessPid(processName=perfetto, pid=8329)] to die
+12-22 14:37:22.731  7536  7551 D Benchmark: Waiting 100 ms for [ProcessPid(processName=perfetto, pid=8329)] to die
+12-22 14:37:22.961  7536  7551 D Benchmark: Waiting 100 ms for [ProcessPid(processName=perfetto, pid=8329)] to die
+12-22 14:37:23.983  7536  7551 D Benchmark: Iteration 3 captured UiState{highlight_process=HighlightProcess{cmdline=com.ciyi.app}}
+12-22 14:37:34.135  7536  7551 D Benchmark: Killing process com.ciyi.app
+12-22 14:37:35.466  7536  7551 D Benchmark: Starting activity with command: am start  -W "intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10000000;package=com.ciyi.app;component=com.ciyi.app/.MainActivity;end"
+12-22 14:37:39.428  7536  7551 D Benchmark: Result: Starting: Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 pkg=com.ciyi.app cmp=com.ciyi.app/.MainActivity }
+12-22 14:37:39.428  7536  7551 D Benchmark: Status: ok
+12-22 14:37:39.428  7536  7551 D Benchmark: LaunchState: COLD
+12-22 14:37:39.428  7536  7551 D Benchmark: Activity: com.ciyi.app/.MainActivity
+12-22 14:37:39.428  7536  7551 D Benchmark: TotalTime: 3482
+12-22 14:37:39.428  7536  7551 D Benchmark: WaitTime: 3502
+12-22 14:37:39.428  7536  7551 D Benchmark: Complete
+12-22 14:39:09.206  7536  7551 D Benchmark: kill -TERM command output - Output(stdout=, stderr=)
+12-22 14:39:09.413  7536  7551 D Benchmark: Waiting 100 ms for [ProcessPid(processName=perfetto, pid=8493)] to die
+12-22 14:39:09.588  7536  7551 D Benchmark: Waiting 100 ms for [ProcessPid(processName=perfetto, pid=8493)] to die
+12-22 14:39:09.772  7536  7551 D Benchmark: Waiting 100 ms for [ProcessPid(processName=perfetto, pid=8493)] to die
+12-22 14:39:10.534  7536  7551 D Benchmark: Iteration 4 captured UiState{highlight_process=HighlightProcess{cmdline=com.ciyi.app}}
+12-22 14:39:22.334  7536  7551 D Benchmark: Killing process com.ciyi.app
+12-22 14:39:23.786  7536  7551 W Benchmark: WARNING: Running on Emulator
+12-22 14:39:23.791  7536  7551 W Benchmark:     Benchmark is running on an emulator, which is not representative of
+12-22 14:39:23.792  7536  7551 W Benchmark:     real user devices. Use a physical device to benchmark. Emulator
+12-22 14:39:23.792  7536  7551 W Benchmark:     benchmark improvements might not carry over to a real user's
+12-22 14:39:23.792  7536  7551 W Benchmark:     experience (or even regress real device performance).
+12-22 14:39:23.793  7536  7551 W Benchmark: 
+12-22 14:39:24.177  7536  7551 D Benchmark: writing results to /storage/emulated/0/Android/media/com.ciyi.app.benchmark/com.ciyi.app.benchmark-benchmarkData.json
+12-22 14:39:25.214  7536  7551 D Benchmark: Clocks not locked: online cores with min freq == min avail freq
+12-22 14:39:25.215  7536  7551 D Benchmark: cpu0 CoreDir(path=/sys/devices/system/cpu/cpu3, online=true, availableFreqs=[1, 2], setSpeedKhz=1, maxFreqKhz=2)
+12-22 14:39:25.217  7536  7551 D Benchmark: cpu1 CoreDir(path=/sys/devices/system/cpu/cpu1, online=true, availableFreqs=[1, 2], setSpeedKhz=1, maxFreqKhz=2)
+12-22 14:39:25.227  7536  7551 D Benchmark: cpu2 CoreDir(path=/sys/devices/system/cpu/cpu2, online=true, availableFreqs=[1, 2], setSpeedKhz=1, maxFreqKhz=2)
+12-22 14:39:25.230  7536  7551 D Benchmark: cpu3 CoreDir(path=/sys/devices/system/cpu/cpu0, online=true, availableFreqs=[1, 2], setSpeedKhz=1, maxFreqKhz=2)
+12-22 14:39:27.359  7536  7551 I TestRunner: finished: bm02_largeBankFeedSwipe(com.ciyi.app.benchmark.CiyiBenchmarks)
+12-22 14:39:27.391  7536  7551 I TestRunner: run finished: 1 tests, 0 failed, 0 ignored

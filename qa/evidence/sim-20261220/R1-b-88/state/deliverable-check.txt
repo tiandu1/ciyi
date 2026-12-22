@@ -1,0 +1,14 @@
+# 88 deliverable check 2026-12-22 22:25:48
+apk=dist/ciyi-1.28.11-88-release-3d482b5a1cf7815af2e2d8b7652c31f26107077d0885f00797e0a5cc47f6a67c.apk
+sha256=3d482b5a1cf7815af2e2d8b7652c31f26107077d0885f00797e0a5cc47f6a67c bytes=10881478
+--- apksigner --print-certs
+Signer #1 certificate DN: CN=ciyi, OU=release, O=ciyi, L=Unknown, ST=Unknown, C=CN
+Signer #1 certificate SHA-256 digest: b0bc9cd88819dbb4deb3e833952ada9415468ce39baa10e331b5e538db8b2079
+--- aapt2 dump badging
+package: name='com.ciyi.app' versionCode='88' versionName='1.28.11' platformBuildVersionName='17' platformBuildVersionCode='37' compileSdkVersion='37' compileSdkVersionCodename='17'
+targetSdkVersion:'37'
+uses-permission: name='android.permission.POST_NOTIFICATIONS'
+uses-permission: name='android.permission.RECEIVE_BOOT_COMPLETED'
+uses-permission: name='android.permission.RECORD_AUDIO'
+uses-permission: name='com.ciyi.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'
+application-label:'词忆'

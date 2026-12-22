@@ -1,0 +1,23 @@
+===== td07 tag2 2026-12-22 21:52:11
+launch_feed ok=1 elapsed=12202ms pid=30394
+feed card=[单词卡片 system，轻点选档位，左滑看释义，右滑打开抽屉]
+search results: 6
+  pick result [460 732]
+detail: 系统=1 标签=1
+  添加标签 btn=[]
+  tag EditText=[]
+  ime shown after typing: no
+  ready: EditText=[]
+  添加 btn []  tag_qatag=0 
+  [locked] tap 添加 []
+  locked: msg=[] EditText=[]
+  logw=[] pid=30394 tag_qatag=0 
+  lock released
+  retry open 添加标签 []
+  retry tap 添加 []
+  after retry: chip_qatag=0 tag_qatag=0 
+  dup open 添加标签 []
+  dup tap 添加 []
+  dup msg=[] tag_qatag=0 
+  fatal=0 anr=0
+===== td07 tag2 done 2026-12-22 21:56:54 =====

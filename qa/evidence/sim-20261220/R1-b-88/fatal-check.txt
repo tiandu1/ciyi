@@ -1,0 +1,13 @@
+## R1-b-88 各 *.log fatal/anr 汇总
+./f86/f86-88.log ::   land fatal=0
+./f86/f86b.log :: fatal=0 anr=0
+./f86/f86c.log :: fatal=0
+./f86/f86d.log :: fatal=0
+./f86/f86e.log :: fatal=0
+./f86/f86f.log ::   after tap: 熟词=1 fatal=0
+-- wrapup/post-final.txt:
+   version:     versionCode=88 minSdk=26 targetSdk=37     versionName=1.28.11 
+   screen_off_timeout: 60000 stay_on_while_plugged_in: 0
+   fatal_after_finalize: 0
+
+## 说明：png 截图 / raw XML（*.xml）/ base.tar 留工作目录 A:\projects\ciyi_qa_work\sim-20261220\R1-b-88\ 不入库。

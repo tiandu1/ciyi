@@ -1,0 +1,40 @@
+===== manual run bm04-87b (bm04_multiSenseCollectionWords) 2026-12-22 23:15:45 =====
+===== manual run bm04-87b (bm04_multiSenseCollectionWords) 2026-12-22 23:15:45 =====
+ver:     versionCode=88 minSdk=26 targetSdk=37     versionName=1.28.11 
+ver:     versionCode=88 minSdk=26 targetSdk=37     versionName=1.28.11 
+apk: app=49ef142841ae1c6db0945d73012105efb1be7623d7358ddf23062458b73b4c53 bench=ad689bccf387be4cd6da71ce23e72aa702dbdf0f7f5acb7cba5df4d9c4416571
+apk: app=49ef142841ae1c6db0945d73012105efb1be7623d7358ddf23062458b73b4c53 bench=ad689bccf387be4cd6da71ce23e72aa702dbdf0f7f5acb7cba5df4d9c4416571
+wm=Physical size: 1080x2340  Physical density: 440  font=1.0 rot=0 anim=0/0/0
+wm=Physical size: 1080x2340  Physical density: 440  font=1.0 rot=0 anim=0/0/0
+state: progress=120 review_log=0 senses=7946
+state: progress=120 review_log=0 senses=7946
+exit=0 elapsed=192s end=2026-12-22 23:19:02
+--- am instrument tail ---
+INSTRUMENTATION_STATUS_CODE: 2
+.
+
+Time: 190.85
+
+OK (1 test)
+
+
+staged on device:
+staged on device:
+total 71128
+drwxr-xr-x 2 root  root      4096 2026-12-22 15:19 .
+drwxrwx--x 4 shell shell     4096 2026-12-22 15:19 ..
+-rw-r--r-- 1 root  root  14543101 2026-12-22 15:19 CiyiBenchmarks_bm04_multiSenseCollectionWords_iter000_2026-12-22-15-16-27.perfetto-trace
+-rw-r--r-- 1 root  root  14509844 2026-12-22 15:19 CiyiBenchmarks_bm04_multiSenseCollectionWords_iter001_2026-12-22-15-17-05.perfetto-trace
+-rw-r--r-- 1 root  root  14557486 2026-12-22 15:19 CiyiBenchmarks_bm04_multiSenseCollectionWords_iter002_2026-12-22-15-17-40.perfetto-trace
+-rw-r--r-- 1 root  root  14479323 2026-12-22 15:19 CiyiBenchmarks_bm04_multiSenseCollectionWords_iter003_2026-12-22-15-18-18.perfetto-trace
+-rw-r--r-- 1 root  root  14549479 2026-12-22 15:19 CiyiBenchmarks_bm04_multiSenseCollectionWords_iter004_2026-12-22-15-18-55.perfetto-trace
+-rw-r--r-- 1 root  root    132502 2026-12-22 15:19 com.ciyi.app.benchmark-benchmarkData.json
+-rw-r--r-- 1 root  root        79 2026-12-22 15:19 temporaryScript540944991814873799.tmp
+pulled results: am-instrument.out com.ciyi.app.benchmark-benchmarkData.json logcat-benchmark.txt 
+pulled results: am-instrument.out com.ciyi.app.benchmark-benchmarkData.json logcat-benchmark.txt 
+pulled traces(bm04-87b): 5 files, 70M
+pulled traces(bm04-87b): 5 files, 70M
+post uninstall pm: app=[] bench=[]
+post uninstall pm: app=[] bench=[]
+===== manual run bm04-87b done 2026-12-22 23:19:10 =====
+===== manual run bm04-87b done 2026-12-22 23:19:10 =====
