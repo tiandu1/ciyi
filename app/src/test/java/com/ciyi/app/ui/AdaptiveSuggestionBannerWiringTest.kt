@@ -43,6 +43,28 @@ class AdaptiveSuggestionBannerWiringTest {
         assertFalse(legendGate(source.replaceFirst("!bannerActive && !shortViewport && !landscape", "!bannerActive && !shortViewport")))
     }
 
+    @Test fun compactBannerReasonIsSingleLineEllipsisToAvoidClipping() {
+        val source = feed
+        assertTrue(compactReasonSingleLine(source))
+        assertFalse(compactReasonSingleLine(source.replaceFirst("maxLines = 1,", "maxLines = 2,")))
+        // 说明保持明确省略（ellipsis + 完整语义 contentDescription 仍带全文）。
+        assertTrue(source.contains("contentDescription = \"每日队列自适应建议：\${suggestion.reason}\""))
+    }
+
+    @Test fun tightShortBackFaceScrollsContentAndGradesTogether() {
+        val source = feed
+        assertTrue(tightBackFaceWired(source))
+        // 变异：去掉 tightFace 接线 → 断言转红。
+        assertFalse(tightBackFaceWired(source.replaceFirst("tightFace = tightFace", "tightFace = false")))
+        // 变异：极矮分支失效（退回固定档位行）→ 断言转红。
+        assertFalse(tightBackFaceWired(source.replaceFirst("if (tightFace) {", "if (false) {")))
+        // 变异：短屏判定不再看横幅/几何预算 → 断言转红。
+        assertFalse(tightBackFaceWired(source.replaceFirst(
+            "val tightFace = !landscape && AdaptiveBannerLayout.isTightFace(",
+            "val tightFace = false && AdaptiveBannerLayout.isTightFace("
+        )))
+    }
+
     @Test fun crowdedBudgetsAndShortViewportStillReserveTheBannerSlot() {
         val source = feed
         val budgets = Regex("""\(maxHeight - headerHeight - bottomBarHeight - bannerInset\) <""").findAll(source).count()
@@ -143,10 +165,31 @@ class AdaptiveSuggestionBannerWiringTest {
             source.contains("compact = compactBanner,") &&
             source.contains(".height(renderedBannerHeight)") &&
             source.contains("if (compact) {") &&
-            source.contains("maxLines = 2,")
+            source.contains("maxLines = 1,")
 
     private fun legendGate(source: String): Boolean =
         source.contains("!bannerActive && !shortViewport && !landscape")
+
+    private fun compactReasonSingleLine(source: String): Boolean {
+        val compact = source.substringAfter("if (compact) {").substringBefore("Column(\n        modifier.fillMaxWidth()")
+        return compact.contains("maxLines = 1,") &&
+            compact.contains("overflow = TextOverflow.Ellipsis") &&
+            !compact.contains("vertical = 6.dp")
+    }
+
+    private fun tightBackFaceWired(source: String): Boolean {
+        val back = source.substringAfter("private fun BackFace(")
+        val tightBlock = back.substringAfter("if (tightFace) {").substringBefore("} else {\n                OverflowColumn(")
+        return source.contains("val tightFace = !landscape && AdaptiveBannerLayout.isTightFace(") &&
+            source.contains("maxHeight.value, headerHeight.value, bottomBarHeight.value, bannerInset.value") &&
+            source.contains("tightFace: Boolean = false") &&
+            source.contains("tightFace = tightFace") &&
+            back.contains("if (tightFace) {") &&
+            tightBlock.contains("Modifier.weight(1f).fillMaxWidth()") &&
+            tightBlock.contains("verticalArrangement = Arrangement.Top") &&
+            tightBlock.contains("portraitContent()") &&
+            tightBlock.contains("grades()")
+    }
 
     private fun slotIsClipped(source: String): Boolean =
         source.contains("val animatedBannerHeight by animateDpAsState(") &&

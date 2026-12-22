@@ -17,9 +17,22 @@ object AdaptiveBannerLayout {
     const val COMPACT_VIEWPORT_HEIGHT_DP = 480f
     /** 横幅占位后卡片正文至少保留的预算高度（dp）。 */
     const val MIN_CARD_CONTENT_DP = 96f
+    /** 极矮视口判定：扣除保守底部安全区后可用高度低于该值（dp）时，背面内容与档位收进同一滚动列。 */
+    const val TIGHT_FACE_BUDGET_DP = 160f
+    /** 极矮视口判定时保守预留的底部系统栏高度（dp），避免依赖 Compose insets 读数。 */
+    const val NAV_INSET_CONSERVATIVE_DP = 48f
 
     fun shouldUseCompact(viewportWidthDp: Float, viewportHeightDp: Float): Boolean =
         viewportWidthDp > viewportHeightDp || viewportHeightDp < COMPACT_VIEWPORT_HEIGHT_DP
+
+    /** F-86-1：短屏+横幅等极矮场景下，背面固定档位行会把正文区挤成 0；此时改走整体滚动列。 */
+    fun isTightFace(
+        viewportHeightDp: Float,
+        headerHeightDp: Float,
+        bottomBarHeightDp: Float,
+        bannerInsetDp: Float
+    ): Boolean =
+        (viewportHeightDp - headerHeightDp - bottomBarHeightDp - bannerInsetDp - NAV_INSET_CONSERVATIVE_DP) < TIGHT_FACE_BUDGET_DP
 
     /** 占位上限：视口高 - 顶栏 - 底栏 - 卡片正文保底高度，钳到 ≥0。 */
     fun maxSlotHeight(viewportHeightDp: Float, headerHeightDp: Float, bottomBarHeightDp: Float): Float =

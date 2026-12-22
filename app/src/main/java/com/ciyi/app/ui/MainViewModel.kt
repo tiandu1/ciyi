@@ -526,15 +526,28 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    /** TD-07：写/事务类协程失败统一记录日志并走既有 message 通道（不提示成功）。 */
+    private fun onWriteFailed(operation: String, e: Exception, failureMessage: String) {
+        Log.w(TAG, "$operation 失败：${e.message}", e)
+        message = failureMessage
+    }
+
     /** 从当前词库第一张重新开始 */
     fun restartBank() {
         val bankId = currentBankId
         if (bankId < 0) return
         val scope = sessionScope
         viewModelScope.launch {
-            markMutex.withLock { withContext(Dispatchers.IO) { repo.clearStudy(scope) } }
-            prefs.edit().remove("resume_$bankId").remove("last_ord_$bankId").apply()
-            selectBank(bankId, restore = true)
+            val ok = guardWriteAction(
+                WriteGuardMessages.RESTART_FAILED,
+                { e, msg -> onWriteFailed("restartBank", e, msg) }
+            ) {
+                markMutex.withLock { withContext(Dispatchers.IO) { repo.clearStudy(scope) } }
+            }
+            if (ok != null) {
+                prefs.edit().remove("resume_$bankId").remove("last_ord_$bankId").apply()
+                selectBank(bankId, restore = true)
+            }
         }
     }
 
@@ -812,9 +825,11 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                             // 语境独立回忆：多义项卡按义项各记一条，与整词排期解耦；单义项词由整词评分覆盖，不重复记。
                             if (card.word.senses.size > 1) {
                                 val prefix = "${snapshot.key}/${card.uid}/"
-                                repo.recordSenseRecalls(card.word.senses.map { sense ->
+                                val recalls = card.word.senses.map { sense ->
                                     SenseRecall(prefix + sense.id, sense.id, card.word.id, event.grade, event.at)
-                                })
+                                }
+                                // R1-PERF-01：写库切到 IO 线程，评分主流程不在主线程同步 SQLite 写事务。
+                                withContext(Dispatchers.IO) { repo.recordSenseRecalls(recalls) }
                             }
                         }
                     }
@@ -880,10 +895,15 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     fun markSenseRecalled(card: SessionCard, senseId: String) {
         if (studyFailed || feedLoading) return
         viewModelScope.launch {
-            withContext(Dispatchers.IO) {
-                repo.recordManualSenseRecall(senseId, card.word.id, pendingGrade(card), java.util.UUID.randomUUID().toString())
+            val done = guardWriteAction(
+                WriteGuardMessages.MARK_SENSE_FAILED,
+                { e, msg -> onWriteFailed("markSenseRecalled", e, msg) }
+            ) {
+                withContext(Dispatchers.IO) {
+                    repo.recordManualSenseRecall(senseId, card.word.id, pendingGrade(card), java.util.UUID.randomUUID().toString())
+                }
             }
-            message = "已手动标记该义项回忆过"
+            if (done != null) message = "已手动标记该义项回忆过"
         }
     }
 
@@ -1322,13 +1342,18 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     fun deleteManualRecall(eventKey: String) {
         val lexiconId = wordDetail?.word?.id ?: return
         viewModelScope.launch {
-            withContext(Dispatchers.IO) {
-                markMutex.withLock {
-                    repo.deleteManualSenseRecall(eventKey)
-                    wordDetail = repo.wordDetail(lexiconId, currentBankId)
+            val done = guardWriteAction(
+                WriteGuardMessages.DELETE_RECALL_FAILED,
+                { e, msg -> onWriteFailed("deleteManualRecall", e, msg) }
+            ) {
+                withContext(Dispatchers.IO) {
+                    markMutex.withLock {
+                        repo.deleteManualSenseRecall(eventKey)
+                        wordDetail = repo.wordDetail(lexiconId, currentBankId)
+                    }
                 }
             }
-            message = "已删除该手动回忆记录"
+            if (done != null) message = "已删除该手动回忆记录"
         }
     }
 
@@ -1338,23 +1363,34 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         val t = tag.trim()
         if (t.isEmpty()) return
         viewModelScope.launch {
-            withContext(Dispatchers.IO) {
-                markMutex.withLock {
-                    val added = repo.addWordTag(lexiconId, t)
-                    if (added) wordDetail = repo.wordDetail(lexiconId, currentBankId)
-                    added
+            val added = guardWriteAction(
+                WriteGuardMessages.ADD_TAG_FAILED,
+                { e, msg -> onWriteFailed("addWordTag", e, msg) }
+            ) {
+                withContext(Dispatchers.IO) {
+                    markMutex.withLock {
+                        val ok = repo.addWordTag(lexiconId, t)
+                        if (ok) wordDetail = repo.wordDetail(lexiconId, currentBankId)
+                        ok
+                    }
                 }
-            }.let { if (!it) message = "该标签已存在" }
+            }
+            if (added == false) message = "该标签已存在"
         }
     }
 
     fun removeWordTag(tag: String) {
         val lexiconId = wordDetail?.word?.id ?: return
         viewModelScope.launch {
-            withContext(Dispatchers.IO) {
-                markMutex.withLock {
-                    repo.removeWordTag(lexiconId, tag)
-                    wordDetail = repo.wordDetail(lexiconId, currentBankId)
+            guardWriteAction(
+                WriteGuardMessages.REMOVE_TAG_FAILED,
+                { e, msg -> onWriteFailed("removeWordTag", e, msg) }
+            ) {
+                withContext(Dispatchers.IO) {
+                    markMutex.withLock {
+                        repo.removeWordTag(lexiconId, tag)
+                        wordDetail = repo.wordDetail(lexiconId, currentBankId)
+                    }
                 }
             }
         }
@@ -1739,9 +1775,16 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         val clean = name.trim().take(24)
         if (clean.isEmpty()) return
         viewModelScope.launch {
-            withContext(Dispatchers.IO) { repo.createFolder(clean) }
-            refreshFolders()
-            message = "已新建「$clean」"
+            val created = guardWriteAction(
+                WriteGuardMessages.CREATE_FOLDER_FAILED,
+                { e, msg -> onWriteFailed("createFolder", e, msg) }
+            ) {
+                withContext(Dispatchers.IO) { repo.createFolder(clean) }
+            }
+            if (created != null) {
+                refreshFolders()
+                message = "已新建「$clean」"
+            }
         }
     }
 
@@ -1749,23 +1792,43 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         val clean = name.trim().take(24)
         if (clean.isEmpty()) return
         viewModelScope.launch {
-            withContext(Dispatchers.IO) { repo.renameFolder(folderId, clean) }
-            refreshFolders()
-            if (folderSession?.id == folderId) folderSession = folderSession?.copy(name = clean)
+            val done = guardWriteAction(
+                WriteGuardMessages.RENAME_FOLDER_FAILED,
+                { e, msg -> onWriteFailed("renameFolder", e, msg) }
+            ) {
+                withContext(Dispatchers.IO) { repo.renameFolder(folderId, clean) }
+            }
+            if (done != null) {
+                refreshFolders()
+                if (folderSession?.id == folderId) folderSession = folderSession?.copy(name = clean)
+            }
         }
     }
 
     fun setDefaultFolder(folderId: Long) {
         viewModelScope.launch {
-            withContext(Dispatchers.IO) { repo.setDefaultFolder(folderId) }
-            refreshFolders()
-            message = "已设为默认卡片夹"
+            val done = guardWriteAction(
+                WriteGuardMessages.SET_DEFAULT_FOLDER_FAILED,
+                { e, msg -> onWriteFailed("setDefaultFolder", e, msg) }
+            ) {
+                withContext(Dispatchers.IO) { repo.setDefaultFolder(folderId) }
+            }
+            if (done != null) {
+                refreshFolders()
+                message = "已设为默认卡片夹"
+            }
         }
     }
 
     fun deleteFolder(folderId: Long) {
         viewModelScope.launch {
-            val ok = withContext(Dispatchers.IO) { repo.deleteFolder(folderId) }
+            val ok = guardWriteAction(
+                WriteGuardMessages.DELETE_FOLDER_FAILED,
+                { e, msg -> onWriteFailed("deleteFolder", e, msg) }
+            ) {
+                withContext(Dispatchers.IO) { repo.deleteFolder(folderId) }
+            }
+            if (ok == null) return@launch
             message = if (ok) "已删除卡片夹，单词与进度不受影响" else "默认卡片夹不能删除，请先换一个默认夹"
             refreshFolders()
             if (ok) {
@@ -1811,17 +1874,31 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     /** 放入指定夹（默认夹为 null）；已在夹里只提示，不重复。 */
     fun addToFolder(lexiconId: Long, headword: String, folderId: Long? = null) {
         viewModelScope.launch {
-            val target = folderId ?: defaultFolder?.id ?: withContext(Dispatchers.IO) { repo.defaultFolderId() }
-            val added = withContext(Dispatchers.IO) { repo.addToFolder(target, lexiconId) }
+            val added = guardWriteAction(
+                WriteGuardMessages.ADD_TO_FOLDER_FAILED,
+                { e, msg -> onWriteFailed("addToFolder", e, msg) }
+            ) {
+                val target = folderId ?: defaultFolder?.id ?: withContext(Dispatchers.IO) { repo.defaultFolderId() }
+                val result = withContext(Dispatchers.IO) { repo.addToFolder(target, lexiconId) }
+                target to result
+            }
+            if (added == null) return@launch
+            val (target, result) = added
             val name = folders.firstOrNull { it.id == target }?.name ?: "卡片夹"
-            message = if (added) "「$headword」已放入「$name」" else "「$headword」已在「$name」里"
+            message = if (result) "「$headword」已放入「$name」" else "「$headword」已在「$name」里"
             afterFolderChange(lexiconId)
         }
     }
 
     fun removeFromFolder(lexiconId: Long, headword: String, folderId: Long) {
         viewModelScope.launch {
-            withContext(Dispatchers.IO) { repo.removeFromFolder(folderId, lexiconId) }
+            val done = guardWriteAction(
+                WriteGuardMessages.REMOVE_FROM_FOLDER_FAILED,
+                { e, msg -> onWriteFailed("removeFromFolder", e, msg) }
+            ) {
+                withContext(Dispatchers.IO) { repo.removeFromFolder(folderId, lexiconId) }
+            }
+            if (done == null) return@launch
             val name = folders.firstOrNull { it.id == folderId }?.name ?: "卡片夹"
             message = "「$headword」已移出「$name」"
             if (openFolderId == folderId) folderWords = folderWords.filterNot { it.word.id == lexiconId }
@@ -2106,9 +2183,16 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         val name = newName.trim().take(24)
         if (name.isEmpty()) return
         viewModelScope.launch {
-            withContext(Dispatchers.IO) { repo.renameBank(bankId, name) }
-            refreshBanks()
-            message = "已重命名为「$name」"
+            val done = guardWriteAction(
+                WriteGuardMessages.RENAME_BANK_FAILED,
+                { e, msg -> onWriteFailed("renameBank", e, msg) }
+            ) {
+                withContext(Dispatchers.IO) { repo.renameBank(bankId, name) }
+            }
+            if (done != null) {
+                refreshBanks()
+                message = "已重命名为「$name」"
+            }
         }
     }
 

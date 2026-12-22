@@ -696,6 +696,10 @@ private fun WordPage(
             (maxHeight - headerHeight - bottomBarHeight - bannerInset) <
                 headwordBlock.dp + CiyiTokens.Size.touchTarget + 24.dp + CiyiTokens.Spacing.md * 2
         val backCrowded = crowdedFace || landscapeCrowded
+        // F-86-1：短屏+横幅等极矮视口下，背面固定档位行会把正文区挤成 0；此时背面改用整体滚动列（见 BackFace）。
+        val tightFace = !landscape && AdaptiveBannerLayout.isTightFace(
+            maxHeight.value, headerHeight.value, bottomBarHeight.value, bannerInset.value
+        )
         // 1.27.1 反向回忆：该卡是否看中文忆英文。
         val reverse = recallReverseFor(settings.recallDirection, card.uid)
         val faceModifier = Modifier
@@ -723,7 +727,7 @@ private fun WordPage(
         } else {
             BackFace(
                 card, draft, settings, ttsStatus, speaking, onSpeak, landscape, backCrowded, faceModifier, onStage,
-                onMarkSenseRecalled, interactive
+                onMarkSenseRecalled, interactive, tightFace = tightFace
             )
         }
         // 手势说明放在卡片层：续读会话可能恢复在背面，只挂在正面会让人以为功能没了。
@@ -911,7 +915,8 @@ private fun BackFace(
     modifier: Modifier,
     onStage: (Int) -> Unit,
     onMarkSenseRecalled: (String) -> Unit,
-    interactive: Boolean
+    interactive: Boolean,
+    tightFace: Boolean = false
 ) {
     val word = card.word
     val pending = CardFlow.effectiveGrade(draft)
@@ -964,11 +969,7 @@ private fun BackFace(
         Column(modifier) {
             // 竖屏背面改用与横屏同一套「内容真高出盒子才滚」的容器：常开的 verticalScroll
             // 会先吃掉竖向拖拽，导致背面「上滑提交」的行程明显比正面长（用户实测反馈）。
-            OverflowColumn(
-                Modifier.weight(1f).fillMaxWidth(),
-                scrollEnabled = interactive,
-                verticalArrangement = Arrangement.Center
-            ) {
+            val portraitContent: @Composable () -> Unit = {
                 if (card.review) {
                     ReviewPill(if (card.repeat) "重现" else "复习")
                     Spacer(Modifier.height(CiyiTokens.Spacing.md))
@@ -982,13 +983,39 @@ private fun BackFace(
                 Spacer(Modifier.height(cardSpacing(settings.cardDisplay.density).title))
                 details()
             }
-            Spacer(Modifier.height(if (crowded) CiyiTokens.Spacing.sm else CiyiTokens.Spacing.lg))
-            grades()
-            // 背面短提示顶掉原来的 24 dp 空档：卡片层的常驻说明已退出背面（反字＋压片），改在流内补一条；
-            // 拥挤态照旧让位给词头与档位，不新增行高。
-            if (!crowded) {
-                Spacer(Modifier.height(CiyiTokens.Spacing.md))
+            val portraitHint: @Composable () -> Unit = {
                 FaintHint("轻点选档位 · 上滑提交 · 右滑回正面")
+            }
+            if (tightFace) {
+                // F-86-1：极矮视口（短屏+横幅）下把正文、评分档位与短提示收进同一滚动列：
+                // 首屏先见词头/释义并可上滑滚动到档位，避免固定档位行把正文区压成 0 高度。
+                OverflowColumn(
+                    Modifier.weight(1f).fillMaxWidth(),
+                    scrollEnabled = interactive,
+                    verticalArrangement = Arrangement.Top
+                ) {
+                    portraitContent()
+                    Spacer(Modifier.height(if (crowded) CiyiTokens.Spacing.sm else CiyiTokens.Spacing.lg))
+                    grades()
+                    if (!crowded) {
+                        Spacer(Modifier.height(CiyiTokens.Spacing.md))
+                        portraitHint()
+                    }
+                }
+            } else {
+                OverflowColumn(
+                    Modifier.weight(1f).fillMaxWidth(),
+                    scrollEnabled = interactive,
+                    verticalArrangement = Arrangement.Center
+                ) { portraitContent() }
+                Spacer(Modifier.height(if (crowded) CiyiTokens.Spacing.sm else CiyiTokens.Spacing.lg))
+                grades()
+                // 背面短提示顶掉原来的 24 dp 空档：卡片层的常驻说明已退出背面（反字＋压片），改在流内补一条；
+                // 拥挤态照旧让位给词头与档位，不新增行高。
+                if (!crowded) {
+                    Spacer(Modifier.height(CiyiTokens.Spacing.md))
+                    portraitHint()
+                }
             }
         }
     }
@@ -1485,18 +1512,20 @@ internal fun AdaptiveSuggestionBanner(
             modifier.fillMaxWidth().padding(horizontal = CiyiTokens.Spacing.gutter)
                 .clip(RoundedCornerShape(CiyiTokens.Radius.card))
                 .background(CiyiAccent.copy(alpha = 0.12f))
-                .padding(horizontal = CiyiTokens.Spacing.md, vertical = 6.dp)
+                .padding(horizontal = CiyiTokens.Spacing.md)
                 .semantics { contentDescription = "每日队列自适应建议：${suggestion.reason}" },
             verticalAlignment = Alignment.CenterVertically
         ) {
             Column(Modifier.weight(1f)) {
                 Text("自适应建议", fontSize = CiyiTokens.Text.label, color = CiyiAccent, letterSpacing = 1.sp)
+                // F-86-2：紧凑态说明固定 1 行 ellipsis，明确省略完整句子（语义 contentDescription 仍带全文），
+                // 避免短屏 2 行折行超出紧凑槽位被裁半行；无垂直内边距使整行高度由 48dp 触控按钮兜底。
                 Text(
                     suggestion.reason,
                     fontSize = CiyiTokens.Text.caption,
                     lineHeight = 16.sp,
                     color = CiyiInk,
-                    maxLines = 2,
+                    maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
             }
