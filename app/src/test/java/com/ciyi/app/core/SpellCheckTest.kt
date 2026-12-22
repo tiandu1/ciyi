@@ -15,6 +15,15 @@ class SpellCheckTest {
     }
 
     @Test
+    fun normalize_foldsCurlyApostrophesToAscii() {
+        assertEquals("o'clock", SpellCheck.normalize("o\u2019clock"))
+        assertEquals("o'clock", SpellCheck.normalize("o\u2018clock"))
+        assertTrue(SpellCheck.isCorrect("o\u2019clock", "o'clock"))
+        assertTrue(SpellCheck.isCorrect("o'clock", "O\u2019CLOCK"))
+        assertTrue(SpellCheck.isCorrect("Mr.", " mr. "))
+    }
+
+    @Test
     fun isCorrect_ignoresCaseAndSpacing() {
         assertTrue(SpellCheck.isCorrect("  APPLE ", "apple"))
         assertTrue(SpellCheck.isCorrect("ice cream", "Ice   Cream"))

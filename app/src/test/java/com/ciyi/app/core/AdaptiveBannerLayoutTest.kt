@@ -34,4 +34,33 @@ class AdaptiveBannerLayoutTest {
             assertEquals(height, AdaptiveBannerLayout.slotHeight(height, active = true) - gaps, 0.001f)
         }
     }
+
+    @Test fun shortOrLandscapeViewportsUseCompactBanner() {
+        // 横屏 2340×1080（约 851×393dp）与短屏 1080×860（约 393×313dp）都要紧凑。
+        assertEquals(true, AdaptiveBannerLayout.shouldUseCompact(851f, 393f))
+        assertEquals(true, AdaptiveBannerLayout.shouldUseCompact(393f, 313f))
+        assertEquals(true, AdaptiveBannerLayout.shouldUseCompact(393f, 479f))
+        // 常规竖屏保持完整横幅。
+        assertEquals(false, AdaptiveBannerLayout.shouldUseCompact(393f, 850f))
+        assertEquals(false, AdaptiveBannerLayout.shouldUseCompact(393f, 480f))
+    }
+
+    @Test fun capLeavesCardContentMinimumBudget() {
+        // 横屏 393dp 高、顶栏 124dp、底栏 72dp → 上限 101dp（仍有 96dp 卡片预算）。
+        assertEquals(101f, AdaptiveBannerLayout.maxSlotHeight(393f, 124f, 72f), 0.001f)
+        // 短屏 313dp 高、顶栏 78dp、底栏 48dp → 上限 91dp。
+        assertEquals(91f, AdaptiveBannerLayout.maxSlotHeight(313f, 78f, 48f), 0.001f)
+        // 极端挤压时钳到 0，不产出负占位。
+        assertEquals(0f, AdaptiveBannerLayout.maxSlotHeight(150f, 100f, 80f), 0.001f)
+    }
+
+    @Test fun slotHeightIsCappedByMaxSlot() {
+        // 完整横幅 152dp + 间隙 16dp = 168dp，在横屏上限 96dp 下被钳到 96dp。
+        assertEquals(96f, AdaptiveBannerLayout.slotHeight(152f, active = true, maxSlotDp = 96f), 0.001f)
+        assertEquals(0f, AdaptiveBannerLayout.slotHeight(60f, active = true, maxSlotDp = -5f), 0.001f)
+        // 低于上限时不受影响。
+        assertEquals(76f, AdaptiveBannerLayout.slotHeight(60f, active = true, maxSlotDp = 96f), 0.001f)
+        // 未激活且高度归零时仍返回 0。
+        assertEquals(0f, AdaptiveBannerLayout.slotHeight(0f, active = false, maxSlotDp = 96f), 0.001f)
+    }
 }

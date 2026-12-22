@@ -206,7 +206,20 @@ private fun FeedPager(
             label = "adaptiveBannerAlpha"
         )
         val bannerActive = suggestion != null || animatedBannerHeight > 0.dp
-        val bannerInset = AdaptiveBannerLayout.slotHeight(animatedBannerHeight.value, bannerActive).dp
+        // R1-UI-01/02（86）：矮视口/横屏改紧凑单行横幅，并限制占位高度，给卡片正文保留最低预算。
+        val viewportWidthDp = with(density) { boxSize.width.toDp().value }
+        val viewportHeightDp = with(density) { boxSize.height.toDp().value }
+        val compactBanner = viewportHeightDp > 0f &&
+            AdaptiveBannerLayout.shouldUseCompact(viewportWidthDp, viewportHeightDp)
+        val bannerMaxSlotDp = if (viewportHeightDp <= 0f) Float.POSITIVE_INFINITY
+        else AdaptiveBannerLayout.maxSlotHeight(viewportHeightDp, headerHeight.value, bottomBarHeight.value)
+        val bannerInset = AdaptiveBannerLayout.slotHeight(
+            animatedBannerHeight.value, bannerActive, bannerMaxSlotDp
+        ).dp
+        // 可见横幅容器与占位共用上限：钳位时同步裁切，任何一帧都不会叠到卡片正文。
+        val bannerMaxContent = (bannerInset.value - AdaptiveBannerLayout.TOP_GAP_DP - AdaptiveBannerLayout.CONTENT_GAP_DP)
+            .coerceAtLeast(0f).dp
+        val renderedBannerHeight = minOf(animatedBannerHeight, bannerMaxContent)
         LaunchedEffect(suggestion, animatedBannerHeight) {
             if (suggestion == null && animatedBannerHeight == 0.dp) {
                 bannerSuggestion = null
@@ -369,6 +382,7 @@ private fun FeedPager(
                 headerHeight = headerHeight,
                 bottomBarHeight = bottomBarHeight,
                 bannerInset = bannerInset,
+                bannerActive = bannerActive,
             )
         }
 
@@ -405,7 +419,7 @@ private fun FeedPager(
                     .align(Alignment.TopCenter)
                     .padding(top = headerHeight + AdaptiveBannerLayout.TOP_GAP_DP.dp)
                     .fillMaxWidth()
-                    .height(animatedBannerHeight)
+                    .height(renderedBannerHeight)
                     .clipToBounds()
             ) {
                 Box(
@@ -417,6 +431,7 @@ private fun FeedPager(
                 ) {
                     AdaptiveSuggestionBanner(
                         suggestion = shownSuggestion,
+                        compact = compactBanner,
                         onApply = vm::applyAdaptiveSuggestion,
                         onDismiss = vm::dismissAdaptiveSuggestion
                     )
@@ -562,6 +577,7 @@ private fun WordPage(
     headerHeight: Dp,
     bottomBarHeight: Dp,
     bannerInset: Dp,
+    bannerActive: Boolean,
 ) {
     val word = card.word
     var chooserOpen by rememberSaveable(card.uid) { mutableStateOf(false) }
@@ -688,7 +704,7 @@ private fun WordPage(
             .padding(
                 // 拥挤态的 16 dp 顶留白也让给卡面：窄屏 2 倍字号下这 16 dp 决定词头是否被裁；
                 // 横幅占位槽（bannerInset）在短屏/拥挤态同样保留，避免建议横幅叠在词头上。
-            top = headerHeight + bannerInset + if (shortViewport || crowdedFace) 0.dp else CiyiTokens.Spacing.lg,
+            top = headerHeight + bannerInset + if (shortViewport || crowdedFace || bannerActive) 0.dp else CiyiTokens.Spacing.lg,
                 // 底留白必须罩住 BottomBar scrim 实测高：否则背面短提示落进渐变不透明段，对比掉到 1.05（§70.30 F2）。
                 bottom = if (!landscape) bottomBarHeight
                 else if (shortViewport) maxOf(bottomBarHeight, 44.dp) else maxOf(bottomBarHeight, 72.dp)
@@ -715,7 +731,10 @@ private fun WordPage(
         // 正面展开档位选择器时同样不再叠画：常驻说明会压在两片档位之上（同节 dev46 PNG 实证）。
         // 背面也改由卡面内承接：卡片外层带 rotationY=180，这条说明在背面会被镜像成反字，
         // 又因它是后画的兄弟节点，会把档位片的无障碍边界裁掉上半（dev50 实测动作节点只剩 66px＝24dp）。
-        if (showGestureLegend && !crowdedFace && !showingBack && !chooserOpen) {
+        // R1-UI-03（86）：常驻说明纳入统一让位记账——横幅可见、短视口或横屏时隐藏，避免压横幅按钮/底缘。
+        if (showGestureLegend && !crowdedFace && !showingBack && !chooserOpen &&
+            !bannerActive && !shortViewport && !landscape
+        ) {
             Box(
                 Modifier.align(Alignment.BottomCenter).padding(bottom = 96.dp),
                 contentAlignment = Alignment.Center
@@ -911,10 +930,9 @@ private fun BackFace(
     val details: @Composable () -> Unit = { CardDetails(word, settings, onMarkSenseRecalled) }
     if (landscape) {
         Column(modifier) {
-            Row(
-                Modifier.weight(1f, fill = !crowded).fillMaxWidth()
-                    .then(if (crowded) Modifier.heightIn(min = 120.dp) else Modifier)
-            ) {
+            // 内容 Row 用 weight 吃掉档位行之外的剩余高度，内部 OverflowColumn 溢出时可滚；
+            // 拥挤态不再设固定最小高（R1-UI-01：横幅紧凑占位后固定 120dp 会把档位行挤出卡面）。
+            Row(Modifier.weight(1f).fillMaxWidth()) {
                 OverflowColumn(
                     Modifier.weight(0.42f).fillMaxHeight(),
                     scrollEnabled = interactive,
@@ -1456,9 +1474,47 @@ private fun EmptyFeed(vm: MainViewModel, onOpenDrawer: () -> Unit) {
 internal fun AdaptiveSuggestionBanner(
     suggestion: QueueSuggestion,
     modifier: Modifier = Modifier,
+    compact: Boolean = false,
     onApply: () -> Unit,
     onDismiss: () -> Unit
 ) {
+    // R1-UI-01/02（86）：矮视口/横屏紧凑单行：说明最多 2 行 + 采纳/忽略（触控仍 ≥48dp），
+    // 不再用完整两段式横幅把卡片正文压成细条；语义文案与「采纳/忽略」动作口径不变。
+    if (compact) {
+        Row(
+            modifier.fillMaxWidth().padding(horizontal = CiyiTokens.Spacing.gutter)
+                .clip(RoundedCornerShape(CiyiTokens.Radius.card))
+                .background(CiyiAccent.copy(alpha = 0.12f))
+                .padding(horizontal = CiyiTokens.Spacing.md, vertical = 6.dp)
+                .semantics { contentDescription = "每日队列自适应建议：${suggestion.reason}" },
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text("自适应建议", fontSize = CiyiTokens.Text.label, color = CiyiAccent, letterSpacing = 1.sp)
+                Text(
+                    suggestion.reason,
+                    fontSize = CiyiTokens.Text.caption,
+                    lineHeight = 16.sp,
+                    color = CiyiInk,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(CiyiTokens.Spacing.xs)) {
+                TextButton(
+                    onClick = onApply,
+                    modifier = Modifier.heightIn(min = CiyiTokens.Size.touchTarget),
+                    shape = RoundedCornerShape(CiyiTokens.Radius.small)
+                ) { Text("采纳", fontSize = CiyiTokens.Text.control, color = CiyiAccent) }
+                TextButton(
+                    onClick = onDismiss,
+                    modifier = Modifier.heightIn(min = CiyiTokens.Size.touchTarget),
+                    shape = RoundedCornerShape(CiyiTokens.Radius.small)
+                ) { Text("忽略", fontSize = CiyiTokens.Text.control, color = CiyiInkSoft) }
+            }
+        }
+        return
+    }
     Column(
         modifier.fillMaxWidth().padding(horizontal = CiyiTokens.Spacing.gutter)
             .clip(RoundedCornerShape(CiyiTokens.Radius.card))

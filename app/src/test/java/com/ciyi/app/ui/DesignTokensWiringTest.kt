@@ -91,7 +91,8 @@ class DesignTokensWiringTest {
         // 背面必须整条退出：卡片外层 graphicsLayer 带 rotationY=180，这条说明在背面翻成反字，
         // 又是后画的兄弟节点，会把档位片的无障碍边界裁掉上半（dev50 实测动作节点只剩 66px＝24dp，
         // 而 2010~2076 这段实际仍可点中——说明报的尺寸与真实触点不一致，扫描器与 TalkBack 都会误判）。
-        val legendCondition = "if (showGestureLegend && !crowdedFace && !showingBack && !chooserOpen)"
+        val legendCondition = "if (showGestureLegend && !crowdedFace && !showingBack && !chooserOpen &&\n" +
+            "            !bannerActive && !shortViewport && !landscape"
         assertTrue(source.contains(legendCondition))
         val legendAlwaysOn = source.replace(legendCondition, "if (showGestureLegend && !crowdedFace)")
         assertFalse("正面展开档位后仍在叠画手势说明", legendAlwaysOn.contains(legendCondition))
@@ -140,13 +141,14 @@ class DesignTokensWiringTest {
         // 拥挤态正面让位给词头与档位：词头缩小一档、音标行与朗读退出正面，改由短提示承接手势说明。
         assertTrue(beforeChooser.contains("WordHeadword(word, settings, compact = true)"))
         assertTrue(beforeChooser.contains("FaintHint(\"轻点选档位 · 上滑提交\", compact = true)"))
-        // 拥挤态里 16 dp 顶留白与「认识 · 直接上滑」都要让位：实测卡面只剩 172 dp，多一行就把词头裁掉。
-        assertTrue(source.contains("top = headerHeight + bannerInset + if (shortViewport || crowdedFace) 0.dp else CiyiTokens.Spacing.lg"))
+        // 拥挤态里 16 dp 顶留白与「认识 · 直接上滑」都要让位：实测卡面只剩 172 dp，多一行就把词头裁掉；
+        // R1-UI-01/02（86）：横幅可见时（compact 占位）同样去掉 16dp 顶留白，给正文多留高度。
+        assertTrue(source.contains("top = headerHeight + bannerInset + if (shortViewport || crowdedFace || bannerActive) 0.dp else CiyiTokens.Spacing.lg"))
         val keepTopGap = source.replace(
-            "if (shortViewport || crowdedFace) 0.dp else CiyiTokens.Spacing.lg",
-            "if (shortViewport) 0.dp else CiyiTokens.Spacing.lg"
+            "if (shortViewport || crowdedFace || bannerActive) 0.dp else CiyiTokens.Spacing.lg",
+            "if (shortViewport || crowdedFace) 0.dp else CiyiTokens.Spacing.lg"
         )
-        assertFalse("拥挤态仍保留 16 dp 顶留白", keepTopGap.contains("shortViewport || crowdedFace"))
+        assertFalse("横幅可见/拥挤态仍保留 16 dp 顶留白", keepTopGap.contains("shortViewport || crowdedFace || bannerActive"))
         val crowdedChooser = "if (!crowded) {\n                    Spacer(Modifier.height(CiyiTokens.Spacing.md))\n                    FaintHint(\"认识 · 直接上滑\")"
         assertTrue("拥挤态档位展开后仍画「认识 · 直接上滑」", source.contains(crowdedChooser))
         val hintAlwaysOn = source.replace(crowdedChooser, "Spacer(Modifier.height(CiyiTokens.Spacing.md))")
@@ -172,9 +174,9 @@ class DesignTokensWiringTest {
                     "if (shortViewport) CiyiTokens.Size.progressTrack else CiyiTokens.Size.progressHit",
                     "CiyiTokens.Size.progressHit"
                 ),
-            "top = headerHeight + bannerInset + if (shortViewport || crowdedFace) 0.dp" to
+            "top = headerHeight + bannerInset + if (shortViewport || crowdedFace || bannerActive) 0.dp" to
                 feed.replace(
-                    "top = headerHeight + bannerInset + if (shortViewport || crowdedFace) 0.dp else CiyiTokens.Spacing.lg",
+                    "top = headerHeight + bannerInset + if (shortViewport || crowdedFace || bannerActive) 0.dp else CiyiTokens.Spacing.lg",
                     "top = headerHeight + bannerInset + CiyiTokens.Spacing.lg"
                 ),
             "else if (shortViewport) maxOf(bottomBarHeight, 44.dp) else maxOf(bottomBarHeight, 72.dp)" to
@@ -392,15 +394,18 @@ class DesignTokensWiringTest {
         assertTrue(source.contains("enabled = interactive && !vm.spellSaving"))
         assertTrue(source.contains(".verticalScroll(spellScrollState)"))
         assertTrue(source.contains(".heightIn(min = CiyiTokens.Size.touchTarget)"))
-        assertTrue(source.contains("compactHeight = size.height <"))
-        val widthBudgetLine = Regex("(?m)^\\s*val availableWidth = maxWidth\\s*$")
-        assertTrue(widthBudgetLine.containsMatchIn(source))
-        assertFalse(source.contains("val availableWidth = maxWidth - horizontalPadding * 2"))
-        assertTrue(source.contains("val scrollLetters = compactHeight || keysPerRow < 6"))
-        assertTrue(source.contains("Modifier.horizontalScroll(letterScrollState)"))
+        // R1-UI-06（86）：固定标准三行 QWERTY，按屏宽自适应键宽并限宽 600dp；不再按容量 chunk/横滚。
+        assertTrue(source.contains("private val KEYPAD_MAX_WIDTH = 600.dp"))
+        assertTrue(source.contains("private const val KEYPAD_ROW1_KEYS = 10"))
+        assertTrue(source.contains("val keyboardWidth = minOf(maxWidth, KEYPAD_MAX_WIDTH)"))
+        assertTrue(source.contains("val letterRows = SpellKeyboard.ROWS"))
+        assertFalse(source.contains("horizontalScroll"))
+        assertFalse(source.contains("SpellKeyboard.rows("))
+        assertFalse(source.contains("compactHeight"))
+        assertFalse(source.contains("keysPerRow"))
         assertTrue(source.contains("Modifier.width(keyWidth)"))
         assertTrue(source.contains(".coerceAtLeast(CiyiTokens.Size.touchTarget)"))
-        assertTrue(source.contains("Modifier.weight(2.3f).widthIn(min = CiyiTokens.Size.touchTarget)"))
+        assertTrue(source.contains("Modifier.weight(2.7f).widthIn(min = CiyiTokens.Size.touchTarget)"))
         assertTrue(source.contains("CiyiTokens.Size.spellCellHeight"))
         assertTrue(source.contains("CiyiTokens.Alpha.disabled"))
         assertTrue(source.contains("if (showKeypad)"))
@@ -420,13 +425,8 @@ class DesignTokensWiringTest {
         assertFalse(mutant.contains(".heightIn(min = CiyiTokens.Size.touchTarget)"))
         val widthMutant = source.replace("Modifier.width(keyWidth)", "Modifier.width(38.dp)")
         assertFalse(widthMutant.contains("Modifier.width(keyWidth)"))
-        val fallbackMutant = source.replace("compactHeight || keysPerRow < 6", "false")
-        assertFalse(fallbackMutant.contains("compactHeight || keysPerRow < 6"))
-        val widthBudgetMutant = source.replace(
-            "val availableWidth = maxWidth",
-            "val availableWidth = maxWidth - horizontalPadding * 2"
-        )
-        assertFalse(widthBudgetLine.containsMatchIn(widthBudgetMutant))
+        val capMutant = source.replace("minOf(maxWidth, KEYPAD_MAX_WIDTH)", "maxWidth")
+        assertFalse(capMutant.contains("minOf(maxWidth, KEYPAD_MAX_WIDTH)"))
         val scrollMutant = source.replace("!canScrollForward", "true")
         assertFalse(scrollMutant.contains("!canScrollForward"))
         val markerMutant = source.replace("correct -> \"✓\"", "correct -> \"\"")
@@ -448,8 +448,8 @@ class DesignTokensWiringTest {
                 "safeDrawingBottom"
             ),
             "remaining safe bottom no longer subtracted" to spelling.replace(
-                "maxHeight - safeDrawingTop - remainingSafeBottom - headerHeight",
-                "maxHeight - safeDrawingTop - headerHeight"
+                "val bottomReserved = if (showKeypad) keypadHeight + remainingSafeBottom else remainingSafeBottom",
+                "val bottomReserved = if (showKeypad) keypadHeight else 0.dp"
             ),
             "safe padding missing" to spelling.replace(
                 ".safeDrawingPadding().verticalScroll(spellScrollState)",
@@ -460,7 +460,10 @@ class DesignTokensWiringTest {
                 ".verticalScroll(spellScrollState).safeDrawingPadding()"
             ),
             "top bar inset duplicated" to spelling.replace("applyStatusBarPadding = false", "applyStatusBarPadding = true"),
-            "keypad height zeroed" to spelling.replace("if (showKeypad) keypadHeight else 0.dp", "0.dp"),
+            "keypad height zeroed" to spelling.replace(
+                "val bottomReserved = if (showKeypad) keypadHeight + remainingSafeBottom else remainingSafeBottom",
+                "val bottomReserved = remainingSafeBottom"
+            ),
         )
         for ((name, mutant) in mutants) assertFalse(name, spellingScrollWindowContract(mutant))
     }
@@ -489,7 +492,7 @@ class DesignTokensWiringTest {
         assertTrue(spelling.contains("if (useSystemKeyboard) keyboard?.hide()"))
         assertTrue(spelling.contains("var pickupBounds by remember { mutableStateOf(FanLayout.Bounds(0f, 0f, 0f, 0f)) }"))
         assertTrue(spelling.contains("val pickupTop = maxOf(currentTop, with(density) { safeDrawingTop.toPx() })"))
-        assertTrue(spelling.contains("val pickupBottom = minOf(usableHeight,"))
+        assertTrue(spelling.contains("val pickupBottom = size.height - with(density) { bottomReserved.toPx() }"))
         assertTrue(spelling.contains("pickupBounds = FanLayout.Bounds(pickupLeft, pickupTop, pickupRight, pickupBottom)"))
         assertTrue(spelling.contains("LaunchedEffect(pickup?.card?.uid, pickup?.expanded, pickupBounds, spellPanelRect)"))
         assertTrue(spelling.contains("pickup = layoutPickup(current, pickupBounds)"))
@@ -796,8 +799,8 @@ class DesignTokensWiringTest {
             source.contains("val safeDrawingBottom = with(density) { WindowInsets.safeDrawing.getBottom(density).toDp() }") &&
             source.contains("val imeBottom = with(density) { WindowInsets.ime.getBottom(density).toDp() }") &&
             source.contains("val remainingSafeBottom = (safeDrawingBottom - imeBottom).coerceAtLeast(0.dp)") &&
-            source.contains("maxHeight - safeDrawingTop - remainingSafeBottom - headerHeight") &&
-            source.contains("if (showKeypad) keypadHeight else 0.dp") &&
+            source.contains("val bottomReserved = if (showKeypad) keypadHeight + remainingSafeBottom else remainingSafeBottom") &&
+            source.contains("maxHeight - safeDrawingTop - headerHeight - bottomReserved") &&
             source.contains(".safeDrawingPadding().verticalScroll(spellScrollState)") &&
             source.contains("applyStatusBarPadding = false") &&
             !source.contains("size.height.toFloat() - WindowInsets.ime")

@@ -52,24 +52,42 @@ class SpellKeyboardTest {
         assertEquals(listOf(10, 9, 7), SpellKeyboard.ROWS.map { it.size })
     }
 
-    @Test fun responsiveRowsPreserveEveryKeyInOrder() {
-        val rows = SpellKeyboard.rows(7)
-        assertEquals(listOf(7, 7, 7, 5), rows.map { it.size })
-        assertEquals(SpellKeyboard.KEYS, rows.flatten())
-        assertEquals(SpellKeyboard.KEYS, SpellKeyboard.rows(100).flatten())
-        assertEquals(SpellKeyboard.KEYS.map { listOf(it) }, SpellKeyboard.rows(1))
+    @Test fun rowsStayStandardQwertyWithoutRechunking() {
+        // R1-UI-06：固定标准 10/9/7，不再按屏宽 chunk 重排。
+        assertEquals(listOf("q", "w", "e", "r", "t", "y", "u", "i", "o", "p"), SpellKeyboard.ROWS[0])
+        assertEquals(listOf("a", "s", "d", "f", "g", "h", "j", "k", "l"), SpellKeyboard.ROWS[1])
+        assertEquals(listOf("z", "x", "c", "v", "b", "n", "m"), SpellKeyboard.ROWS[2])
+        assertEquals(SpellKeyboard.KEYS, SpellKeyboard.ROWS.flatten())
     }
 
-    @Test fun lowercaseSpaceAndHyphenAreAccepted() {
+    @Test fun lowercaseSpaceHyphenApostropheAndPeriodAreAccepted() {
         assertTrue(SpellKeyboard.accepts("a"))
         assertTrue(SpellKeyboard.accepts("z"))
         assertTrue(SpellKeyboard.accepts(" "))
         assertTrue(SpellKeyboard.accepts("-"))
+        // R1-UI-06：单引号/弯引号/句点放行（o'clock / o’clock / Mr.）；弯引号在 SpellCheck 归一为直引号。
+        assertTrue(SpellKeyboard.accepts("'"))
+        assertTrue(SpellKeyboard.accepts("\u2019"))
+        assertTrue(SpellKeyboard.accepts("."))
         assertFalse(SpellKeyboard.accepts("A"))
         assertFalse(SpellKeyboard.accepts("1"))
-        assertFalse(SpellKeyboard.accepts("'"))
+        assertFalse(SpellKeyboard.accepts(","))
         assertFalse(SpellKeyboard.accepts("app"))
         assertFalse(SpellKeyboard.accepts(""))
+    }
+
+    @Test fun apostropheAndPeriodWordsCanBeTypedAndJudged() {
+        var s = ""
+        "o'clock".forEach { c -> s = SpellKeyboard.append(s, c.toString(), SpellKeyboard.cap(true, 7)) }
+        assertEquals("o'clock", s)
+        assertTrue(SpellCheck.isCorrect(s, "o'clock"))
+        // 目标词用弯引号、键盘输入直引号（或反之）都判正确。
+        assertTrue(SpellCheck.isCorrect(s, "o\u2019clock"))
+        assertTrue(SpellCheck.isCorrect("o\u2019clock", "o'clock"))
+        var t = ""
+        "mr.".forEach { c -> t = SpellKeyboard.append(t, c.toString(), SpellKeyboard.cap(true, 3)) }
+        assertEquals("mr.", t)
+        assertTrue(SpellCheck.isCorrect(t, "Mr."))
     }
 
     @Test fun hyphenatedWordCanBeTypedAndJudged() {

@@ -18,6 +18,29 @@ class AdaptiveSuggestionBannerWiringTest {
         assertTrue(source.contains("var bannerContentHeight by remember { mutableStateOf(0.dp) }"))
         assertTrue(source.contains(".onSizeChanged { bannerContentHeight = with(density) { it.height.toDp() } }"))
         assertTrue(wordPageSignature(source).contains("bannerInset: Dp,"))
+        assertTrue(wordPageSignature(source).contains("bannerActive: Boolean,"))
+    }
+
+    @Test fun shortViewportAndLandscapeUseCompactBannerWithCappedSlot() {
+        val source = feed
+        assertTrue(compactBannerIsWired(source))
+        // 变异：去掉紧凑分支 → 断言转红。
+        assertFalse(compactBannerIsWired(source.replaceFirst("compact = compactBanner,", "compact = false,")))
+        // 变异：占位不传上限 → 断言转红。
+        assertFalse(compactBannerIsWired(source.replaceFirst(", bannerMaxSlotDp", "")))
+        // 变异：可见容器不再受上限裁切 → 断言转红。
+        assertFalse(compactBannerIsWired(source.replaceFirst(".height(renderedBannerHeight)", ".height(animatedBannerHeight)")))
+        // 变异：去掉横屏/矮视口判定 → 断言转红。
+        assertFalse(compactBannerIsWired(source.replaceFirst("AdaptiveBannerLayout.shouldUseCompact(viewportWidthDp, viewportHeightDp)", "false")))
+    }
+
+    @Test fun gestureLegendYieldsToBannerShortViewportAndLandscape() {
+        val source = feed
+        assertTrue(legendGate(source))
+        // 变异：让位条件漏掉横幅 / 矮视口 / 横屏任一 → 断言转红。
+        assertFalse(legendGate(source.replaceFirst("!bannerActive && !shortViewport && !landscape", "!shortViewport && !landscape")))
+        assertFalse(legendGate(source.replaceFirst("!bannerActive && !shortViewport && !landscape", "!bannerActive && !landscape")))
+        assertFalse(legendGate(source.replaceFirst("!bannerActive && !shortViewport && !landscape", "!bannerActive && !shortViewport")))
     }
 
     @Test fun crowdedBudgetsAndShortViewportStillReserveTheBannerSlot() {
@@ -25,7 +48,7 @@ class AdaptiveSuggestionBannerWiringTest {
         val budgets = Regex("""\(maxHeight - headerHeight - bottomBarHeight - bannerInset\) <""").findAll(source).count()
         assertEquals("正/背与横竖屏拥挤态预算都要扣除横幅占位", 2, budgets)
         assertTrue(
-            source.contains("top = headerHeight + bannerInset + if (shortViewport || crowdedFace) 0.dp else CiyiTokens.Spacing.lg")
+            source.contains("top = headerHeight + bannerInset + if (shortViewport || crowdedFace || bannerActive) 0.dp else CiyiTokens.Spacing.lg")
         )
         val budgetBlind = source.replace(
             "(maxHeight - headerHeight - bottomBarHeight - bannerInset)",
@@ -37,10 +60,10 @@ class AdaptiveSuggestionBannerWiringTest {
             Regex("""\(maxHeight - headerHeight - bottomBarHeight - bannerInset\) <""").findAll(budgetBlind).count()
         )
         val crowdedDropsInset = source.replaceFirst(
-            "top = headerHeight + bannerInset + if (shortViewport || crowdedFace) 0.dp else CiyiTokens.Spacing.lg",
-            "top = headerHeight + if (shortViewport || crowdedFace) 0.dp else CiyiTokens.Spacing.lg"
+            "top = headerHeight + bannerInset + if (shortViewport || crowdedFace || bannerActive) 0.dp else CiyiTokens.Spacing.lg",
+            "top = headerHeight + if (shortViewport || crowdedFace || bannerActive) 0.dp else CiyiTokens.Spacing.lg"
         )
-        assertFalse(crowdedDropsInset.contains("top = headerHeight + bannerInset + if (shortViewport || crowdedFace) 0.dp"))
+        assertFalse(crowdedDropsInset.contains("top = headerHeight + bannerInset + if (shortViewport || crowdedFace || bannerActive) 0.dp"))
     }
 
     @Test fun bannerIsClippedToTheSameAnimatedHeightUsedForReservation() {
@@ -100,16 +123,34 @@ class AdaptiveSuggestionBannerWiringTest {
     private fun bannerInsetIsWired(source: String): Boolean =
         source.contains("var bannerContentHeight by remember { mutableStateOf(0.dp) }") &&
             source.contains(".onSizeChanged { bannerContentHeight = with(density) { it.height.toDp() } }") &&
-            source.contains("val bannerInset = AdaptiveBannerLayout.slotHeight(animatedBannerHeight.value, bannerActive).dp") &&
+            source.contains("AdaptiveBannerLayout.slotHeight(") &&
+            source.contains("animatedBannerHeight.value, bannerActive, bannerMaxSlotDp") &&
+            source.contains("AdaptiveBannerLayout.maxSlotHeight(viewportHeightDp, headerHeight.value, bottomBarHeight.value)") &&
             wordPageCall(source).contains("bannerInset = bannerInset,") &&
+            wordPageCall(source).contains("bannerActive = bannerActive,") &&
             wordPageSignature(source).contains("bannerInset: Dp,") &&
+            wordPageSignature(source).contains("bannerActive: Boolean,") &&
             source.contains(
-                "top = headerHeight + bannerInset + if (shortViewport || crowdedFace) 0.dp else CiyiTokens.Spacing.lg"
+                "top = headerHeight + bannerInset + if (shortViewport || crowdedFace || bannerActive) 0.dp else CiyiTokens.Spacing.lg"
             )
+
+    private fun compactBannerIsWired(source: String): Boolean =
+        source.contains("AdaptiveBannerLayout.shouldUseCompact(viewportWidthDp, viewportHeightDp)") &&
+            source.contains("val compactBanner = viewportHeightDp > 0f &&") &&
+            source.contains("AdaptiveBannerLayout.maxSlotHeight(viewportHeightDp, headerHeight.value, bottomBarHeight.value)") &&
+            source.contains("animatedBannerHeight.value, bannerActive, bannerMaxSlotDp") &&
+            source.contains("val renderedBannerHeight = minOf(animatedBannerHeight, bannerMaxContent)") &&
+            source.contains("compact = compactBanner,") &&
+            source.contains(".height(renderedBannerHeight)") &&
+            source.contains("if (compact) {") &&
+            source.contains("maxLines = 2,")
+
+    private fun legendGate(source: String): Boolean =
+        source.contains("!bannerActive && !shortViewport && !landscape")
 
     private fun slotIsClipped(source: String): Boolean =
         source.contains("val animatedBannerHeight by animateDpAsState(") &&
-            source.contains(".height(animatedBannerHeight)") &&
+            source.contains(".height(renderedBannerHeight)") &&
             source.contains(".clipToBounds()") &&
             source.contains(".wrapContentHeight(unbounded = true, align = Alignment.Top)") &&
             source.contains(".alpha(bannerAlpha)") &&

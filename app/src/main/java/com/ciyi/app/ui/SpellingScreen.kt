@@ -10,7 +10,6 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
@@ -281,9 +280,10 @@ fun SpellingScreen(
         }
         val imeBottom = with(density) { WindowInsets.ime.getBottom(density).toDp() }
         val remainingSafeBottom = (safeDrawingBottom - imeBottom).coerceAtLeast(0.dp)
+        // TD-01：键盘固定底部槽位；底部预算 = 键盘本体高 + 安全区（无键盘时为安全区）。
+        val bottomReserved = if (showKeypad) keypadHeight + remainingSafeBottom else remainingSafeBottom
         val pickupTop = maxOf(currentTop, with(density) { safeDrawingTop.toPx() })
-        val pickupBottom = minOf(usableHeight,
-            size.height - with(density) { safeDrawingBottom.toPx() })
+        val pickupBottom = size.height - with(density) { bottomReserved.toPx() }
         val pickupLeft = with(density) { safeDrawingLeft.toPx() }
         val pickupRight = size.width - with(density) { safeDrawingRight.toPx() }
         SideEffect {
@@ -292,8 +292,7 @@ fun SpellingScreen(
             }
         }
         val contentMinHeight = (
-            maxHeight - safeDrawingTop - remainingSafeBottom - headerHeight -
-                if (showKeypad) keypadHeight else 0.dp
+            maxHeight - safeDrawingTop - headerHeight - bottomReserved
         ).coerceAtLeast(0.dp)
         // 系统栏与刘海安全区必须留在滚动视口外，顶栏和内容滚走后都不能穿入。
         Column(Modifier.fillMaxSize().safeDrawingPadding().verticalScroll(spellScrollState)) {
@@ -578,10 +577,20 @@ fun SpellingScreen(
                 }
             }
             if (showKeypad) {
-                val targetLength = SpellCheck.normalize(word.headword).length
+                // TD-01：键盘移出滚动列后成为固定底部槽位；内容列末尾留出键盘 + 安全区高度，末行可完整滚到键盘上方。
+                Spacer(Modifier.height(keypadHeight + remainingSafeBottom))
+            }
+        }
+        if (showKeypad) {
+            val targetLength = SpellCheck.normalize(word?.headword.orEmpty()).length
+            Box(
+                Modifier
+                    .align(Alignment.BottomCenter)
+                    .fillMaxWidth()
+                    .navigationBarsPadding()
+            ) {
                 SpellKeypad(
-                    modifier = Modifier.onSizeChanged { keypadHeight = with(density) { it.height.toDp() } },
-                    compactHeight = size.height < with(density) { 360.dp.toPx() },
+                    modifier = Modifier.fillMaxWidth().onSizeChanged { keypadHeight = with(density) { it.height.toDp() } },
                     letterEnabled = interactive && !vm.spellSaving,
                     actionLabel = when {
                         !vm.spellChecked -> "检查"
@@ -628,14 +637,18 @@ fun SpellingScreen(
         dismissButton = { TextButton(onClick = { reset = false }) { Text("取消") } })
 }
 
+private val KEYPAD_MAX_WIDTH = 600.dp
+private const val KEYPAD_ROW1_KEYS = 10
+private const val KEYPAD_BACKSPACE_FACTOR = 1.5f
+
 /**
- * 应用内拼写键盘：三行 QWERTY（只有字母和空格，不带候选），底部删除 / 空格 / 检查。
- * 系统输入法会弹英文候选条，把正确拼写直接提示出来，练习就失效了，所以默认走这块自建键盘。
+ * 应用内拼写键盘（R1-UI-06）：固定标准 QWERTY 三行 10/9/7，不再按屏宽 chunk、不再横向滚动；
+ * 键宽按屏宽自适应（宽屏/平板限宽约 600dp 居中），行高 ≥48dp；退格在第 3 行右侧，
+ * 底行保留连字符 / 空格 / 检查（只有字母与标点，不带候选，避免系统输入法提示答案）。
  */
 @Composable
 private fun SpellKeypad(
     modifier: Modifier = Modifier,
-    compactHeight: Boolean,
     letterEnabled: Boolean,
     actionLabel: String,
     actionEnabled: Boolean,
@@ -646,7 +659,6 @@ private fun SpellKeypad(
 ) {
     val keyGap = CiyiTokens.Spacing.xs
     val horizontalPadding = CiyiTokens.Spacing.sm
-    val letterScrollState = rememberScrollState()
     BoxWithConstraints(
         modifier
             .fillMaxWidth()
@@ -658,52 +670,55 @@ private fun SpellKeypad(
             )
             .padding(horizontal = horizontalPadding, vertical = CiyiTokens.Spacing.md)
     ) {
-        val availableWidth = maxWidth
-        val keysPerRow = ((availableWidth + keyGap) /
-            (CiyiTokens.Size.touchTarget + keyGap)).toInt().coerceAtLeast(1)
-        val scrollLetters = compactHeight || keysPerRow < 6
-        val rows = if (scrollLetters) SpellKeyboard.ROWS else SpellKeyboard.rows(keysPerRow)
-        val keyWidth = if (scrollLetters) CiyiTokens.Size.touchTarget else {
-            ((availableWidth - keyGap * (keysPerRow - 1)) / keysPerRow)
-                .coerceAtLeast(CiyiTokens.Size.touchTarget)
-        }
-        val lettersWidth = CiyiTokens.Size.touchTarget * 10 + keyGap * 9
+        val keyboardWidth = minOf(maxWidth, KEYPAD_MAX_WIDTH)
+        val keyWidth = ((keyboardWidth - keyGap * (KEYPAD_ROW1_KEYS - 1)) / KEYPAD_ROW1_KEYS.toFloat())
+            .coerceAtLeast(1.dp)
+        val backspaceWidth = (keyWidth * KEYPAD_BACKSPACE_FACTOR).coerceAtLeast(CiyiTokens.Size.touchTarget)
         Column(
-            Modifier.fillMaxWidth(),
+            Modifier.width(keyboardWidth).align(Alignment.Center),
             verticalArrangement = Arrangement.spacedBy(CiyiTokens.Spacing.sm)
         ) {
-            Column(
-                if (scrollLetters) Modifier.horizontalScroll(letterScrollState) else Modifier,
-                verticalArrangement = Arrangement.spacedBy(CiyiTokens.Spacing.sm)
-            ) {
-                rows.forEach { row ->
-                    Row(
-                        if (scrollLetters) Modifier.width(lettersWidth) else Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(keyGap, Alignment.CenterHorizontally)
-                    ) {
-                        row.forEach { key ->
-                            SpellKey(label = key, enabled = letterEnabled, fontSize = 19.sp,
-                                modifier = Modifier.width(keyWidth).semantics { contentDescription = "字母 $key" },
-                                onClick = { onLetter(key) })
-                        }
+            val letterRows = SpellKeyboard.ROWS
+            letterRows.dropLast(1).forEach { row ->
+                Row(
+                    Modifier.width(keyboardWidth),
+                    horizontalArrangement = Arrangement.spacedBy(keyGap, Alignment.CenterHorizontally)
+                ) {
+                    row.forEach { key ->
+                        SpellKey(label = key, enabled = letterEnabled, fontSize = 18.sp,
+                            modifier = Modifier.width(keyWidth).semantics { contentDescription = "字母 $key" },
+                            onClick = { onLetter(key) })
                     }
                 }
             }
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(keyGap)) {
+            Row(
+                Modifier.width(keyboardWidth),
+                horizontalArrangement = Arrangement.spacedBy(keyGap, Alignment.CenterHorizontally),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                letterRows.last().forEach { key ->
+                    SpellKey(label = key, enabled = letterEnabled, fontSize = 18.sp,
+                        modifier = Modifier.width(keyWidth).semantics { contentDescription = "字母 $key" },
+                        onClick = { onLetter(key) })
+                }
                 SpellKey(label = "删除", enabled = letterEnabled, fontSize = 14.sp,
-                    modifier = Modifier.weight(1.7f).widthIn(min = CiyiTokens.Size.touchTarget)
-                        .semantics { contentDescription = "删除一个字母" },
+                    modifier = Modifier.width(backspaceWidth).semantics { contentDescription = "删除一个字母" },
                     onClick = onBackspace)
+            }
+            Row(
+                Modifier.width(keyboardWidth),
+                horizontalArrangement = Arrangement.spacedBy(keyGap)
+            ) {
                 SpellKey(label = "-", enabled = letterEnabled, fontSize = 18.sp,
-                    modifier = Modifier.weight(1.3f).widthIn(min = CiyiTokens.Size.touchTarget)
+                    modifier = Modifier.weight(1.6f).widthIn(min = CiyiTokens.Size.touchTarget)
                         .semantics { contentDescription = "输入连字符" },
                     onClick = { onLetter("-") })
                 SpellKey(label = "空格", enabled = letterEnabled, fontSize = 14.sp,
-                    modifier = Modifier.weight(3.2f).widthIn(min = CiyiTokens.Size.touchTarget)
+                    modifier = Modifier.weight(4.2f).widthIn(min = CiyiTokens.Size.touchTarget)
                         .semantics { contentDescription = "输入空格" },
                     onClick = onSpace)
                 SpellKey(label = actionLabel, enabled = actionEnabled, fontSize = 15.sp, emphasized = true,
-                    modifier = Modifier.weight(2.3f).widthIn(min = CiyiTokens.Size.touchTarget)
+                    modifier = Modifier.weight(2.7f).widthIn(min = CiyiTokens.Size.touchTarget)
                         .semantics { contentDescription = actionLabel },
                     onClick = onAction)
             }
@@ -748,7 +763,9 @@ private fun SpellKey(
             label,
             color = CiyiInk,
             fontSize = fontSize,
-            fontWeight = if (emphasized) FontWeight.Medium else FontWeight.Normal
+            fontWeight = if (emphasized) FontWeight.Medium else FontWeight.Normal,
+            maxLines = 1,
+            softWrap = false
         )
     }
 }

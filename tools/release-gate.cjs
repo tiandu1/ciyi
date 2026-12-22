@@ -268,7 +268,9 @@ function releaseSigningConfig() {
   const localProperties = path.join(root, 'local.properties');
   const props = fs.existsSync(localProperties) ? parseProperties(localProperties) : {};
   const value = (envName, propName) => (process.env[envName] && process.env[envName].trim()) || (props[propName] && props[propName].trim()) || '';
-  const storeFileRaw = value('CIYI_RELEASE_STORE_FILE', 'ciyi.release.storeFile');
+  const storeFileRaw = value('CIYI_RELEASE_STORE_FILE', 'ciyi.release.storeFile')
+    .replace(/\\:/g, ':')
+    .replace(/\\\\/g, '/');
   const storePassword = value('CIYI_RELEASE_STORE_PASSWORD', 'ciyi.release.storePassword');
   const keyAlias = value('CIYI_RELEASE_KEY_ALIAS', 'ciyi.release.keyAlias');
   const missing = [];
