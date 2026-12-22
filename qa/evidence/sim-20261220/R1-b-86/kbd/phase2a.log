@@ -1,0 +1,77 @@
+===== phase2a 2026-12-22 20:35:59 uid=10203:10203= wm=[Physical size: 1080x2340 ] density=[Physical density: 440 ] font_scale=1.0 accel_rot=1 user_rot=0 theme=theme_mode">DARK
+===== A default 392dp =====
+  inject_kbd(base): dbmatch=YES prefs=[name="spell_use_system_keyboard" value="false"  name="current_bank" value="7"  ]
+  set_spell: {"key":"0a860000-0000-4000-8000-000000000086","words":[[910001,7],[910002,7],[5820,7],[910004,7],[910005,7],[7736,7],[91
+  goto_spell keypad=1
+"" | "拼写释义 …点钟，长按拿起卡片" |  | View | false | [72,610][1008,942]
+"" | "输入单词，键盘完成键检查拼写" |  | View | false | [72,1030][1008,1151]
+file=A-default-392dp.nodes.txt keys=31
+  row1: n=10 y=1581..1713 x=[22..1058] w=1036 keyH=132..132 :: qwertyuiop
+         first=[22,1581][116,1713] last=[967,1581][1058,1713]
+  row2: n=9 y=1735..1867 x=[73..1007] w=934 keyH=132..132 :: asdfghjkl
+         first=[73,1735][167,1867] last=[913,1735][1007,1867]
+  row3: n=8 y=1889..2021 x=[102..978] w=876 keyH=132..132 :: zxcvbnm⌫
+         first=[102,1889][196,2021] last=[837,1889][978,2021]
+  row4: n=3 y=2043..2175 x=[22..1058] w=1036 keyH=132..132 :: -SP✓检查
+         first=[22,2043][213,2175] last=[736,2043][1058,2175]
+  row5: n=1 y=2076..2142 x=[856..938] w=82 keyH=66..66 :: ✓检查
+         first=[856,2076][938,2142] last=[856,2076][938,2142]
+  letters=abcdefghijklmnopqrstuvwxyz (26=true) has⌫=true has-hyphen=true has-space=true has-check=true
+  keypadBounds=[22,1581][1058,2175] width=1036 centerX=540
+===== B 360dp =====
+file=B-360dp.nodes.txt keys=31
+  row1: n=10 y=1386..1518 x=[22..968] w=946 keyH=132..132 :: qwertyuiop
+         first=[22,1386][107,1518] last=[886,1386][968,1518]
+  row2: n=9 y=1540..1672 x=[69..922] w=853 keyH=132..132 :: asdfghjkl
+         first=[69,1540][154,1672] last=[837,1540][922,1672]
+  row3: n=8 y=1694..1826 x=[93..897] w=804 keyH=132..132 :: zxcvbnm⌫
+         first=[93,1694][178,1826] last=[765,1694][897,1826]
+  row4: n=3 y=1848..1980 x=[22..968] w=946 keyH=132..132 :: -SP✓检查
+         first=[22,1848][195,1980] last=[674,1848][968,1980]
+  row5: n=1 y=1881..1947 x=[780..862] w=82 keyH=66..66 :: ✓检查
+         first=[780,1881][862,1947] last=[780,1881][862,1947]
+  letters=abcdefghijklmnopqrstuvwxyz (26=true) has⌫=true has-hyphen=true has-space=true has-check=true
+  keypadBounds=[22,1386][968,1980] width=946 centerX=495
+===== C landscape =====
+file=C-landscape.nodes.txt keys=31
+  row1: n=10 y=453..585 x=[367..1841] w=1474 keyH=132..132 :: qwertyuiop
+         first=[367,453][505,585] last=[1708,453][1841,585]
+  row2: n=9 y=607..739 x=[439..1769] w=1330 keyH=132..132 :: asdfghjkl
+         first=[439,607][577,739] last=[1631,607][1769,739]
+  row3: n=8 y=761..893 x=[480..1729] w=1249 keyH=132..132 :: zxcvbnm⌫
+         first=[480,761][618,893] last=[1523,761][1729,893]
+  row4: n=3 y=915..1047 x=[367..1841] w=1474 keyH=132..132 :: -SP✓检查
+         first=[367,915][641,1047] last=[1380,915][1841,1047]
+  row5: n=1 y=948..1014 x=[1570..1652] w=82 keyH=66..66 :: ✓检查
+         first=[1570,948][1652,1014] last=[1570,948][1652,1014]
+  letters=abcdefghijklmnopqrstuvwxyz (26=true) has⌫=true has-hyphen=true has-space=true has-check=true
+  keypadBounds=[367,453][1841,1047] width=1474 centerX=1104
+===== D wide 1920x1200 =====
+file=D-wide-1920x1200.nodes.txt keys=31
+  row1: n=10 y=441..573 x=[157..1763] w=1606 keyH=132..132 :: qwertyuiop
+         first=[157,441][308,573] last=[1615,441][1763,573]
+  row2: n=9 y=595..727 x=[237..1684] w=1447 keyH=132..132 :: asdfghjkl
+         first=[237,595][388,727] last=[1533,595][1684,727]
+  row3: n=8 y=749..881 x=[280..1640] w=1360 keyH=132..132 :: zxcvbnm⌫
+         first=[280,749][431,881] last=[1414,749][1640,881]
+  row4: n=3 y=903..1035 x=[157..1763] w=1606 keyH=132..132 :: -SP✓检查
+         first=[157,903][455,1035] last=[1260,903][1763,1035]
+  row5: n=1 y=936..1002 x=[1471..1553] w=82 keyH=66..66 :: ✓检查
+         first=[1471,936][1553,1002] last=[1471,936][1553,1002]
+  letters=abcdefghijklmnopqrstuvwxyz (26=true) has⌫=true has-hyphen=true has-space=true has-check=true
+  keypadBounds=[157,441][1763,1035] width=1606 centerX=960
+===== E font 2.08 =====
+file=E-font208.nodes.txt keys=31
+  row1: n=10 y=1557..1695 x=[22..1058] w=1036 keyH=138..138 :: qwertyuiop
+         first=[22,1557][116,1695] last=[967,1557][1058,1695]
+  row2: n=9 y=1717..1855 x=[73..1007] w=934 keyH=138..138 :: asdfghjkl
+         first=[73,1717][167,1855] last=[913,1717][1007,1855]
+  row3: n=8 y=1877..2015 x=[102..978] w=876 keyH=138..138 :: zxcvbnm⌫
+         first=[102,1877][196,2015] last=[837,1877][978,2015]
+  row4: n=4 y=2037..2175 x=[22..1058] w=1036 keyH=138..138 :: -SP✓检查✓检查
+         first=[22,2037][213,2175] last=[812,2037][982,2175]
+  letters=abcdefghijklmnopqrstuvwxyz (26=true) has⌫=true has-hyphen=true has-space=true has-check=true
+  keypadBounds=[22,1557][1058,2175] width=1036 centerX=540
+E cells: 5 keypad_y_check: 
+fatal=0 anr=0
+===== phase2a done 2026-12-22 20:38:00 =====

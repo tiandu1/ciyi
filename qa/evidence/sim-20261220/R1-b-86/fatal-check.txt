@@ -1,0 +1,15 @@
+## R1-b-86 各 *.log fatal/anr 汇总
+./kbd/kbd-explore.log :: fatal=0
+./kbd/phase2a.log :: fatal=0 anr=0
+./kbd/phase2b.log :: H fatal=0 anr=0
+./kbd/phase2c.log :: fatal=0
+./kbd/phase2c2.log :: fatal=0
+./kbd/phase2c3.log :: "" | "第 1 格，正确，字符 m" |  | View | false | [382,1030][476,1151] "" | "第 2 格，正确，字符 r" |  | View | false | [493,1030][587,1151] "" | "第 3 格，正确，字符 ." |  | View | false | [604,1030][698,1151] fatal=0
+./probe/probe.log :: fatal=0
+./reg/phase1.log :: ui02 fatal=0
+-- wrapup/post-final.txt:
+   version:     versionCode=86 minSdk=26 targetSdk=37     versionName=1.28.9 
+   screen_off_timeout: 60000 stay_on_while_plugged_in: 0
+   fatal_after_finalize: 0
+
+## 说明：png 截图 / raw XML（*.xml）/ base.tar 留工作目录 A:\projects\ciyi_qa_work\sim-20261220\R1-b-86\ 不入库。

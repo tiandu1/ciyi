@@ -1,0 +1,87 @@
+===== phase1 2026-12-22 20:16:13 uid=10203:10203 wm=[Physical size: 1080x2340 ] density=[Physical density: 440 ] font_scale=1.0 accel_rot=1 user_rot=0 theme=theme_mode">DARK
+ver:     versionCode=86 minSdk=26 targetSdk=37     versionName=1.28.9 
+===== REG default =====
+launch_feed ok=1 elapsed=15196ms pid=15236
+reg feed1 card=[单词卡片背面 system]
+reg feed1: banner.inner: NONE   tv: "system" [88,456][390,569] 302x113   tv: "n." [88,586][119,652] 31x66 
+reg feed2 card=[单词卡片 system，轻点选档位，左滑看释义，右滑打开抽屉]
+reg drawer ok=1
+reg settings top ok=0
+reg settings scrolled nodes=43
+reg fatal=0 anr=0
+===== UI-01 landscape + banner =====
+  inject T11R: dbmatch=YES
+launch_feed ok=1 elapsed=15095ms pid=15606
+banner_seen poll=1
+ui01 front card=[单词卡片背面 system]
+banner.inner: [439,381][1901,513] 1462x132
+banner.outer(±33px): [406,348][1934,546]
+  tv: "system" [565,552][867,665] 302x113
+  tv: "n." [565,682][596,717] 31x35
+  tv: "·" [640,682][649,717] 9x35
+  tv: "/ˈsistəm/" [693,682][854,717] 161x35
+  tv: "n. 系统；体系；制度；方式；秩序；分类原则" [1167,552][1907,717] 740x165
+  tv: "生词" [1039,783][1119,849] 80x66
+  tv: "模糊" [1196,783][1276,849] 80x66
+  tv: "熟词" [1353,783][1433,849] 80x66
+  buttons: 采纳 [1611,420][1689,475] 78x55 | 忽略 [1782,420][1860,475] 78x55
+  legend(手势说明): ABSENT
+  cardNode: 单词卡片背面 system
+ui01 back card=[单词卡片 system，轻点选档位，左滑看释义，右滑打开抽屉]
+banner.inner: [439,381][1901,513] 1462x132
+banner.outer(±33px): [406,348][1934,546]
+  tv: "system" [433,552][735,665] 302x113
+  tv: "n." [1201,569][1232,635] 31x66
+  tv: "·" [1276,569][1285,635] 9x66
+  tv: "/ˈsistəm/" [1329,569][1490,635] 161x66
+  tv: "自适应建议" [439,392][591,458] 152x66
+  tv: "积压约 400 词、按当前节奏要 8 天才清得完；建议先少学或不学新词，把复习 [439,458][1499,502] 1060x44
+  buttons: 采纳 [1611,420][1689,475] 78x55 | 忽略 [1782,420][1860,475] 78x55
+  legend(手势说明): ABSENT
+  cardNode: 单词卡片 system，轻点选档位，左滑看释义，右滑打开抽屉
+ui01 fatal=0
+===== UI-02 short 1080x860 + banner =====
+  inject T11R: dbmatch=YES
+launch_feed ok=1 elapsed=10835ms pid=15882
+banner_seen poll=1
+ui02 front card=[单词卡片背面 system]
+banner.inner: [94,255][986,391] 892x136
+banner.outer(±33px): [61,222][1019,424]
+  tv: "生词" [343,468][423,523] 80x55
+  tv: "模糊" [500,468][580,523] 80x55
+  tv: "熟词" [657,468][737,523] 80x55
+  tv: "自适应建议" [94,255][246,321] 152x66
+  tv: "积压约 400 词、按当前节奏要 8 天才清得完；建议先少学或不学新词，把复习 [94,321][655,391] 561x70
+  buttons: 采纳 [696,305][774,360] 78x55 | 忽略 [867,305][945,360] 78x55
+  legend(手势说明): ABSENT
+  cardNode: 单词卡片背面 system
+ui02 back card=[单词卡片 system，轻点选档位，左滑看释义，右滑打开抽屉]
+banner.inner: [94,255][986,391] 892x136
+banner.outer(±33px): [61,222][1019,424]
+  tv: "system" [88,413][390,526] 302x113
+  tv: "n." [615,430][646,496] 31x66
+  tv: "·" [690,430][699,496] 9x66
+  tv: "/ˈsistəm/" [743,430][904,496] 161x66
+  tv: "自适应建议" [94,255][246,321] 152x66
+  tv: "积压约 400 词、按当前节奏要 8 天才清得完；建议先少学或不学新词，把复习 [94,321][655,391] 561x70
+  buttons: 采纳 [696,305][774,360] 78x55 | 忽略 [867,305][945,360] 78x55
+  legend(手势说明): ABSENT
+  cardNode: 单词卡片 system，轻点选档位，左滑看释义，右滑打开抽屉
+ui02 fatal=0
+===== UI-03 legend yield =====
+ui03 landscape legend:   legend(手势说明): ABSENT
+ui03 short legend:   legend(手势说明): ABSENT
+===== accept/ignore 回位（默认屏） =====
+  inject T11R: dbmatch=YES
+launch_feed ok=1 elapsed=10241ms pid=16116
+banner_seen poll=1
+accept-before: system bounds=[88,875][390,988] banner=1
+tap 采纳 [174 755]
+accept-after: banner=0 system=[[88,456][390,569]] prefs=
+--- ignore ---
+  inject T11R: dbmatch=YES
+launch_feed ok=1 elapsed=14864ms pid=16334
+banner_seen poll=1
+tap 忽略 [356 755]
+ignore-after: banner=0 system=[[88,456][390,569]]
+===== phase1 done 2026-12-22 20:20:03 =====

@@ -1,0 +1,38 @@
+===== phase2c 2026-12-22 20:42:39 uid=10203:10203 wm=[Physical size: 1080x2340 ] density=[Physical density: 440 ] font_scale=1.0 accel_rot=1 user_rot=0 theme=theme_mode">DARK
+  inject_kbd(sys): syskb=spell_use_system_keyboard" value="true
+  set_spell words=[[910001,7],[910002,7]]
+拼写练习 [233 1449]
+--- F0 nodes ---
+"" | "打开词库与设置" |  | View | true | [17,142][149,274]
+"" | "刷卡 学习模式" |  | View | false | [161,142][319,274]
+"刷卡" | "" |  | TextView | false | [205,175][275,241]
+"" | "拼写 学习模式" |  | View | false | [319,142][477,274]
+"拼写" | "" |  | TextView | false | [363,175][433,241]
+"键盘测试" | "" |  | TextView | false | [516,175][628,241]
+"" | "搜索词条" |  | View | true | [639,142][771,274]
+"" | "学习统计" |  | View | true | [771,142][903,274]
+"" | "导入词本" |  | View | true | [903,142][1035,274]
+"" | "进度详情" |  | View | false | [0,280][1080,412]
+"键盘测试" | "" |  | TextView | false | [72,478][204,544]
+"1 / 2" | "" |  | TextView | false | [940,478][1008,544]
+"" | "拼写释义 …点钟，长按拿起卡片" |  | View | false | [72,610][1008,942]
+"adv." | "" |  | TextView | false | [72,610][141,676]
+"…点钟" | "" |  | TextView | false | [72,698][281,810]
+"/əˈklɒk/" | "" |  | TextView | false | [72,843][198,909]
+"发音" | "" |  | TextView | false | [239,849][317,904]
+"" | "输入单词，键盘完成键检查拼写" |  | View | false | [72,1030][1008,1151]
+"" | "第 1 格，提示，未填" |  | View | false | [105,1030][199,1151]
+"" | "第 2 格，未检查，未填" |  | View | false | [216,1030][310,1151]
+"" | "第 3 格，未检查，未填" |  | View | false | [327,1030][421,1151]
+"" | "第 4 格，未检查，未填" |  | View | false | [438,1030][532,1151]
+"" | "第 5 格，未检查，未填" |  | View | false | [549,1030][643,1151]
+"" | "第 6 格，未检查，未填" |  | View | false | [660,1030][754,1151]
+"" | "第 7 格，未检查，未填" |  | View | false | [771,1030][865,1151]
+"" | "第 8 格，未检查，未填" |  | View | false | [882,1030][976,1151]
+"看答案" | "" |  | TextView | false | [105,1234][221,1289]
+"按键盘完成键检查 · 长按释义拿起卡片" | "" |  | TextView | false | [72,1327][574,1393]
+"" | "" | android:id/navigationBarBackground | View | false | [0,2208][1080,2340]
+EditText-class nodes in raw xml: class="android.widget.EditText" package="com.ciyi.app" content-desc="" checkable="false" checked="false" clickable="true" enabled="true" focusable="true" focused="true" scrollable="false" long-clickab
+<node index="4" text="" resource-id="" class="android.widget.EditText" package="com.ciyi.app" content-desc="" checkable="false" checked="false" clickable="true" enabled="true" focusable="true" focused="true" scrollable="false" long-clickable="true" password="false" selected="false" bounds="[72,1025]
+fatal=0
+===== phase2c done 2026-12-22 20:43:30 =====

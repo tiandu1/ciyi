@@ -1,0 +1,24 @@
+===== kbd explore 2026-12-22 20:25:20 wm=[Physical size: 1080x2340 ] density=[Physical density: 440 ] font_scale=1.0 accel_rot=1 user_rot=0 theme=theme_mode">DARK
+current_bank replace failed
+inject: dbmatch=YES bank7=7
+launch_feed ok=1 elapsed=9682ms pid=17547
+feed card=[]
+拼写练习 at [233 1919]
+--- spell page nodes ---
+"" | "打开词库与设置" |  | View | true | [17,142][149,274]
+"" | "刷卡 学习模式" |  | View | false | [161,142][319,274]
+"刷卡" | "" |  | TextView | false | [205,175][275,241]
+"" | "拼写 学习模式" |  | View | false | [319,142][477,274]
+"拼写" | "" |  | TextView | false | [363,175][433,241]
+"四级" | "" |  | TextView | false | [516,175][572,241]
+"" | "搜索词条" |  | View | true | [583,142][715,274]
+"" | "学习统计" |  | View | true | [715,142][847,274]
+"" | "导入词本" |  | View | true | [847,142][979,274]
+"" | "进度详情" |  | View | false | [0,280][1080,412]
+"还没有可练习的词" | "" |  | TextView | false | [276,1081][804,1177]
+"先刷几张卡片，或从卡片夹开始专项拼写。" | "" |  | TextView | false | [179,1210][901,1276]
+"去刷卡" | "" |  | TextView | false | [482,1315][598,1370]
+"重新载入当前词库" | "" |  | TextView | false | [387,1447][694,1502]
+"" | "" | android:id/navigationBarBackground | View | false | [0,2208][1080,2340]
+fatal=0
+===== kbd explore done 2026-12-22 20:26:44 =====

@@ -1,0 +1,8 @@
+nowMs=1797942446779 bank=7 words=7 prefs_base_kb=true prefs_sys=true current_bank=7:true
+ord=1 id=910001 headword=o’clock
+ord=2 id=910002 headword=Mr.
+ord=3 id=5820 headword=by-product
+ord=4 id=910004 headword=ice cream
+ord=5 id=910005 headword=T-shirt
+ord=6 id=7736 headword=psycholinguistics
+ord=7 id=910007 headword=alpha

@@ -1,0 +1,59 @@
+===== phase2b 2026-12-22 20:38:32 uid=10203:10203 wm=[Physical size: 1080x2340 ] density=[Physical density: 440 ] font_scale=1.0 accel_rot=1 user_rot=0 theme=theme_mode">DARK
+===== G longword psycholinguistics =====
+  inject_kbd(base): dbmatch=YES
+  set_spell words=[[7736,7]]
+  enter_spell keypad=1
+G cells: 8 ; 格 bounds:
+"" | "第 1 格，提示，未填" |  | View | false | [105,1030][199,1151]
+"" | "第 2 格，未检查，未填" |  | View | false | [216,1030][310,1151]
+"" | "第 3 格，未检查，未填" |  | View | false | [327,1030][421,1151]
+"" | "第 4 格，未检查，未填" |  | View | false | [438,1030][532,1151]
+"" | "第 5 格，未检查，未填" |  | View | false | [549,1030][643,1151]
+"" | "第 6 格，未检查，未填" |  | View | false | [660,1030][754,1151]
+"" | "第 7 格，未检查，未填" |  | View | false | [771,1030][865,1151]
+"" | "第 8 格，未检查，未填" |  | View | false | [882,1030][976,1151]
+  row1: n=10 y=1581..1713 x=[22..1058] w=1036 keyH=132..132 :: qwertyuiop
+  row4: n=3 y=2043..2175 x=[22..1058] w=1036 keyH=132..132 :: -SP✓检查
+  letters=abcdefghijklmnopqrstuvwxyz (26=true) has⌫=true has-hyphen=true has-space=true has-check=true
+  keypadBounds=[22,1581][1058,2175] width=1036 centerX=540
+G head texts:
+"刷卡" | "" |  | TextView | false | [205,175][275,241]
+"拼写" | "" |  | TextView | false | [363,175][433,241]
+"键盘测试" | "" |  | TextView | false | [516,175][628,241]
+"键盘测试" | "" |  | TextView | false | [72,478][204,544]
+"1 / 1" | "" |  | TextView | false | [940,478][1008,544]
+"n." | "" |  | TextView | false | [72,610][103,676]
+"语言心理学" | "" |  | TextView | false | [72,698][457,810]
+"/,saikəuliŋˈ^wistiks/" | "" |  | TextView | false | [72,843][400,909]
+"发音" | "" |  | TextView | false | [441,849][519,904]
+"看答案" | "" |  | TextView | false | [105,1234][221,1289]
+"长按释义拿起卡片" | "" |  | TextView | false | [72,1327][312,1393]
+"删除" | "" |  | TextView | false | [870,1922][946,1988]
+G fatal=0
+===== H hyphen/space =====
+  inject_kbd(base): dbmatch=YES
+  set_spell words=[[5820,7],[910004,7]]
+  enter_spell keypad=1
+H0 head: "" | "拼写释义 副产品；额外收获；意外收获，长按拿起卡片" |  | View | false | [72,610][1008,1050]
+H1 typed cells (hyphen cell): 1 hyph; cells:
+"" | "第 1 格，未检查，字符 b" |  | View | false | [86,1138][180,1259] "" | "第 2 格，未检查，字符 y" |  | View | false | [197,1138][291,1259] "" | "第 3 格，未检查，字符 -" |  | View | false | [308,1138][402,1259] "" | "第 4 格，未检查，字符 p" |  | View | false | [419,1138][513,1259] "" | "第 5 格，未检查，字符 r" |  | View | false | [530,1138][624,1259] "" | "第 6 格，未检查，字符 o" |  | View | false | [641,1138][735,1259] "" | "第 7 格，未检查，字符 d" |  | View | false | [752,1138][846,1259] "" | "第 8 格，未检查，字符 u" |  | View | false | [863,1138][957,1259] "" | "第 9 格，未检查，字符 c" |  | View | false | [382,1281][476,1402] "" | "第 10 格，未检查，字符 t" |  | View | false | [493,1281][587,1402] "" | "第 11 格，未检查，未填" |  | View | false | [604,1281][698,1402] H2 result: 拼对了=1 wrong=0
+"刷卡" | "" |  | TextView | false | [205,175][275,241]
+"拼写" | "" |  | TextView | false | [363,175][433,241]
+"键盘测试" | "" |  | TextView | false | [516,175][628,241]
+"键盘测试" | "" |  | TextView | false | [72,478][204,544]
+"1 / 2" | "" |  | TextView | false | [940,478][1008,544]
+"" | "拼写释义 副产品；额外收获；意外收获，长按拿起卡片" |  | View | false | [72,610][1008,1050]
+"n." | "" |  | TextView | false | [60,605][92,672]
+"副产品；额外收获；意外收获" | "" |  | TextView | false | [60,695][1020,920]
+"/ˈbaiprɔdʌkt/" | "" |  | TextView | false | [60,954][278,1022]
+"发音" | "" |  | TextView | false | [320,960][400,1017]
+"" | "第 1 格，正确，字符 b" |  | View | false | [86,1138][180,1259]
+"" | "第 2 格，正确，字符 y" |  | View | false | [197,1138][291,1259]
+"" | "第 3 格，正确，字符 -" |  | View | false | [308,1138][402,1259]
+"" | "第 4 格，正确，字符 p" |  | View | false | [419,1138][513,1259]
+tap 下一词 [163 1566]
+H3 now: head=["" | "拼写释义 冰淇淋，长按拿起卡片" |  | View | false | [72,610][1008,942]]
+H4 typed cells:
+"" | "第 1 格，未检查，字符 i" |  | View | false | [86,1030][180,1151] "" | "第 2 格，未检查，字符 c" |  | View | false | [197,1030][291,1151] "" | "第 3 格，未检查，字符 e" |  | View | false | [308,1030][402,1151] "" | "第 4 格，未检查，空格" |  | View | false | [419,1030][513,1151] "" | "第 5 格，未检查，字符 c" |  | View | false | [530,1030][624,1151] "" | "第 6 格，未检查，字符 r" |  | View | false | [641,1030][735,1151] "" | "第 7 格，未检查，字符 e" |  | View | false | [752,1030][846,1151] "" | "第 8 格，未检查，字符 a" |  | View | false | [863,1030][957,1151] "" | "第 9 格，未检查，字符 m" |  | View | false | [438,1173][532,1294] "" | "第 10 格，未检查，未填" |  | View | false | [549,1173][643,1294] H5 result: 拼对了=1 wrong=0
+H fatal=0 anr=0
+===== phase2b done 2026-12-22 20:41:38 =====

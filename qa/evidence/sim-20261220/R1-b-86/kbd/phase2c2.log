@@ -1,0 +1,26 @@
+===== phase2c2 2026-12-22 20:44:32
+focus:   mCurrentFocus=Window{b4a83f6 u0 com.ciyi.app/com.ciyi.app.MainActivity}
+before: cells=["" | "第 1 格，提示，未填" |  | View | false | [105,1030][199,1151] "" | "第 2 格，未检查，未填" |  | View | false | [216,1030][310,1151] "" | ]
+EditText bounds=[72 1025 1008 1157 ]
+tap EditText (540,1091)
+after input o'clock: EditText text=[text="o'clock"]
+cells: "" | "第 1 格，未检查，字符 o" |  | View | false | [105,1030][199,1151] "" | "第 2 格，未检查，字符 '" |  | View | false | [216,1030][310,1151] "" | "第 3 格，未检查，字符 c" |  | View | false | [327,1030][421,1151] "" | "第 4 格，未检查，字符 l" |  | View | false | [438,1030][532,1151] "" | "第 5 格，未检查，字符 o" |  | View | false | [549,1030][643,1
+F2: 拼对了=1 wrong=0 head=["" | "拼写释义 …点钟，长按拿起卡片" |  | View | false | [72,610][1008,942]]
+"刷卡" | "" |  | TextView | false | [205,175][275,241]
+"拼写" | "" |  | TextView | false | [363,175][433,241]
+"键盘测试" | "" |  | TextView | false | [516,175][628,241]
+"键盘测试" | "" |  | TextView | false | [72,478][204,544]
+"1 / 2" | "" |  | TextView | false | [940,478][1008,544]
+"adv." | "" |  | TextView | false | [60,606][131,674]
+"…点钟" | "" |  | TextView | false | [60,696][275,811]
+"/əˈklɒk/" | "" |  | TextView | false | [60,845][189,912]
+"发音" | "" |  | TextView | false | [231,851][311,907]
+"" | "第 1 格，正确，字符 o" |  | View | false | [160,1030][254,1151]
+"" | "第 2 格，正确，字符 '" |  | View | false | [271,1030][365,1151]
+"" | "第 3 格，正确，字符 c" |  | View | false | [382,1030][476,1151]
+"" | "第 4 格，正确，字符 l" |  | View | false | [493,1030][587,1151]
+"" | "第 5 格，正确，字符 o" |  | View | false | [604,1030][698,1151]
+"" | "第 6 格，正确，字符 c" |  | View | false | [715,1030][809,1151]
+"" | "第 7 格，正确，字符 k" |  | View | false | [826,1030][920,1151]
+fatal=0
+===== phase2c2 done 2026-12-22 20:45:06 =====

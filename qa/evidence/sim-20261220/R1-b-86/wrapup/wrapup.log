@@ -1,0 +1,19 @@
+===== 86 wrapup 2026-12-22 20:46:58 =====
+uid=10203:10203
+HASH CHECK: 7 files IDENTICAL to baseline OK
+screen: off_timeout=60000 stay_on=0 cfg: wm=[Physical size: 1080x2340 ] density=[Physical density: 440 ] font_scale=1.0 accel_rot=1 user_rot=0 theme=theme_mode">DARK
+preflight:     versionName=1.28.9 expected_sha256=f9935cbaaae517f25cf5688a2d7f1d9c8a36e590871a3dadd950dbe2dd505c56 match=YES 
+List of devices attached
+emulator-5554	device
+[ok] 收尾完成
+    == post-finalize 2026-12-22 20:47:16 ==
+    id: uid=2000(shell) gid=2000(shell)
+    pid: 
+    version:     versionCode=86 minSdk=26 targetSdk=37     versionName=1.28.9 
+    wm: Physical size: 1080x2340  density: Physical density: 440 
+    font_scale: 1.0 accel_rot: 1 user_rot: 0
+    screen_off_timeout: 60000 stay_on_while_plugged_in: 0
+    fatal_after_finalize: 0
+    -- /data/local/tmp qa_*: ls: /data/local/tmp/qa_*: No such file or directory 
+    -- sdcard media: 
+===== 86 wrapup done 2026-12-22 20:47:19 =====
