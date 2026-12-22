@@ -168,12 +168,8 @@ class CiyiBenchmarks {
                 val (target, name) = picked
                 target.click()
                 clickedNames += name
-                // Compose 无障碍树在 benchmark 跟踪 + swiftshader 慢帧下可能多帧滞后（页头/页脚/行 desc 刷新不同步）。
-                // 行 desc 翻转只做尽力等待与诊断日志，不作失败门限；防反选靠 clickedNames + waitForSelectedCount 计数推进。
-                val flipped = device.wait(Until.hasObject(By.desc("已选 $name")), SELECTION_FLIP_TIMEOUT_MS)
-                if (!flipped) {
-                    Log.w(LOG_TAG, "BM-05 行 desc 尚未翻转为「已选 $name」（非致命，继续等计数推进）")
-                }
+                // 不等待行 desc 翻转：慢帧下页头/页脚/行 desc 刷新不同步（QA 证据：13/20 步等满 500ms 纯开销）。
+                // 防反选由 clickedNames 跳过已点 headword + 下一次 findClickableUnselectedRow 的完整行判定保证。
                 val next = selected + 1
                 if (!waitForSelectedCount(next)) {
                     failWithHierarchy("连点未推进到已选 $next 个（点击「$name」后未出现「已选 $next 个」）")
@@ -191,6 +187,8 @@ class CiyiBenchmarks {
                     SWIPE_STEPS
                 )
                 SystemClock.sleep(SWIPE_PAUSE_MS)
+                // 仅 BM-05 专用：滚动后等无障碍树稳定再找可点行（不改共享 SWIPE_PAUSE_MS，BM-03/抽屉语义不受影响）。
+                SystemClock.sleep(BM05_SCROLL_SETTLE_MS)
                 scrolls++
             }
         }
@@ -248,8 +246,8 @@ class CiyiBenchmarks {
 
     /**
      * BM-05：找出位于可点区域内的「未选 」行——visibleBounds 需在顶部多选工具栏（「全选」行）之下、
-     * 底部批量栏（最下方的「已选 …」文案）之上，且 headword 不在 clickedNames（双保险防重复命中/反选）；
-     * 返回 null 表示当前可见行都被遮挡/已在区域外，需小滚列表。
+     * 底部批量栏（最下方的「已选 …」文案）之上、高度 ≥150px（完整行 ~176px，排除 sliver/裁剪滞后行），
+     * 且 headword 不在 clickedNames（双保险防重复命中/反选）；返回 null 表示需小滚列表。
      */
     private fun MacrobenchmarkScope.findClickableUnselectedRow(clickedNames: Set<String>): Pair<UiObject2, String>? {
         val toolbarBottom = device.findObject(By.text("全选"))?.visibleBounds?.bottom ?: return null
@@ -259,7 +257,10 @@ class CiyiBenchmarks {
             val name = extractUnselectedName(node) ?: continue
             if (name in clickedNames) continue
             val bounds = node.visibleBounds
-            if (bounds.height() > 0 && bounds.top > toolbarBottom && bounds.bottom < batchBarTop) {
+            // 收紧为完整行高度（完整行 ~176px），排除滚动未稳/树滞后时的裁剪 sliver 与重叠 bounds 行。
+            if (bounds.height() >= BM05_MIN_ROW_HEIGHT_PX &&
+                bounds.top > toolbarBottom && bounds.bottom < batchBarTop
+            ) {
                 return node to name
             }
         }
@@ -351,11 +352,11 @@ class CiyiBenchmarks {
         const val LOG_TAG = "CiyiBenchmark"
         const val HIERARCHY_LOG_CHARS = 6000
         const val SELECTION_STEP_TIMEOUT_MS = 5_000L
-        const val BM05_MAX_SCROLLS = 6
-        const val BM05_SELECT_DEADLINE_MS = 45_000L
+        const val BM05_MAX_SCROLLS = 12
+        const val BM05_SELECT_DEADLINE_MS = 150_000L
         const val UNSELECTED_PREFIX = "未选 "
-        // 行 desc 翻转仅作尽力等待的诊断上限（非失败门限；慢帧下可多帧滞后）。
-        const val SELECTION_FLIP_TIMEOUT_MS = 500L
-        const val SELECTION_SETTLE_MS = 200L
+        const val BM05_MIN_ROW_HEIGHT_PX = 150
+        const val BM05_SCROLL_SETTLE_MS = 600L
+        const val SELECTION_SETTLE_MS = 150L
     }
 }
