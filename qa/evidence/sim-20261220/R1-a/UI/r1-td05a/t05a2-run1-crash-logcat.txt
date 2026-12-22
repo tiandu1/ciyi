@@ -1,0 +1,42 @@
+== logcat excerpt: FATAL EXCEPTION block (run1, 23:37:05) ==
+423:12-20 15:37:05.356  9528  9528 E AndroidRuntime: FATAL EXCEPTION: main
+424-12-20 15:37:05.356  9528  9528 E AndroidRuntime: Process: com.ciyi.app, PID: 9528
+425-12-20 15:37:05.356  9528  9528 E AndroidRuntime: android.database.sqlite.SQLiteDatabaseLockedException: database is locked (code 5 SQLITE_BUSY)
+426-12-20 15:37:05.356  9528  9528 E AndroidRuntime: 	at android.database.sqlite.SQLiteConnection.nativeExecute(Native Method)
+427-12-20 15:37:05.356  9528  9528 E AndroidRuntime: 	at android.database.sqlite.SQLiteConnection.execute(SQLiteConnection.java:743)
+428-12-20 15:37:05.356  9528  9528 E AndroidRuntime: 	at android.database.sqlite.SQLiteSession.beginTransactionUnchecked(SQLiteSession.java:336)
+429-12-20 15:37:05.356  9528  9528 E AndroidRuntime: 	at android.database.sqlite.SQLiteSession.beginTransaction(SQLiteSession.java:311)
+430-12-20 15:37:05.356  9528  9528 E AndroidRuntime: 	at android.database.sqlite.SQLiteDatabase.beginTransaction(SQLiteDatabase.java:819)
+431-12-20 15:37:05.356  9528  9528 E AndroidRuntime: 	at android.database.sqlite.SQLiteDatabase.beginTransaction(SQLiteDatabase.java:802)
+432-12-20 15:37:05.356  9528  9528 E AndroidRuntime: 	at android.database.sqlite.SQLiteDatabase.beginTransaction(SQLiteDatabase.java:653)
+433-12-20 15:37:05.356  9528  9528 E AndroidRuntime: 	at com.ciyi.app.data.WordRepository.refreshAchievements(WordRepository.kt:1840)
+434-12-20 15:37:05.356  9528  9528 E AndroidRuntime: 	at com.ciyi.app.ui.MainViewModel.computeGoalView(MainViewModel.kt:1177)
+435-12-20 15:37:05.356  9528  9528 E AndroidRuntime: 	at com.ciyi.app.ui.MainViewModel.access$computeGoalView(MainViewModel.kt:106)
+436-12-20 15:37:05.356  9528  9528 E AndroidRuntime: 	at com.ciyi.app.ui.MainViewModel$refreshDailyProgress$1$goal$1$1.invokeSuspend(MainViewModel.kt:1217)
+437-12-20 15:37:05.356  9528  9528 E AndroidRuntime: 	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:33)
+438-12-20 15:37:05.356  9528  9528 E AndroidRuntime: 	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:101)
+439-12-20 15:37:05.356  9528  9528 E AndroidRuntime: 	at kotlinx.coroutines.internal.LimitedDispatcher$Worker.run(LimitedDispatcher.kt:113)
+440-12-20 15:37:05.356  9528  9528 E AndroidRuntime: 	at kotlinx.coroutines.scheduling.TaskImpl.run(Tasks.kt:89)
+441-12-20 15:37:05.356  9528  9528 E AndroidRuntime: 	at kotlinx.coroutines.scheduling.CoroutineScheduler.runSafely(CoroutineScheduler.kt:589)
+442-12-20 15:37:05.356  9528  9528 E AndroidRuntime: 	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.executeTask(CoroutineScheduler.kt:823)
+443-12-20 15:37:05.356  9528  9528 E AndroidRuntime: 	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.runWorker(CoroutineScheduler.kt:720)
+444-12-20 15:37:05.356  9528  9528 E AndroidRuntime: 	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.run(CoroutineScheduler.kt:707)
+445-12-20 15:37:05.356  9528  9528 E AndroidRuntime: 	Suppressed: kotlinx.coroutines.internal.DiagnosticCoroutineContextException: [StandaloneCoroutine{Cancelling}@5949d34, Dispatchers.Main.immediate]
+446-12-20 15:37:05.396   608  9678 I DropBoxManagerService: add tag=data_app_crash isTagEnabled=true flags=0x2
+447-12-20 15:37:05.408   608   918 W ActivityTaskManager:   Force finishing activity com.ciyi.app/.MainActivity
+448-12-20 15:37:05.412   866   924 V WindowManagerShell: Transition requested (#62): android.os.BinderProxy@e80b428 TransitionRequestInfo { type = CLOSE, triggerTask = null, pipTask = null, remoteTransition = null, displayChange = null, flags = 16, debugId = 62 }
+449-12-20 15:37:05.428   462   462 I BpBinder: onLastStrongRef automatically unlinking death recipients: 
+450-12-20 15:37:05.431  1060  1060 I TopTaskTracker: onTaskMovedToFront: (moved taskInfo to front) taskId=1811, baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.android.launcher3/.uioverrides.QuickstepLauncher }
+451-12-20 15:37:05.442  9528  9528 I Process : Sending signal. PID: 9528 SIG: 9
+452-12-20 15:37:05.486   608   918 I WindowManager: WIN DEATH: Window{ee34802 u0 com.ciyi.app/com.ciyi.app.MainActivity}
+453-12-20 15:37:05.488   608  5670 I ImeTracker: com.ciyi.app:967d139c: onRequestHide at ORIGIN_SERVER reason HIDE_REMOVE_CLIENT fromUser false
+454-12-20 15:37:05.488   608  5670 I ImeTracker: com.ciyi.app:967d139c: onCancelled at PHASE_SERVER_SHOULD_HIDE
+455-12-20 15:37:05.495   608   918 W InputManager-JNI: Input channel object 'ee34802 com.ciyi.app/com.ciyi.app.MainActivity (client)' was disposed without first being removed with the input manager!
+456-12-20 15:37:05.495   608  1395 I ActivityManager: Process com.ciyi.app (pid 9528) has died: fg  TOP 
+457-12-20 15:37:05.504   608   660 I libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_10149/pid_9528
+458-12-20 15:37:05.504   392   392 I Zygote  : Process 9528 exited due to signal 9 (Killed)
+459-12-20 15:37:05.513   608   645 D DisplayManagerService: Drop pending events for gone uid 10149
+460-12-20 15:37:05.561   391   428 I netd    : tetherGetStats() -> {[]} <8.64ms>
+461-12-20 15:37:05.568   608   647 W ActivityManager: setHasOverlayUi called on unknown pid: 9528
+462-12-20 15:37:05.603   608  1395 I AppWidgetServiceImpl: startListening() 0
+463-12-20 15:37:05.636   866   924 D WindowManagerShell: setLauncherKeepClearAreaHeight: visible=true, height=308

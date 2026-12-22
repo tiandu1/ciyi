@@ -1,0 +1,64 @@
+===== R1-a T11 observations 2026-12-20 23:40:22 wm=[Physical size: 1080x2340 ] density=[Physical density: 440 ] font_scale=1.0 accel_rot=1 user_rot=0 theme=theme_mode">DARK
+===== reinject 2026-12-20 23:40:24 =====
+A:/projects/ciyi_qa_work/sim-20261220/T11-R/fixture/ciyi-fixture.db: 1 file pushed, 0 skipped. 28.9 MB/s (5361664 bytes in 0.177s)
+db sha host=be166fbfa8c09c6a1b0c5f21d482b9e8480377841eac61f45a3d96ac6da9093e device=be166fbfa8c09c6a1b0c5f21d482b9e8480377841eac61f45a3d96ac6da9093e match=YES
+A:/projects/ciyi_qa_work/sim-20261220/T11-R/fixture/prefs-fixture.xml: 1 file pushed, 0 skipped. 0.1 MB/s (5071 bytes in 0.036s)
+prefs sha host=76af7c26138641f83df286dee8acbdf368f72adaa259b8dcea78a77b24ccbd33 device=76af7c26138641f83df286dee8acbdf368f72adaa259b8dcea78a77b24ccbd33 match=YES
+prefs:     <boolean name="adaptive_suggestions_enabled" value="true" />     <string name="theme_mode">DARK</string>     <int name="daily_review_limit" value="50" />     <int name="daily_new_limit" value="10" /> 
+db counts(progress|review_log): 400|30
+===== reinject done 2026-12-20 23:40:31
+--- ① landscape
+launch_feed ok=1 elapsed=15745ms pid=10208
+front nodes:
+"" | "单词卡片背面 system" |  | View | false | [345,0][1995,1080]
+"" | "每日队列自适应建议：积压约 400 词、按当前节奏要 8 天才清得完；建议先少学或不学新词，把复习量提上来。" |  | View | false | [439,397][1901,750]
+"自适应建议" | "" |  | TextView | false | [439,397][591,463]
+"积压约 400 词、按当前节奏要 8 天才清得完；建议先少学或不学新词，把复习量提上来。" | "" |  | TextView | false | [439,480][1901,590]
+"采纳" | "" |  | TextView | false | [480,657][558,712]
+"忽略" | "" |  | TextView | false | [662,657][740,712]
+back nodes:
+"" | "" | android:id/content | FrameLayout | false | [0,0][2340,1080]
+"" | "单词卡片 system，轻点选档位，左滑看释义，右滑打开抽屉" |  | View | false | [345,0][1995,1080]
+"system" | "" |  | TextView | false | [433,849][735,882]
+"n." | "" |  | TextView | false | [1201,866][1232,882]
+"·" | "" |  | TextView | false | [1276,866][1285,882]
+"/ˈsistəm/" | "" |  | TextView | false | [1329,866][1490,882]
+"上滑提交 · 轻点选档位 · 左滑翻面 · 右滑开抽屉" | "" |  | TextView | false | [846,750][1588,816]
+"" | "打开词库与设置" |  | View | true | [362,72][494,204]
+"" | "刷卡 学习模式" |  | View | false | [506,72][664,204]
+"刷卡" | "" |  | TextView | false | [550,105][620,171]
+"" | "拼写 学习模式" |  | View | false | [664,72][822,204]
+"拼写" | "" |  | TextView | false | [708,105][778,171]
+"四级" | "" |  | TextView | false | [828,105][884,171]
+"" | "搜索词条" |  | View | true | [895,72][1027,204]
+"" | "学习统计" |  | View | true | [1027,72][1159,204]
+"" | "导入词本" |  | View | true | [1159,72][1291,204]
+"" | "进度详情" |  | View | false | [345,210][1995,342]
+"" | "每日队列自适应建议：积压约 400 词、按当前节奏要 8 天才清得完；建议先少学或不学新词，把复习量提上来。" |  | View | false | [439,397][1901,750]
+"自适应建议" | "" |  | TextView | false | [439,397][591,463]
+"积压约 400 词、按当前节奏要 8 天才清得完；建议先少学或不学新词，把复习量提上来。" | "" |  | TextView | false | [439,480][1901,590]
+"采纳" | "" |  | TextView | false | [480,657][558,712]
+"忽略" | "" |  | TextView | false | [662,657][740,712]
+"" | "" | android:id/navigationBarBackground | View | false | [2208,0][2340,1080]
+--- ②③ short 1080x860
+launch_feed ok=1 elapsed=12523ms pid=10409
+short nodes:
+"" | "" | android:id/content | FrameLayout | false | [0,0][1080,860]
+"" | "单词卡片 system，轻点选档位，左滑看释义，右滑打开抽屉" |  | View | false | [0,0][1080,860]
+"" | "打开词库与设置" |  | View | true | [17,72][149,204]
+"" | "刷卡 学习模式" |  | View | false | [161,72][319,204]
+"刷卡" | "" |  | TextView | false | [205,105][275,171]
+"" | "拼写 学习模式" |  | View | false | [319,72][477,204]
+"拼写" | "" |  | TextView | false | [363,105][433,171]
+"四级" | "" |  | TextView | false | [483,105][539,171]
+"" | "搜索词条" |  | View | true | [550,72][682,204]
+"" | "学习统计" |  | View | true | [682,72][814,204]
+"" | "导入词本" |  | View | true | [814,72][946,204]
+"" | "每日队列自适应建议：积压约 400 词、按当前节奏要 8 天才清得完；建议先少学或不学新词，把复习量提上来。" |  | View | false | [94,271][986,624]
+"自适应建议" | "" |  | TextView | false | [94,271][246,337]
+"积压约 400 词、按当前节奏要 8 天才清得完；建议先少学或不学新词，把复习量提上来。" | "" |  | TextView | false | [94,354][986,464]
+"采纳" | "" |  | TextView | false | [135,531][213,586]
+"忽略" | "" |  | TextView | false | [317,531][395,586]
+"" | "" | android:id/navigationBarBackground | View | false | [0,728][1080,860]
+reset cfg: wm=[Physical size: 1080x2340 ] density=[Physical density: 440 ] font_scale=1.0 accel_rot=1 user_rot=0 theme=theme_mode">DARK
+===== done 2026-12-20 23:41:38

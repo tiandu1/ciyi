@@ -1,0 +1,52 @@
+===== TD-05a studyFailed 2026-12-20 23:33:38 wm=[Physical size: 1080x2340 ] density=[Physical density: 440 ] font_scale=1.0 accel_rot=1 user_rot=0 theme=theme_mode">DARK
+perms broken: total 5540 -r-------- 1 u0_a149 u0_a149 5320704 2026-12-07 13:57 ciyi.db -r-------- 1 u0_a149 u0_a149   32768 2026-12-20 14:45 ciyi.db-shm -r-------- 1 u0_a149 u0_a149  304912 2026-12-19 21:20 ciyi.db-wal 
+feed visible poll=2
+feed visible poll=3
+feed visible poll=4
+feed visible poll=5
+feed visible poll=6
+feed visible poll=7
+feed visible poll=8
+feed visible poll=9
+feed visible poll=10
+feed visible poll=11
+feed visible poll=12
+feed visible poll=13
+feed visible poll=14
+overlay seen=0 pid=9163
+--- nodes:
+"" | "" | android:id/content | FrameLayout | false | [0,0][1080,2340]
+"这一组已刷完" | "" |  | TextView | false | [365,977][715,1059]
+"共 0 词 · 已学 0 · 待复习 0" | "" |  | TextView | false | [343,1087][738,1153]
+"从头再看" | "" |  | TextView | false | [345,1275][499,1330]
+"选择词库" | "" |  | TextView | false | [582,1275][736,1330]
+"" | "打开词库与设置" |  | View | true | [17,142][149,274]
+"" | "刷卡 学习模式" |  | View | false | [161,142][319,274]
+"刷卡" | "" |  | TextView | false | [205,175][275,241]
+"" | "拼写 学习模式" |  | View | false | [319,142][477,274]
+"拼写" | "" |  | TextView | false | [363,175][433,241]
+"词库" | "" |  | TextView | false | [516,175][572,241]
+"" | "搜索词条" |  | View | true | [583,142][715,274]
+"" | "学习统计" |  | View | true | [715,142][847,274]
+"" | "导入词本" |  | View | true | [847,142][979,274]
+"" | "进度详情" |  | View | false | [0,280][1080,412]
+"" | "" | android:id/navigationBarBackground | View | false | [0,2208][1080,2340]
+--- logcat(ciyi/exception lines):
+12-20 15:33:48.446  9163  9184 E SQLiteDatabase: 	at com.ciyi.app.data.CiyiWidget.updateAll$lambda$2(CiyiWidget.kt:68)
+12-20 15:33:48.446  9163  9184 E SQLiteDatabase: 	at com.ciyi.app.data.CiyiWidget$$ExternalSyntheticLambda1.run(D8$$SyntheticClass:0)
+12-20 15:33:48.446  9163  9184 E SQLiteDatabase: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-20 15:33:48.446  9163  9184 E SQLiteDatabase: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-20 15:33:48.446  9163  9184 E SQLiteDatabase: 	at java.lang.Thread.run(Thread.java:1012)
+12-20 15:33:48.469   608   807 D AppWidgetServiceImpl: Trying to notify widget update for package com.ciyi.app with widget id: 4
+12-20 15:33:50.275   608  2941 D CoreBackPreview: Window{574c3dd u0 com.ciyi.app/com.ciyi.app.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@82db97f, mPriority=0, mIsAnimationCallback=false}
+12-20 15:33:50.909  9163  9166 I com.ciyi.app: Compiler allocated 4103KB to compile void com.ciyi.app.ui.AppRootKt.AppRoot(com.ciyi.app.ui.MainViewModel, androidx.compose.runtime.Composer, int)
+12-20 15:33:53.394   608  2941 D CoreBackPreview: Window{2768bf2 u0 Splash Screen com.ciyi.app EXITING}: Setting back callback null
+12-20 15:33:53.413   608   644 I ActivityTaskManager: Displayed com.ciyi.app/.MainActivity for user 0: +12s767ms
+12-20 15:33:53.473   608  1393 W InputManager-JNI: Input channel object '2768bf2 Splash Screen com.ciyi.app (client)' was disposed without first being removed with the input manager!
+12-20 15:33:55.283  9163  9205 D ProfileInstaller: Skipping profile installation for com.ciyi.app
+12-20 15:33:55.308   608   744 I ImeTracker: com.ciyi.app:3dde58f5: onRequestHide at ORIGIN_SERVER reason HIDE_UNSPECIFIED_WINDOW fromUser false
+12-20 15:33:55.313   608   744 I ImeTracker: com.ciyi.app:3dde58f5: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-20 15:34:08.572  9163  9167 I com.ciyi.app: Background concurrent mark compact GC freed 3130KB AllocSpace bytes, 3(64KB) LOS objects, 49% free, 4229KB/8459KB, paused 2.228ms,25.619ms total 160.281ms
+fatal=0 anr=0
+perms restored: total 5540 -rw-rw---- 1 u0_a149 u0_a149 5320704 2026-12-07 13:57 ciyi.db -rw-rw---- 1 u0_a149 u0_a149   32768 2026-12-20 14:45 ciyi.db-shm -rw-rw---- 1 u0_a149 u0_a149  304912 2026-12-19 21:20 ciyi.db-wal 
+===== TD-05a done 2026-12-20 23:35:08

@@ -1,0 +1,21 @@
+===== d5 sample 2026-12-22 08:32:30 wm=[Physical size: 1080x2340 ] density=[Physical density: 440 ] font_scale=1.0 accel_rot=1 user_rot=0 theme=theme_mode">DARK
+uid=10202:10202
+inject: db match=YES current_bank=current_bank" value="1"
+launch_feed ok=1 elapsed=10132ms pid=12432
+s0 card=[单词卡片背面 system]
+A flip(back): card=[单词卡片 system，轻点选档位，左滑看释义，右滑打开抽屉] (~4605ms 含 dump 开销)
+A submit+next: card=[]
+多义待巩固 at [485 1414]
+s2 rows=10 hint=[]
+s3 rows=12 first=["" | "打开 cause" |  | View | false | ]
+C longpress row1 (540,366)
+s4: 已选N=[已选 1 个词] 未选行=7
+s4b after click 2nd: 已选N=[已选 2 个词]
+标已掌握 at [851 1994]
+s5: undo_bar=["已标记已掌握 2 个词" | "" |  | TextView | false | [61,342][699,408] "撤销" | "" |  | TextView | false | [740,348][818,403] ]
+撤销 at [779 376]
+s6: undo_bar_gone=0
+db progress after batch+undo: 120|240 
+s8 drawer bottom: smart_visible=0
+fatal=0 anr=0
+===== d5 sample done 2026-12-22 08:35:17 =====

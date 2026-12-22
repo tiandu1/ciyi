@@ -1,0 +1,20 @@
+===== sweep-settings default 2026-12-20 23:47:54 wm=[Physical size: 1080x2340 ] density=[Physical density: 440 ] font_scale=1.0 accel_rot=1 user_rot=0 theme=theme_mode">DARK
+screen=1080x2340
+launch_feed ok=1 elapsed=28017ms pid=12101
+settings pages captured; sample top: "搜索设置项 · 改动自动保存" | "" |  | TextView | false | [149,215][467,281] "快速配置" | "" |  | TextView | false | [194,573][358,639] 
+bottom page: "" | "备份与换机分组，已收起" |  | View | false | [44,1478][904,1660] "备份与换机" | "" |  | TextView | false | [88,1500][293,1566] "版本 1.28.7" | "" |  | TextView | false | [44,1977][195,2043] 
+search keyboard nodes: 0 ; top lines:
+"" | "" | android:id/content | FrameLayout | false | [0,0][1080,2340]
+"" | "返回" |  | View | true | [17,147][149,279]
+"搜索词条" | "" |  | TextView | false | [149,146][313,212]
+"单词或中文释义" | "" |  | TextView | false | [149,215][338,281]
+"例如 abandon 或 放弃" | "" |  | TextView | false | [193,369][531,435]
+"全部词库" | "" |  | TextView | false | [61,545][193,611]
+"搜索历史" | "" |  | TextView | false | [61,729][184,795]
+"清空" | "" |  | TextView | false | [908,735][970,790]
+"" | "although" |  | View | false | [61,839][347,971]
+"although" | "" |  | TextView | false | [135,872][303,938]
+"" | "delt" |  | View | false | [369,839][559,971]
+"delt" | "" |  | TextView | false | [443,872][515,938]
+fatal=0 anr=0
+===== sweep-settings default done 2026-12-20 23:50:08

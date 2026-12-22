@@ -1,0 +1,22 @@
+===== state after reboot 2026-12-22 00:11:36 =====
+devices: List of devices attached emulator-5554	device  
+id=uid=0(root) gid=0(root) date=Mon Dec 21 16:11:39 GMT 2026 uptime=[ 16:11:39 up 1 min,  0 users,  load average: 6.52, 1.96, 0.68 ]
+pm=[package:/data/app/~~orUqQC1kMzi3-AjV_uAf-w==/com.ciyi.app-eDuu8buzqgdERmKZ2BiwoQ==/base.apk ]
+ver=[    versionCode=85 minSdk=26 targetSdk=37     versionName=1.28.8 ]
+data_dir=[drwx------ 7 u0_a154 u0_a154 4096 2026-12-20 18:14 /data/data/com.ciyi.app ] uid=[10154:10154]
+HASH CHECK: DIFF
+2d1
+< 4d7fd65b1c93c74774aa1ca085e1ae68a4ba4e1ba25d9a0ec8b59e81a7860e9a  databases/ciyi.db-shm
+5d3
+< 8c30332237ba2d34381d10136fe622bd773c9631daa37130d9cf80e82eadc6be  databases/ciyi.db-wal
+6a5,6
+> c92beb1495fc23c1f93cee002d2100394e59b697f653ffa20139a945c671feef  databases/ciyi.db-wal
+> d81f16042a16fc630b703a87b366ff86b19bbab0e37f86014fa6fef668e66b62  databases/ciyi.db-shm
+base.apk device sha=3017592aad5f26d2e94da7dbb0fbb079299ddcd2ea8799d5e5da865b0d79fe0b
+screen: off_timeout=2147483647 stay_on_plugged=0 font=1.0 accel_rot=1 user_rot=0
+wm: Physical size: 1080x2340  Physical density: 440 
+anim: 0/0/0
+wake:   mWakefulness=Awake
+focus:   mCurrentFocus=Window{dfec0b8 u0 com.android.launcher3/com.android.launcher3.uioverrides.QuickstepLauncher}
+fatal=0
+===== done 2026-12-22 00:11:52 =====

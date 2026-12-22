@@ -1,0 +1,10 @@
+===== d4 upgrade install -r 2026-12-22 08:30:34 id=uid=0(root) gid=0(root) =====
+pre: version=[    versionCode=85 minSdk=26 targetSdk=37     versionName=1.28.8     lastUpdateTime=2026-12-22 00:27:36       firstInstallTime=2026-12-22 00:27:36 ]
+pre: 7files_vs_baseline=IDENTICAL
+install -r: [Performing Streamed Install Success ]
+post: version=[    versionCode=85 minSdk=26 targetSdk=37     versionName=1.28.8     lastUpdateTime=2026-12-22 00:30:34       firstInstallTime=2026-12-22 00:27:36 ]
+post: 7files_vs_baseline=IDENTICAL
+launch_feed ok=1 elapsed=14427ms pid=11969
+after upgrade feed: card=[单词卡片背面 system]
+fatal=0
+===== d4 upgrade done 2026-12-22 08:31:09 =====

@@ -1,0 +1,11 @@
+===== d2 landscape 2026-12-20 23:56:42 wm=[Physical size: 1080x2340 ] density=[Physical density: 440 ] font_scale=1.0 accel_rot=0 user_rot=1 theme=theme_mode">DARK
+launch_feed ok=1 elapsed=19765ms pid=14107
+root=2340x1080
+initial: 单词卡片背面 system
+flip-> 单词卡片 system，轻点选档位，左滑看释义，右滑打开抽屉
+flip2-> 单词卡片背面 system
+drawer root=[0,0][2340,1080] title="词忆"
+设置 center=[330 459]
+settings root=[0,0][2340,1080] has=3
+fatal=0 anr=0
+===== d2 landscape done 2026-12-20 23:58:01

@@ -1,0 +1,11 @@
+===== d2 font13 2026-12-20 23:58:16 wm=[Physical size: 1080x2340 ] density=[Physical density: 440 ] font_scale=1.3 accel_rot=1 user_rot=0 theme=theme_mode">DARK
+launch_feed ok=1 elapsed=18603ms pid=14497
+root=1080x2340
+initial: 单词卡片背面 system
+flip-> 单词卡片 system，轻点选档位，左滑看释义，右滑打开抽屉
+flip2-> 单词卡片背面 system
+drawer root=[0,0][1080,2340] title="词忆"
+设置 center=[224 568]
+settings root=[0,0][1080,2340] has=3
+fatal=0 anr=0
+===== d2 font13 done 2026-12-20 23:59:39

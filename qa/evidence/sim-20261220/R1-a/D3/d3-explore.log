@@ -1,0 +1,11 @@
+===== d3 explore 2026-12-21 02:15:45 =====
+cfg: wm=[Physical size: 1080x2340 ] density=[Physical density: 440 ] font_scale=1.0 accel_rot=1 user_rot=0 theme=theme_mode">DARK
+app:     versionCode=85 minSdk=26 targetSdk=37     versionName=1.28.8 
+launch_feed ok=0 elapsed=162345ms pid=7502
+saved /a/projects/ciyi_qa_work/sim-20261220/R1-a/D3/e0-feed-front.{xml,nodes.txt,png}
+--- feed front nodes ---
+saved /a/projects/ciyi_qa_work/sim-20261220/R1-a/D3/e1-feed-back.{xml,nodes.txt,png}
+--- feed back nodes ---
+saved /a/projects/ciyi_qa_work/sim-20261220/R1-a/D3/e2-drawer.{xml,nodes.txt,png}
+--- drawer nodes ---
+===== done 2026-12-21 02:18:52 =====

@@ -1,0 +1,22 @@
+databases:
+total 5540
+-rw-rw---- 1 u0_a149 u0_a149 5320704 2026-12-07 13:57 ciyi.db
+-rw-rw---- 1 u0_a149 u0_a149   32768 2026-12-20 14:45 ciyi.db-shm
+-rw-rw---- 1 u0_a149 u0_a149  304912 2026-12-19 21:20 ciyi.db-wal
+
+files:
+total 2188
+drwx------ 2 u0_a149 u0_a149    4096 2026-12-03 10:00 backups
+-rw------- 1 u0_a149 u0_a149 2211840 2026-11-26 22:43 ciyi-settings123-pre-reset.db;
+-rw------- 1 u0_a149 u0_a149      24 2026-12-20 15:19 profileInstalled
+-rw------- 1 u0_a149 u0_a149       8 2026-12-20 14:56 profileinstaller_profileWrittenFor_lastUpdateTime.dat
+
+files/backups:
+total 2076
+-rw------- 1 u0_a149 u0_a149 702595 2026-12-02 09:27 auto-20261202-092754-f0696bda-600f-43fb-bf32-756fc2e8e614.json.gz
+-rw------- 1 u0_a149 u0_a149 702603 2026-12-02 11:18 auto-20261202-111802-0de7b826-af9b-415c-8a1c-7a3c1d5126a1.json.gz
+-rw------- 1 u0_a149 u0_a149 702599 2026-12-03 10:00 auto-20261203-100038-f43ddf42-2dc0-47b4-a5c9-b3ce9910f0fb.json.gz
+
+shared_prefs:
+total 12
+-rw-rw---- 1 u0_a149 u0_a149 4903 2026-12-07 13:57 ciyi_prefs.xml

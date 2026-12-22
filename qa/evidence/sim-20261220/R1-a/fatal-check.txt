@@ -1,0 +1,26 @@
+## R1-a FATAL/ANR 计数（各 *.log 中 fatal=/anr= 行汇总；逐阶段 logcat -c 后由脚本计数）
+./D3/d3-run1.log :: fatal=0
+./D3/d3-run3.log :: fatal=0
+./D3/d3-run4.log :: fatal=0
+./D3/d3-run5.log :: fatal=0
+./D3/state-after-reboot.log :: fatal=0
+./D4/d4-empty.log :: fatal=0 anr=0
+./D4/d4-explore.log :: fatal=0
+./D4/d4-run.log :: fatal=0
+./D4/d4-run2.log :: fatal=0
+./D4/d4-run3.log :: fatal=0
+./D4/d4-run4.log :: fatal=0
+./D4/d4-upgrade.log :: fatal=0
+./D5/d5-sample.log :: fatal=0 anr=0
+./D5/probe-bm05.log :: fatal=0
+./D5/probe-bm05b.log :: fatal=0
+./UI/d2-font13/d2.log :: fatal=0 anr=0
+./UI/d2-landscape/d2.log :: fatal=0 anr=0
+./UI/d2-small/d2.log :: fatal=0 anr=0
+./UI/r1-td05a/t05a.log :: fatal=0 anr=0
+./UI/r1-td05a/t05a2-run1.log :: fatal=1 anr=0
+./UI/r1-td05a/t05a2.log :: fatal=1 anr=0
+./UI/sweep-default/sweep-settings.log :: fatal=0 anr=0
+./UI/sweep-default/sweep.log :: fatal=0 anr=0
+
+## 说明：png 截图、raw XML（ui dump）、base.tar、full logcat 留工作目录 A:\projects\ciyi_qa_work\sim-20261220\R1-a\ 不入库。

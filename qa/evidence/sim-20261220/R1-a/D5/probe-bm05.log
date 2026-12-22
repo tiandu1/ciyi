@@ -1,0 +1,47 @@
+===== probe bm05 2026-12-22 01:09:13 =====
+feed ok=1
+drawer btn at [83 208]
+智能集合 at [233 1632]
+新入待学 at [475 996]
+p0 rows: 11
+row1 bounds=[0 392 1080 568]
+longpress at (540,480)
+p1: 已选N=[已选 1 个词] 未选行数=6 已选行数=3
+--- p1 nodes head ---
+"" | "返回" |  | View | true | [17,147][149,279]
+"已选 1 个" | "" |  | TextView | false | [149,146][315,212]
+"点选要批量操作的词" | "" |  | TextView | false | [149,215][392,281]
+"全选" | "" |  | TextView | false | [102,331][180,386]
+"清空" | "" |  | TextView | false | [262,331][340,386]
+"退出多选" | "" |  | TextView | false | [832,331][986,386]
+"共 1072 个，仅列前 400 个；用搜索可进一步缩小范围。" | "" |  | TextView | false | [61,441][808,507]
+"" | "已选 abandon" |  | View | false | [0,524][1080,700]
+"☑" | "" |  | TextView | false | [61,579][99,645]
+"abandon" | "" |  | TextView | false | [127,546][263,612]
+"v. 放弃；抛弃；遗弃" | "" |  | TextView | false | [127,612][396,678]
+"" | "未选 ability" |  | View | false | [0,700][1080,876]
+"☐" | "" |  | TextView | false | [61,755][99,821]
+"ability" | "" |  | TextView | false | [127,722][222,788]
+"n. 能力；才能；天赋" | "" |  | TextView | false | [127,788][399,854]
+"" | "未选 absence" |  | View | false | [0,876][1080,1052]
+row2(第一个未选) bounds=[0 700 1080 876]
+p2: 已选N=[已选 2 个词] 未选行数=5 已选行数=4
+--- p2 nodes head ---
+"" | "返回" |  | View | true | [17,147][149,279]
+"已选 2 个" | "" |  | TextView | false | [149,146][315,212]
+"点选要批量操作的词" | "" |  | TextView | false | [149,215][392,281]
+"全选" | "" |  | TextView | false | [102,331][180,386]
+"清空" | "" |  | TextView | false | [262,331][340,386]
+"退出多选" | "" |  | TextView | false | [832,331][986,386]
+"共 1072 个，仅列前 400 个；用搜索可进一步缩小范围。" | "" |  | TextView | false | [61,441][808,507]
+"" | "已选 abandon" |  | View | false | [0,524][1080,700]
+"☑" | "" |  | TextView | false | [61,579][99,645]
+"abandon" | "" |  | TextView | false | [127,546][263,612]
+"v. 放弃；抛弃；遗弃" | "" |  | TextView | false | [127,612][396,678]
+"" | "已选 ability" |  | View | false | [0,700][1080,876]
+"☑" | "" |  | TextView | false | [61,755][99,821]
+"ability" | "" |  | TextView | false | [127,722][222,788]
+"n. 能力；才能；天赋" | "" |  | TextView | false | [127,788][399,854]
+"" | "未选 absence" |  | View | false | [0,876][1080,1052]
+fatal=0
+===== probe bm05 done 2026-12-22 01:10:22 =====

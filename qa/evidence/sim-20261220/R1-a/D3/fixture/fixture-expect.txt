@@ -1,0 +1,5 @@
+nowMs=1797869721479 bank=5 longBank="2026考研英语高分写作核心词汇与学术表达扩展包（超长名称测试版·含真题例句与同义替换·二〇二六修订）"
+L1=900001 headword=pneumonoultramicroscopicsilicovolcanoconiosis len=45 noteLen=114 tags=2
+L2=900002 senses=4 senseExamples=0
+folder2Len=30 resumeRows=4 undoRows=0
+prefs current_bank=5 match=true

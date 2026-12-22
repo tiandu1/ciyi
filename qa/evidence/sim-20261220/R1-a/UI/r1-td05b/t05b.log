@@ -1,0 +1,53 @@
+===== TD-05b 2026-12-20 23:42:41 wm=[Physical size: 1080x2340 ] density=[Physical density: 440 ] font_scale=1.0 accel_rot=1 user_rot=0 theme=theme_mode">DARK
+--- default face=[单词卡片背面 system]
+   flipped -> 单词卡片 system，轻点选档位，左滑看释义，右滑打开抽屉
+   legend/hint/card nodes:
+"" | "单词卡片 system，轻点选档位，左滑看释义，右滑打开抽屉" |  | View | false | [0,0][1080,2340]
+"system" | "" |  | TextView | false | [88,456][578,637]
+"n." | "" |  | TextView | false | [88,665][119,731]
+"/ˈsistəm/" | "" |  | TextView | false | [216,665][400,731]
+"上滑提交 · 轻点选档位 · 左滑翻面 · 右滑开抽屉" | "" |  | TextView | false | [216,2010][958,2076]
+"" | "打开词库与设置" |  | View | true | [17,142][149,274]
+   legend_count=1
+--- h1300 face=[单词卡片 system，轻点选档位，左滑看释义，右滑打开抽屉]
+   legend/hint/card nodes:
+"" | "单词卡片 system，轻点选档位，左滑看释义，右滑打开抽屉" |  | View | false | [0,0][1080,1300]
+"system" | "" |  | TextView | false | [88,396][578,577]
+"n." | "" |  | TextView | false | [88,605][119,671]
+"/ˈsistəm/" | "" |  | TextView | false | [216,605][400,671]
+"上滑提交 · 轻点选档位 · 左滑翻面 · 右滑开抽屉" | "" |  | TextView | false | [216,970][958,1036]
+"" | "打开词库与设置" |  | View | true | [17,82][149,214]
+   legend_count=1
+--- h1150 face=[单词卡片 system，轻点选档位，左滑看释义，右滑打开抽屉]
+   legend/hint/card nodes:
+"" | "单词卡片 system，轻点选档位，左滑看释义，右滑打开抽屉" |  | View | false | [0,0][1080,1150]
+"system" | "" |  | TextView | false | [88,387][578,568]
+"n." | "" |  | TextView | false | [88,596][119,662]
+"/ˈsistəm/" | "" |  | TextView | false | [216,596][400,662]
+"上滑提交 · 轻点选档位 · 左滑翻面 · 右滑开抽屉" | "" |  | TextView | false | [216,820][958,886]
+"" | "打开词库与设置" |  | View | true | [17,73][149,205]
+   legend_count=1
+--- h1080 face=[单词卡片 system，轻点选档位，左滑看释义，右滑打开抽屉]
+   legend/hint/card nodes:
+"" | "单词卡片 system，轻点选档位，左滑看释义，右滑打开抽屉" |  | View | false | [0,0][1080,1080]
+"system" | "" |  | TextView | false | [88,386][578,567]
+"n." | "" |  | TextView | false | [88,595][119,661]
+"/ˈsistəm/" | "" |  | TextView | false | [216,595][400,661]
+"上滑提交 · 轻点选档位 · 左滑翻面 · 右滑开抽屉" | "" |  | TextView | false | [216,750][958,816]
+"" | "打开词库与设置" |  | View | true | [17,72][149,204]
+   legend_count=1
+reset: wm=[Physical size: 1080x2340 ] density=[Physical density: 440 ] font_scale=1.0 accel_rot=1 user_rot=0 theme=theme_mode">DARK
+===== TD-05b done 2026-12-20 23:44:17
+===== TD-05b 补充 2026-12-20 23:44:33
+--- h1020 face=单词卡片 system，轻点选档位，左滑看释义，右滑打开抽屉
+"system" | "" |  | TextView | false | [88,386][390,499]
+"/ˈsistəm/" | "" |  | TextView | false | [743,403][904,469]
+"上滑提交 · 轻点选档位 · 左滑翻面 · 右滑开抽屉" | "" |  | TextView | false | [216,690][958,756]
+   legend_count=1 phonetic_count=1
+--- h980 face=单词卡片 system，轻点选档位，左滑看释义，右滑打开抽屉
+"system" | "" |  | TextView | false | [88,386][390,499]
+"/ˈsistəm/" | "" |  | TextView | false | [743,403][904,469]
+"上滑提交 · 轻点选档位 · 左滑翻面 · 右滑开抽屉" | "" |  | TextView | false | [216,650][958,716]
+   legend_count=1 phonetic_count=1
+reset: wm=[Physical size: 1080x2340 ] density=[Physical density: 440 ] font_scale=1.0 accel_rot=1 user_rot=0 theme=theme_mode">DARK
+===== done 2026-12-20 23:45:22

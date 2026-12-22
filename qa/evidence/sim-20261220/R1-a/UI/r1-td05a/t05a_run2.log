@@ -1,0 +1,32 @@
+===== TD-05a crash confirm run2 2026-12-20 23:38:27 wm=[Physical size: 1080x2340 ] density=[Physical density: 440 ] font_scale=1.0 accel_rot=1 user_rot=0 theme=theme_mode">DARK
+launch_feed ok=1 elapsed=14943ms pid=9781
+pid0=9781
+before card: "" | "单词卡片背面 system" |  | View | false | [0,0][1080,2340]
+locker started 23:38:52
+flip swiped 23:38:54
+poll1 pid=[9781] fatal_cnt=0
+poll2 pid=[9781] fatal_cnt=0
+poll3 pid=[9781] fatal_cnt=0
+poll4 pid=[9781] fatal_cnt=0
+poll5 pid=[9781] fatal_cnt=1
+crashed=1
+== run2 logcat FATAL block ==
+374:12-20 15:38:58.944  9781  9781 E AndroidRuntime: FATAL EXCEPTION: main
+375-12-20 15:38:58.944  9781  9781 E AndroidRuntime: Process: com.ciyi.app, PID: 9781
+376-12-20 15:38:58.944  9781  9781 E AndroidRuntime: android.database.sqlite.SQLiteDatabaseLockedException: database is locked (code 5 SQLITE_BUSY)
+377-12-20 15:38:58.944  9781  9781 E AndroidRuntime: 	at android.database.sqlite.SQLiteConnection.nativeExecute(Native Method)
+378-12-20 15:38:58.944  9781  9781 E AndroidRuntime: 	at android.database.sqlite.SQLiteConnection.execute(SQLiteConnection.java:743)
+379-12-20 15:38:58.944  9781  9781 E AndroidRuntime: 	at android.database.sqlite.SQLiteSession.beginTransactionUnchecked(SQLiteSession.java:336)
+380-12-20 15:38:58.944  9781  9781 E AndroidRuntime: 	at android.database.sqlite.SQLiteSession.beginTransaction(SQLiteSession.java:311)
+381-12-20 15:38:58.944  9781  9781 E AndroidRuntime: 	at android.database.sqlite.SQLiteDatabase.beginTransaction(SQLiteDatabase.java:819)
+382-12-20 15:38:58.944  9781  9781 E AndroidRuntime: 	at android.database.sqlite.SQLiteDatabase.beginTransaction(SQLiteDatabase.java:802)
+383-12-20 15:38:58.944  9781  9781 E AndroidRuntime: 	at android.database.sqlite.SQLiteDatabase.beginTransaction(SQLiteDatabase.java:653)
+384-12-20 15:38:58.944  9781  9781 E AndroidRuntime: 	at com.ciyi.app.data.WordRepository.refreshAchievements(WordRepository.kt:1840)
+385-12-20 15:38:58.944  9781  9781 E AndroidRuntime: 	at com.ciyi.app.ui.MainViewModel.computeGoalView(MainViewModel.kt:1177)
+386-12-20 15:38:58.944  9781  9781 E AndroidRuntime: 	at com.ciyi.app.ui.MainViewModel.access$computeGoalView(MainViewModel.kt:106)
+wait lock release (sleep 22)...
+lock released probe=[1 ]
+launch_feed ok=1 elapsed=14504ms pid=9994
+recovered feed card: "" | "单词卡片背面 system" |  | View | false | [0,0][1080,2340]
+fatal_after_recover=0
+===== run2 done 2026-12-20 23:39:51

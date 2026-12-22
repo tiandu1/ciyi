@@ -1,0 +1,25 @@
+== run2 logcat FATAL block ==
+374:12-20 15:38:58.944  9781  9781 E AndroidRuntime: FATAL EXCEPTION: main
+375-12-20 15:38:58.944  9781  9781 E AndroidRuntime: Process: com.ciyi.app, PID: 9781
+376-12-20 15:38:58.944  9781  9781 E AndroidRuntime: android.database.sqlite.SQLiteDatabaseLockedException: database is locked (code 5 SQLITE_BUSY)
+377-12-20 15:38:58.944  9781  9781 E AndroidRuntime: 	at android.database.sqlite.SQLiteConnection.nativeExecute(Native Method)
+378-12-20 15:38:58.944  9781  9781 E AndroidRuntime: 	at android.database.sqlite.SQLiteConnection.execute(SQLiteConnection.java:743)
+379-12-20 15:38:58.944  9781  9781 E AndroidRuntime: 	at android.database.sqlite.SQLiteSession.beginTransactionUnchecked(SQLiteSession.java:336)
+380-12-20 15:38:58.944  9781  9781 E AndroidRuntime: 	at android.database.sqlite.SQLiteSession.beginTransaction(SQLiteSession.java:311)
+381-12-20 15:38:58.944  9781  9781 E AndroidRuntime: 	at android.database.sqlite.SQLiteDatabase.beginTransaction(SQLiteDatabase.java:819)
+382-12-20 15:38:58.944  9781  9781 E AndroidRuntime: 	at android.database.sqlite.SQLiteDatabase.beginTransaction(SQLiteDatabase.java:802)
+383-12-20 15:38:58.944  9781  9781 E AndroidRuntime: 	at android.database.sqlite.SQLiteDatabase.beginTransaction(SQLiteDatabase.java:653)
+384-12-20 15:38:58.944  9781  9781 E AndroidRuntime: 	at com.ciyi.app.data.WordRepository.refreshAchievements(WordRepository.kt:1840)
+385-12-20 15:38:58.944  9781  9781 E AndroidRuntime: 	at com.ciyi.app.ui.MainViewModel.computeGoalView(MainViewModel.kt:1177)
+386-12-20 15:38:58.944  9781  9781 E AndroidRuntime: 	at com.ciyi.app.ui.MainViewModel.access$computeGoalView(MainViewModel.kt:106)
+387-12-20 15:38:58.944  9781  9781 E AndroidRuntime: 	at com.ciyi.app.ui.MainViewModel$refreshDailyProgress$1$goal$1$1.invokeSuspend(MainViewModel.kt:1217)
+388-12-20 15:38:58.944  9781  9781 E AndroidRuntime: 	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:33)
+389-12-20 15:38:58.944  9781  9781 E AndroidRuntime: 	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:101)
+390-12-20 15:38:58.944  9781  9781 E AndroidRuntime: 	at kotlinx.coroutines.internal.LimitedDispatcher$Worker.run(LimitedDispatcher.kt:113)
+391-12-20 15:38:58.944  9781  9781 E AndroidRuntime: 	at kotlinx.coroutines.scheduling.TaskImpl.run(Tasks.kt:89)
+392-12-20 15:38:58.944  9781  9781 E AndroidRuntime: 	at kotlinx.coroutines.scheduling.CoroutineScheduler.runSafely(CoroutineScheduler.kt:589)
+393-12-20 15:38:58.944  9781  9781 E AndroidRuntime: 	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.executeTask(CoroutineScheduler.kt:823)
+394-12-20 15:38:58.944  9781  9781 E AndroidRuntime: 	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.runWorker(CoroutineScheduler.kt:720)
+395-12-20 15:38:58.944  9781  9781 E AndroidRuntime: 	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.run(CoroutineScheduler.kt:707)
+396-12-20 15:38:58.944  9781  9781 E AndroidRuntime: 	Suppressed: kotlinx.coroutines.internal.DiagnosticCoroutineContextException: [StandaloneCoroutine{Cancelling}@efc6807, Dispatchers.Main.immediate]
+== run2 pid_after=[9781] fatal=1

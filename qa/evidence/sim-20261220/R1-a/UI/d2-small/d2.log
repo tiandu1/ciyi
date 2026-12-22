@@ -1,0 +1,11 @@
+===== d2 small 2026-12-20 23:55:35 wm=[Physical size: 1080x2340 Override size: 720x1280 ] density=[Physical density: 440 Override density: 320 ] font_scale=1.0 accel_rot=1 user_rot=0 theme=theme_mode">DARK
+launch_feed ok=1 elapsed=10940ms pid=13751
+root=720x1280
+initial: 单词卡片背面 system
+flip-> 单词卡片 system，轻点选档位，左滑看释义，右滑打开抽屉
+flip2-> 单词卡片背面 system
+drawer root=[0,0][720,1280] title="词忆"
+设置 center=[141 358]
+settings root=[0,0][720,1280] has=3
+fatal=0 anr=0
+===== d2 small done 2026-12-20 23:56:32
