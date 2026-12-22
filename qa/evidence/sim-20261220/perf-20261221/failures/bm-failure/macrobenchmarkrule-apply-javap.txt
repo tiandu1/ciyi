@@ -1,0 +1,30 @@
+  public org.junit.runners.model.Statement apply(org.junit.runners.model.Statement, org.junit.runner.Description);
+    Code:
+       0: aload_1
+       1: ldc           #128                // String base
+       3: invokestatic  #30                 // Method kotlin/jvm/internal/Intrinsics.checkNotNullParameter:(Ljava/lang/Object;Ljava/lang/String;)V
+       6: aload_2
+       7: ldc           #130                // String description
+       9: invokestatic  #30                 // Method kotlin/jvm/internal/Intrinsics.checkNotNullParameter:(Ljava/lang/Object;Ljava/lang/String;)V
+      12: iconst_1
+      13: anewarray     #83                 // class java/lang/String
+      16: astore_3
+      17: aload_3
+      18: iconst_0
+      19: ldc           #132                // String android.permission.WRITE_EXTERNAL_STORAGE
+      21: aastore
+      22: aload_3
+      23: invokestatic  #138                // Method androidx/test/rule/GrantPermissionRule.grant:([Ljava/lang/String;)Landroidx/test/rule/GrantPermissionRule;
+      26: checkcast     #6                  // class org/junit/rules/TestRule
+      29: invokestatic  #144                // Method org/junit/rules/RuleChain.outerRule:(Lorg/junit/rules/TestRule;)Lorg/junit/rules/RuleChain;
+      32: aload_0
+      33: invokedynamic #160,  0            // InvokeDynamic #0:apply:(Landroidx/benchmark/macro/junit4/MacrobenchmarkRule;)Lorg/junit/rules/TestRule;
+      38: invokevirtual #163                // Method org/junit/rules/RuleChain.around:(Lorg/junit/rules/TestRule;)Lorg/junit/rules/RuleChain;
+      41: aload_1
+      42: aload_2
+      43: invokevirtual #165                // Method org/junit/rules/RuleChain.apply:(Lorg/junit/runners/model/Statement;Lorg/junit/runner/Description;)Lorg/junit/runners/model/Statement;
+      46: dup
+      47: ldc           #167                // String outerRule(\n             бн.apply(base, description)
+      49: invokestatic  #65                 // Method kotlin/jvm/internal/Intrinsics.checkNotNullExpressionValue:(Ljava/lang/Object;Ljava/lang/String;)V
+      52: areturn
+

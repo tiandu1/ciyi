@@ -1,0 +1,9 @@
+===== manual prep2 (baseline-state) 2026-12-22 08:14:32 =====
+install app: [Performing Streamed Install Success ]
+install bench: [Performing Streamed Install Success ]
+post pm: app=[package:/data/app/~~uCfJBOJkcSq0mxKGpXYfKA==/com.ciyi.app-6Z9G3LySHpY60jGX4ZR9Eg==/base.apk] bench=[package:/data/app/~~YMeNelNEvgMJ_5nr26IdDA==/com.ciyi.app.benchmark-CkA1BX_mRRVclkvI1Men3Q==/base.apk]
+uid=10200:10200
+HASH CHECK: 7 files IDENTICAL to baseline OK
+prefs key: name="setup_guide_seen" value="true"  name="core_only" value="true"  name="drawer_sections">词库,学习工具< name="current_bank" value="1"  name="theme_mode">DARK< name="daily_review_limit" value="0"  name="daily_new_limit" value="0"  
+db: banks=4 progress=0 senses=7826 review_log=0
+===== prep2 done 2026-12-22 08:14:59 =====

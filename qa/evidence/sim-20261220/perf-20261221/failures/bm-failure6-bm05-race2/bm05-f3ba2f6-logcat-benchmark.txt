@@ -1,0 +1,87 @@
+--------- beginning of main
+12-21 23:57:54.116  8431  8444 I TestRunner: run started: 1 tests
+12-21 23:57:54.134  8431  8444 I TestRunner: started: bm05_batchSelection(com.ciyi.app.benchmark.CiyiBenchmarks)
+12-21 23:57:55.838  8431  8444 D Benchmark: Profiler MethodTracing, freq 1000, duration 5
+12-21 23:57:55.839  8431  8444 D Benchmark: additionalTestOutputDir=null
+12-21 23:57:55.840  8431  8444 D Benchmark: runOnMainDeadlineSeconds 30
+12-21 23:57:56.170  8431  8444 D Benchmark: Usable output directory: /storage/emulated/0/Android/media/com.ciyi.app.benchmark
+12-21 23:57:56.170  8431  8444 D Benchmark: Output Directory: /storage/emulated/0/Android/media/com.ciyi.app.benchmark
+12-21 23:57:56.903  8431  8444 D Benchmark: Killing process com.ciyi.app
+12-21 23:57:57.341  8431  8444 D Benchmark: Clearing ART profiles for com.ciyi.app
+12-21 23:57:57.342  8431  8444 D Benchmark: Resetting profiles for com.ciyi.app
+12-21 23:58:00.480  8431  8444 D Benchmark: Profile Installer - Skip File Operation: WRITE_SKIP_FILE
+12-21 23:58:00.959  8431  8444 D Benchmark: Killing process com.ciyi.app
+12-21 23:58:00.968  8431  8444 D Benchmark: Killing process com.ciyi.app
+12-21 23:58:02.284  8431  8444 D Benchmark: Killing process com.ciyi.app
+12-21 23:58:03.576  8431  8444 D Benchmark: Starting activity with command: am start  -W "intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10000000;package=com.ciyi.app;component=com.ciyi.app/.MainActivity;end"
+12-21 23:58:08.603  8431  8444 D Benchmark: Result: Starting: Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 pkg=com.ciyi.app cmp=com.ciyi.app/.MainActivity }
+12-21 23:58:08.603  8431  8444 D Benchmark: Status: ok
+12-21 23:58:08.603  8431  8444 D Benchmark: LaunchState: COLD
+12-21 23:58:08.603  8431  8444 D Benchmark: Activity: com.ciyi.app/.MainActivity
+12-21 23:58:08.603  8431  8444 D Benchmark: TotalTime: 4608
+12-21 23:58:08.603  8431  8444 D Benchmark: WaitTime: 4662
+12-21 23:58:08.603  8431  8444 D Benchmark: Complete
+12-21 23:58:40.627  8431  8444 D Benchmark: kill -TERM command output - Output(stdout=, stderr=)
+12-21 23:58:40.793  8431  8444 D Benchmark: Waiting 100 ms for [ProcessPid(processName=perfetto, pid=8711)] to die
+12-21 23:58:40.941  8431  8444 D Benchmark: Waiting 100 ms for [ProcessPid(processName=perfetto, pid=8711)] to die
+12-21 23:58:41.119  8431  8444 D Benchmark: Waiting 100 ms for [ProcessPid(processName=perfetto, pid=8711)] to die
+12-21 23:58:41.396  8431  8444 D Benchmark: Killing process com.ciyi.app
+12-21 23:58:42.047  8431  8444 E TestRunner: failed: bm05_batchSelection(com.ciyi.app.benchmark.CiyiBenchmarks)
+12-21 23:58:42.132  8431  8444 E TestRunner: ----- begin exception -----
+12-21 23:58:42.132  8431  8444 E TestRunner: java.lang.IllegalStateException: 点击「absorb」后行 desc 未翻转为「已选 absorb」
+12-21 23:58:42.132  8431  8444 E TestRunner: 	at com.ciyi.app.benchmark.CiyiBenchmarks.failWithHierarchy(CiyiBenchmarks.kt:282)
+12-21 23:58:42.132  8431  8444 E TestRunner: 	at com.ciyi.app.benchmark.CiyiBenchmarks.bm05_batchSelection$lambda$15(CiyiBenchmarks.kt:174)
+12-21 23:58:42.132  8431  8444 E TestRunner: 	at com.ciyi.app.benchmark.CiyiBenchmarks$$ExternalSyntheticLambda6.invoke(D8$$SyntheticClass:0)
+12-21 23:58:42.132  8431  8444 E TestRunner: 	at androidx.benchmark.macro.MacrobenchmarkPhaseKt$runPhase$2$tracePath$1.invoke(MacrobenchmarkPhase.kt:139)
+12-21 23:58:42.132  8431  8444 E TestRunner: 	at androidx.benchmark.macro.MacrobenchmarkPhaseKt$runPhase$2$tracePath$1.invoke(MacrobenchmarkPhase.kt:105)
+12-21 23:58:42.132  8431  8444 E TestRunner: 	at androidx.benchmark.perfetto.PerfettoCaptureWrapper.record(PerfettoCaptureWrapper.kt:137)
+12-21 23:58:42.132  8431  8444 E TestRunner: 	at androidx.benchmark.perfetto.PerfettoCaptureWrapper.record$default(PerfettoCaptureWrapper.kt:95)
+12-21 23:58:42.132  8431  8444 E TestRunner: 	at androidx.benchmark.macro.MacrobenchmarkPhaseKt.runPhase(MacrobenchmarkPhase.kt:105)
+12-21 23:58:42.132  8431  8444 E TestRunner: 	at androidx.benchmark.macro.MacrobenchmarkKt$macrobenchmark$4.invoke(Macrobenchmark.kt:267)
+12-21 23:58:42.132  8431  8444 E TestRunner: 	at androidx.benchmark.macro.MacrobenchmarkKt$macrobenchmark$4.invoke(Macrobenchmark.kt:264)
+12-21 23:58:42.132  8431  8444 E TestRunner: 	at androidx.benchmark.perfetto.PerfettoTraceProcessor$Companion.runServer-VtjQ1oo(PerfettoTraceProcessor.kt:133)
+12-21 23:58:42.132  8431  8444 E TestRunner: 	at androidx.benchmark.perfetto.PerfettoTraceProcessor$Companion.runServer(PerfettoTraceProcessor.kt:108)
+12-21 23:58:42.132  8431  8444 E TestRunner: 	at androidx.benchmark.macro.MacrobenchmarkKt.macrobenchmark(Macrobenchmark.kt:264)
+12-21 23:58:42.132  8431  8444 E TestRunner: 	at androidx.benchmark.macro.MacrobenchmarkKt.macrobenchmarkWithStartupMode(Macrobenchmark.kt:401)
+12-21 23:58:42.132  8431  8444 E TestRunner: 	at androidx.benchmark.macro.junit4.MacrobenchmarkRule.measureRepeated(MacrobenchmarkRule.kt:108)
+12-21 23:58:42.132  8431  8444 E TestRunner: 	at androidx.benchmark.macro.junit4.MacrobenchmarkRule.measureRepeated$default(MacrobenchmarkRule.kt:99)
+12-21 23:58:42.132  8431  8444 E TestRunner: 	at com.ciyi.app.benchmark.CiyiBenchmarks.bm05_batchSelection(CiyiBenchmarks.kt:137)
+12-21 23:58:42.132  8431  8444 E TestRunner: 	at java.lang.reflect.Method.invoke(Native Method)
+12-21 23:58:42.132  8431  8444 E TestRunner: 	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+12-21 23:58:42.132  8431  8444 E TestRunner: 	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+12-21 23:58:42.132  8431  8444 E TestRunner: 	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+12-21 23:58:42.132  8431  8444 E TestRunner: 	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+12-21 23:58:42.132  8431  8444 E TestRunner: 	at androidx.benchmark.macro.junit4.MacrobenchmarkRule$applyInternal$1.evaluate(MacrobenchmarkRule.kt:207)
+12-21 23:58:42.132  8431  8444 E TestRunner: 	at androidx.test.rule.GrantPermissionRule$RequestPermissionStatement.evaluate(GrantPermissionRule.java:136)
+12-21 23:58:42.132  8431  8444 E TestRunner: 	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+12-21 23:58:42.132  8431  8444 E TestRunner: 	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+12-21 23:58:42.132  8431  8444 E TestRunner: 	at org.junit.runners.BlockJUnit4ClassRunner$1.evaluate(BlockJUnit4ClassRunner.java:100)
+12-21 23:58:42.132  8431  8444 E TestRunner: 	at org.junit.runners.ParentRunner.runLeaf(ParentRunner.java:366)
+12-21 23:58:42.132  8431  8444 E TestRunner: 	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:103)
+12-21 23:58:42.132  8431  8444 E TestRunner: 	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:63)
+12-21 23:58:42.132  8431  8444 E TestRunner: 	at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+12-21 23:58:42.132  8431  8444 E TestRunner: 	at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+12-21 23:58:42.132  8431  8444 E TestRunner: 	at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+12-21 23:58:42.132  8431  8444 E TestRunner: 	at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+12-21 23:58:42.132  8431  8444 E TestRunner: 	at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+12-21 23:58:42.132  8431  8444 E TestRunner: 	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+12-21 23:58:42.132  8431  8444 E TestRunner: 	at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+12-21 23:58:42.132  8431  8444 E TestRunner: 	at androidx.test.ext.junit.runners.AndroidJUnit4.run(AndroidJUnit4.java:162)
+12-21 23:58:42.132  8431  8444 E TestRunner: 	at org.junit.runners.Suite.runChild(Suite.java:128)
+12-21 23:58:42.132  8431  8444 E TestRunner: 	at org.junit.runners.Suite.runChild(Suite.java:27)
+12-21 23:58:42.132  8431  8444 E TestRunner: 	at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+12-21 23:58:42.132  8431  8444 E TestRunner: 	at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+12-21 23:58:42.132  8431  8444 E TestRunner: 	at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+12-21 23:58:42.132  8431  8444 E TestRunner: 	at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+12-21 23:58:42.132  8431  8444 E TestRunner: 	at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+12-21 23:58:42.132  8431  8444 E TestRunner: 	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+12-21 23:58:42.132  8431  8444 E TestRunner: 	at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+12-21 23:58:42.132  8431  8444 E TestRunner: 	at org.junit.runner.JUnitCore.run(JUnitCore.java:137)
+12-21 23:58:42.135  8431  8444 E TestRunner: 	at org.junit.runner.JUnitCore.run(JUnitCore.java:115)
+12-21 23:58:42.135  8431  8444 E TestRunner: 	at androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:68)
+12-21 23:58:42.135  8431  8444 E TestRunner: 	at androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:59)
+12-21 23:58:42.135  8431  8444 E TestRunner: 	at androidx.test.runner.AndroidJUnitRunner.onStart(AndroidJUnitRunner.java:463)
+12-21 23:58:42.135  8431  8444 E TestRunner: 	at android.app.Instrumentation$InstrumentationThread.run(Instrumentation.java:2594)
+12-21 23:58:42.158  8431  8444 E TestRunner: ----- end exception -----
+12-21 23:58:42.280  8431  8444 I TestRunner: finished: bm05_batchSelection(com.ciyi.app.benchmark.CiyiBenchmarks)
+12-21 23:58:42.296  8431  8444 I TestRunner: run finished: 1 tests, 1 failed, 0 ignored

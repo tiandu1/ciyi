@@ -1,0 +1,137 @@
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preBenchmarkBuild UP-TO-DATE
+> Task :benchmark:preBuild UP-TO-DATE
+> Task :benchmark:preBenchmarkBuild UP-TO-DATE
+> Task :benchmark:checkTestedAppObfuscationBenchmark UP-TO-DATE
+> Task :benchmark:generateBenchmarkResources UP-TO-DATE
+> Task :benchmark:packageBenchmarkResources UP-TO-DATE
+> Task :benchmark:javaPreCompileBenchmark UP-TO-DATE
+> Task :benchmark:generateBenchmarkAssets UP-TO-DATE
+> Task :benchmark:generateBenchmarkGlobalSynthetics UP-TO-DATE
+> Task :benchmark:mapBenchmarkSourceSetPaths UP-TO-DATE
+> Task :benchmark:mergeBenchmarkResources UP-TO-DATE
+> Task :benchmark:mergeBenchmarkJniLibFolders UP-TO-DATE
+> Task :benchmark:writeBenchmarkSigningConfigVersions UP-TO-DATE
+> Task :app:desugarBenchmarkFileDependencies FROM-CACHE
+> Task :app:mergeBenchmarkArtProfile
+> Task :app:generateBenchmarkBuildConfig
+> Task :app:generateBenchmarkResources UP-TO-DATE
+> Task :app:packageBenchmarkResources UP-TO-DATE
+> Task :app:processBenchmarkNavigationResources UP-TO-DATE
+> Task :app:parseBenchmarkLocalResources UP-TO-DATE
+> Task :app:generateBenchmarkRFile UP-TO-DATE
+> Task :app:javaPreCompileBenchmark UP-TO-DATE
+> Task :app:checkBenchmarkAarMetadata UP-TO-DATE
+> Task :app:mapBenchmarkSourceSetPaths UP-TO-DATE
+> Task :app:compileBenchmarkNavigationResources UP-TO-DATE
+> Task :app:mergeBenchmarkResources UP-TO-DATE
+> Task :app:createBenchmarkCompatibleScreenManifests
+> Task :app:extractDeepLinksBenchmark UP-TO-DATE
+> Task :app:processBenchmarkMainManifest
+> Task :app:processBenchmarkManifest
+> Task :app:mergeBenchmarkStartupProfile
+> Task :app:generateBenchmarkAssets UP-TO-DATE
+> Task :app:checkBenchmarkDuplicateClasses
+> Task :app:mergeBenchmarkAssets
+> Task :app:mergeExtDexBenchmark FROM-CACHE
+> Task :app:compressBenchmarkAssets FROM-CACHE
+> Task :app:extractBenchmarkVersionControlInfo
+> Task :app:extractProguardFiles UP-TO-DATE
+> Task :app:collectBenchmarkDependencies
+> Task :app:sdkBenchmarkDependencyData
+> Task :app:processBenchmarkManifestForPackage
+> Task :app:mergeBenchmarkJniLibFolders UP-TO-DATE
+> Task :app:mergeBenchmarkNativeLibs UP-TO-DATE
+> Task :app:validateSigningBenchmark
+> Task :app:writeBenchmarkAppMetadata
+
+> Task :app:stripBenchmarkDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so. Run with --info option to learn more.
+
+> Task :app:writeBenchmarkSigningConfigVersions
+> Task :app:generateBenchmarkFeatureTransitiveDeps UP-TO-DATE
+> Task :benchmark:processBenchmarkNavigationResources UP-TO-DATE
+> Task :benchmark:parseBenchmarkLocalResources UP-TO-DATE
+> Task :benchmark:generateBenchmarkRFile UP-TO-DATE
+> Task :benchmark:mergeBenchmarkAssets UP-TO-DATE
+> Task :benchmark:compressBenchmarkAssets UP-TO-DATE
+> Task :benchmark:checkBenchmarkDuplicateClasses UP-TO-DATE
+> Task :benchmark:desugarBenchmarkFileDependencies UP-TO-DATE
+> Task :benchmark:mergeExtDexBenchmark UP-TO-DATE
+> Task :benchmark:mergeLibDexBenchmark UP-TO-DATE
+> Task :benchmark:checkBenchmarkAarMetadata UP-TO-DATE
+> Task :benchmark:compileBenchmarkNavigationResources UP-TO-DATE
+> Task :benchmark:mergeBenchmarkManifest UP-TO-DATE
+> Task :benchmark:processBenchmarkManifest UP-TO-DATE
+> Task :benchmark:processBenchmarkResources UP-TO-DATE
+> Task :benchmark:mergeBenchmarkNativeLibs UP-TO-DATE
+> Task :benchmark:stripBenchmarkDebugSymbols UP-TO-DATE
+> Task :app:processBenchmarkResources
+> Task :app:optimizeBenchmarkResources
+> Task :app:compileBenchmarkKotlin
+> Task :app:compileBenchmarkJavaWithJavac
+> Task :app:dexBuilderBenchmark
+> Task :app:mergeBenchmarkGlobalSynthetics FROM-CACHE
+> Task :app:generateBenchmarkLintVitalReportModel
+> Task :app:processBenchmarkJavaRes
+> Task :app:bundleBenchmarkClassesToCompileJar
+> Task :benchmark:compileBenchmarkKotlin
+> Task :benchmark:compileBenchmarkJavaWithJavac NO-SOURCE
+> Task :benchmark:processBenchmarkJavaRes UP-TO-DATE
+> Task :benchmark:mergeBenchmarkJavaResource UP-TO-DATE
+> Task :benchmark:dexBuilderBenchmark UP-TO-DATE
+> Task :benchmark:mergeProjectDexBenchmark UP-TO-DATE
+> Task :benchmark:packageBenchmark UP-TO-DATE
+> Task :benchmark:createBenchmarkApkListingFileRedirect UP-TO-DATE
+> Task :app:mergeBenchmarkJavaResource
+> Task :app:mergeDexBenchmark
+> Task :app:compileBenchmarkArtProfile
+> Task :app:lintVitalAnalyzeBenchmark
+> Task :app:lintVitalReportBenchmark
+> Task :app:lintVitalBenchmark
+> Task :app:packageBenchmark
+> Task :app:createBenchmarkApkListingFileRedirect
+
+> Task :benchmark:connectedBenchmarkAndroidTest
+Running tests on devices: ciyi_test(AVD) - 15
+
+Failed to get current user ID from device emulator-5554.
+The message received from the daemon indicates that the daemon has disappeared.
+Build request sent: Build{id=acfa98d2-375c-4a14-86cd-b508f6c3c727, currentDir=A:\projects\ciyi}
+Attempting to read last messages from the daemon log...
+Daemon pid: 16788
+  log file: A:\Apps\gradle-home\daemon\9.8.1\daemon-16788.out.log
+----- Last 20 lines from daemon log file - daemon-16788.out.log -----
+2026-12-21T00:04:30.959+0800 [DEBUG] [org.gradle.launcher.daemon.server.DefaultIncomingConnectionHandler] Starting executing command: Build{id=acfa98d2-375c-4a14-86cd-b508f6c3c727, currentDir=A:\projects\ciyi} with connection: socket connection from /127.0.0.1:63862 to /127.0.0.1:64658.
+2026-12-21T00:04:30.960+0800 [DEBUG] [org.gradle.launcher.daemon.server.DaemonStateCoordinator] Command execution: started DaemonCommandExecution[command = Build{id=acfa98d2-375c-4a14-86cd-b508f6c3c727, currentDir=A:\projects\ciyi}, connection = DefaultDaemonConnection: socket connection from /127.0.0.1:63862 to /127.0.0.1:64658] after 2.2294833333333335 minutes of idle
+2026-12-21T00:04:30.960+0800 [INFO] [org.gradle.launcher.daemon.server.DaemonRegistryUpdater] Marking the daemon as busy, address: [1b929370-5c2a-449f-8053-1f4502088e00 port:63862, addresses:[localhost/127.0.0.1]]
+2026-12-21T00:04:30.960+0800 [DEBUG] [org.gradle.launcher.daemon.registry.PersistentDaemonRegistry] Marking busy by address: [1b929370-5c2a-449f-8053-1f4502088e00 port:63862, addresses:[localhost/127.0.0.1]]
+2026-12-21T00:04:30.962+0800 [DEBUG] [org.gradle.cache.internal.DefaultFileLockManager] Waiting to acquire exclusive lock on daemon addresses registry.
+2026-12-21T00:04:30.963+0800 [DEBUG] [org.gradle.cache.internal.DefaultFileLockManager] Lock acquired on daemon addresses registry.
+2026-12-21T00:04:30.965+0800 [DEBUG] [org.gradle.cache.internal.DefaultFileLockManager] Releasing lock on daemon addresses registry.
+2026-12-21T00:04:30.966+0800 [DEBUG] [org.gradle.launcher.daemon.server.DaemonStateCoordinator] resetting idle timer
+2026-12-21T00:04:30.966+0800 [DEBUG] [org.gradle.launcher.daemon.server.DaemonStateCoordinator] daemon is running. Sleeping until state changes.
+2026-12-21T00:04:30.967+0800 [INFO] [org.gradle.launcher.daemon.server.exec.StartBuildOrRespondWithBusy] Daemon is about to start building Build{id=acfa98d2-375c-4a14-86cd-b508f6c3c727, currentDir=A:\projects\ciyi}. Dispatching build started information...
+2026-12-21T00:04:30.967+0800 [DEBUG] [org.gradle.launcher.daemon.server.SynchronizedDispatchConnection] thread 2535: dispatching org.gradle.launcher.daemon.protocol.BuildStarted@2395e5cf
+2026-12-21T00:04:30.969+0800 [DEBUG] [org.gradle.launcher.daemon.server.exec.LogToClient] About to start relaying all logs to the client via the connection.
+2026-12-21T00:04:30.970+0800 [INFO] [org.gradle.launcher.daemon.server.exec.LogToClient] The client will now receive all logging from the daemon (pid: 16788). The daemon log file: A:\Apps\gradle-home\daemon\9.8.1\daemon-16788.out.log
+2026-12-21T00:04:30.970+0800 [DEBUG] [org.gradle.launcher.daemon.server.exec.ApplyClientEnvironmentVariables] Configuring env variables: [PATH, NO_PROXY, QODERCN_ENABLE_AGENT_SESSIONS, ALLUSERSPROFILE, CLI_BRAND_NAME, HF_HOME, PROGRAMFILES, QODER_SESSION_TYPE, QODERWAKE_HOME, QODER_ENV, USERNAME, PWD, ProgramFiles(x86), QODER_REPEATED_TOOL_CALL_THRESHOLD, QODER_CLI_NO_RELAUNCH, PATHEXT, DriverData, QODER_AGENT_SDK_VERSION, QODER_SITES_ROOT, PAGER, __QODER_BASH_PATH_PREFIX, UV_PYTHON_INSTALL_DIR, QODERWAKE_MANAGED_SESSION_REQUIRED, QODER_BUSINESS_TYPE, QODER_SCENE, CLI_BRAND_CLI_SLUG, HOMEPATH, QODERWAKE_DAEMON_URL, LC_ALL, PROCESSOR_IDENTIFIER, PUBLIC, EXEPATH, SHLVL, QODERCN_CONFIG_DIR, JAVA_HOME, GIT_EDITOR, TERM, QODERCN_REPEATED_TOOL_CALL_THRESHOLD, MSYSTEM, OneDrive, APPDATA, GRADLE_USER_HOME, QODER_BUSINESS_PRODUCT, COMPUTERNAME, NODE_USE_SYSTEM_CA, QODER_CLIENT_TYPE, QODER_CLOUD_AGENT_API_BASE, HOMEDRIVE, NUMBER_OF_PROCESSORS, QODER_SECURITY_SCAN_RULES_FILE, USERDOMAIN_ROAMINGPROFILE, PROCESSOR_LEVEL, SYSTEMDRIVE, GIT_PAGER, PROCESSOR_ARCHITECTURE, BUN_OPTIONS, HF_ENDPOINT, PSModulePath, QODERCN_CLI, QODERWAKE_DWS_IPC_BINDING, QODER_WINDOWS_SHELL_KIND, QODER_AGENT_SDK_DAEMON, QODER_SDK_AUTH_PAYLOAD_FILE, SHELL, QODERCLI_SKIP_ENVPREP, OneDriveConsumer, QODER_SECURITY_SCAN_SETTINGS_JSON, QODER_SDK_CUSTOM_BASE_URL_BYOK, OLDPWD, WINDIR, ProgramData, ProgramW6432, QODERCN_ENV, LOCALAPPDATA, USERDOMAIN, LOGONSERVER, PLINK_PROTOCOL, LANG, UV_CACHE_DIR, CLI_BRAND_CLI_NAME, SYSTEMROOT, CLI_BRAND_ENV_PREFIX, NODE_PATH, QODER_DAEMON_SCHTASKS_MANAGED, QODERCN_SESSION_TYPE, OS, QODERCN_CLI_NO_RELAUNCH, GEMINI_CLI_NO_RELAUNCH, COMMONPROGRAMFILES, COMSPEC, CLI_BRAND_HOMEBREW_TOKEN, PROCESSOR_REVISION, CommonProgramW6432, CLI_BRAND_NPM_PACKAGES, QODER_ENABLE_AGENT_SESSIONS, PSExecutionPolicyPreference, CLI_BRAND_CLI_BIN, TEMP, QODER_CONFIG_DIR, USERPROFILE, TMP, CommonProgramFiles(x86), QODER_AGENT_SDK_ENTRYPOINT, HOME, ANDROID_AVD_HOME]
+2026-12-21T00:04:30.976+0800 [INFO] [org.gradle.launcher.daemon.server.exec.LogAndCheckHealth] Starting 36th build in daemon [uptime: 2 hrs 51 mins 45.303 secs, performance: 100%, GC rate: 0.00/s, heap usage: 2% of 3 GiB]
+2026-12-21T00:04:30.977+0800 [DEBUG] [org.gradle.launcher.daemon.server.exec.ExecuteBuild] The daemon has started executing the build.
+2026-12-21T00:04:30.977+0800 [DEBUG] [org.gradle.launcher.daemon.server.exec.ExecuteBuild] Executing build with daemon context: DefaultDaemonContext[uid=9a879d35-81ca-4c31-84bf-c4e4bbfcb9ca,javaHome=A:\Apps\jdk-17.0.2,javaVersion=17,javaVendor=Oracle Corporation,daemonRegistryDir=A:\Apps\gradle-home\daemon,pid=16788,idleTimeout=10800000,priority=NORMAL,applyInstrumentationAgent=true,nativeServicesMode=ENABLED,daemonOpts=-Xmx3g,-Dfile.encoding=UTF-8,-Duser.country=CN,-Duser.language=zh,-Duser.variant]
+Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so. Run with --info option to learn more.
+Running tests on devices: ciyi_test(AVD) - 15
+Failed to get current user ID from device emulator-5554.----- End of the daemon log -----
+
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Gradle build daemon disappeared unexpectedly (it may have been killed or may have crashed)
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+> Get more help at https://help.gradle.org.
+exit=1 log=/a/projects/ciyi_qa_work/sim-20261220/perf-20261221/logs/smoke-bm01.log 2026-12-21 00:11:17

@@ -1,0 +1,28 @@
+# preflight  2026-12-22T00:18:38+0800
+## adb devices
+List of devices attached
+emulator-5554	device
+
+## avd name
+ciyi_test
+OK
+## device
+15
+35
+GMT
+Mon Dec 21 16:18:36 GMT 2026
+Physical size: 1080x2340
+Physical density: 440
+## package
+    codePath=/data/app/~~orUqQC1kMzi3-AjV_uAf-w==/com.ciyi.app-eDuu8buzqgdERmKZ2BiwoQ==
+    versionCode=85 minSdk=26 targetSdk=37
+    versionName=1.28.8
+      firstInstallTime=2026-12-20 18:14:32
+[root] adb shell uid=0
+## base.apk
+path=/data/app/~~orUqQC1kMzi3-AjV_uAf-w==/com.ciyi.app-eDuu8buzqgdERmKZ2BiwoQ==/base.apk
+device_sha256=3017592aad5f26d2e94da7dbb0fbb079299ddcd2ea8799d5e5da865b0d79fe0b
+expected_sha256=3017592aad5f26d2e94da7dbb0fbb079299ddcd2ea8799d5e5da865b0d79fe0b match=YES
+## focus
+  mCurrentFocus=null
+  mFocusedApp=ActivityRecord{d8d5f6a u0 com.android.launcher3/.uioverrides.QuickstepLauncher t1868}

@@ -1,0 +1,51 @@
+
+com.ciyi.app.benchmark.CiyiBenchmarks:INSTRUMENTATION_STATUS: additionalTestOutputFile_CiyiBenchmarks_bm05_batchSelection_iter000_2026-12-22-00-09-03.perfetto-trace=/storage/emulated/0/Android/media/com.ciyi.app.benchmark/CiyiBenchmarks_bm05_batchSelection_iter000_2026-12-22-00-09-03.perfetto-trace
+INSTRUMENTATION_STATUS_CODE: 2
+
+Error in bm05_batchSelection(com.ciyi.app.benchmark.CiyiBenchmarks):
+java.lang.IllegalStateException: 45000ms 内未选满 20 个（停在已选 13 个，滚动 4 次）
+	at com.ciyi.app.benchmark.CiyiBenchmarks.failWithHierarchy(CiyiBenchmarks.kt:283)
+	at com.ciyi.app.benchmark.CiyiBenchmarks.bm05_batchSelection$lambda$15(CiyiBenchmarks.kt:198)
+	at com.ciyi.app.benchmark.CiyiBenchmarks$$ExternalSyntheticLambda6.invoke(D8$$SyntheticClass:0)
+	at androidx.benchmark.macro.MacrobenchmarkPhaseKt$runPhase$2$tracePath$1.invoke(MacrobenchmarkPhase.kt:139)
+	at androidx.benchmark.macro.MacrobenchmarkPhaseKt$runPhase$2$tracePath$1.invoke(MacrobenchmarkPhase.kt:105)
+	at androidx.benchmark.perfetto.PerfettoCaptureWrapper.record(PerfettoCaptureWrapper.kt:137)
+	at androidx.benchmark.perfetto.PerfettoCaptureWrapper.record$default(PerfettoCaptureWrapper.kt:95)
+	at androidx.benchmark.macro.MacrobenchmarkPhaseKt.runPhase(MacrobenchmarkPhase.kt:105)
+	at androidx.benchmark.macro.MacrobenchmarkKt$macrobenchmark$4.invoke(Macrobenchmark.kt:267)
+	at androidx.benchmark.macro.MacrobenchmarkKt$macrobenchmark$4.invoke(Macrobenchmark.kt:264)
+	at androidx.benchmark.perfetto.PerfettoTraceProcessor$Companion.runServer-VtjQ1oo(PerfettoTraceProcessor.kt:133)
+	at androidx.benchmark.perfetto.PerfettoTraceProcessor$Companion.runServer(PerfettoTraceProcessor.kt:108)
+	at androidx.benchmark.macro.MacrobenchmarkKt.macrobenchmark(Macrobenchmark.kt:264)
+	at androidx.benchmark.macro.MacrobenchmarkKt.macrobenchmarkWithStartupMode(Macrobenchmark.kt:401)
+	at androidx.benchmark.macro.junit4.MacrobenchmarkRule.measureRepeated(MacrobenchmarkRule.kt:108)
+	at androidx.benchmark.macro.junit4.MacrobenchmarkRule.measureRepeated$default(MacrobenchmarkRule.kt:99)
+	at com.ciyi.app.benchmark.CiyiBenchmarks.bm05_batchSelection(CiyiBenchmarks.kt:137)
+
+
+Time: 83.794
+There was 1 failure:
+1) bm05_batchSelection(com.ciyi.app.benchmark.CiyiBenchmarks)
+java.lang.IllegalStateException: 45000ms 内未选满 20 个（停在已选 13 个，滚动 4 次）
+	at com.ciyi.app.benchmark.CiyiBenchmarks.failWithHierarchy(CiyiBenchmarks.kt:283)
+	at com.ciyi.app.benchmark.CiyiBenchmarks.bm05_batchSelection$lambda$15(CiyiBenchmarks.kt:198)
+	at com.ciyi.app.benchmark.CiyiBenchmarks$$ExternalSyntheticLambda6.invoke(D8$$SyntheticClass:0)
+	at androidx.benchmark.macro.MacrobenchmarkPhaseKt$runPhase$2$tracePath$1.invoke(MacrobenchmarkPhase.kt:139)
+	at androidx.benchmark.macro.MacrobenchmarkPhaseKt$runPhase$2$tracePath$1.invoke(MacrobenchmarkPhase.kt:105)
+	at androidx.benchmark.perfetto.PerfettoCaptureWrapper.record(PerfettoCaptureWrapper.kt:137)
+	at androidx.benchmark.perfetto.PerfettoCaptureWrapper.record$default(PerfettoCaptureWrapper.kt:95)
+	at androidx.benchmark.macro.MacrobenchmarkPhaseKt.runPhase(MacrobenchmarkPhase.kt:105)
+	at androidx.benchmark.macro.MacrobenchmarkKt$macrobenchmark$4.invoke(Macrobenchmark.kt:267)
+	at androidx.benchmark.macro.MacrobenchmarkKt$macrobenchmark$4.invoke(Macrobenchmark.kt:264)
+	at androidx.benchmark.perfetto.PerfettoTraceProcessor$Companion.runServer-VtjQ1oo(PerfettoTraceProcessor.kt:133)
+	at androidx.benchmark.perfetto.PerfettoTraceProcessor$Companion.runServer(PerfettoTraceProcessor.kt:108)
+	at androidx.benchmark.macro.MacrobenchmarkKt.macrobenchmark(Macrobenchmark.kt:264)
+	at androidx.benchmark.macro.MacrobenchmarkKt.macrobenchmarkWithStartupMode(Macrobenchmark.kt:401)
+	at androidx.benchmark.macro.junit4.MacrobenchmarkRule.measureRepeated(MacrobenchmarkRule.kt:108)
+	at androidx.benchmark.macro.junit4.MacrobenchmarkRule.measureRepeated$default(MacrobenchmarkRule.kt:99)
+	at com.ciyi.app.benchmark.CiyiBenchmarks.bm05_batchSelection(CiyiBenchmarks.kt:137)
+
+FAILURES!!!
+Tests run: 1,  Failures: 1
+
+

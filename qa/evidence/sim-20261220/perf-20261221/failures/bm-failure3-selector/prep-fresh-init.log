@@ -1,0 +1,11 @@
+===== manual prep 2026-12-22 00:43:48 =====
+pre pm: app=[] bench=[]
+install app: [Performing Streamed Install Success ]
+install bench: [Performing Streamed Install Success ]
+post pm: app=[package:/data/app/~~XRR0O3P_X0HXGIFOPTGE2g==/com.ciyi.app-SaPsnDlr0cm4wrhYM0se-Q==/base.apk] bench=[package:/data/app/~~mmldDonMej1fHnrruMl61A==/com.ciyi.app.benchmark-so7CkW7T4p_7f-p0DeEvrw==/base.apk]
+tap 稍后设置 at [540 2121]
+feed ready poll=1
+init ok=1 card=[单词卡片 government，轻点选档位，左滑看释义，右滑打开抽屉] uid=[10161:10161]
+prefs: name="current_bank" value="1"  name="setup_guide_seen" value="true"  
+db: banks=4 progress=0 newimports=1072
+===== prep done 2026-12-22 00:44:28 =====

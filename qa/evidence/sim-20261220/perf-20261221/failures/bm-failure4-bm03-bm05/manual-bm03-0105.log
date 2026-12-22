@@ -1,0 +1,169 @@
+===== manual run bm03 (bm03_smartCollectionsScroll) 2026-12-22 00:42:26 =====
+===== manual run bm03 (bm03_smartCollectionsScroll) 2026-12-22 00:42:26 =====
+ver:     versionCode=85 minSdk=26 targetSdk=37     versionName=1.28.8 
+ver:     versionCode=85 minSdk=26 targetSdk=37     versionName=1.28.8 
+wm=Physical size: 1080x2340  Physical density: 440  font=1.0 rot=0 anim=0/0/0
+wm=Physical size: 1080x2340  Physical density: 440  font=1.0 rot=0 anim=0/0/0
+state: progress=0 senses=0
+state: progress=0 senses=0
+exit=0 elapsed=28s end=2026-12-22 00:42:59
+--- am instrument output ---
+
+com.ciyi.app.benchmark.CiyiBenchmarks:
+Error in bm03_smartCollectionsScroll(com.ciyi.app.benchmark.CiyiBenchmarks):
+java.lang.IllegalStateException: 抽屉中未找到入口：智能集合
+	at com.ciyi.app.benchmark.CiyiBenchmarks.openDrawerAndTap(CiyiBenchmarks.kt:179)
+	at com.ciyi.app.benchmark.CiyiBenchmarks.bm03_smartCollectionsScroll$lambda$4(CiyiBenchmarks.kt:76)
+	at com.ciyi.app.benchmark.CiyiBenchmarks$$ExternalSyntheticLambda7.invoke(D8$$SyntheticClass:0)
+	at androidx.benchmark.macro.MacrobenchmarkKt$macrobenchmarkWithStartupMode$1.invoke(Macrobenchmark.kt:444)
+	at androidx.benchmark.macro.MacrobenchmarkKt$macrobenchmarkWithStartupMode$1.invoke(Macrobenchmark.kt:401)
+	at androidx.benchmark.macro.MacrobenchmarkPhaseKt.runPhase(MacrobenchmarkPhase.kt:98)
+	at androidx.benchmark.macro.MacrobenchmarkKt$macrobenchmark$4.invoke(Macrobenchmark.kt:267)
+	at androidx.benchmark.macro.MacrobenchmarkKt$macrobenchmark$4.invoke(Macrobenchmark.kt:264)
+	at androidx.benchmark.perfetto.PerfettoTraceProcessor$Companion.runServer-VtjQ1oo(PerfettoTraceProcessor.kt:133)
+	at androidx.benchmark.perfetto.PerfettoTraceProcessor$Companion.runServer(PerfettoTraceProcessor.kt:108)
+	at androidx.benchmark.macro.MacrobenchmarkKt.macrobenchmark(Macrobenchmark.kt:264)
+	at androidx.benchmark.macro.MacrobenchmarkKt.macrobenchmarkWithStartupMode(Macrobenchmark.kt:401)
+	at androidx.benchmark.macro.junit4.MacrobenchmarkRule.measureRepeated(MacrobenchmarkRule.kt:108)
+	at androidx.benchmark.macro.junit4.MacrobenchmarkRule.measureRepeated$default(MacrobenchmarkRule.kt:99)
+	at com.ciyi.app.benchmark.CiyiBenchmarks.bm03_smartCollectionsScroll(CiyiBenchmarks.kt:66)
+
+
+Time: 25.923
+There was 1 failure:
+1) bm03_smartCollectionsScroll(com.ciyi.app.benchmark.CiyiBenchmarks)
+java.lang.IllegalStateException: 抽屉中未找到入口：智能集合
+	at com.ciyi.app.benchmark.CiyiBenchmarks.openDrawerAndTap(CiyiBenchmarks.kt:179)
+	at com.ciyi.app.benchmark.CiyiBenchmarks.bm03_smartCollectionsScroll$lambda$4(CiyiBenchmarks.kt:76)
+	at com.ciyi.app.benchmark.CiyiBenchmarks$$ExternalSyntheticLambda7.invoke(D8$$SyntheticClass:0)
+	at androidx.benchmark.macro.MacrobenchmarkKt$macrobenchmarkWithStartupMode$1.invoke(Macrobenchmark.kt:444)
+	at androidx.benchmark.macro.MacrobenchmarkKt$macrobenchmarkWithStartupMode$1.invoke(Macrobenchmark.kt:401)
+	at androidx.benchmark.macro.MacrobenchmarkPhaseKt.runPhase(MacrobenchmarkPhase.kt:98)
+	at androidx.benchmark.macro.MacrobenchmarkKt$macrobenchmark$4.invoke(Macrobenchmark.kt:267)
+	at androidx.benchmark.macro.MacrobenchmarkKt$macrobenchmark$4.invoke(Macrobenchmark.kt:264)
+	at androidx.benchmark.perfetto.PerfettoTraceProcessor$Companion.runServer-VtjQ1oo(PerfettoTraceProcessor.kt:133)
+	at androidx.benchmark.perfetto.PerfettoTraceProcessor$Companion.runServer(PerfettoTraceProcessor.kt:108)
+	at androidx.benchmark.macro.MacrobenchmarkKt.macrobenchmark(Macrobenchmark.kt:264)
+	at androidx.benchmark.macro.MacrobenchmarkKt.macrobenchmarkWithStartupMode(Macrobenchmark.kt:401)
+	at androidx.benchmark.macro.junit4.MacrobenchmarkRule.measureRepeated(MacrobenchmarkRule.kt:108)
+	at androidx.benchmark.macro.junit4.MacrobenchmarkRule.measureRepeated$default(MacrobenchmarkRule.kt:99)
+	at com.ciyi.app.benchmark.CiyiBenchmarks.bm03_smartCollectionsScroll(CiyiBenchmarks.kt:66)
+
+FAILURES!!!
+Tests run: 1,  Failures: 1
+
+
+device media dir:
+device media dir:
+total 8
+-rw-rw---- 1 u0_a137 media_rw 79 2026-12-21 16:42 temporaryScript1103854669375236426.tmp
+pulled results: am-instrument.out logcat-benchmark.txt 
+pulled results: am-instrument.out logcat-benchmark.txt 
+pulled traces: 0 files, 0
+pulled traces: 0 files, 0
+post uninstall pm: app=[] bench=[]
+post uninstall pm: app=[] bench=[]
+===== manual run bm03 done 2026-12-22 00:43:03 =====
+===== manual run bm03 done 2026-12-22 00:43:03 =====
+===== manual run bm03 (bm03_smartCollectionsScroll) 2026-12-22 00:46:18 =====
+===== manual run bm03 (bm03_smartCollectionsScroll) 2026-12-22 00:46:18 =====
+ver:     versionCode=85 minSdk=26 targetSdk=37     versionName=1.28.8 
+ver:     versionCode=85 minSdk=26 targetSdk=37     versionName=1.28.8 
+wm=Physical size: 1080x2340  Physical density: 440  font=1.0 rot=0 anim=0/0/0
+wm=Physical size: 1080x2340  Physical density: 440  font=1.0 rot=0 anim=0/0/0
+state: progress=0 senses=7826
+state: progress=0 senses=7826
+exit=0 elapsed=30s end=2026-12-22 00:46:53
+--- am instrument output ---
+
+com.ciyi.app.benchmark.CiyiBenchmarks:
+Error in bm03_smartCollectionsScroll(com.ciyi.app.benchmark.CiyiBenchmarks):
+java.lang.IllegalStateException: 抽屉中未找到入口：智能集合
+	at com.ciyi.app.benchmark.CiyiBenchmarks.openDrawerAndTap(CiyiBenchmarks.kt:179)
+	at com.ciyi.app.benchmark.CiyiBenchmarks.bm03_smartCollectionsScroll$lambda$4(CiyiBenchmarks.kt:76)
+	at com.ciyi.app.benchmark.CiyiBenchmarks$$ExternalSyntheticLambda7.invoke(D8$$SyntheticClass:0)
+	at androidx.benchmark.macro.MacrobenchmarkKt$macrobenchmarkWithStartupMode$1.invoke(Macrobenchmark.kt:444)
+	at androidx.benchmark.macro.MacrobenchmarkKt$macrobenchmarkWithStartupMode$1.invoke(Macrobenchmark.kt:401)
+	at androidx.benchmark.macro.MacrobenchmarkPhaseKt.runPhase(MacrobenchmarkPhase.kt:98)
+	at androidx.benchmark.macro.MacrobenchmarkKt$macrobenchmark$4.invoke(Macrobenchmark.kt:267)
+	at androidx.benchmark.macro.MacrobenchmarkKt$macrobenchmark$4.invoke(Macrobenchmark.kt:264)
+	at androidx.benchmark.perfetto.PerfettoTraceProcessor$Companion.runServer-VtjQ1oo(PerfettoTraceProcessor.kt:133)
+	at androidx.benchmark.perfetto.PerfettoTraceProcessor$Companion.runServer(PerfettoTraceProcessor.kt:108)
+	at androidx.benchmark.macro.MacrobenchmarkKt.macrobenchmark(Macrobenchmark.kt:264)
+	at androidx.benchmark.macro.MacrobenchmarkKt.macrobenchmarkWithStartupMode(Macrobenchmark.kt:401)
+	at androidx.benchmark.macro.junit4.MacrobenchmarkRule.measureRepeated(MacrobenchmarkRule.kt:108)
+	at androidx.benchmark.macro.junit4.MacrobenchmarkRule.measureRepeated$default(MacrobenchmarkRule.kt:99)
+	at com.ciyi.app.benchmark.CiyiBenchmarks.bm03_smartCollectionsScroll(CiyiBenchmarks.kt:66)
+
+
+Time: 28.479
+There was 1 failure:
+1) bm03_smartCollectionsScroll(com.ciyi.app.benchmark.CiyiBenchmarks)
+java.lang.IllegalStateException: 抽屉中未找到入口：智能集合
+	at com.ciyi.app.benchmark.CiyiBenchmarks.openDrawerAndTap(CiyiBenchmarks.kt:179)
+	at com.ciyi.app.benchmark.CiyiBenchmarks.bm03_smartCollectionsScroll$lambda$4(CiyiBenchmarks.kt:76)
+	at com.ciyi.app.benchmark.CiyiBenchmarks$$ExternalSyntheticLambda7.invoke(D8$$SyntheticClass:0)
+	at androidx.benchmark.macro.MacrobenchmarkKt$macrobenchmarkWithStartupMode$1.invoke(Macrobenchmark.kt:444)
+	at androidx.benchmark.macro.MacrobenchmarkKt$macrobenchmarkWithStartupMode$1.invoke(Macrobenchmark.kt:401)
+	at androidx.benchmark.macro.MacrobenchmarkPhaseKt.runPhase(MacrobenchmarkPhase.kt:98)
+	at androidx.benchmark.macro.MacrobenchmarkKt$macrobenchmark$4.invoke(Macrobenchmark.kt:267)
+	at androidx.benchmark.macro.MacrobenchmarkKt$macrobenchmark$4.invoke(Macrobenchmark.kt:264)
+	at androidx.benchmark.perfetto.PerfettoTraceProcessor$Companion.runServer-VtjQ1oo(PerfettoTraceProcessor.kt:133)
+	at androidx.benchmark.perfetto.PerfettoTraceProcessor$Companion.runServer(PerfettoTraceProcessor.kt:108)
+	at androidx.benchmark.macro.MacrobenchmarkKt.macrobenchmark(Macrobenchmark.kt:264)
+	at androidx.benchmark.macro.MacrobenchmarkKt.macrobenchmarkWithStartupMode(Macrobenchmark.kt:401)
+	at androidx.benchmark.macro.junit4.MacrobenchmarkRule.measureRepeated(MacrobenchmarkRule.kt:108)
+	at androidx.benchmark.macro.junit4.MacrobenchmarkRule.measureRepeated$default(MacrobenchmarkRule.kt:99)
+	at com.ciyi.app.benchmark.CiyiBenchmarks.bm03_smartCollectionsScroll(CiyiBenchmarks.kt:66)
+
+FAILURES!!!
+Tests run: 1,  Failures: 1
+
+
+device media dir:
+device media dir:
+total 8
+-rw-rw---- 1 u0_a137 media_rw 79 2026-12-21 16:46 temporaryScript6767013191299917360.tmp
+pulled results: am-instrument.out logcat-benchmark.txt 
+pulled results: am-instrument.out logcat-benchmark.txt 
+pulled traces: 0 files, 0
+pulled traces: 0 files, 0
+post uninstall pm: app=[] bench=[]
+post uninstall pm: app=[] bench=[]
+===== manual run bm03 done 2026-12-22 00:46:57 =====
+===== manual run bm03 done 2026-12-22 00:46:57 =====
+===== manual run bm03 (bm03_smartCollectionsScroll) 2026-12-22 01:04:12 =====
+===== manual run bm03 (bm03_smartCollectionsScroll) 2026-12-22 01:04:12 =====
+ver:     versionCode=85 minSdk=26 targetSdk=37     versionName=1.28.8 
+ver:     versionCode=85 minSdk=26 targetSdk=37     versionName=1.28.8 
+apk: app=85c1aa4f0c7e9c6c8803d754b1b308a45dcc806d118dc01eb34c6598ef11cf87 bench=785f01c167a3bf40390e63e615c954754ac6fb6534f4ff2f38ffd2254789b40f
+apk: app=85c1aa4f0c7e9c6c8803d754b1b308a45dcc806d118dc01eb34c6598ef11cf87 bench=785f01c167a3bf40390e63e615c954754ac6fb6534f4ff2f38ffd2254789b40f
+wm=Physical size: 1080x2340  Physical density: 440  font=1.0 rot=0 anim=0/0/0
+wm=Physical size: 1080x2340  Physical density: 440  font=1.0 rot=0 anim=0/0/0
+state: progress=0 review_log=0 senses=7826
+state: progress=0 review_log=0 senses=7826
+exit=0 elapsed=38s end=2026-12-22 01:04:56
+--- am instrument tail ---
+	at androidx.benchmark.macro.junit4.MacrobenchmarkRule.measureRepeated(MacrobenchmarkRule.kt:108)
+	at androidx.benchmark.macro.junit4.MacrobenchmarkRule.measureRepeated$default(MacrobenchmarkRule.kt:99)
+	at com.ciyi.app.benchmark.CiyiBenchmarks.bm03_smartCollectionsScroll(CiyiBenchmarks.kt:66)
+
+FAILURES!!!
+Tests run: 1,  Failures: 1
+
+
+staged on device:
+staged on device:
+total 4832
+drwxr-xr-x 2 root  root     4096 2026-12-21 17:04 .
+drwxrwx--x 4 shell shell    4096 2026-12-21 17:04 ..
+-rw-r--r-- 1 root  root  4915515 2026-12-21 17:04 CiyiBenchmarks_bm03_smartCollectionsScroll_iter000_2026-12-21-17-04-50.perfetto-trace
+-rw-r--r-- 1 root  root       79 2026-12-21 17:04 temporaryScript4810447794630597459.tmp
+pulled results: am-instrument.out logcat-benchmark.txt 
+pulled results: am-instrument.out logcat-benchmark.txt 
+pulled traces(bm03): 1 files, 4.7M
+pulled traces(bm03): 1 files, 4.7M
+post uninstall pm: app=[] bench=[]
+post uninstall pm: app=[] bench=[]
+===== manual run bm03 done 2026-12-22 01:05:02 =====
+===== manual run bm03 done 2026-12-22 01:05:02 =====

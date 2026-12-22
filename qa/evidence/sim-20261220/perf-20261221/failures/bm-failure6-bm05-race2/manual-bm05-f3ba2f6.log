@@ -1,0 +1,106 @@
+===== manual run bm05 (bm05_batchSelection) 2026-12-22 01:06:10 =====
+===== manual run bm05 (bm05_batchSelection) 2026-12-22 01:06:10 =====
+ver:     versionCode=85 minSdk=26 targetSdk=37     versionName=1.28.8 
+ver:     versionCode=85 minSdk=26 targetSdk=37     versionName=1.28.8 
+apk: app=85c1aa4f0c7e9c6c8803d754b1b308a45dcc806d118dc01eb34c6598ef11cf87 bench=785f01c167a3bf40390e63e615c954754ac6fb6534f4ff2f38ffd2254789b40f
+apk: app=85c1aa4f0c7e9c6c8803d754b1b308a45dcc806d118dc01eb34c6598ef11cf87 bench=785f01c167a3bf40390e63e615c954754ac6fb6534f4ff2f38ffd2254789b40f
+wm=Physical size: 1080x2340  Physical density: 440  font=1.0 rot=0 anim=0/0/0
+wm=Physical size: 1080x2340  Physical density: 440  font=1.0 rot=0 anim=0/0/0
+state: progress=0 review_log=0 senses=7826
+state: progress=0 review_log=0 senses=7826
+exit=0 elapsed=44s end=2026-12-22 01:07:01
+--- am instrument tail ---
+	at androidx.benchmark.macro.junit4.MacrobenchmarkRule.measureRepeated(MacrobenchmarkRule.kt:108)
+	at androidx.benchmark.macro.junit4.MacrobenchmarkRule.measureRepeated$default(MacrobenchmarkRule.kt:99)
+	at com.ciyi.app.benchmark.CiyiBenchmarks.bm05_batchSelection(CiyiBenchmarks.kt:125)
+
+FAILURES!!!
+Tests run: 1,  Failures: 1
+
+
+staged on device:
+staged on device:
+total 8308
+drwxr-xr-x 2 root  root     4096 2026-12-21 17:07 .
+drwxrwx--x 4 shell shell    4096 2026-12-21 17:06 ..
+-rw-r--r-- 1 root  root  8475742 2026-12-21 17:07 CiyiBenchmarks_bm05_batchSelection_iter000_2026-12-21-17-06-57.perfetto-trace
+-rw-r--r-- 1 root  root       79 2026-12-21 17:07 temporaryScript6089484193878665049.tmp
+pulled results: am-instrument.out logcat-benchmark.txt 
+pulled results: am-instrument.out logcat-benchmark.txt 
+pulled traces(bm05): 1 files, 8.1M
+pulled traces(bm05): 1 files, 8.1M
+post uninstall pm: app=[] bench=[]
+post uninstall pm: app=[] bench=[]
+===== manual run bm05 done 2026-12-22 01:07:07 =====
+===== manual run bm05 done 2026-12-22 01:07:07 =====
+===== manual run bm05 (bm05_batchSelection) 2026-12-22 07:46:27 =====
+===== manual run bm05 (bm05_batchSelection) 2026-12-22 07:46:27 =====
+ver:     versionCode=85 minSdk=26 targetSdk=37     versionName=1.28.8 
+ver:     versionCode=85 minSdk=26 targetSdk=37     versionName=1.28.8 
+apk: app=3cb595e081e9338fa5ed073ba03696979201c9cec0461a9bfe64ce4e065e509b bench=a3ed875b698c777b3f8ef9adcf0de25cd46498ad949dabd244c19013b8462a0d
+apk: app=3cb595e081e9338fa5ed073ba03696979201c9cec0461a9bfe64ce4e065e509b bench=a3ed875b698c777b3f8ef9adcf0de25cd46498ad949dabd244c19013b8462a0d
+wm=Physical size: 1080x2340  Physical density: 440  font=1.0 rot=0 anim=0/0/0
+wm=Physical size: 1080x2340  Physical density: 440  font=1.0 rot=0 anim=0/0/0
+state: progress=0 review_log=0 senses=7826
+state: progress=0 review_log=0 senses=7826
+exit=0 elapsed=50s end=2026-12-22 07:47:20
+--- am instrument tail ---
+	at androidx.benchmark.macro.junit4.MacrobenchmarkRule.measureRepeated(MacrobenchmarkRule.kt:108)
+	at androidx.benchmark.macro.junit4.MacrobenchmarkRule.measureRepeated$default(MacrobenchmarkRule.kt:99)
+	at com.ciyi.app.benchmark.CiyiBenchmarks.bm05_batchSelection(CiyiBenchmarks.kt:137)
+
+FAILURES!!!
+Tests run: 1,  Failures: 1
+
+
+staged on device:
+staged on device:
+total 4668
+drwxr-xr-x 2 root  root     4096 2026-12-21 23:47 .
+drwxrwx--x 4 shell shell    4096 2026-12-21 23:47 ..
+-rw-r--r-- 1 root  root  4751178 2026-12-21 23:47 CiyiBenchmarks_bm05_batchSelection_iter000_2026-12-21-23-47-16.perfetto-trace
+-rw-r--r-- 1 root  root       79 2026-12-21 23:47 temporaryScript6856490944751522943.tmp
+pulled results: am-instrument.out logcat-benchmark.txt 
+pulled results: am-instrument.out logcat-benchmark.txt 
+pulled traces(bm05): 2 files, 13M
+pulled traces(bm05): 2 files, 13M
+post uninstall pm: app=[] bench=[]
+post uninstall pm: app=[] bench=[]
+===== manual run bm05 done 2026-12-22 07:47:24 =====
+===== manual run bm05 done 2026-12-22 07:47:24 =====
+===== manual run bm05 (bm05_batchSelection) 2026-12-22 07:57:50 =====
+===== manual run bm05 (bm05_batchSelection) 2026-12-22 07:57:50 =====
+ver:     versionCode=85 minSdk=26 targetSdk=37     versionName=1.28.8 
+ver:     versionCode=85 minSdk=26 targetSdk=37     versionName=1.28.8 
+apk: app=66583699cb2a9519af446239de44979723a5b7f93e8e0c43662e5231ad10a5e5 bench=bf68222080902134e2e766a0afa4721086878ca4b649f32c3dee1473d7d7b482
+apk: app=66583699cb2a9519af446239de44979723a5b7f93e8e0c43662e5231ad10a5e5 bench=bf68222080902134e2e766a0afa4721086878ca4b649f32c3dee1473d7d7b482
+wm=Physical size: 1080x2340  Physical density: 440  font=1.0 rot=0 anim=0/0/0
+wm=Physical size: 1080x2340  Physical density: 440  font=1.0 rot=0 anim=0/0/0
+state: progress=0 review_log=0 senses=7826
+state: progress=0 review_log=0 senses=7826
+exit=0 elapsed=51s end=2026-12-22 07:58:44
+--- am instrument tail ---
+	at androidx.benchmark.macro.junit4.MacrobenchmarkRule.measureRepeated(MacrobenchmarkRule.kt:108)
+	at androidx.benchmark.macro.junit4.MacrobenchmarkRule.measureRepeated$default(MacrobenchmarkRule.kt:99)
+	at com.ciyi.app.benchmark.CiyiBenchmarks.bm05_batchSelection(CiyiBenchmarks.kt:137)
+
+FAILURES!!!
+Tests run: 1,  Failures: 1
+
+
+staged on device:
+staged on device:
+total 4192
+drwxr-xr-x 3 root  root     4096 2026-12-21 23:58 .
+drwxrwx--x 4 shell shell    4096 2026-12-21 23:58 ..
+-rw-r--r-- 1 root  root  4253239 2026-12-21 23:58 CiyiBenchmarks_bm05_batchSelection_iter000_2026-12-21-23-58-39.perfetto-trace
+drw-r--r-- 2 root  root     4096 2026-12-21 23:58 diag
+-rw-r--r-- 1 root  root       79 2026-12-21 23:58 temporaryScript8581147743759323050.tmp
+pulled results: am-instrument.out diag logcat-CiyiBenchmark.txt logcat-benchmark.txt 
+pulled results: am-instrument.out diag logcat-CiyiBenchmark.txt logcat-benchmark.txt 
+pulled traces(bm05): 3 files, 17M
+pulled traces(bm05): 3 files, 17M
+post uninstall pm: app=[] bench=[]
+post uninstall pm: app=[] bench=[]
+===== manual run bm05 done 2026-12-22 07:58:48 =====
+===== manual run bm05 done 2026-12-22 07:58:48 =====

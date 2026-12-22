@@ -1,0 +1,45 @@
+
+com.ciyi.app.benchmark.CiyiBenchmarks:
+Error in bm03_smartCollectionsScroll(com.ciyi.app.benchmark.CiyiBenchmarks):
+java.lang.IllegalStateException: 抽屉中未找到入口：智能集合
+	at com.ciyi.app.benchmark.CiyiBenchmarks.openDrawerAndTap(CiyiBenchmarks.kt:179)
+	at com.ciyi.app.benchmark.CiyiBenchmarks.bm03_smartCollectionsScroll$lambda$4(CiyiBenchmarks.kt:76)
+	at com.ciyi.app.benchmark.CiyiBenchmarks$$ExternalSyntheticLambda7.invoke(D8$$SyntheticClass:0)
+	at androidx.benchmark.macro.MacrobenchmarkKt$macrobenchmarkWithStartupMode$1.invoke(Macrobenchmark.kt:444)
+	at androidx.benchmark.macro.MacrobenchmarkKt$macrobenchmarkWithStartupMode$1.invoke(Macrobenchmark.kt:401)
+	at androidx.benchmark.macro.MacrobenchmarkPhaseKt.runPhase(MacrobenchmarkPhase.kt:98)
+	at androidx.benchmark.macro.MacrobenchmarkKt$macrobenchmark$4.invoke(Macrobenchmark.kt:267)
+	at androidx.benchmark.macro.MacrobenchmarkKt$macrobenchmark$4.invoke(Macrobenchmark.kt:264)
+	at androidx.benchmark.perfetto.PerfettoTraceProcessor$Companion.runServer-VtjQ1oo(PerfettoTraceProcessor.kt:133)
+	at androidx.benchmark.perfetto.PerfettoTraceProcessor$Companion.runServer(PerfettoTraceProcessor.kt:108)
+	at androidx.benchmark.macro.MacrobenchmarkKt.macrobenchmark(Macrobenchmark.kt:264)
+	at androidx.benchmark.macro.MacrobenchmarkKt.macrobenchmarkWithStartupMode(Macrobenchmark.kt:401)
+	at androidx.benchmark.macro.junit4.MacrobenchmarkRule.measureRepeated(MacrobenchmarkRule.kt:108)
+	at androidx.benchmark.macro.junit4.MacrobenchmarkRule.measureRepeated$default(MacrobenchmarkRule.kt:99)
+	at com.ciyi.app.benchmark.CiyiBenchmarks.bm03_smartCollectionsScroll(CiyiBenchmarks.kt:66)
+
+
+Time: 28.479
+There was 1 failure:
+1) bm03_smartCollectionsScroll(com.ciyi.app.benchmark.CiyiBenchmarks)
+java.lang.IllegalStateException: 抽屉中未找到入口：智能集合
+	at com.ciyi.app.benchmark.CiyiBenchmarks.openDrawerAndTap(CiyiBenchmarks.kt:179)
+	at com.ciyi.app.benchmark.CiyiBenchmarks.bm03_smartCollectionsScroll$lambda$4(CiyiBenchmarks.kt:76)
+	at com.ciyi.app.benchmark.CiyiBenchmarks$$ExternalSyntheticLambda7.invoke(D8$$SyntheticClass:0)
+	at androidx.benchmark.macro.MacrobenchmarkKt$macrobenchmarkWithStartupMode$1.invoke(Macrobenchmark.kt:444)
+	at androidx.benchmark.macro.MacrobenchmarkKt$macrobenchmarkWithStartupMode$1.invoke(Macrobenchmark.kt:401)
+	at androidx.benchmark.macro.MacrobenchmarkPhaseKt.runPhase(MacrobenchmarkPhase.kt:98)
+	at androidx.benchmark.macro.MacrobenchmarkKt$macrobenchmark$4.invoke(Macrobenchmark.kt:267)
+	at androidx.benchmark.macro.MacrobenchmarkKt$macrobenchmark$4.invoke(Macrobenchmark.kt:264)
+	at androidx.benchmark.perfetto.PerfettoTraceProcessor$Companion.runServer-VtjQ1oo(PerfettoTraceProcessor.kt:133)
+	at androidx.benchmark.perfetto.PerfettoTraceProcessor$Companion.runServer(PerfettoTraceProcessor.kt:108)
+	at androidx.benchmark.macro.MacrobenchmarkKt.macrobenchmark(Macrobenchmark.kt:264)
+	at androidx.benchmark.macro.MacrobenchmarkKt.macrobenchmarkWithStartupMode(Macrobenchmark.kt:401)
+	at androidx.benchmark.macro.junit4.MacrobenchmarkRule.measureRepeated(MacrobenchmarkRule.kt:108)
+	at androidx.benchmark.macro.junit4.MacrobenchmarkRule.measureRepeated$default(MacrobenchmarkRule.kt:99)
+	at com.ciyi.app.benchmark.CiyiBenchmarks.bm03_smartCollectionsScroll(CiyiBenchmarks.kt:66)
+
+FAILURES!!!
+Tests run: 1,  Failures: 1
+
+

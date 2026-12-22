@@ -1,0 +1,6 @@
+===== fixture inject bm04 2026-12-22 07:30:18 =====
+uid=10182:10182
+host sha=29e7dcd420fa6545473f161fe4a2475fba80395617a795ad96944dc61c587e02 device sha=29e7dcd420fa6545473f161fe4a2475fba80395617a795ad96944dc61c587e02 match=YES
+db counts: progress=120 review_log=0 dueNow=0 multi=120
+prefs kept: name="setup_guide_seen" value="true"  
+===== fixture inject bm04 done =====

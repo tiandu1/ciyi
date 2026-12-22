@@ -1,0 +1,4 @@
+9:    <instrumentation
+10-        android:name="androidx.test.runner.AndroidJUnitRunner"
+11-        android:functionalTest="false"
+12-        android:handleProfiling="false"

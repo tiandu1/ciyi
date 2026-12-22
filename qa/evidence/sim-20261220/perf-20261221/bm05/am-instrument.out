@@ -1,0 +1,54 @@
+
+com.ciyi.app.benchmark.CiyiBenchmarks:INSTRUMENTATION_STATUS: additionalTestOutputFile_CiyiBenchmarks_bm05_batchSelection_iter000_2026-12-22-00-17-14.perfetto-trace=/storage/emulated/0/Android/media/com.ciyi.app.benchmark/CiyiBenchmarks_bm05_batchSelection_iter000_2026-12-22-00-17-14.perfetto-trace
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: additionalTestOutputFile_CiyiBenchmarks_bm05_batchSelection_iter001_2026-12-22-00-19-28.perfetto-trace=/storage/emulated/0/Android/media/com.ciyi.app.benchmark/CiyiBenchmarks_bm05_batchSelection_iter001_2026-12-22-00-19-28.perfetto-trace
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: additionalTestOutputFile_CiyiBenchmarks_bm05_batchSelection_iter002_2026-12-22-00-21-40.perfetto-trace=/storage/emulated/0/Android/media/com.ciyi.app.benchmark/CiyiBenchmarks_bm05_batchSelection_iter002_2026-12-22-00-21-40.perfetto-trace
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: additionalTestOutputFile_CiyiBenchmarks_bm05_batchSelection_iter003_2026-12-22-00-23-53.perfetto-trace=/storage/emulated/0/Android/media/com.ciyi.app.benchmark/CiyiBenchmarks_bm05_batchSelection_iter003_2026-12-22-00-23-53.perfetto-trace
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: additionalTestOutputFile_CiyiBenchmarks_bm05_batchSelection_iter004_2026-12-22-00-26-08.perfetto-trace=/storage/emulated/0/Android/media/com.ciyi.app.benchmark/CiyiBenchmarks_bm05_batchSelection_iter004_2026-12-22-00-26-08.perfetto-trace
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: EMULATOR_frame_count_median=530.0
+INSTRUMENTATION_STATUS: EMULATOR_frame_count_min=529.0
+INSTRUMENTATION_STATUS: EMULATOR_frame_count_stddev=6.5038450166036395
+INSTRUMENTATION_STATUS: EMULATOR_frame_duration_cpu_millis_p50=147.98025
+INSTRUMENTATION_STATUS: EMULATOR_frame_duration_cpu_millis_p90=206.49217000000002
+INSTRUMENTATION_STATUS: EMULATOR_frame_duration_cpu_millis_p95=226.214045
+INSTRUMENTATION_STATUS: EMULATOR_frame_duration_cpu_millis_p99=275.44321499999995
+INSTRUMENTATION_STATUS: EMULATOR_frame_overrun_millis_p50=190.060766
+INSTRUMENTATION_STATUS: EMULATOR_frame_overrun_millis_p90=273.1690234
+INSTRUMENTATION_STATUS: EMULATOR_frame_overrun_millis_p95=300.38545409999995
+INSTRUMENTATION_STATUS: EMULATOR_frame_overrun_millis_p99=382.14296565999996
+INSTRUMENTATION_STATUS: android.studio.display.benchmark=WARNING: Running on Emulator
+    Benchmark is running on an emulator, which is not representative of
+    real user devices. Use a physical device to benchmark. Emulator
+    benchmark improvements might not carry over to a real user's
+    experience (or even regress real device performance).
+
+CiyiBenchmarks_bm05_batchSelection
+  frameCount           min 529.0,   median 530.0,   max 542.0
+  frameDurationCpuMs   P50  148.0,   P90  206.5,   P95  226.2,   P99  275.4
+  frameOverrunMs       P50  190.1,   P90  273.2,   P95  300.4,   P99  382.1
+
+INSTRUMENTATION_STATUS: android.studio.v2display.benchmark=WARNING: Running on Emulator
+    Benchmark is running on an emulator, which is not representative of
+    real user devices. Use a physical device to benchmark. Emulator
+    benchmark improvements might not carry over to a real user's
+    experience (or even regress real device performance).
+
+CiyiBenchmarks_bm05_batchSelection
+  frameCount           [min 529.0](file://CiyiBenchmarks_bm05_batchSelection_iter003_2026-12-22-00-23-53.perfetto-trace),   [median 530.0](file://CiyiBenchmarks_bm05_batchSelection_iter002_2026-12-22-00-21-40.perfetto-trace),   [max 542.0](file://CiyiBenchmarks_bm05_batchSelection_iter001_2026-12-22-00-19-28.perfetto-trace)
+  frameDurationCpuMs   P50  148.0,   P90  206.5,   P95  226.2,   P99  275.4
+  frameOverrunMs       P50  190.1,   P90  273.2,   P95  300.4,   P99  382.1
+    Traces: Iteration [0](file://CiyiBenchmarks_bm05_batchSelection_iter000_2026-12-22-00-17-14.perfetto-trace) [1](file://CiyiBenchmarks_bm05_batchSelection_iter001_2026-12-22-00-19-28.perfetto-trace) [2](file://CiyiBenchmarks_bm05_batchSelection_iter002_2026-12-22-00-21-40.perfetto-trace) [3](file://CiyiBenchmarks_bm05_batchSelection_iter003_2026-12-22-00-23-53.perfetto-trace) [4](file://CiyiBenchmarks_bm05_batchSelection_iter004_2026-12-22-00-26-08.perfetto-trace)
+
+INSTRUMENTATION_STATUS: android.studio.v2display.benchmark.outputDirPath=/storage/emulated/0/Android/media/com.ciyi.app.benchmark
+INSTRUMENTATION_STATUS_CODE: 2
+.
+
+Time: 677.249
+
+OK (1 test)
+
+

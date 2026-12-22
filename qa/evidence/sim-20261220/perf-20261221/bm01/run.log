@@ -1,0 +1,110 @@
+===== manual run bm01 (bm01_coldStartup) 2026-12-22 00:59:54 =====
+===== manual run bm01 (bm01_coldStartup) 2026-12-22 00:59:54 =====
+ver:     versionCode=85 minSdk=26 targetSdk=37     versionName=1.28.8 
+ver:     versionCode=85 minSdk=26 targetSdk=37     versionName=1.28.8 
+wm=Physical size: 1080x2340  Physical density: 440  font=1.0 rot=0 anim=0/0/0
+wm=Physical size: 1080x2340  Physical density: 440  font=1.0 rot=0 anim=0/0/0
+state: progress=0 senses=7826
+state: progress=0 senses=7826
+exit=0 elapsed=63s end=2026-12-22 01:01:02
+--- am instrument output ---
+
+com.ciyi.app.benchmark.CiyiBenchmarks:INSTRUMENTATION_STATUS: additionalTestOutputFile_CiyiBenchmarks_bm01_coldStartup_iter000_2026-12-21-17-00-13.perfetto-trace=/storage/emulated/0/Android/media/com.ciyi.app.benchmark/CiyiBenchmarks_bm01_coldStartup_iter000_2026-12-21-17-00-13.perfetto-trace
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: additionalTestOutputFile_CiyiBenchmarks_bm01_coldStartup_iter001_2026-12-21-17-00-25.perfetto-trace=/storage/emulated/0/Android/media/com.ciyi.app.benchmark/CiyiBenchmarks_bm01_coldStartup_iter001_2026-12-21-17-00-25.perfetto-trace
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: additionalTestOutputFile_CiyiBenchmarks_bm01_coldStartup_iter002_2026-12-21-17-00-34.perfetto-trace=/storage/emulated/0/Android/media/com.ciyi.app.benchmark/CiyiBenchmarks_bm01_coldStartup_iter002_2026-12-21-17-00-34.perfetto-trace
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: additionalTestOutputFile_CiyiBenchmarks_bm01_coldStartup_iter003_2026-12-21-17-00-44.perfetto-trace=/storage/emulated/0/Android/media/com.ciyi.app.benchmark/CiyiBenchmarks_bm01_coldStartup_iter003_2026-12-21-17-00-44.perfetto-trace
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: additionalTestOutputFile_CiyiBenchmarks_bm01_coldStartup_iter004_2026-12-21-17-00-54.perfetto-trace=/storage/emulated/0/Android/media/com.ciyi.app.benchmark/CiyiBenchmarks_bm01_coldStartup_iter004_2026-12-21-17-00-54.perfetto-trace
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: EMULATOR_time_to_initial_display_millis_median=2683.308944
+INSTRUMENTATION_STATUS: EMULATOR_time_to_initial_display_millis_min=2658.140001
+INSTRUMENTATION_STATUS: EMULATOR_time_to_initial_display_millis_stddev=235.67089681223598
+INSTRUMENTATION_STATUS: android.studio.display.benchmark=WARNING: Running on Emulator
+    Benchmark is running on an emulator, which is not representative of
+    real user devices. Use a physical device to benchmark. Emulator
+    benchmark improvements might not carry over to a real user's
+    experience (or even regress real device performance).
+
+CiyiBenchmarks_bm01_coldStartup
+  timeToInitialDisplayMs   min 2,658.1,   median 2,683.3,   max 3,133.1
+
+INSTRUMENTATION_STATUS: android.studio.v2display.benchmark=WARNING: Running on Emulator
+    Benchmark is running on an emulator, which is not representative of
+    real user devices. Use a physical device to benchmark. Emulator
+    benchmark improvements might not carry over to a real user's
+    experience (or even regress real device performance).
+
+CiyiBenchmarks_bm01_coldStartup
+  timeToInitialDisplayMs   [min 2,658.1](file://CiyiBenchmarks_bm01_coldStartup_iter003_2026-12-21-17-00-44.perfetto-trace),   [median 2,683.3](file://CiyiBenchmarks_bm01_coldStartup_iter002_2026-12-21-17-00-34.perfetto-trace),   [max 3,133.1](file://CiyiBenchmarks_bm01_coldStartup_iter001_2026-12-21-17-00-25.perfetto-trace)
+    Traces: Iteration [0](file://CiyiBenchmarks_bm01_coldStartup_iter000_2026-12-21-17-00-13.perfetto-trace) [1](file://CiyiBenchmarks_bm01_coldStartup_iter001_2026-12-21-17-00-25.perfetto-trace) [2](file://CiyiBenchmarks_bm01_coldStartup_iter002_2026-12-21-17-00-34.perfetto-trace) [3](file://CiyiBenchmarks_bm01_coldStartup_iter003_2026-12-21-17-00-44.perfetto-trace) [4](file://CiyiBenchmarks_bm01_coldStartup_iter004_2026-12-21-17-00-54.perfetto-trace)
+
+INSTRUMENTATION_STATUS: android.studio.v2display.benchmark.outputDirPath=/storage/emulated/0/Android/media/com.ciyi.app.benchmark
+INSTRUMENTATION_STATUS_CODE: 2
+.
+
+Time: 61.419
+
+OK (1 test)
+
+
+device media dir:
+device media dir:
+total 21136
+-rw-rw---- 1 u0_a137 media_rw 5146610 2026-12-21 17:00 CiyiBenchmarks_bm01_coldStartup_iter000_2026-12-21-17-00-13.perfetto-trace
+-rw-rw---- 1 u0_a137 media_rw 4706483 2026-12-21 17:00 CiyiBenchmarks_bm01_coldStartup_iter001_2026-12-21-17-00-25.perfetto-trace
+-rw-rw---- 1 u0_a137 media_rw 3889968 2026-12-21 17:00 CiyiBenchmarks_bm01_coldStartup_iter002_2026-12-21-17-00-34.perfetto-trace
+-rw-rw---- 1 u0_a137 media_rw 3902321 2026-12-21 17:00 CiyiBenchmarks_bm01_coldStartup_iter003_2026-12-21-17-00-44.perfetto-trace
+-rw-rw---- 1 u0_a137 media_rw 3949035 2026-12-21 17:00 CiyiBenchmarks_bm01_coldStartup_iter004_2026-12-21-17-00-54.perfetto-trace
+-rw-rw---- 1 u0_a137 media_rw    2840 2026-12-21 17:00 com.ciyi.app.benchmark-benchmarkData.json
+-rw-rw---- 1 u0_a137 media_rw      79 2026-12-21 17:00 temporaryScript2773795122320106078.tmp
+pulled results: am-instrument.out logcat-benchmark.txt 
+pulled results: am-instrument.out logcat-benchmark.txt 
+pulled traces: 5 files, 21M
+pulled traces: 5 files, 21M
+post uninstall pm: app=[] bench=[]
+post uninstall pm: app=[] bench=[]
+===== manual run bm01 done 2026-12-22 01:01:06 =====
+===== manual run bm01 done 2026-12-22 01:01:06 =====
+===== manual run bm01 (bm01_coldStartup) 2026-12-22 01:02:17 =====
+===== manual run bm01 (bm01_coldStartup) 2026-12-22 01:02:17 =====
+ver:     versionCode=85 minSdk=26 targetSdk=37     versionName=1.28.8 
+ver:     versionCode=85 minSdk=26 targetSdk=37     versionName=1.28.8 
+apk: app=85c1aa4f0c7e9c6c8803d754b1b308a45dcc806d118dc01eb34c6598ef11cf87 bench=785f01c167a3bf40390e63e615c954754ac6fb6534f4ff2f38ffd2254789b40f
+apk: app=85c1aa4f0c7e9c6c8803d754b1b308a45dcc806d118dc01eb34c6598ef11cf87 bench=785f01c167a3bf40390e63e615c954754ac6fb6534f4ff2f38ffd2254789b40f
+wm=Physical size: 1080x2340  Physical density: 440  font=1.0 rot=0 anim=0/0/0
+wm=Physical size: 1080x2340  Physical density: 440  font=1.0 rot=0 anim=0/0/0
+state: progress=0 review_log=0 senses=7826
+state: progress=0 review_log=0 senses=7826
+exit=0 elapsed=62s end=2026-12-22 01:03:25
+--- am instrument tail ---
+INSTRUMENTATION_STATUS_CODE: 2
+.
+
+Time: 59.29
+
+OK (1 test)
+
+
+staged on device:
+staged on device:
+total 20472
+drwxr-xr-x 2 root  root     4096 2026-12-21 17:03 .
+drwxrwx--x 4 shell shell    4096 2026-12-21 17:03 ..
+-rw-r--r-- 1 root  root  5143956 2026-12-21 17:03 CiyiBenchmarks_bm01_coldStartup_iter000_2026-12-21-17-02-36.perfetto-trace
+-rw-r--r-- 1 root  root  4296379 2026-12-21 17:03 CiyiBenchmarks_bm01_coldStartup_iter001_2026-12-21-17-02-48.perfetto-trace
+-rw-r--r-- 1 root  root  3799838 2026-12-21 17:03 CiyiBenchmarks_bm01_coldStartup_iter002_2026-12-21-17-02-57.perfetto-trace
+-rw-r--r-- 1 root  root  3902401 2026-12-21 17:03 CiyiBenchmarks_bm01_coldStartup_iter003_2026-12-21-17-03-07.perfetto-trace
+-rw-r--r-- 1 root  root  3763328 2026-12-21 17:03 CiyiBenchmarks_bm01_coldStartup_iter004_2026-12-21-17-03-17.perfetto-trace
+-rw-r--r-- 1 root  root     2840 2026-12-21 17:03 com.ciyi.app.benchmark-benchmarkData.json
+-rw-r--r-- 1 root  root       79 2026-12-21 17:03 temporaryScript2020380196688525899.tmp
+pulled results: am-instrument.out com.ciyi.app.benchmark-benchmarkData.json logcat-benchmark.txt 
+pulled results: am-instrument.out com.ciyi.app.benchmark-benchmarkData.json logcat-benchmark.txt 
+pulled traces(bm01): 10 files, 41M
+pulled traces(bm01): 10 files, 41M
+post uninstall pm: app=[] bench=[]
+post uninstall pm: app=[] bench=[]
+===== manual run bm01 done 2026-12-22 01:03:34 =====
+===== manual run bm01 done 2026-12-22 01:03:34 =====

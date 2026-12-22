@@ -1,0 +1,73 @@
+===== manual run bm02 (bm02_largeBankFeedSwipe) 2026-12-22 01:11:09 =====
+===== manual run bm02 (bm02_largeBankFeedSwipe) 2026-12-22 01:11:09 =====
+ver:     versionCode=85 minSdk=26 targetSdk=37     versionName=1.28.8 
+ver:     versionCode=85 minSdk=26 targetSdk=37     versionName=1.28.8 
+apk: app=85c1aa4f0c7e9c6c8803d754b1b308a45dcc806d118dc01eb34c6598ef11cf87 bench=785f01c167a3bf40390e63e615c954754ac6fb6534f4ff2f38ffd2254789b40f
+apk: app=85c1aa4f0c7e9c6c8803d754b1b308a45dcc806d118dc01eb34c6598ef11cf87 bench=785f01c167a3bf40390e63e615c954754ac6fb6534f4ff2f38ffd2254789b40f
+wm=Physical size: 1080x2340  Physical density: 440  font=1.0 rot=0 anim=0/0/0
+wm=Physical size: 1080x2340  Physical density: 440  font=1.0 rot=0 anim=0/0/0
+state: progress=400 review_log=30 senses=7826
+state: progress=400 review_log=30 senses=7826
+===== manual run bm02 (bm02_largeBankFeedSwipe) 2026-12-22 07:18:27 =====
+===== manual run bm02 (bm02_largeBankFeedSwipe) 2026-12-22 07:18:27 =====
+ver: 
+ver: 
+apk: app= bench=
+apk: app= bench=
+wm=  font= rot= anim=//
+wm=  font= rot= anim=//
+state: progress= review_log= senses=
+state: progress= review_log= senses=
+exit=1 elapsed=0s end=2026-12-22 07:18:28
+--- am instrument tail ---
+adb.exe: device 'emulator-5554' not found
+staged on device:
+staged on device:
+pulled results: am-instrument.out logcat-benchmark.txt 
+pulled results: am-instrument.out logcat-benchmark.txt 
+pulled traces(bm02): 0 files, 0
+pulled traces(bm02): 0 files, 0
+post uninstall pm: app=[] bench=[]
+post uninstall pm: app=[] bench=[]
+===== manual run bm02 done 2026-12-22 07:18:30 =====
+===== manual run bm02 done 2026-12-22 07:18:30 =====
+===== manual run bm02 (bm02_largeBankFeedSwipe) 2026-12-22 07:21:29 =====
+===== manual run bm02 (bm02_largeBankFeedSwipe) 2026-12-22 07:21:29 =====
+ver:     versionCode=85 minSdk=26 targetSdk=37     versionName=1.28.8 
+ver:     versionCode=85 minSdk=26 targetSdk=37     versionName=1.28.8 
+apk: app=85c1aa4f0c7e9c6c8803d754b1b308a45dcc806d118dc01eb34c6598ef11cf87 bench=785f01c167a3bf40390e63e615c954754ac6fb6534f4ff2f38ffd2254789b40f
+apk: app=85c1aa4f0c7e9c6c8803d754b1b308a45dcc806d118dc01eb34c6598ef11cf87 bench=785f01c167a3bf40390e63e615c954754ac6fb6534f4ff2f38ffd2254789b40f
+wm=Physical size: 1080x2340  Physical density: 440  font=1.0 rot=0 anim=0/0/0
+wm=Physical size: 1080x2340  Physical density: 440  font=1.0 rot=0 anim=0/0/0
+state: progress=400 review_log=30 senses=7826
+state: progress=400 review_log=30 senses=7826
+exit=0 elapsed=483s end=2026-12-22 07:29:35
+--- am instrument tail ---
+INSTRUMENTATION_STATUS_CODE: 2
+.
+
+Time: 480.129
+
+OK (1 test)
+
+
+staged on device:
+staged on device:
+total 188888
+drwxr-xr-x 2 root  root      4096 2026-12-21 23:29 .
+drwxrwx--x 4 shell shell     4096 2026-12-21 23:29 ..
+-rw-r--r-- 1 root  root  38912572 2026-12-21 23:29 CiyiBenchmarks_bm02_largeBankFeedSwipe_iter000_2026-12-21-23-23-05.perfetto-trace
+-rw-r--r-- 1 root  root  38156794 2026-12-21 23:29 CiyiBenchmarks_bm02_largeBankFeedSwipe_iter001_2026-12-21-23-24-40.perfetto-trace
+-rw-r--r-- 1 root  root  38666395 2026-12-21 23:29 CiyiBenchmarks_bm02_largeBankFeedSwipe_iter002_2026-12-21-23-26-10.perfetto-trace
+-rw-r--r-- 1 root  root  38714480 2026-12-21 23:29 CiyiBenchmarks_bm02_largeBankFeedSwipe_iter003_2026-12-21-23-27-42.perfetto-trace
+-rw-r--r-- 1 root  root  38677802 2026-12-21 23:29 CiyiBenchmarks_bm02_largeBankFeedSwipe_iter004_2026-12-21-23-29-16.perfetto-trace
+-rw-r--r-- 1 root  root    232467 2026-12-21 23:29 com.ciyi.app.benchmark-benchmarkData.json
+-rw-r--r-- 1 root  root        79 2026-12-21 23:29 temporaryScript8644822998605292118.tmp
+pulled results: am-instrument.out com.ciyi.app.benchmark-benchmarkData.json logcat-benchmark.txt 
+pulled results: am-instrument.out com.ciyi.app.benchmark-benchmarkData.json logcat-benchmark.txt 
+pulled traces(bm02): 5 files, 185M
+pulled traces(bm02): 5 files, 185M
+post uninstall pm: app=[] bench=[]
+post uninstall pm: app=[] bench=[]
+===== manual run bm02 done 2026-12-22 07:29:48 =====
+===== manual run bm02 done 2026-12-22 07:29:48 =====

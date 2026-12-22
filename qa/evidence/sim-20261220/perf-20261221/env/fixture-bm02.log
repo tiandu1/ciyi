@@ -1,0 +1,6 @@
+===== fixture inject bm02 2026-12-22 07:21:11 =====
+uid=10180:10180
+host sha=be166fbfa8c09c6a1b0c5f21d482b9e8480377841eac61f45a3d96ac6da9093e device sha=be166fbfa8c09c6a1b0c5f21d482b9e8480377841eac61f45a3d96ac6da9093e match=YES
+db counts: progress=400 review_log=30 dueNow=400 multi=0
+prefs kept: name="setup_guide_seen" value="true"  
+===== fixture inject bm02 done =====

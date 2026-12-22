@@ -1,0 +1,32 @@
+===== probe bm05b 2026-12-22 07:49:37 =====
+row1=[0 392 1080 568] longpress (540,480)
+step#1: count=["已选 1 个" "已选 1 个词" ] toolbarBottom=386 barTop=1855 pick=[? 0 700 1080 876]
+   tap ? at (540,788) -> after count=["已选 2 个" "已选 2 个词" ]
+step#2: count=["已选 2 个" "已选 2 个词" ] toolbarBottom=386 barTop=1855 pick=[? 0 876 1080 1052]
+   tap ? at (540,964) -> after count=["已选 3 个" "已选 3 个词" ]
+step#3: count=["已选 3 个" "已选 3 个词" ] toolbarBottom=386 barTop=1855 pick=[? 0 1052 1080 1228]
+   tap ? at (540,1140) -> after count=["已选 4 个" "已选 4 个词" ]
+step#4: count=["已选 4 个" "已选 4 个词" ] toolbarBottom=386 barTop=1855 pick=[? 0 1228 1080 1404]
+   tap ? at (540,1316) -> after count=["已选 5 个" "已选 5 个词" ]
+step#5: count=["已选 5 个" "已选 5 个词" ] toolbarBottom=386 barTop=1855 pick=[? 0 1404 1080 1580]
+   tap ? at (540,1492) -> after count=["已选 6 个" "已选 6 个词" ]
+step#6: count=["已选 6 个" "已选 6 个词" ] toolbarBottom=386 barTop=1855 pick=[? 0 1580 1080 1706]
+   tap ? at (540,1643) -> after count=["已选 7 个" "已选 7 个词" ]
+   nodes head:
+"" | "返回" |  | View | true | [17,147][149,279]
+"已选 7 个" | "" |  | TextView | false | [149,146][315,212]
+"点选要批量操作的词" | "" |  | TextView | false | [149,215][392,281]
+"全选" | "" |  | TextView | false | [102,331][180,386]
+"清空" | "" |  | TextView | false | [262,331][340,386]
+"退出多选" | "" |  | TextView | false | [832,331][986,386]
+"共 1072 个，仅列前 400 个；用搜索可进一步缩小范围。" | "" |  | TextView | false | [61,441][808,507]
+"" | "已选 abandon" |  | View | false | [0,524][1080,700]
+"☑" | "" |  | TextView | false | [61,579][99,645]
+"abandon" | "" |  | TextView | false | [127,546][263,612]
+"v. 放弃；抛弃；遗弃" | "" |  | TextView | false | [127,612][396,678]
+"" | "已选 ability" |  | View | false | [0,700][1080,876]
+"☑" | "" |  | TextView | false | [61,755][99,821]
+"ability" | "" |  | TextView | false | [127,722][222,788]
+step#7: count=["已选 7 个" "已选 7 个词" ] toolbarBottom=386 barTop=1855 pick=[]
+fatal=0
+===== probe bm05b done 2026-12-22 07:51:51 =====

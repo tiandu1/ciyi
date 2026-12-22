@@ -1,0 +1,43 @@
+===== bm permission probe 2026-12-21 02:09:22
+app pm=[]
+ver=[]
+test pkg pm=[]
+grant WRITE_EXTERNAL_STORAGE rc/out: [Failure [package not found] ]
+grant READ_EXTERNAL_STORAGE rc/out: [Failure [package not found] ]
+===== done 2026-12-21 02:09:27
+===== perm probe apk 2026-12-21 02:13:54 =====
+===== perm probe apk 2026-12-21 02:13:54 =====
+build rc=0 size=8538
+build rc=0 size=8538
+install: [Performing Incremental Install Performing Streamed Install Success ]
+install: [Performing Incremental Install Performing Streamed Install Success ]
+dumpsys requested:
+dumpsys requested:
+    requested permissions:
+      android.permission.READ_EXTERNAL_STORAGE
+      android.permission.WRITE_EXTERNAL_STORAGE
+    User 0: ceDataInode=352329 deDataInode=49277 installed=true hidden=false suspended=false distractionFlags=0 stopped=true notLaunched=true enabled=0 instant=false virtual=false quarantined=false
+      installReason=0
+      dataDir=/data/user/0/com.qa.probe.storageperm
+      firstInstallTime=2026-12-20 18:13:59
+      uninstallReason=0
+      overlay paths:
+grant READ -> []
+grant READ -> []
+grant WRITE -> []
+grant WRITE -> []
+granted perms:
+granted perms:
+      runtime permissions:
+        android.permission.READ_EXTERNAL_STORAGE: granted=true, flags=[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED|RESTRICTION_INSTALLER_EXEMPT]
+        android.permission.WRITE_EXTERNAL_STORAGE: granted=true, flags=[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED|RESTRICTION_INSTALLER_EXEMPT]
+
+Queries:
+  system apps queryable: false
+  queries via forceQueryable:
+  queries via package name:
+  queries via component:
+uninstall: [Success ]
+uninstall: [Success ]
+===== done 2026-12-21 02:14:05 =====
+===== done 2026-12-21 02:14:05 =====

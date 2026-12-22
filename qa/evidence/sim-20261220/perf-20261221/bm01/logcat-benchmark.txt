@@ -1,0 +1,108 @@
+--------- beginning of main
+12-21 17:02:23.347 13101 13115 I TestRunner: run started: 1 tests
+12-21 17:02:23.351 13101 13115 I TestRunner: started: bm01_coldStartup(com.ciyi.app.benchmark.CiyiBenchmarks)
+12-21 17:02:23.718 13101 13115 D Benchmark: Profiler MethodTracing, freq 1000, duration 5
+12-21 17:02:23.719 13101 13115 D Benchmark: additionalTestOutputDir=null
+12-21 17:02:23.719 13101 13115 D Benchmark: runOnMainDeadlineSeconds 30
+12-21 17:02:23.885 13101 13115 D Benchmark: Usable output directory: /storage/emulated/0/Android/media/com.ciyi.app.benchmark
+12-21 17:02:23.885 13101 13115 D Benchmark: Output Directory: /storage/emulated/0/Android/media/com.ciyi.app.benchmark
+12-21 17:02:24.544 13101 13115 D Benchmark: Killing process com.ciyi.app
+12-21 17:02:24.695 13101 13115 D Benchmark: Clearing ART profiles for com.ciyi.app
+12-21 17:02:24.696 13101 13115 D Benchmark: Resetting profiles for com.ciyi.app
+12-21 17:02:26.177 13101 13115 D Benchmark: Profile Installer - Skip File Operation: WRITE_SKIP_FILE
+12-21 17:02:26.462 13101 13115 D Benchmark: Killing process com.ciyi.app
+12-21 17:02:26.462 13101 13115 D Benchmark: Killing process com.ciyi.app
+12-21 17:02:27.414 13101 13115 D Benchmark: Dropping shader cache for com.ciyi.app
+12-21 17:02:27.414 13101 13115 D Benchmark: Profile Installer - Benchmark Operation: DROP_SHADER_CACHE
+12-21 17:02:27.708 13101 13115 D Benchmark: Killing process com.ciyi.app
+12-21 17:02:30.438 13101 13115 D Benchmark: Starting activity with command: am start  -W "intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10008000;package=com.ciyi.app;component=com.ciyi.app/.MainActivity;end"
+12-21 17:02:33.572 13101 13115 D Benchmark: Result: Starting: Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10008000 pkg=com.ciyi.app cmp=com.ciyi.app/.MainActivity }
+12-21 17:02:33.572 13101 13115 D Benchmark: Status: ok
+12-21 17:02:33.572 13101 13115 D Benchmark: LaunchState: COLD
+12-21 17:02:33.572 13101 13115 D Benchmark: Activity: com.ciyi.app/.MainActivity
+12-21 17:02:33.572 13101 13115 D Benchmark: TotalTime: 2865
+12-21 17:02:33.572 13101 13115 D Benchmark: WaitTime: 2874
+12-21 17:02:33.572 13101 13115 D Benchmark: Complete
+12-21 17:02:37.293 13101 13115 D Benchmark: kill -TERM command output - Output(stdout=, stderr=)
+12-21 17:02:37.598 13101 13115 D Benchmark: Waiting 100 ms for [ProcessPid(processName=perfetto, pid=13333)] to die
+12-21 17:02:37.748 13101 13115 D Benchmark: Waiting 100 ms for [ProcessPid(processName=perfetto, pid=13333)] to die
+12-21 17:02:37.991 13101 13115 D Benchmark: Iteration 0 captured UiState{highlight_process=HighlightProcess{cmdline=com.ciyi.app}}
+12-21 17:02:39.316 13101 13115 D Benchmark: Dropping shader cache for com.ciyi.app
+12-21 17:02:39.318 13101 13115 D Benchmark: Profile Installer - Benchmark Operation: DROP_SHADER_CACHE
+12-21 17:02:39.383 13101 13115 D Benchmark: Killing process com.ciyi.app
+12-21 17:02:42.614 13101 13115 D Benchmark: Starting activity with command: am start  -W "intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10008000;package=com.ciyi.app;component=com.ciyi.app/.MainActivity;end"
+12-21 17:02:45.706 13101 13115 D Benchmark: Result: Starting: Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10008000 pkg=com.ciyi.app cmp=com.ciyi.app/.MainActivity }
+12-21 17:02:45.706 13101 13115 D Benchmark: Status: ok
+12-21 17:02:45.706 13101 13115 D Benchmark: LaunchState: COLD
+12-21 17:02:45.706 13101 13115 D Benchmark: Activity: com.ciyi.app/.MainActivity
+12-21 17:02:45.706 13101 13115 D Benchmark: TotalTime: 2751
+12-21 17:02:45.706 13101 13115 D Benchmark: WaitTime: 2766
+12-21 17:02:45.706 13101 13115 D Benchmark: Complete
+12-21 17:02:49.082 13101 13115 D Benchmark: kill -TERM command output - Output(stdout=, stderr=)
+12-21 17:02:49.346 13101 13115 D Benchmark: Waiting 100 ms for [ProcessPid(processName=perfetto, pid=13520)] to die
+12-21 17:02:49.510 13101 13115 D Benchmark: Waiting 100 ms for [ProcessPid(processName=perfetto, pid=13520)] to die
+12-21 17:02:49.674 13101 13115 D Benchmark: Waiting 100 ms for [ProcessPid(processName=perfetto, pid=13520)] to die
+12-21 17:02:49.894 13101 13115 D Benchmark: Iteration 1 captured UiState{highlight_process=HighlightProcess{cmdline=com.ciyi.app}}
+12-21 17:02:50.967 13101 13115 D Benchmark: Dropping shader cache for com.ciyi.app
+12-21 17:02:50.967 13101 13115 D Benchmark: Profile Installer - Benchmark Operation: DROP_SHADER_CACHE
+12-21 17:02:51.024 13101 13115 D Benchmark: Killing process com.ciyi.app
+12-21 17:02:54.131 13101 13115 D Benchmark: Starting activity with command: am start  -W "intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10008000;package=com.ciyi.app;component=com.ciyi.app/.MainActivity;end"
+12-21 17:02:57.234 13101 13115 D Benchmark: Result: Starting: Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10008000 pkg=com.ciyi.app cmp=com.ciyi.app/.MainActivity }
+12-21 17:02:57.234 13101 13115 D Benchmark: Status: ok
+12-21 17:02:57.234 13101 13115 D Benchmark: LaunchState: COLD
+12-21 17:02:57.234 13101 13115 D Benchmark: Activity: com.ciyi.app/.MainActivity
+12-21 17:02:57.234 13101 13115 D Benchmark: TotalTime: 2796
+12-21 17:02:57.234 13101 13115 D Benchmark: WaitTime: 2803
+12-21 17:02:57.234 13101 13115 D Benchmark: Complete
+12-21 17:02:57.771 13101 13115 D Benchmark: kill -TERM command output - Output(stdout=, stderr=)
+12-21 17:02:58.015 13101 13115 D Benchmark: Waiting 100 ms for [ProcessPid(processName=perfetto, pid=13701)] to die
+12-21 17:02:58.172 13101 13115 D Benchmark: Waiting 100 ms for [ProcessPid(processName=perfetto, pid=13701)] to die
+12-21 17:02:58.339 13101 13115 D Benchmark: Waiting 100 ms for [ProcessPid(processName=perfetto, pid=13701)] to die
+12-21 17:02:58.587 13101 13115 D Benchmark: Iteration 2 captured UiState{highlight_process=HighlightProcess{cmdline=com.ciyi.app}}
+12-21 17:02:59.648 13101 13115 D Benchmark: Dropping shader cache for com.ciyi.app
+12-21 17:02:59.649 13101 13115 D Benchmark: Profile Installer - Benchmark Operation: DROP_SHADER_CACHE
+12-21 17:03:00.630 13101 13115 D Benchmark: Killing process com.ciyi.app
+12-21 17:03:03.829 13101 13115 D Benchmark: Starting activity with command: am start  -W "intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10008000;package=com.ciyi.app;component=com.ciyi.app/.MainActivity;end"
+12-21 17:03:06.983 13101 13115 D Benchmark: Result: Starting: Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10008000 pkg=com.ciyi.app cmp=com.ciyi.app/.MainActivity }
+12-21 17:03:06.983 13101 13115 D Benchmark: Status: ok
+12-21 17:03:06.983 13101 13115 D Benchmark: LaunchState: COLD
+12-21 17:03:06.983 13101 13115 D Benchmark: Activity: com.ciyi.app/.MainActivity
+12-21 17:03:06.983 13101 13115 D Benchmark: TotalTime: 2770
+12-21 17:03:06.983 13101 13115 D Benchmark: WaitTime: 2800
+12-21 17:03:06.983 13101 13115 D Benchmark: Complete
+12-21 17:03:07.738 13101 13115 D Benchmark: kill -TERM command output - Output(stdout=, stderr=)
+12-21 17:03:07.927 13101 13115 D Benchmark: Waiting 100 ms for [ProcessPid(processName=perfetto, pid=13880)] to die
+12-21 17:03:08.095 13101 13115 D Benchmark: Waiting 100 ms for [ProcessPid(processName=perfetto, pid=13880)] to die
+12-21 17:03:08.249 13101 13115 D Benchmark: Waiting 100 ms for [ProcessPid(processName=perfetto, pid=13880)] to die
+12-21 17:03:08.522 13101 13115 D Benchmark: Iteration 3 captured UiState{highlight_process=HighlightProcess{cmdline=com.ciyi.app}}
+12-21 17:03:09.718 13101 13115 D Benchmark: Dropping shader cache for com.ciyi.app
+12-21 17:03:09.719 13101 13115 D Benchmark: Profile Installer - Benchmark Operation: DROP_SHADER_CACHE
+12-21 17:03:10.636 13101 13115 D Benchmark: Killing process com.ciyi.app
+12-21 17:03:13.819 13101 13115 D Benchmark: Starting activity with command: am start  -W "intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10008000;package=com.ciyi.app;component=com.ciyi.app/.MainActivity;end"
+12-21 17:03:16.840 13101 13115 D Benchmark: Result: Starting: Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10008000 pkg=com.ciyi.app cmp=com.ciyi.app/.MainActivity }
+12-21 17:03:16.840 13101 13115 D Benchmark: Status: ok
+12-21 17:03:16.840 13101 13115 D Benchmark: LaunchState: COLD
+12-21 17:03:16.840 13101 13115 D Benchmark: Activity: com.ciyi.app/.MainActivity
+12-21 17:03:16.840 13101 13115 D Benchmark: TotalTime: 2743
+12-21 17:03:16.840 13101 13115 D Benchmark: WaitTime: 2748
+12-21 17:03:16.840 13101 13115 D Benchmark: Complete
+12-21 17:03:17.487 13101 13115 D Benchmark: kill -TERM command output - Output(stdout=, stderr=)
+12-21 17:03:17.771 13101 13115 D Benchmark: Waiting 100 ms for [ProcessPid(processName=perfetto, pid=14061)] to die
+12-21 17:03:17.948 13101 13115 D Benchmark: Waiting 100 ms for [ProcessPid(processName=perfetto, pid=14061)] to die
+12-21 17:03:18.130 13101 13115 D Benchmark: Waiting 100 ms for [ProcessPid(processName=perfetto, pid=14061)] to die
+12-21 17:03:18.490 13101 13115 D Benchmark: Iteration 4 captured UiState{highlight_process=HighlightProcess{cmdline=com.ciyi.app}}
+12-21 17:03:19.874 13101 13115 D Benchmark: Killing process com.ciyi.app
+12-21 17:03:20.515 13101 13115 W Benchmark: WARNING: Running on Emulator
+12-21 17:03:20.516 13101 13115 W Benchmark:     Benchmark is running on an emulator, which is not representative of
+12-21 17:03:20.516 13101 13115 W Benchmark:     real user devices. Use a physical device to benchmark. Emulator
+12-21 17:03:20.516 13101 13115 W Benchmark:     benchmark improvements might not carry over to a real user's
+12-21 17:03:20.516 13101 13115 W Benchmark:     experience (or even regress real device performance).
+12-21 17:03:20.516 13101 13115 W Benchmark: 
+12-21 17:03:20.634 13101 13115 D Benchmark: writing results to /storage/emulated/0/Android/media/com.ciyi.app.benchmark/com.ciyi.app.benchmark-benchmarkData.json
+12-21 17:03:21.482 13101 13115 D Benchmark: Clocks not locked: online cores with min freq == min avail freq
+12-21 17:03:21.484 13101 13115 D Benchmark: cpu0 CoreDir(path=/sys/devices/system/cpu/cpu3, online=true, availableFreqs=[1, 2], setSpeedKhz=1, maxFreqKhz=2)
+12-21 17:03:21.486 13101 13115 D Benchmark: cpu1 CoreDir(path=/sys/devices/system/cpu/cpu1, online=true, availableFreqs=[1, 2], setSpeedKhz=1, maxFreqKhz=2)
+12-21 17:03:21.487 13101 13115 D Benchmark: cpu2 CoreDir(path=/sys/devices/system/cpu/cpu2, online=true, availableFreqs=[1, 2], setSpeedKhz=1, maxFreqKhz=2)
+12-21 17:03:21.487 13101 13115 D Benchmark: cpu3 CoreDir(path=/sys/devices/system/cpu/cpu0, online=true, availableFreqs=[1, 2], setSpeedKhz=1, maxFreqKhz=2)
+12-21 17:03:22.624 13101 13115 I TestRunner: finished: bm01_coldStartup(com.ciyi.app.benchmark.CiyiBenchmarks)
+12-21 17:03:22.636 13101 13115 I TestRunner: run finished: 1 tests, 0 failed, 0 ignored

@@ -1,0 +1,62 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<testsuites tests="1" failures="1" errors="0" skipped="0" time="0.000" timestamp="2026-12-21T16:21:25" hostname="localhost">
+  <testsuite name="com.ciyi.app.benchmark.CiyiBenchmarks" tests="1" failures="1" errors="0" skipped="0" time="0.086" timestamp="2026-12-21T16:21:25" hostname="localhost">
+    <properties>
+      <property name="device" value="emulator-5554" />
+    </properties>
+    <testcase name="bm01_coldStartup" classname="com.ciyi.app.benchmark.CiyiBenchmarks" time="0.086">
+      <failure>java.lang.AssertionError: ERRORS (not suppressed): EMULATOR NOT-SELF-INSTRUMENTING
+WARNINGS (suppressed): 
+
+ERROR: Running on Emulator
+    Benchmark is running on an emulator, which is not representative of
+    real user devices. Use a physical device to benchmark. Emulator
+    benchmark improvements might not carry over to a real user's
+    experience (or even regress real device performance).
+
+ERROR: Benchmark manifest is instrumenting separate process
+    Macrobenchmark instrumentation target in manifest
+    com.ciyi.app does not match macrobenchmark
+    package com.ciyi.app.benchmark. While macrobenchmarks 'target' a
+    separate app they measure, they can not declare it as their instrumentation
+    targetPackage in their manifest. Doing so would cause the macrobenchmark test
+    app to be loaded into the target application process, which would prevent
+    macrobenchmark from killing, compiling, or launching the target process.
+    
+    Ensure your macrobenchmark test apk's manifest matches the manifest package, and
+    instrumentation target package, also called 'self-instrumenting':
+    
+    &lt;manifest
+        package="com.mymacrobenchpackage" ...&gt;
+        &lt;instrumentation
+            android:name="androidx.benchmark.junit4.AndroidBenchmarkRunner"
+            android:targetPackage="mymacrobenchpackage"/&gt;
+    
+    In gradle library modules, this is the default behavior. In gradle test modules,
+    specify the experimental self-instrumenting property:
+    android {
+        targetProjectPath = ":app"
+        // Enable the benchmark to run separately from the app process
+        experimentalProperties["android.experimental.self-instrumenting"] = true
+    }
+
+While you can suppress these errors (turning them into warnings)
+PLEASE NOTE THAT EACH SUPPRESSED ERROR COMPROMISES ACCURACY
+
+// Sample suppression, in a benchmark module's build.gradle:
+android {
+    defaultConfig {
+        testInstrumentationRunnerArguments["androidx.benchmark.suppressErrors"] = "EMULATOR,NOT-SELF-INSTRUMENTING"
+    }
+}
+	at androidx.benchmark.ConfigurationErrorKt.checkAndGetSuppressionState(ConfigurationError.kt:102)
+	at androidx.benchmark.macro.MacrobenchmarkKt.checkErrors(Macrobenchmark.kt:190)
+	at androidx.benchmark.macro.MacrobenchmarkKt.macrobenchmark(Macrobenchmark.kt:229)
+	at androidx.benchmark.macro.MacrobenchmarkKt.macrobenchmarkWithStartupMode(Macrobenchmark.kt:401)
+	at androidx.benchmark.macro.junit4.MacrobenchmarkRule.measureRepeated(MacrobenchmarkRule.kt:108)
+	at androidx.benchmark.macro.junit4.MacrobenchmarkRule.measureRepeated$default(MacrobenchmarkRule.kt:99)
+	at com.ciyi.app.benchmark.CiyiBenchmarks.bm01_coldStartup(CiyiBenchmarks.kt:30)
+</failure>
+    </testcase>
+  </testsuite>
+</testsuites>

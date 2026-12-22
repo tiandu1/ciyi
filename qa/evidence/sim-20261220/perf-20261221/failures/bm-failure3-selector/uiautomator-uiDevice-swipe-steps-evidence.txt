@@ -1,0 +1,8 @@
+  public boolean swipe(int, int, int, int, int);
+    Code:
+       0: getstatic     #96                 // Field TAG:Ljava/lang/String;
+       3: ldc_w         #401                // String Swiping from (%d, %d) to (%d, %d) in %d steps.
+       6: iconst_5
+       7: anewarray     #2                  // class java/lang/Object
+      10: dup
+       9: iconst_1

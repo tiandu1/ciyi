@@ -1,0 +1,15 @@
+      47: invokeinterface #90,  1           // InterfaceMethod org/gradle/api/Project.getDependencies:()Lorg/gradle/api/artifacts/dsl/DependencyHandler;
+      52: astore        6
+      54: ldc           #94                 // String path
+      56: aload         5
+      58: invokestatic  #96                 // Method com/google/common/collect/ImmutableMap.of:(Ljava/lang/Object;Ljava/lang/Object;)Lcom/google/common/collect/ImmutableMap;
+      61: astore        7
+      63: getstatic     #102                // Field com/android/build/gradle/internal/dsl/ModulePropertyKey$BooleanWithDefault.SELF_INSTRUMENTING:Lcom/android/build/gradle/internal/dsl/ModulePropertyKey$BooleanWithDefault;
+      66: aload         4
+      68: invokeinterface #108,  1          // InterfaceMethod com/android/build/api/dsl/TestExtension.getExperimentalProperties:()Ljava/util/Map;
+      73: invokevirtual #112                // Method com/android/build/gradle/internal/dsl/ModulePropertyKey$BooleanWithDefault.getValue:(Ljava/util/Map;)Ljava/lang/Boolean;
+      76: invokevirtual #116                // Method java/lang/Boolean.booleanValue:()Z
+      79: ifne          101
+      82: aload         6
+      84: ldc           #120                // String compileOnly
+      86: aload         6

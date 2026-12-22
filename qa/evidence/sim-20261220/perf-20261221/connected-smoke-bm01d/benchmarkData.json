@@ -1,0 +1,77 @@
+{
+    "context": {
+        "build": {
+            "brand": "Android",
+            "device": "emu64x",
+            "fingerprint": "Android/sdk_phone64_x86_64/emu64x:15/AE3A.240806.019/12368160:userdebug/test-keys",
+            "id": "AE3A.240806.019",
+            "model": "Android SDK built for x86_64",
+            "type": "userdebug",
+            "version": {
+                "codename": "REL",
+                "sdk": 35
+            }
+        },
+        "cpuCoreCount": 4,
+        "cpuLocked": false,
+        "cpuMaxFreqHz": 2000,
+        "memTotalBytes": 2593214464,
+        "sustainedPerformanceModeEnabled": false,
+        "artMainlineVersion": 352090000,
+        "osCodenameAbbreviated": "A",
+        "compilationMode": "run-from-apk"
+    },
+    "benchmarks": [
+        {
+            "name": "bm01_coldStartup",
+            "params": {},
+            "className": "com.ciyi.app.benchmark.CiyiBenchmarks",
+            "totalRunTimeNs": 54814319863,
+            "metrics": {
+                "timeToInitialDisplayMs": {
+                    "minimum": 2689.896255,
+                    "maximum": 3206.912942,
+                    "median": 2787.334737,
+                    "runs": [
+                        3206.912942,
+                        3190.23825,
+                        2787.334737,
+                        2689.896255,
+                        2726.43919
+                    ]
+                }
+            },
+            "sampledMetrics": {},
+            "warmupIterations": 0,
+            "repeatIterations": 5,
+            "thermalThrottleSleepSeconds": 0,
+            "profilerOutputs": [
+                {
+                    "type": "PerfettoTrace",
+                    "label": "Trace Iteration 0",
+                    "filename": "CiyiBenchmarks_bm01_coldStartup_iter000_2026-12-21-16-36-16.perfetto-trace"
+                },
+                {
+                    "type": "PerfettoTrace",
+                    "label": "Trace Iteration 1",
+                    "filename": "CiyiBenchmarks_bm01_coldStartup_iter001_2026-12-21-16-36-27.perfetto-trace"
+                },
+                {
+                    "type": "PerfettoTrace",
+                    "label": "Trace Iteration 2",
+                    "filename": "CiyiBenchmarks_bm01_coldStartup_iter002_2026-12-21-16-36-37.perfetto-trace"
+                },
+                {
+                    "type": "PerfettoTrace",
+                    "label": "Trace Iteration 3",
+                    "filename": "CiyiBenchmarks_bm01_coldStartup_iter003_2026-12-21-16-36-47.perfetto-trace"
+                },
+                {
+                    "type": "PerfettoTrace",
+                    "label": "Trace Iteration 4",
+                    "filename": "CiyiBenchmarks_bm01_coldStartup_iter004_2026-12-21-16-36-57.perfetto-trace"
+                }
+            ]
+        }
+    ]
+}

@@ -1,0 +1,23 @@
+===== probe drawer 2026-12-22 00:47:42 =====
+feed_ok=1
+click 打开词库与设置 at [83 208]
+after 0.5s: drawer_open=1 智能集合_visible=0
+swipe#1: drawer_open=1 智能集合=0 卡片夹=0 学习统计=1
+swipe#2: drawer_open=1 智能集合=1 卡片夹=1 学习统计=1
+智能集合 at [233 2031] in dump
+--- end nodes head ---
+"导入自定义词本" | "" |  | TextView | false | [155,214][428,280]
+"CSV / JSON / TXT / APKG" | "" |  | TextView | false | [155,283][482,349]
+"导入模板与字段说明" | "" |  | TextView | false | [155,405][506,471]
+"查看模板内容" | "" |  | TextView | false | [155,474][323,540]
+"学习工具" | "" |  | TextView | false | [61,731][224,786]
+"收起" | "" |  | TextView | false | [702,725][758,791]
+"学习统计" | "" |  | TextView | false | [155,852][311,918]
+"连续天数 · 30 天热力 · 自评分布" | "" |  | TextView | false | [155,921][544,987]
+"徽章墙" | "" |  | TextView | false | [155,1043][272,1109]
+"学习成就 · 分类进度 · 解锁时间" | "" |  | TextView | false | [155,1112][533,1178]
+"搜索词条" | "" |  | TextView | false | [155,1234][311,1300]
+"单词或中文释义" | "" |  | TextView | false | [155,1303][351,1369]
+"拼" | "" |  | TextView | false | [80,1460][110,1526]
+"拼写练习" | "" |  | TextView | false | [155,1425][311,1491]
+===== probe done 2026-12-22 00:48:23 =====

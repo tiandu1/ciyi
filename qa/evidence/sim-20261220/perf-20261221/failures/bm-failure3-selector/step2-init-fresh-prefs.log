@@ -1,0 +1,20 @@
+===== manual init 2026-12-22 00:41:34 =====
+tap 稍后设置 at [540 2121]
+feed ready poll=1
+init ok=1 card=[单词卡片 government，轻点选档位，左滑看释义，右滑打开抽屉]
+init nodes head:
+"" | "单词卡片 government，轻点选档位，左滑看释义，右滑打开抽屉" |  | View | false | [0,0][1080,2340]
+"government" | "" |  | TextView | false | [88,456][659,586]
+"n." | "" |  | TextView | false | [88,614][119,680]
+"·" | "" |  | TextView | false | [163,614][172,680]
+"/ˈgʌvənmənt/" | "" |  | TextView | false | [216,614][485,680]
+"上滑提交 · 轻点选档位 · 左滑翻面 · 右滑开抽屉" | "" |  | TextView | false | [216,2010][958,2076]
+"" | "打开词库与设置" |  | View | true | [17,142][149,274]
+"" | "刷卡 学习模式" |  | View | false | [161,142][319,274]
+"刷卡" | "" |  | TextView | false | [205,175][275,241]
+"" | "拼写 学习模式" |  | View | false | [319,142][477,274]
+"拼写" | "" |  | TextView | false | [363,175][433,241]
+"四级" | "" |  | TextView | false | [516,175][572,241]
+prefs: <?xml version='1.0' encoding='utf-8' standalone='yes' ?> <map>     <long name="current_bank" value="1" />     <boolean name="setup_guide_seen" value="true" />     <long name="goal_policy_since_day" value="20808" /> </map> 
+db: banks=4 progress=0 lexicon=7826 senses=0 newimports=1072
+===== step2 done 2026-12-22 00:41:55 =====

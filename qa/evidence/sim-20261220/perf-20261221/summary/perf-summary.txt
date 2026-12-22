@@ -1,0 +1,28 @@
+=== manual-bm01  (benchmarkData.json sha256=e37e296c916e0286…)
+  context: device=emu64x/Android SDK built for x86_64/api35 cpuCores=4 cpuLocked=false compilationMode=run-from-apk memTotalBytes=2593214464 artMainline=352090000
+  [bm01_coldStartup] repeat=5 warmup=0 totalRunTimeNs=56764052302
+    timeToInitialDisplayMs: runs=[2855.2,2741.3,2778.2,2738.4,2733.9] min=2733.9 median(json)=2741.3 max=2855.2
+=== manual-bm02  (benchmarkData.json sha256=7ac0ca6e5126542c…)
+  context: device=emu64x/Android SDK built for x86_64/api35 cpuCores=4 cpuLocked=false compilationMode=run-from-apk memTotalBytes=2593214464 artMainline=352090000
+  [bm02_largeBankFeedSwipe] repeat=5 warmup=0 totalRunTimeNs=475063992600
+    frameCount: runs=[592,589,587,587,589] median(json)=589 min=587 max=592
+    [sampled] frameDurationCpuMs: P50=200.63 P90=240.09 P95=254.98 P99=288.56 :: framesPerIter=[592,589,587,587,589]
+    [sampled] frameOverrunMs: P50=272.36 P90=327.05 P95=351.58 P99=403.07 :: framesPerIter=[592,589,587,587,589]
+=== manual-bm03  (benchmarkData.json sha256=d72b222c2152a4b3…)
+  context: device=emu64x/Android SDK built for x86_64/api35 cpuCores=4 cpuLocked=false compilationMode=run-from-apk memTotalBytes=2593214464 artMainline=352090000
+  [bm03_smartCollectionsScroll] repeat=5 warmup=0 totalRunTimeNs=319273680900
+    frameCount: runs=[282,277,277,285,283] median(json)=282 min=277 max=285
+    [sampled] frameDurationCpuMs: P50=113.45 P90=163.61 P95=179.76 P99=232.68 :: framesPerIter=[282,277,277,285,283]
+    [sampled] frameOverrunMs: P50=124.67 P90=217.92 P95=239.19 P99=342.48 :: framesPerIter=[282,277,277,285,283]
+=== manual-bm04  (benchmarkData.json sha256=1ea363ef356594f3…)
+  context: device=emu64x/Android SDK built for x86_64/api35 cpuCores=4 cpuLocked=false compilationMode=run-from-apk memTotalBytes=2593214464 artMainline=352090000
+  [bm04_multiSenseCollectionWords] repeat=5 warmup=0 totalRunTimeNs=327674580000
+    frameCount: runs=[299,291,295,294,290] median(json)=294 min=290 max=299
+    [sampled] frameDurationCpuMs: P50=107.42 P90=170.64 P95=186.98 P99=346.62 :: framesPerIter=[299,291,295,294,290]
+    [sampled] frameOverrunMs: P50=118.41 P90=225.55 P95=253.81 P99=393.77 :: framesPerIter=[299,291,295,294,290]
+=== manual-bm05  (benchmarkData.json sha256=0ffb2f9ec897e149…)
+  context: device=emu64x/Android SDK built for x86_64/api35 cpuCores=4 cpuLocked=false compilationMode=run-from-apk memTotalBytes=2593214464 artMainline=352090000
+  [bm05_batchSelection] repeat=5 warmup=0 totalRunTimeNs=673215656700
+    frameCount: runs=[530,542,530,529,541] median(json)=530 min=529 max=542
+    [sampled] frameDurationCpuMs: P50=147.98 P90=206.49 P95=226.21 P99=275.44 :: framesPerIter=[530,542,530,529,541]
+    [sampled] frameOverrunMs: P50=190.06 P90=273.17 P95=300.39 P99=382.14 :: framesPerIter=[530,542,530,529,541]

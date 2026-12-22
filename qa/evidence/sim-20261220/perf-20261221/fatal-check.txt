@@ -1,0 +1,12 @@
+## 各阶段 FATAL（logcat-benchmark.txt 计数；finalize 时 logcat -c）
+-- bm01 fatal=0 anr=0 lines=108
+-- bm02 fatal=0 anr=0 lines=97
+-- bm03 fatal=0 anr=0 lines=96
+-- bm04 fatal=0 anr=0 lines=97
+-- bm05 fatal=0 anr=0 lines=95
+-- wrapup/post-final.txt:
+   screen_off_timeout: 60000 stay_on_while_plugged_in: 0
+   fatal_after_finalize: 0
+
+## 说明：perfetto trace（合计 ~350MB）、raw XML/hierarchy、png、test-result.pb、完整 logcat 留工作目录不入库；
+## 工作目录：A:\projects\ciyi_qa_work\sim-20261220\perf-20261221\（results/、traces/、logs/、wrapup/）。
