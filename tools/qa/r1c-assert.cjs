@@ -10,12 +10,13 @@
 //   df07 <nodes> <substring> [--screen 1080x2340]：断言可见节点含 substring 且在屏内（DF-07 / F-87-1 提示可见）
 //   ui04 <nodes> [--screen 1080x2340]：studyFailed 覆盖层存在，且与卡背手势提示/进度失败消息节点 bbox 不相交（让位）
 //   a11y02 <nodes>：存在显式「多选」入口（text/desc 含 多选 且 clickable=true）
-//   a11y03 <nodes> [--min 132]：上移词性/下移词性 控制 bounds 宽高 ≥ min(px)（48dp=132px@440）
+//   a11y03 <nodes> [--min 132] [--labels 上移词性,下移词性]：指定按钮 bounds 宽高 ≥ min(px)（48dp=132px@440）；--labels 可换成布局编辑页 desc（如上移今日,下移今日）
 //   td02 <nodes> [substring=恢复] [--screen 1080x2340] [--margin 22]：恢复提示文本在屏内且距底 ≥margin(8dp=22px)，h≥30
 //   touch-scan <nodes...> [--min 132]：扫描 clickable=true 且含 text/desc 的 in-app 节点，任一边 < min 即 FAIL（列出）
 //   a11y01 [Theme.kt] [--legacy-alpha]：调 wcag-contrast.cjs 口径 v2（168 项：128 常规 + 24 CiyiDisabled 实体 token(bg/surface/accentSoft) + 16 FaintHint muted 不透明）判 FAIL=0；
 //           装饰线 alpha 0.45 非文字另列不计（--legacy-alpha 可复现旧 192 项口径）
 const fs = require("node:fs");
+const pathMod = require("node:path");
 const argv = process.argv.slice(2);
 const kase = argv.shift();
 function opt(name, def) { const i = argv.indexOf("--" + name); if (i < 0) return def; const v = argv[i + 1]; argv.splice(i, 2); return v; }
@@ -69,7 +70,7 @@ if (kase === "txt02") {
   for (const f of files) for (const r of load(f)) {
     const s = r.t + r.cd;
     if (s.includes("词库")) ck++; if (s.includes("词本")) cb++;
-    if (forbid && s.includes(forbid)) forbidHits.push((fs.basename(f)) + ":" + (r.t || r.cd));
+    if (forbid && s.includes(forbid)) forbidHits.push((pathMod.basename(f)) + ":" + (r.t || r.cd));
   }
   note(`files=${files.length} 词库hits=${ck} 词本hits=${cb}`);
   if (forbid) chk(`no_forbid_${forbid}`, forbidHits.length === 0, `hits=${forbidHits.length} ` + forbidHits.slice(0, 5).join(" / "));
@@ -96,7 +97,8 @@ if (kase === "txt02") {
   chk("multi_select_entry_clickable", !!hit, hit ? `${JSON.stringify(hit.t || hit.cd)} box=${box(hit)}` : "未找到 clickable 的「多选」入口");
 } else if (kase === "a11y03") {
   const rows = load(argv[0]);
-  for (const label of ["上移词性", "下移词性"]) {
+  const labels = opt("labels", "上移词性,下移词性").split(",").map((s) => s.trim()).filter(Boolean);
+  for (const label of labels) {
     const cand = rows.filter((r) => (r.t === label || r.cd === label));
     if (!cand.length) { chk(label + "_present", false, "未找到（设置→卡片字段需展开并滚动到排序区）"); continue; }
     const best = cand.reduce((a, b) => (b.w * b.h > a.w * a.h ? b : a));
@@ -114,7 +116,7 @@ if (kase === "txt02") {
     if (!r.click) continue; const lab = r.cd || r.t; if (!lab) continue; // 无标签可点节点由 a11y 扫描单列
     if (/quicksearchbox|systemui|DocumentsUI|com\.android\./i.test(r.cls)) continue;
     n++;
-    if (r.w < minPx || r.h < minPx) smalls.push(`${fs.basename(f)} "${lab}" ${r.w}x${r.h} ${box(r)}`);
+    if (r.w < minPx || r.h < minPx) smalls.push(`${pathMod.basename(f)} "${lab}" ${r.w}x${r.h} ${box(r)}`);
   }
   chk("no_clickable_below_48dp", smalls.length === 0, `checked=${n} small=${smalls.length}` + (smalls.length ? " :: " + smalls.slice(0, 8).join(" | ") : ""));
 } else if (kase === "a11y01") {

@@ -14,12 +14,17 @@
 | `wcag-contrast.cjs` | **A11Y-01 对比度核验**：解析 `Theme.kt`（Light/Dark × 4 强调色）+ WCAG 相对亮度。**口径 v2（12-23 PM 确认）**：168 项 = 128 常规文字对 + 24 `CiyiPalette.disabled` 实体 token（对 bg/surface/accentSoft）+ 16 FaintHint（实为 `CiyiMuted` 不透明，对 bg/surface）；装饰分隔线 `Alpha.faintHint=0.45` 非文字→另列不计。`--legacy-alpha` 复现 88 旧口径（alpha 0.38/0.45 合成，192 项）作历史对照 | `node tools/qa/wcag-contrast.cjs [Theme.kt] [--md] [--legacy-alpha]`（默认取仓库 `app/.../Theme.kt`；FAIL=0 时退出码 0） |
 | `r1c-assert.cjs` | R1-c 89 逐项节点断言：`txt01/02/03/04`、`df07`、`ui04`、`a11y02/03`、`td02`、`touch-scan`、`a11y01`（调 wcag-contrast v2 判 FAIL=0） | `node tools/qa/r1c-assert.cjs a11y01`；`node tools/qa/r1c-assert.cjs txt03 <nodes.txt>` |
 | `r1c-td06-lib.sh` | TD-06 DB/prefs 快照（计数+明细+表 digest）与基线还原 | `source` 使用（见 `r1c-td06-prep.sh`） |
-| `r1c-td06-prep.sh` | TD-06 夹具 A 构建设备流程（手动回忆 + 2 提交 + 标签 qatag + 卡片夹 qafolder + 放入 1 词）并输出快照 | `bash tools/qa/r1c-td06-prep.sh R1-c-89/td06-prep` |
+| `r1c-td06-prep.sh` | TD-06 夹具 A 构建设备流程（手动回忆 + 提交（1–2 张，脚本按 progress 重试）+ 标签 qatag + 卡片夹 qafolder + 放入 1 词）并输出快照 | `bash tools/qa/r1c-td06-prep.sh R1-c-89/td06-prep` |
 | `r1c-td06-compare.sh` | TD-06 快照语义对比（忽略 db/prefs 原始 sha 与时间戳） | `bash tools/qa/r1c-td06-compare.sh A.snapshot B.snapshot` |
 | `make-td06-fixtures.cjs` | TD-06 坏样本夹具生成（缺字段/legacy v2/截断/类型错/语义坏行/未知高版本/过旧版本，sha 重算） | `node tools/qa/make-td06-fixtures.cjs <RV-85/df08/samples> <outdir>` |
 | `pages-net/NetProbe.java` | **D-B2 网络预测探针**（设备内 `app_process` 运行，分段计 DNS/TCP/TLS/HTTP，8s 超时） | 由 `build.sh`/`run.sh` 调用 |
 | `pages-net/build.sh` | 编译 NetProbe → `probe.jar`（JDK17 `javac --release 8` + build-tools `d8`；可覆盖 `JDK_BIN`/`D8`/`ANDROID_JAR`） | `bash tools/qa/pages-net/build.sh [out.jar]` |
 | `pages-net/run.sh` | 模拟器 NAT 实测（冷启×10/突发×10/不可解析/关闭端口/失败重试），跑后清 `/data/local/tmp/qa_net` | `bash tools/qa/pages-net/run.sh <outdir> [url]` |
+
+## 调用约定
+- 表中 `bash tools/qa/...` / `node tools/qa/...` 均指**仓库根目录（`A:\projects\ciyi` / `/a/projects/ciyi`）**下的脚本路径；也可从任意目录用绝对路径调用（如 `bash /a/projects/ciyi/tools/qa/f881-matrix.sh R1-c-89/f881`）。
+- 数据/工作目录由 `QA_ROOT` 控制（默认 `/a/projects/ciyi_qa_work/sim-20261220`）；输出子目录参数（如 `R1-c-89/f881`）相对 `QA_ROOT` 解析。
+- 设备命令（f881-matrix / r1c-td06-prep / pages-net run）需：`adb root` 生效、已装被测 APK、并先唤醒+常亮（f881-matrix 已内置；其它脚本请先 `svc power stayon true` + `input keyevent 224` + `wm dismiss-keyguard`）。
 
 ## 可复现性说明
 - 脚本内的 QA 根目录/设备序列号/工具链路径均可用环境变量覆盖：`QA_ROOT`、`QA_ROOT_W`、`ADB`、`SERIAL`、`JDK_BIN`、`D8`、`ANDROID_JAR`、`ANDROID_SDK`。
