@@ -199,6 +199,6 @@ private fun StatisticsMoveButton(symbol: String, description: String, enabled: B
     ) {
         Text(symbol,
             style = MaterialTheme.typography.titleLarge,
-            color = if (enabled) CiyiInk else CiyiInkSoft.copy(alpha = CiyiTokens.Alpha.disabled))
+            color = if (enabled) CiyiInk else CiyiDisabled)
     }
 }

@@ -15,7 +15,7 @@ internal object WriteGuardMessages {
     const val DELETE_FOLDER_FAILED = "删除卡片夹失败，请重试"
     const val ADD_TO_FOLDER_FAILED = "放入卡片夹失败，请重试"
     const val REMOVE_FROM_FOLDER_FAILED = "移出卡片夹失败，请重试"
-    const val RENAME_BANK_FAILED = "重命名词库失败，请重试"
+    const val RENAME_BANK_FAILED = "重命名词本失败，请重试"
 }
 
 /**

@@ -380,7 +380,7 @@ fun SettingsScreen(
         ConfirmDialog(
             title = "恢复“$title”默认？",
             message = buildString {
-                append(if (group != null) "只会恢复这一组，其它设置保持不变。" else "只会恢复这一项，其它设置保持不变。")
+                append(if (group != null) "只会恢复这一组，其他设置保持不变。" else "只会恢复这一项，其他设置保持不变。")
                 append("不会删除词库、学习记录或个人笔记。")
                 if (reminderReset) append("本地提醒将按默认值关闭。")
                 if (target.groupId == "algorithm" || target.itemId == "algorithm") {
@@ -412,6 +412,13 @@ private fun SettingsBackupCard(
     restoreError: String?,
     restoreSuccess: String?,
 ) {
+    val restoreRequester = remember { BringIntoViewRequester() }
+    LaunchedEffect(restoreError, restoreSuccess) {
+        if (restoreError != null || restoreSuccess != null) {
+            withFrameNanos { }
+            restoreRequester.bringIntoView()
+        }
+    }
     CiyiPanel(modifier = Modifier.padding(vertical = CiyiTokens.Spacing.sm)) {
         Column {
             Text("备份范围", fontSize = 14.sp, fontWeight = FontWeight.Medium, color = CiyiInk)
@@ -482,13 +489,22 @@ private fun SettingsBackupCard(
                     }
                 }
             }
-            restoreError?.let {
-                Spacer(Modifier.height(CiyiTokens.Spacing.sm))
-                Text(it, color = CiyiWarn, fontSize = 12.sp)
-            }
-            restoreSuccess?.let {
-                Spacer(Modifier.height(CiyiTokens.Spacing.sm))
-                Text(it, color = CiyiAccent, fontSize = 12.sp)
+            if (restoreError != null || restoreSuccess != null) {
+                Column(
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(bottom = 8.dp)
+                        .bringIntoViewRequester(restoreRequester)
+                ) {
+                    restoreError?.let {
+                        Spacer(Modifier.height(CiyiTokens.Spacing.sm))
+                        Text(it, color = CiyiWarn, fontSize = 12.sp)
+                    }
+                    restoreSuccess?.let {
+                        Spacer(Modifier.height(CiyiTokens.Spacing.sm))
+                        Text(it, color = CiyiAccent, fontSize = 12.sp)
+                    }
+                }
             }
         }
     }
@@ -949,7 +965,7 @@ private fun CardOrderControl(settings: Settings, vm: MainViewModel) {
         Text("同一顺序分别作用于正面与背面 · 词头与朗读按钮固定", fontSize = 10.5.sp, color = CiyiMuted)
         Spacer(Modifier.height(6.dp))
         order.forEachIndexed { index, field ->
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.fillMaxWidth().heightIn(min = CiyiTokens.Size.touchTarget), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text(field.label, fontSize = 13.5.sp, color = CiyiInkSoft)
                     Text(

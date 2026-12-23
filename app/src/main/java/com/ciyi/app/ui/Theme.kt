@@ -36,6 +36,7 @@ data class CiyiPalette(
     val switchThumb: Color,
     val switchTrack: Color,
     val switchBorder: Color,
+    val disabled: Color,
     val dark: Boolean
 )
 
@@ -44,15 +45,16 @@ val CiyiLightPalette = CiyiPalette(
     surface = Color(0xFFF3F0E8),
     ink = Color(0xFF1D1D1B),
     inkSoft = Color(0xFF4C4A44),
-    muted = Color(0xFF8B857A),
+    muted = Color(0xFF6B665C),
     hairline = Color(0xFFE6E1D6),
-    accent = Color(0xFF6E8B74),
+    accent = Color(0xFF4F6B57),
     accentSoft = Color(0xFFEDF1EC),
-    warn = Color(0xFFA8625A),
-    hard = Color(0xFFA8863F),
+    warn = Color(0xFF8F4E47),
+    hard = Color(0xFF7A5E2A),
     switchThumb = Color(0xFFFDFCF9),
     switchTrack = Color(0xFFE9E4D9),
     switchBorder = Color(0xFFDDD7CB),
+    disabled = Color(0xFF6B665C),
     dark = false
 )
 
@@ -61,7 +63,7 @@ val CiyiDarkPalette = CiyiPalette(
     surface = Color(0xFF211F1B),
     ink = Color(0xFFECE9E0),
     inkSoft = Color(0xFFC3BEB2),
-    muted = Color(0xFF918B7E),
+    muted = Color(0xFFA29B8C),
     hairline = Color(0xFF322F29),
     accent = Color(0xFF93B19A),
     accentSoft = Color(0xFF24301F),
@@ -70,6 +72,7 @@ val CiyiDarkPalette = CiyiPalette(
     switchThumb = Color(0xFFD9D5CA),
     switchTrack = Color(0xFF2C2A24),
     switchBorder = Color(0xFF3C3931),
+    disabled = Color(0xFFA29B8C),
     dark = true
 )
 
@@ -77,10 +80,10 @@ val LocalCiyiPalette = staticCompositionLocalOf { CiyiLightPalette }
 
 /** 四套低饱和强调色（浅/深），背景与文字色共用纸感底色。 */
 fun AccentMode.accentColor(dark: Boolean): Color = when (this) {
-    AccentMode.SAGE -> if (dark) Color(0xFF93B19A) else Color(0xFF6E8B74)
-    AccentMode.MIST -> if (dark) Color(0xFF8FB0C4) else Color(0xFF5E7F96)
-    AccentMode.CLAY -> if (dark) Color(0xFFC09A85) else Color(0xFF9A705C)
-    AccentMode.PLUM -> if (dark) Color(0xFFAF92B4) else Color(0xFF86688B)
+    AccentMode.SAGE -> if (dark) Color(0xFF93B19A) else Color(0xFF4F6B57)
+    AccentMode.MIST -> if (dark) Color(0xFF8FB0C4) else Color(0xFF42657C)
+    AccentMode.CLAY -> if (dark) Color(0xFFC09A85) else Color(0xFF7A5442)
+    AccentMode.PLUM -> if (dark) Color(0xFFAF92B4) else Color(0xFF6C5071)
 }
 
 fun AccentMode.accentSoftColor(dark: Boolean): Color = when (this) {
@@ -100,6 +103,7 @@ val CiyiAccent: Color @Composable @ReadOnlyComposable get() = LocalCiyiPalette.c
 val CiyiAccentSoft: Color @Composable @ReadOnlyComposable get() = LocalCiyiPalette.current.accentSoft
 val CiyiWarn: Color @Composable @ReadOnlyComposable get() = LocalCiyiPalette.current.warn
 val CiyiHard: Color @Composable @ReadOnlyComposable get() = LocalCiyiPalette.current.hard
+val CiyiDisabled: Color @Composable @ReadOnlyComposable get() = LocalCiyiPalette.current.disabled
 
 @Composable
 fun CiyiPalette.toMaterialScheme() = if (dark) darkColorScheme(

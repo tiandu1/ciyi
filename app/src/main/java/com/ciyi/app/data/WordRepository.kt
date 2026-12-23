@@ -1029,9 +1029,10 @@ class WordRepository(context: Context) {
 
     fun resetBankProgress(bankId: Long) {
         val db = helper.writableDatabase
+        // R1-PERF-04：快照在写事务外完成，避免事务持锁期间同步 dump 17 表 + gzip 写盘。
+        AutoBackup.snapshotV2(appContext, db, "before-reset")
         db.beginTransaction()
         try {
-            AutoBackup.snapshotV2(appContext, db, "before-reset")
             val where = "lexicon_id IN (SELECT lexicon_id FROM bank_words WHERE bank_id=?)"
             val args = arrayOf(bankId.toString())
             db.delete("progress", where, args)
@@ -1770,12 +1771,13 @@ class WordRepository(context: Context) {
 
     fun deleteBank(bankId: Long) {
         val db = helper.writableDatabase
+        val deletable = db.rawQuery("SELECT 1 FROM banks WHERE id=? AND builtin=0", arrayOf(bankId.toString()))
+            .use { it.moveToFirst() }
+        check(deletable) { "不能删除内置词库或不存在的词库" }
+        // R1-PERF-04：快照先于写事务完成，校验失败不产生快照。
+        AutoBackup.snapshotV2(appContext, db, "before-delete")
         db.beginTransaction()
         try {
-            val deletable = db.rawQuery("SELECT 1 FROM banks WHERE id=? AND builtin=0", arrayOf(bankId.toString()))
-                .use { it.moveToFirst() }
-            check(deletable) { "不能删除内置词库或不存在的词库" }
-            AutoBackup.snapshotV2(appContext, db, "before-delete")
             db.execSQL("UPDATE review_log SET bank_id=-1 WHERE bank_id=?", arrayOf(bankId))
             db.execSQL("UPDATE learning_events SET bank_id=-1 WHERE bank_id=?", arrayOf(bankId))
             db.execSQL("UPDATE spell_log SET bank_id=-1 WHERE bank_id=?", arrayOf(bankId))
@@ -1874,13 +1876,21 @@ class WordRepository(context: Context) {
         pending: PendingImportedSettings
     ): RestoreResult {
         val db = helper.writableDatabase
+        val prefs = appContext.getSharedPreferences("ciyi_prefs", Context.MODE_PRIVATE)
+        val currentAlgorithm = AlgorithmState.of(AndroidJournalDatabase(db)) ?: AlgoMode.valueOf(
+            prefs.getString("algo_mode", AlgoMode.SM2.name)!!
+        )
+        val importedAlgorithm = ImportedSettings.algorithm(backup.settings, currentAlgorithm)
+        if (mode == RestoreMode.MERGE) {
+            check(importedAlgorithm == currentAlgorithm) {
+                "备份与当前调度算法不同，请先切换为 ${importedAlgorithm.name} 再合并，或使用替换恢复"
+            }
+        }
+        // R1-PERF-04：恢复前快照在写事务外完成；RestoreRunner 内 hook 保留为测试 seam（生产传空实现）。
+        AutoBackup.snapshotV2(appContext, db, if (mode == RestoreMode.REPLACE) "before-replace" else "before-merge")
         db.beginTransaction()
         try {
-            val prefs = appContext.getSharedPreferences("ciyi_prefs", Context.MODE_PRIVATE)
             val asJournal = AndroidJournalDatabase(db)
-            val currentAlgorithm = AlgorithmState.of(asJournal) ?: AlgoMode.valueOf(
-                prefs.getString("algo_mode", AlgoMode.SM2.name)!!
-            )
             val result = RestoreRunner(
                 db = asJournal,
                 backup = backup,
@@ -1890,7 +1900,7 @@ class WordRepository(context: Context) {
                 currentAlgorithm = currentAlgorithm,
                 plainSettings = { LocalSettingsStore.read(prefs) },
                 challengeStartDayPref = { prefs.getLong("challenge_start_day", -1L) },
-                beforeRestore = { kind -> AutoBackup.snapshotV2(appContext, db, kind) }
+                beforeRestore = { }
             ).execute()
             db.setTransactionSuccessful()
             return result

@@ -171,8 +171,8 @@ fun CiyiDrawer(
 
             Spacer(Modifier.height(14.dp))
             ActionRow(
-                title = "导入自定义词本",
-                subtitle = "CSV / JSON / TXT / APKG",
+                title = "导入词本",
+                subtitle = "CSV / JSON / TXT / APKG · 导入为自定义词本",
                 onClick = {
                     onClose()
                     onImportFile()
@@ -839,7 +839,7 @@ internal fun BankRow(
                 Modifier
                     .size(CiyiTokens.Size.touchTarget)
                     .clip(RoundedCornerShape(CiyiTokens.Radius.small))
-                    .semantics { contentDescription = "重命名词库 ${bank.name}" }
+                    .semantics { contentDescription = "重命名词本 ${bank.name}" }
                     .clickable(onClick = onRename),
                 contentAlignment = Alignment.Center
             ) {
@@ -849,7 +849,7 @@ internal fun BankRow(
                 Modifier
                     .size(CiyiTokens.Size.touchTarget)
                     .clip(RoundedCornerShape(CiyiTokens.Radius.small))
-                    .semantics { contentDescription = "删除词库 ${bank.name}" }
+                    .semantics { contentDescription = "删除词本 ${bank.name}" }
                     .clickable(onClick = onDelete),
                 contentAlignment = Alignment.Center
             ) {

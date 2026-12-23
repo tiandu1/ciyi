@@ -91,6 +91,26 @@ import java.util.Locale
 
 // ====================================================================== 统计页
 
+/** DF-07：在全屏子页展示 vm.message，避免详情/卡片夹/标签操作的失败或结果提示只有日志不可见。 */
+@Composable
+internal fun ScreenMessage(vm: MainViewModel) {
+    val msg = vm.message ?: return
+    LaunchedEffect(msg) {
+        kotlinx.coroutines.delay(2500)
+        if (vm.message == msg) vm.clearMessage()
+    }
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .background(CiyiAccentSoft)
+            .padding(horizontal = CiyiTokens.Spacing.gutter, vertical = 6.dp)
+    ) {
+        Text(msg, fontSize = CiyiTokens.Text.body, color = CiyiInk)
+    }
+}
+
+// ====================================================================== 统计页
+
 /** 今日达标进度环：只读去重词数与有效时长，点它没有任何副作用。 */
 @Composable
 internal fun GoalCard(progress: DailyProgress, compensation: Compensation?) {
@@ -597,6 +617,7 @@ fun FoldersScreen(vm: MainViewModel, onBack: () -> Unit, onOpenFolder: (Long) ->
             "${vm.folders.size} 个夹 · 共 ${vm.folderItemCount} 词 · 独立于词库",
             onBack
         )
+        ScreenMessage(vm)
         LazyColumn(
             Modifier
                 .fillMaxSize()
@@ -781,6 +802,7 @@ fun FolderWordsScreen(
                 " · ${vm.folderWords.size} 词",
             onBack
         )
+        ScreenMessage(vm)
         Row(
             Modifier
                 .fillMaxWidth()
@@ -902,6 +924,7 @@ fun WordDetailScreen(
             .background(CiyiBg)
     ) {
         ScreenHeader("词条详情", "共享进度 · 所有包含这个词的词库", onBack)
+        ScreenMessage(vm)
         val d = vm.wordDetail
         if (d == null) {
             Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
@@ -928,6 +951,10 @@ fun FolderMembershipDialog(vm: MainViewModel, wordId: Long, headword: String, on
         containerColor = CiyiBg,
         title = { Text("「$headword」的卡片夹", fontSize = CiyiTokens.Text.stat) },
         text = {
+            Column {
+            vm.message?.let { msg ->
+                Text(msg, fontSize = CiyiTokens.Text.footnote, color = CiyiWarn, modifier = Modifier.padding(bottom = 6.dp))
+            }
             LazyColumn(Modifier.fillMaxWidth().heightIn(max = 360.dp)) {
                 items(vm.folders, key = { it.id }) { folder ->
                     val included = membership?.contains(folder.id) == true
@@ -940,6 +967,7 @@ fun FolderMembershipDialog(vm: MainViewModel, wordId: Long, headword: String, on
                         }) { Text(if (included) "移出卡片夹" else "放入卡片夹", color = CiyiAccent) }
                     }
                 }
+            }
             }
         },
         confirmButton = { TextButton(onClick = onDismiss) { Text("完成", color = CiyiAccent) } }
@@ -1440,6 +1468,20 @@ private fun CollectionWords(
             if (selectionMode) "点选要批量操作的词" else SmartCollections.predicateHint(kind),
             onBack = { if (selectionMode) { selectionMode = false; selected = emptySet() } else onBack() }
         )
+        if (!selectionMode && vm.smartCollectionWords.isNotEmpty()) {
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = CiyiTokens.Spacing.gutter),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Spacer(Modifier.weight(1f))
+                TextButton(
+                    onClick = { selectionMode = true },
+                    modifier = Modifier.heightIn(min = CiyiTokens.Size.touchTarget)
+                ) {
+                    Text("多选", fontSize = CiyiTokens.Text.control, color = CiyiAccent)
+                }
+            }
+        }
         if (selectionMode) {
             Row(
                 Modifier.fillMaxWidth().padding(horizontal = CiyiTokens.Spacing.gutter),
@@ -1459,7 +1501,7 @@ private fun CollectionWords(
         }
         if (vm.smartCollectionTotal > vm.smartCollectionWords.size && vm.smartCollectionWords.isNotEmpty()) {
             Text(
-                "共 ${vm.smartCollectionTotal} 个，仅列前 ${vm.smartCollectionWords.size} 个；用搜索可进一步缩小范围。",
+                "共 ${vm.smartCollectionTotal} 个，仅列前 ${vm.smartCollectionWords.size} 个；可返回首页用顶栏搜索（默认搜索当前词库，可切换全部词库）缩小范围。",
                 fontSize = CiyiTokens.Text.footnote, color = CiyiMuted,
                 modifier = Modifier.padding(horizontal = CiyiTokens.Spacing.gutter, vertical = 6.dp)
             )
@@ -1487,6 +1529,7 @@ private fun CollectionWords(
                             .background(if (chosen) CiyiAccentSoft else Color.Transparent)
                             .combinedClickable(
                                 role = Role.Button,
+                                onLongClickLabel = "多选",
                                 onLongClick = { selectionMode = true; selected = selected + w.id },
                                 onClick = {
                                     if (selectionMode) selected = if (chosen) selected - w.id else selected + w.id
@@ -1560,7 +1603,7 @@ private fun CollectionWords(
             containerColor = CiyiBg,
             shape = RoundedCornerShape(20.dp),
             title = { Text("从当前词库移出 ${selected.size} 个词？") },
-            text = { Text("只把这些词从本词库移除，词条本身与其它词库的学习进度不受影响。可撤销。") },
+            text = { Text("只把这些词从本词库移除，词条本身与其他词库的学习进度不受影响。可撤销。") },
             confirmButton = {
                 TextButton(onClick = { vm.runBatch(BatchKind.UNLINK_BANK, selected.toList(), bankId = vm.currentBankId); finishOp(); sheet = null }) {
                     Text("移出", color = CiyiWarn)

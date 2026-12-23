@@ -96,7 +96,8 @@ class SubmitFeedbackRemovalWiringTest {
         assertTrue(source.contains("if (vm.message != null)"))
         assertTrue(source.contains("BottomBar("))
         assertTrue(source.contains("message = vm.message"))
-        assertTrue(source.contains("if (vm.studyFailed && !vm.feedLoading)"))
+        assertTrue(source.contains("failure = vm.studyFailed && !vm.feedLoading"))
+        assertTrue(source.contains("onRetry = vm::retryStudy"))
         val vm = viewModel
         assertTrue(vm.contains("message = \"已按建议调整每日队列\""))
         assertTrue(vm.contains("append(\"已恢复：新增 \${r.words} 词 · \${r.progress} 条进度\")"))

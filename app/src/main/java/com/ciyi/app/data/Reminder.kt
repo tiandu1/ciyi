@@ -122,10 +122,11 @@ object Reminder {
             runCatching { alarm.cancel(alarmIntent(context)) }
             runCatching { alarm.cancel(legacyAlarmIntent(context)) }
         }
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+        val cleared = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
             .remove(SCHEDULED_AT_KEY)
             .remove(PENDING_SNOOZE_KEY)
             .commit()
+        if (!cleared) Log.w(TAG, "提醒取消写入失败，排程记录可能残留")
     }
 
     internal fun handleAlarm(context: Context) = synchronized(lock) {
@@ -150,14 +151,16 @@ object Reminder {
             if (scheduledAt == pending.triggerAtMillis) {
                 deliverScheduled(context, plan, scheduledAt, now)
             }
-            prefs.edit().remove(PENDING_SNOOZE_KEY).commit()
+            val snoozeCleared = prefs.edit().remove(PENDING_SNOOZE_KEY).commit()
+            if (!snoozeCleared) Log.w(TAG, "贪睡标记清除失败，可能重复投递") 
             if (ReminderSchedule.inDeliveryWindow(pending.triggerAtMillis, now)) {
                 deliverSnoozed(context, plan, pending, now)
             }
         } else {
             deliverScheduled(context, plan, scheduledAt, now)
         }
-        prefs.edit().remove(SCHEDULED_AT_KEY).commit()
+        val scheduledCleared = prefs.edit().remove(SCHEDULED_AT_KEY).commit()
+        if (!scheduledCleared) Log.w(TAG, "已排程提醒清除失败，可能残留旧触发时间")
     }
 
     internal fun snooze(context: Context, kind: ReminderKind, occurrenceAtMillis: Long) = synchronized(lock) {
@@ -246,7 +249,8 @@ object Reminder {
             now,
             snoozed,
         )
-        prefs.edit().putString(ReminderHistory.PREFS_KEY, ReminderHistory.encode(history)).commit()
+        val historySaved = prefs.edit().putString(ReminderHistory.PREFS_KEY, ReminderHistory.encode(history)).commit()
+        if (!historySaved) Log.w(TAG, "提醒投递历史写入失败，同日去重可能受影响")
         val open = Intent(context, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
             putExtra(EXTRA_KIND, occurrence.rule.kind.name)

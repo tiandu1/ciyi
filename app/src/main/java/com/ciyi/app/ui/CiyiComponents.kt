@@ -66,8 +66,7 @@ internal fun CiyiChoiceChip(
         modifier
             .heightIn(min = CiyiTokens.Size.touchTarget)
             .clip(shape)
-            .background(if (selected) CiyiAccent.copy(alpha = CiyiTokens.Alpha.choiceFill) else Color.Transparent)
-            .then(if (!enabled) Modifier.alpha(CiyiTokens.Alpha.disabled) else Modifier)
+            .background(if (selected) (if (enabled) CiyiAccent else CiyiDisabled).copy(alpha = CiyiTokens.Alpha.choiceFill) else Color.Transparent)
             .then(
                 if (selectable) {
                     Modifier.selectable(selected = selected, enabled = enabled, role = role, onClick = onClick)
@@ -77,7 +76,7 @@ internal fun CiyiChoiceChip(
             )
             .border(
                 CiyiTokens.Size.hairline,
-                if (selected) CiyiAccent.copy(alpha = CiyiTokens.Alpha.choiceBorder) else CiyiHairline,
+                if (selected && enabled) CiyiAccent.copy(alpha = CiyiTokens.Alpha.choiceBorder) else CiyiHairline,
                 shape
             )
             .semantics { contentDescription = label }
@@ -96,11 +95,11 @@ internal fun CiyiChoiceChip(
                 Modifier
                     .width(CiyiTokens.Size.selectionMarker)
                     .height(CiyiTokens.Size.selectionMarkerHeight)
-                    .background(if (selected) CiyiAccent else Color.Transparent)
+                    .background(if (selected) (if (enabled) CiyiAccent else CiyiDisabled) else Color.Transparent)
             )
             Spacer(Modifier.width(CiyiTokens.Spacing.sm))
         }
-        Text(label, fontSize = 14.sp, color = CiyiInk, letterSpacing = 1.sp)
+        Text(label, fontSize = 14.sp, color = if (enabled) CiyiInk else CiyiDisabled, letterSpacing = 1.sp)
     }
 }
 
@@ -207,11 +206,11 @@ internal fun CiyiValueRow(
         horizontalArrangement = Arrangement.spacedBy(CiyiTokens.Spacing.md)
     ) {
         Column(Modifier.weight(1f)) {
-            Text(title, fontSize = 13.sp, color = if (enabled) CiyiInkSoft else CiyiMuted)
-            if (subtitle != null) Text(subtitle, fontSize = 10.sp, color = CiyiMuted)
+            Text(title, fontSize = 13.sp, color = if (enabled) CiyiInkSoft else CiyiDisabled)
+            if (subtitle != null) Text(subtitle, fontSize = 10.sp, color = if (enabled) CiyiMuted else CiyiDisabled)
         }
-        Text(value, fontSize = 12.5.sp, color = if (enabled) CiyiAccent else CiyiMuted)
-        ChevronDownIcon(Modifier.sizeIn(minWidth = iconSize, minHeight = iconSize), if (enabled) CiyiMuted else CiyiMuted.copy(alpha = CiyiTokens.Alpha.faintHint))
+        Text(value, fontSize = 12.5.sp, color = if (enabled) CiyiAccent else CiyiDisabled)
+        ChevronDownIcon(Modifier.sizeIn(minWidth = iconSize, minHeight = iconSize), if (enabled) CiyiMuted else CiyiDisabled)
     }
 }
 

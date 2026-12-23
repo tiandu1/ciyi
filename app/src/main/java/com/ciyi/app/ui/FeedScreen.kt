@@ -161,13 +161,6 @@ fun FeedScreen(
                 onOpenWord = onOpenWord
             )
         }
-        if (vm.studyFailed && !vm.feedLoading) {
-            Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().background(CiyiBg)
-                .navigationBarsPadding().padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                Text("保存或载入未完成，学习已暂停", color = CiyiWarn, fontSize = 14.sp)
-                TextButton(onClick = vm::retryStudy) { Text("重新载入已保存的位置", color = CiyiAccent) }
-            }
-        }
     }
 }
 
@@ -320,6 +313,13 @@ private fun FeedPager(
             performPickup(p, zone.id)
         }
 
+        // R1-PERF-03：长会话裁剪旧卡后 vm.currentPage 会变小，Pager 需同步回新索引（不触发重复提交）。
+        LaunchedEffect(vm.currentPage, vm.cards.size) {
+            val target = vm.currentPage.coerceIn(0, (vm.cards.size - 1).coerceAtLeast(0))
+            if (pagerState.pageCount > 0 && pagerState.currentPage != target) {
+                pagerState.scrollToPage(target)
+            }
+        }
         LaunchedEffect(pagerState) {
             snapshotFlow { pagerState.settledPage }.collect { page ->
                 vm.onPageChanged(page)
@@ -444,11 +444,13 @@ private fun FeedPager(
         }
 
         val current = vm.cards.getOrNull(pagerState.currentPage)
-        // 底部不再放常驻提示与提交反馈（用户裁定）：只保留全局 message 通道（改判、补签、撤销结果、失败原因）。
+        // 底部统一槽位：正常显示 message 通道，studyFailed 时由同一槽位展示失败态与重试（TD-05/UI-04）。
         BottomBar(
             modifier = Modifier.align(Alignment.BottomCenter),
             message = vm.message,
             compact = compactBottomBar,
+            failure = vm.studyFailed && !vm.feedLoading,
+            onRetry = vm::retryStudy,
             onScrimHeightChanged = { bottomBarHeight = it }
         )
 
@@ -511,6 +513,8 @@ private fun BottomBar(
     modifier: Modifier = Modifier,
     message: String?,
     compact: Boolean = false,
+    failure: Boolean = false,
+    onRetry: () -> Unit = {},
     onScrimHeightChanged: (Dp) -> Unit = {}
 ) {
     val density = LocalDensity.current
@@ -532,20 +536,34 @@ private fun BottomBar(
                 .padding(top = if (compact) 10.dp else 30.dp, bottom = if (compact) 6.dp else 18.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Box(Modifier.heightIn(min = if (compact) 16.dp else 18.dp), contentAlignment = Alignment.Center) {
-                val caption = message
-                if (caption != null) {
-                    Text(
-                        text = caption,
-                        style = TextStyle(
-                            fontSize = 11.5.sp,
-                            lineHeight = 13.sp,
-                            letterSpacing = 0.6.sp,
-                            platformStyle = PlatformTextStyle(includeFontPadding = false)
-                        ),
-                        // 底部只剩 message 通道，配色固定用强调色（原来还要区分提示与消息）。
-                        color = CiyiAccent
-                    )
+            if (failure) {
+                Row(
+                    Modifier.fillMaxWidth().heightIn(min = CiyiTokens.Size.touchTarget),
+                    horizontalArrangement = Arrangement.Center,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text("保存或载入未完成，学习已暂停", color = CiyiWarn, fontSize = 14.sp)
+                    Spacer(Modifier.width(CiyiTokens.Spacing.sm))
+                    TextButton(onClick = onRetry) {
+                        Text("重新载入已保存的位置", color = CiyiAccent)
+                    }
+                }
+            } else {
+                Box(Modifier.heightIn(min = if (compact) 16.dp else 18.dp), contentAlignment = Alignment.Center) {
+                    val caption = message
+                    if (caption != null) {
+                        Text(
+                            text = caption,
+                            style = TextStyle(
+                                fontSize = 11.5.sp,
+                                lineHeight = 13.sp,
+                                letterSpacing = 0.6.sp,
+                                platformStyle = PlatformTextStyle(includeFontPadding = false)
+                            ),
+                            // 底部只剩 message 通道，配色固定用强调色（原来还要区分提示与消息）。
+                            color = CiyiAccent
+                        )
+                    }
                 }
             }
         }
@@ -1422,6 +1440,7 @@ internal fun IconTap(
     Box(
         Modifier
             .size(CiyiTokens.Size.touchTarget)
+            .heightIn(min = CiyiTokens.Size.touchTarget)
             .clip(RoundedCornerShape(CiyiTokens.Radius.medium))
             .clickable(enabled = enabled, onClick = onClick)
             .graphicsLayer { alpha = if (enabled) 1f else CiyiTokens.Alpha.disabled }

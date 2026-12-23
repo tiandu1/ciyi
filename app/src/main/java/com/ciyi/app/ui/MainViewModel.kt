@@ -29,6 +29,7 @@ import com.ciyi.app.core.withLockAndCleanup
 import com.ciyi.app.core.BackupReading
 import com.ciyi.app.core.Compensation
 import com.ciyi.app.core.AdaptiveEngine
+import com.ciyi.app.core.ActivityCounts
 import com.ciyi.app.core.DailyGoal
 import com.ciyi.app.core.DrawerSections
 import com.ciyi.app.core.DailyProgress
@@ -167,6 +168,13 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     var statsLoading by mutableStateOf(false); private set
     var statsError by mutableStateOf<String?>(null); private set
     private var statsJob: Job? = null
+    // R1-PERF-02：目标读数的历史日缓存。评分只改变今天，历史日不重扫 learning_events；
+    // 任何会改动历史事件（撤销/重置/恢复/批量撤销）的操作调用 invalidateGoalCache()。
+    private var goalCacheBoundary = -1
+    private var goalCacheTodayStart = Long.MIN_VALUE
+    private var goalCacheWordIds: Map<Long, Set<Long>> = emptyMap()
+    private var goalCacheActivities: Map<Long, ActivityCounts> = emptyMap()
+    private var goalCacheSeconds: Map<Long, Int> = emptyMap()
     /** 1.26.2 自适应建议：引擎产出的每日队列调整建议，等待用户确认；null=无建议。 */
     var adaptiveSuggestion by mutableStateOf<QueueSuggestion?>(null); private set
     /** 本次会话是否已就当前建议做过展示，避免反复弹。 */
@@ -532,6 +540,12 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         message = failureMessage
     }
 
+    /** TD-07 读类：读取失败记录日志、保留上次状态，并经既有 message 通道提示。 */
+    private fun onReadFailed(operation: String, e: Exception, failureMessage: String) {
+        Log.w(TAG, "$operation 失败：${e.message}", e)
+        message = failureMessage
+    }
+
     /** 从当前词库第一张重新开始 */
     fun restartBank() {
         val bankId = currentBankId
@@ -750,6 +764,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         settledPage = index
         currentPage = index
         flushTimedRepeats()
+        pruneSessionHistory()
         persistStudy(marks)
     }
 
@@ -930,6 +945,29 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    /**
+     * R1-PERF-03：长会话只保留当前页之前 [SESSION_RETAIN_BEHIND] 张卡（下滑回看窗口），
+     * 更早的卡与草稿/提交/时长映射一并回收；shownWordIds 保留用于去重，避免同词再次入队。
+     * 由 FeedScreen 监听 vm.currentPage 把 Pager 对齐到缩短后的索引。
+     */
+    private fun pruneSessionHistory() {
+        if (currentPage <= SESSION_RETAIN_BEHIND) return
+        val drop = currentPage - SESSION_RETAIN_BEHIND
+        if (drop >= cards.size) return
+        val removedUids = cards.subList(0, drop).map { it.uid }
+        val removedSet = removedUids.toHashSet()
+        cards.subList(0, drop).clear()
+        currentPage -= drop
+        settledPage = (settledPage - drop).coerceAtLeast(0)
+        removedUids.forEach { uid ->
+            drafts.remove(uid)
+            submitted.remove(uid)
+            submittedEntries.remove(uid)
+            cardMillis.remove(uid)
+        }
+        timedRepeats = timedRepeats.filterNot { it.uid in removedSet }
+    }
+
     fun clearMessage() {
         message = null
     }
@@ -966,6 +1004,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                         }
                         message = "已撤回改判，「${entry.headword}」回到${gradeLabel(restored)}"
                     }
+                    invalidateGoalCache()
                     refreshStats()
                     refreshBanks()
                 } catch (e: CancellationException) { throw e }
@@ -998,7 +1037,13 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         val core = settings.coreOnly
         val boundary = settings.dayBoundaryHour
         viewModelScope.launch {
-            stats = withContext(Dispatchers.IO) { repo.stats(bankId, core, boundary) }
+            try {
+                stats = withContext(Dispatchers.IO) { repo.stats(bankId, core, boundary) }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                onReadFailed("refreshStats", e, ReadRefreshMessages.STATS_FAILED)
+            }
         }
         refreshDailyProgress()
     }
@@ -1012,11 +1057,17 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         val newLimit = settings.dailyNewLimit
         val reviewLimit = settings.dailyReviewLimit
         viewModelScope.launch {
-            val suggestion = withContext(Dispatchers.IO) {
-                val metrics = repo.adaptiveMetrics(bankId, core, System.currentTimeMillis(), newLimit, reviewLimit)
-                AdaptiveEngine.suggest(metrics)
+            try {
+                val suggestion = withContext(Dispatchers.IO) {
+                    val metrics = repo.adaptiveMetrics(bankId, core, System.currentTimeMillis(), newLimit, reviewLimit)
+                    AdaptiveEngine.suggest(metrics)
+                }
+                adaptiveSuggestion = suggestion
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                onReadFailed("computeAdaptiveSuggestion", e, ReadRefreshMessages.SUGGESTION_FAILED)
             }
-            adaptiveSuggestion = suggestion
         }
     }
 
@@ -1047,8 +1098,17 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         val boundary = settings.dayBoundaryHour
         CiyiWidget.updateAll(getApplication())
         viewModelScope.launch {
-            banks = withContext(Dispatchers.IO) { repo.banks() }
-            if (bankId >= 0) stats = withContext(Dispatchers.IO) { repo.stats(bankId, core, boundary) }
+            try {
+                val fresh = withContext(Dispatchers.IO) {
+                    repo.banks() to if (bankId >= 0) repo.stats(bankId, core, boundary) else null
+                }
+                banks = fresh.first
+                fresh.second?.let { stats = it }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                onReadFailed("refreshBanks", e, ReadRefreshMessages.BANKS_FAILED)
+            }
         }
     }
 
@@ -1136,9 +1196,32 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         // 最长连续要看整段历史，learning_events 也没有 at 索引，限定起始时间省不下扫描。
         // 一次读出词 id 集合：目标侧的词数视图与挑战侧的跨天并集都从它派生，两侧不会看到不同的事件。
         // untilAt 与统计页的 at <= now 对齐，按备份原样导入的未来时刻不会凭空进今天的桶。
-        val wordIds = repo.wordIdsByDay(boundary, sinceAt = 0L, untilAt = now)
+        val todayStart = DailyGoal.todayStart(now, boundary)
+        val wordIds: Map<Long, Set<Long>>
+        val activities: Map<Long, ActivityCounts>
+        val seconds: Map<Long, Int>
+        if (goalCacheBoundary == boundary && goalCacheTodayStart == todayStart) {
+            // 同一业务日内：历史日直接复用缓存，仅重算今天（评分/撤销今天事件会反映在下一次刷新）。
+            val todayWordIds = repo.wordIdsByDay(boundary, sinceAt = todayStart, untilAt = now)
+            val todayActivities = repo.activityCountsByDay(boundary, sinceAt = todayStart, untilAt = now)
+            val todaySeconds = repo.activeSecondsByDay(boundary, sinceAt = todayStart, untilAt = now)
+            wordIds = goalCacheWordIds + todayWordIds
+            activities = goalCacheActivities + todayActivities
+            seconds = goalCacheSeconds + todaySeconds
+        } else {
+            val fullWordIds = repo.wordIdsByDay(boundary, sinceAt = 0L, untilAt = now)
+            val fullActivities = repo.activityCountsByDay(boundary, sinceAt = 0L, untilAt = now)
+            val fullSeconds = repo.activeSecondsByDay(boundary, sinceAt = 0L, untilAt = now)
+            wordIds = fullWordIds
+            activities = fullActivities
+            seconds = fullSeconds
+            goalCacheBoundary = boundary
+            goalCacheTodayStart = todayStart
+            goalCacheWordIds = fullWordIds.filterKeys { it < today }
+            goalCacheActivities = fullActivities.filterKeys { it < today }
+            goalCacheSeconds = fullSeconds.filterKeys { it < today }
+        }
         val counts = wordIds.mapValues { it.value.size }
-        val activities = repo.activityCountsByDay(boundary, sinceAt = 0L, untilAt = now)
         var timeline = ActivityGoalTimeline.decode(prefs.getString(ActivityGoalTimeline.PREFS_KEY, null))
         if (timeline.preferencesFor(today) != settings.activityGoal.normalized()) {
             timeline = timeline.with(settings.activityGoal, today)
@@ -1157,7 +1240,6 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         // 补偿只抬词数，不抬时长：时长目标与漏学补偿是两条独立的轴。
         val time = if (settings.dailyGoalMode == GoalMode.WORDS) TimeGoal.OFF
         else TimeGoal(settings.dailyGoalMode, settings.dailyGoalMinutes, timeGoalDay())
-        val seconds = repo.activeSecondsByDay(boundary, sinceAt = 0L, untilAt = now)
         val progress = DailyGoal.progress(
             counts = goalCounts,
             rawCounts = counts,
@@ -1196,6 +1278,15 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         val today = DailyGoal.today(boundaryHour = settings.dayBoundaryHour)
         prefs.edit().putLong("time_goal_since_day", today).apply()
         return today
+    }
+
+    /** R1-PERF-02：历史事件被改写后清空缓存，下次刷新回到全量重算。 */
+    private fun invalidateGoalCache() {
+        goalCacheBoundary = -1
+        goalCacheTodayStart = Long.MIN_VALUE
+        goalCacheWordIds = emptyMap()
+        goalCacheActivities = emptyMap()
+        goalCacheSeconds = emptyMap()
     }
 
     /** 一次读数同时刷目标进度与补偿，避免两块显示来自不同时刻的事件表。 */
@@ -1305,13 +1396,20 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             return
         }
         searchJob = viewModelScope.launch {
-            delay(160)
-            searching = true
-            val bankId = if (searchAllBanks) -1L else currentBankId
-            markMutex.withLock {
-                searchResults = withContext(Dispatchers.IO) { repo.search(q, bankId) }
+            try {
+                delay(160)
+                searching = true
+                val bankId = if (searchAllBanks) -1L else currentBankId
+                markMutex.withLock {
+                    searchResults = withContext(Dispatchers.IO) { repo.search(q, bankId) }
+                }
+                searching = false
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                searching = false
+                onReadFailed("updateSearchQuery", e, ReadRefreshMessages.SEARCH_FAILED)
             }
-            searching = false
         }
     }
 
@@ -1323,11 +1421,21 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     fun openWord(lexiconId: Long) {
         if (spellingMode && spellQueue.getOrNull(spellIndex)?.id == lexiconId) previewSpell()
         recordRecent(lexiconId)
+        val previousDetail = wordDetail
         detailLoading = true
         wordDetail = null
         viewModelScope.launch {
-            markMutex.withLock {
-                wordDetail = withContext(Dispatchers.IO) { repo.wordDetail(lexiconId, currentBankId) }
+            try {
+                wordDetail = markMutex.withLock {
+                    withContext(Dispatchers.IO) { repo.wordDetail(lexiconId, currentBankId) }
+                }
+            } catch (e: CancellationException) {
+                wordDetail = previousDetail
+                throw e
+            } catch (e: Exception) {
+                wordDetail = previousDetail
+                onReadFailed("openWord", e, ReadRefreshMessages.WORD_FAILED)
+            } finally {
                 detailLoading = false
             }
         }
@@ -1467,10 +1575,17 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         val core = settings.coreOnly
         val ignored = ignoredLeechIds.toSet()
         viewModelScope.launch {
-            markMutex.withLock {
-                leeches = withContext(Dispatchers.IO) {
-                    repo.leechWords(bankId, LEECH_MIN_LAPSES, core, ignored)
+            try {
+                markMutex.withLock {
+                    leeches = withContext(Dispatchers.IO) {
+                        repo.leechWords(bankId, LEECH_MIN_LAPSES, core, ignored)
+                    }
                 }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                onReadFailed("loadLeeches", e, ReadRefreshMessages.LEECHES_FAILED)
+            } finally {
                 leechLoading = false
             }
         }
@@ -1487,9 +1602,16 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         val core = settings.coreOnly
         val now = System.currentTimeMillis()
         viewModelScope.launch {
-            markMutex.withLock {
-                smartCollections = withContext(Dispatchers.IO) { repo.smartCollections(bankId, core, now) }
-                allWordTags = withContext(Dispatchers.IO) { repo.allTags() }
+            try {
+                markMutex.withLock {
+                    smartCollections = withContext(Dispatchers.IO) { repo.smartCollections(bankId, core, now) }
+                    allWordTags = withContext(Dispatchers.IO) { repo.allTags() }
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                onReadFailed("loadSmartCollections", e, ReadRefreshMessages.COLLECTIONS_FAILED)
+            } finally {
                 smartCollectionsLoading = false
             }
         }
@@ -1498,20 +1620,34 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     /** 打开某智能集合，加载命中词（按词头序）。 */
     fun openCollection(kind: SmartCollectionKind) {
         val bankId = currentBankId
+        val previousKind = openSmartCollection
+        val previousWords = smartCollectionWords
+        val previousTotal = smartCollectionTotal
         openSmartCollection = kind
         smartCollectionWords = emptyList()
+        smartCollectionTotal = 0
         if (bankId < 0) return
         smartCollectionWordsLoading = true
         val core = settings.coreOnly
         val now = System.currentTimeMillis()
         viewModelScope.launch {
-            val result = withContext(Dispatchers.IO) {
-                val ids = repo.smartCollectionWordIds(kind, bankId, core, now)
-                ids.size to repo.wordsByIds(ids.take(COLLECTION_DISPLAY_CAP), bankId)
-            }
-            markMutex.withLock {
-                smartCollectionTotal = result.first
-                smartCollectionWords = result.second
+            try {
+                val result = withContext(Dispatchers.IO) {
+                    val ids = repo.smartCollectionWordIds(kind, bankId, core, now)
+                    ids.size to repo.wordsByIds(ids.take(COLLECTION_DISPLAY_CAP), bankId)
+                }
+                markMutex.withLock {
+                    smartCollectionTotal = result.first
+                    smartCollectionWords = result.second
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                openSmartCollection = previousKind
+                smartCollectionWords = previousWords
+                smartCollectionTotal = previousTotal
+                onReadFailed("openCollection", e, ReadRefreshMessages.COLLECTIONS_FAILED)
+            } finally {
                 smartCollectionWordsLoading = false
             }
         }
@@ -1606,6 +1742,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                     nonCancellableResult { withContext(Dispatchers.IO) { repo.resetWordProgress(lexiconId) } }
                         .onSuccess {
                             message = "「$headword」已重置为新词"
+                            invalidateGoalCache()
                             loadLeeches()
                             refreshStats()
                             refreshBanks()
@@ -1754,6 +1891,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     private suspend fun afterHistoryWrite() {
+        invalidateGoalCache()
         undoCount = withContext(Dispatchers.IO) { repo.undoCount() }
         refreshStats()
         refreshBanks()
@@ -1766,8 +1904,15 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     fun refreshFolders() {
         viewModelScope.launch {
-            folders = withContext(Dispatchers.IO) { repo.folders() }
-            folderItemCount = withContext(Dispatchers.IO) { repo.folderItemCount() }
+            try {
+                val fresh = withContext(Dispatchers.IO) { repo.folders() to repo.folderItemCount() }
+                folders = fresh.first
+                folderItemCount = fresh.second
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                onReadFailed("refreshFolders", e, ReadRefreshMessages.FOLDERS_FAILED)
+            }
         }
     }
 
@@ -1859,8 +2004,15 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         val bankId = if (folderAllBanks) -1L else currentBankId
         val preferred = currentBankId
         viewModelScope.launch {
-            markMutex.withLock {
-                folderWords = withContext(Dispatchers.IO) { repo.folderWords(folderId, bankId, preferred) }
+            try {
+                markMutex.withLock {
+                    folderWords = withContext(Dispatchers.IO) { repo.folderWords(folderId, bankId, preferred) }
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                onReadFailed("loadFolderWords", e, ReadRefreshMessages.FOLDERS_FAILED)
+            } finally {
                 folderLoading = false
             }
         }
@@ -1914,7 +2066,13 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     fun foldersOfWord(lexiconId: Long, onResult: (Set<Long>) -> Unit) {
         viewModelScope.launch {
-            onResult(withContext(Dispatchers.IO) { repo.foldersOf(lexiconId) })
+            try {
+                onResult(withContext(Dispatchers.IO) { repo.foldersOf(lexiconId) })
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                onReadFailed("foldersOfWord", e, ReadRefreshMessages.FOLDERS_FAILED)
+            }
         }
     }
 
@@ -2171,8 +2329,14 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         val ids = recentIds
         val bankId = currentBankId
         viewModelScope.launch {
-            markMutex.withLock {
-                recentHits = withContext(Dispatchers.IO) { repo.hitsForIds(ids, bankId) }
+            try {
+                markMutex.withLock {
+                    recentHits = withContext(Dispatchers.IO) { repo.hitsForIds(ids, bankId) }
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                onReadFailed("loadRecentHits", e, ReadRefreshMessages.RECENT_FAILED)
             }
         }
     }
@@ -2360,7 +2524,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                     } else {
                         rollback.putString(ActivityGoalTimeline.PREFS_KEY, snapshot.activityGoalTimeline)
                     }
-                    rollback.commit()
+                    if (!rollback.commit()) Log.w(TAG, "设置回滚写入失败，内存映射可能与磁盘不一致")
                 }
             )
             if (!committed) return false
@@ -2715,6 +2879,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     private suspend fun finishCommittedRestore(committed: CommittedRestore) {
+        invalidateGoalCache()
         val outcome = nonCancellableResult { synchronizeRestoredUi(committed) }
         outcome.onSuccess { settingsApplied ->
             val r = committed.result
@@ -2833,8 +2998,9 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                             undoCount = 0
                             batchUndoHint = null
                             withContext(Dispatchers.IO) { repo.banks() }.also { banks = it }
+                            invalidateGoalCache()
                         }
-                        message = "已删除词库，卡片夹和学习记录已保留" +
+                        message = "已删除词本，卡片夹和学习记录已保留" +
                             if (synchronized.isFailure) "；词库列表刷新失败，请稍后重试" else ""
                     }.onFailure {
                         message = "删除失败：${it.message}"
@@ -2864,7 +3030,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                             undoCount = 0
                             batchUndoHint = null
                             message = "已重置本词库单词的共享学习进度"
-                        }.onFailure { message = "重置失败：${it.message}" }
+                            invalidateGoalCache()
+                        }.onFailure { message = "重置失败：$it" }
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
@@ -2884,6 +3051,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         private const val SPELL_COUNT = 10
         private const val HISTORY_MAX = 8
         private const val RECENT_MAX = 8
+        /** R1-PERF-03：长会话保留当前页之前的卡片窗口（可下滑回看）。 */
+        private const val SESSION_RETAIN_BEHIND = 240
 
         /** 学习记录页的词库筛选哨兵值。 */
         const val HISTORY_CURRENT_BANK = -2L

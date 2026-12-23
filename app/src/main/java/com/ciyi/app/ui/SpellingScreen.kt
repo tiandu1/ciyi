@@ -745,7 +745,6 @@ private fun SpellKey(
             .graphicsLayer {
                 scaleX = if (pressed && enabled) 0.95f else 1f
                 scaleY = if (pressed && enabled) 0.95f else 1f
-                alpha = if (enabled) 1f else CiyiTokens.Alpha.disabled
             }
             .background(
                 if (pressed && enabled) CiyiHairline.copy(alpha = CiyiTokens.Alpha.pressed)
@@ -761,7 +760,7 @@ private fun SpellKey(
     ) {
         Text(
             label,
-            color = CiyiInk,
+            color = if (enabled) CiyiInk else CiyiDisabled,
             fontSize = fontSize,
             fontWeight = if (emphasized) FontWeight.Medium else FontWeight.Normal,
             maxLines = 1,
