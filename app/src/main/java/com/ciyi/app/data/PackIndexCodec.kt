@@ -63,14 +63,18 @@ object UpdateEndpoints {
         "raw.githubusercontent.com",
     )
 
-    fun isAllowedUrl(url: String): Boolean = runCatching {
-        val uri = URI(url)
-        uri.scheme.equals("https", ignoreCase = true) &&
-            uri.userInfo == null &&
-            uri.host != null &&
-            uri.host.lowercase() in ALLOWED_HOSTS &&
-            (uri.port == -1 || uri.port == 443)
-    }.getOrDefault(false)
+    fun isAllowedUrl(url: String): Boolean {
+        return try {
+            val uri = URI(url)
+            uri.scheme.equals("https", ignoreCase = true) &&
+                uri.userInfo == null &&
+                uri.host != null &&
+                uri.host.lowercase() in ALLOWED_HOSTS &&
+                (uri.port == -1 || uri.port == 443)
+        } catch (e: Exception) {
+            false
+        }
+    }
 
     /** D-B2 版本防缓存：附加 ?t=<分钟时间戳>（同分钟复用，跨分钟变化）。 */
     fun withCacheBuster(url: String, nowMs: Long): String {
@@ -238,12 +242,12 @@ object PackDigest {
             md.update(buf, 0, n)
             onProgress(total)
         }
-        val hex = md.digest().joinToString("") { "%02x".format(it) }
+        val hex = toHex(md.digest())
         return PackDigestResult(total, hex)
     }
 
     fun matches(result: PackDigestResult, expectedSize: Long, expectedSha256: String): Boolean =
         result.bytes == expectedSize && result.sha256.equals(expectedSha256, ignoreCase = false)
 
-    fun toHex(bytes: ByteArray): String = bytes.joinToString("") { "%02x".format(it) }
+    fun toHex(bytes: ByteArray): String = bytes.joinToString("") { "%02x".format(it.toInt() and 0xff) }
 }
