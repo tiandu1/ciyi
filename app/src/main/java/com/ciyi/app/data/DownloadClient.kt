@@ -96,6 +96,67 @@ class DownloadClient(
         return last
     }
 
+    /** WS6/A：拉取 latest.json（同样端点 fallback/重试/防缓存/上限；校验失败 INVALID_MANIFEST）。 */
+    suspend fun fetchLatest(
+        endpoints: List<String> = UpdateEndpoints.LATEST_ENDPOINTS,
+        nowMs: Long = System.currentTimeMillis(),
+    ): DownloadResult<UpdateManifest> {
+        var last: DownloadResult.Failure = DownloadResult.Failure(DownloadFailure.OFFLINE_OR_TIMEOUT)
+        val deadline = System.currentTimeMillis() + DownloadPolicy.INDEX_TOTAL_BUDGET_MS
+        val headers = mapOf(
+            "Cache-Control" to "no-cache",
+            "Pragma" to "no-cache",
+            "Accept" to "application/json",
+            "User-Agent" to userAgent,
+        )
+        for (base in endpoints) {
+            val url = UpdateEndpoints.withCacheBuster(base, nowMs)
+            if (!UpdateEndpoints.isAllowedUrl(url)) return DownloadResult.Failure(DownloadFailure.UNTRUSTED_URL)
+            for (attempt in 0 until DownloadPolicy.INDEX_ATTEMPTS_PER_URL) {
+                if (System.currentTimeMillis() > deadline) return last
+                val result = fetchLatestOnce(url, headers)
+                when (result) {
+                    is DownloadResult.Success -> return result
+                    is DownloadResult.Failure -> {
+                        last = result
+                        if (result.failure == DownloadFailure.UNTRUSTED_URL ||
+                            result.failure == DownloadFailure.INVALID_MANIFEST
+                        ) return result
+                        if (attempt + 1 < DownloadPolicy.INDEX_ATTEMPTS_PER_URL) sleepBackoff(attempt)
+                    }
+                }
+            }
+        }
+        return last
+    }
+
+    private suspend fun fetchLatestOnce(url: String, headers: Map<String, String>): DownloadResult<UpdateManifest> {
+        val opened = openChecked(
+            url, DownloadPolicy.INDEX_CONNECT_TIMEOUT_MS, DownloadPolicy.INDEX_READ_TIMEOUT_MS, headers
+        )
+        val response = when (opened) {
+            is DownloadResult.Failure -> return opened
+            is DownloadResult.Success -> opened.value
+        }
+        try {
+            val body = response.body ?: return DownloadResult.Failure(DownloadFailure.INVALID_MANIFEST)
+            val bytes = readLimited(body, DownloadPolicy.MAX_INDEX_BYTES)
+                ?: return DownloadResult.Failure(DownloadFailure.INVALID_MANIFEST)
+            val parsed = UpdateManifestCodec.parse(bytes.toString(Charsets.UTF_8))
+            return if (parsed.ok) DownloadResult.Success(parsed.manifest!!)
+            else DownloadResult.Failure(DownloadFailure.INVALID_MANIFEST)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            return DownloadResult.Failure(
+                if (e is SocketTimeoutException || e is IOException) DownloadFailure.OFFLINE_OR_TIMEOUT
+                else DownloadFailure.INVALID_MANIFEST
+            )
+        } finally {
+            closeQuietly(response.body)
+        }
+    }
+
     private suspend fun fetchManifestOnce(url: String, headers: Map<String, String>): DownloadResult<PackIndex> {
         val opened = openChecked(
             url, DownloadPolicy.INDEX_CONNECT_TIMEOUT_MS, DownloadPolicy.INDEX_READ_TIMEOUT_MS, headers
@@ -154,7 +215,7 @@ class DownloadClient(
             val url = plan[index]
             val attemptNo = attemptsByUrl.getOrDefault(url, 0)
             attemptsByUrl[url] = attemptNo + 1
-            val result = downloadOnce(pack, url, part, zip, onProgress)
+            val result = downloadOnce(pack.sizeBytes, pack.sha256, url, part, zip, onProgress)
             if (result is DownloadResult.Success) return result
             val failure = result as DownloadResult.Failure
             last = failure
@@ -174,7 +235,8 @@ class DownloadClient(
     }
 
     private suspend fun downloadOnce(
-        pack: PackIndexEntry,
+        sizeBytes: Long,
+        sha256: String,
         url: String,
         part: File,
         zip: File,
@@ -192,21 +254,21 @@ class DownloadClient(
                 is DownloadResult.Success -> opened.value
             }
             try {
-                if (response.contentLength != null && response.contentLength != pack.sizeBytes) {
+                if (response.contentLength != null && response.contentLength != sizeBytes) {
                     return DownloadResult.Failure(DownloadFailure.SIZE_MISMATCH)
                 }
                 val body = response.body ?: return DownloadResult.Failure(DownloadFailure.OFFLINE_OR_TIMEOUT)
                 val job = currentCoroutineContext()[Job]
                 val digest = FileOutputStream(part).use { out ->
-                    val result = PackDigest.copyAndHash(body, out, pack.sizeBytes) { bytes ->
+                    val result = PackDigest.copyAndHash(body, out, sizeBytes) { bytes ->
                         job?.ensureActive()
                         onProgress(bytes)
                     }
                     out.flush()
                     result
                 }
-                if (digest.bytes != pack.sizeBytes) return DownloadResult.Failure(DownloadFailure.SIZE_MISMATCH)
-                if (!PackDigest.matches(digest, pack.sizeBytes, pack.sha256)) {
+                if (digest.bytes != sizeBytes) return DownloadResult.Failure(DownloadFailure.SIZE_MISMATCH)
+                if (!PackDigest.matches(digest, sizeBytes, sha256)) {
                     return DownloadResult.Failure(DownloadFailure.HASH_MISMATCH)
                 }
                 if (!part.renameTo(zip)) return DownloadResult.Failure(DownloadFailure.PACK_INVALID)
@@ -231,6 +293,56 @@ class DownloadClient(
                 zip.delete()
             }
         }
+    }
+
+    /** WS6/A：下载 APK 到 cacheDir/updates/update-<version>.apk.part→.apk；与词库包同规则（主2+mirrors1≤4、校验/取消清理）。 */
+    suspend fun downloadApk(
+        manifest: UpdateManifest,
+        cacheDir: File,
+        currentVersionCode: Int,
+        onProgress: (Long) -> Unit = {},
+    ): DownloadResult<File> {
+        if (!UpdateEndpoints.isAllowedUrl(manifest.apkUrl) ||
+            manifest.mirrors.any { !UpdateEndpoints.isAllowedUrl(it) }
+        ) return DownloadResult.Failure(DownloadFailure.UNTRUSTED_URL)
+        if (manifest.sizeBytes > UpdateManifestCodec.MAX_APK_BYTES) {
+            return DownloadResult.Failure(DownloadFailure.SIZE_MISMATCH)
+        }
+        val dir = File(cacheDir, "updates")
+        UpdateCleanup.cleanup(dir, keepVersion = manifest.versionCode, currentVersionCode = currentVersionCode)
+        if (!dir.exists() && !dir.mkdirs()) return DownloadResult.Failure(DownloadFailure.OFFLINE_OR_TIMEOUT)
+        val part = File(dir, UpdateCleanup.partFileName(manifest.versionCode))
+        val zip = File(dir, UpdateCleanup.apkFileName(manifest.versionCode))
+        val candidates = listOf(manifest.apkUrl) + manifest.mirrors
+        val plan = buildList {
+            add(manifest.apkUrl)
+            add(manifest.apkUrl)
+            manifest.mirrors.forEach { add(it) }
+        }.take(DownloadPolicy.BINARY_MAX_TOTAL_ATTEMPTS)
+        var last: DownloadResult.Failure = DownloadResult.Failure(DownloadFailure.OFFLINE_OR_TIMEOUT)
+        val attemptsByUrl = HashMap<String, Int>()
+        var index = 0
+        while (index < plan.size) {
+            val url = plan[index]
+            val attemptNo = attemptsByUrl.getOrDefault(url, 0)
+            attemptsByUrl[url] = attemptNo + 1
+            val result = downloadOnce(manifest.sizeBytes, manifest.sha256, url, part, zip, onProgress)
+            if (result is DownloadResult.Success) return result
+            val failure = result as DownloadResult.Failure
+            last = failure
+            if (failure.failure == DownloadFailure.UNTRUSTED_URL) return failure
+            if (failure.failure == DownloadFailure.SIZE_MISMATCH ||
+                failure.failure == DownloadFailure.HASH_MISMATCH ||
+                failure.failure == DownloadFailure.PACK_INVALID
+            ) {
+                if (candidates.size > 1) {
+                    while (index + 1 < plan.size && plan[index + 1] == url) index++
+                }
+            }
+            index++
+            if (index < plan.size && plan[index] == url) sleepBackoff(attemptNo)
+        }
+        return last
     }
 
     private suspend fun openChecked(

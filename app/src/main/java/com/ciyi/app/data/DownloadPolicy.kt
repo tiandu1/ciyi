@@ -1,6 +1,6 @@
 package com.ciyi.app.data
 
-/** WS5/B：网络超时、重试与失败提示的纯常量骨架（D-B2/§3.4）；实际 HttpURLConnection 客户端在 B 实现窗接入。 */
+/** WS5/B：网络超时、重试与失败提示的纯常量骨架（D-B2/§3.4）；实际下载客户端在 B 实现窗接入。 */
 enum class DownloadFailure(val message: String) {
     OFFLINE_OR_TIMEOUT("无法连接网络或连接超时，请检查网络后重试"),
     HTTP_STATUS("下载服务暂不可用，请稍后重试"),
