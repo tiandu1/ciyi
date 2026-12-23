@@ -13,6 +13,8 @@
 //   a11y03 <nodes> [--min 132]：上移词性/下移词性 控制 bounds 宽高 ≥ min(px)（48dp=132px@440）
 //   td02 <nodes> [substring=恢复] [--screen 1080x2340] [--margin 22]：恢复提示文本在屏内且距底 ≥margin(8dp=22px)，h≥30
 //   touch-scan <nodes...> [--min 132]：扫描 clickable=true 且含 text/desc 的 in-app 节点，任一边 < min 即 FAIL（列出）
+//   a11y01 [Theme.kt] [--legacy-alpha]：调 wcag-contrast.cjs 口径 v2（168 项：128 常规 + 24 CiyiDisabled 实体 token(bg/surface/accentSoft) + 16 FaintHint muted 不透明）判 FAIL=0；
+//           装饰线 alpha 0.45 非文字另列不计（--legacy-alpha 可复现旧 192 项口径）
 const fs = require("node:fs");
 const argv = process.argv.slice(2);
 const kase = argv.shift();
@@ -115,6 +117,16 @@ if (kase === "txt02") {
     if (r.w < minPx || r.h < minPx) smalls.push(`${fs.basename(f)} "${lab}" ${r.w}x${r.h} ${box(r)}`);
   }
   chk("no_clickable_below_48dp", smalls.length === 0, `checked=${n} small=${smalls.length}` + (smalls.length ? " :: " + smalls.slice(0, 8).join(" | ") : ""));
+} else if (kase === "a11y01") {
+  const path = require("node:path");
+  const theme = argv[0] && argv[0].endsWith(".kt") ? argv[0] : path.join(__dirname, "..", "..", "app", "src", "main", "java", "com", "ciyi", "app", "ui", "Theme.kt");
+  const legacy = argv.includes("--legacy-alpha");
+  const r = require("node:child_process").spawnSync(process.execPath, [path.join(__dirname, "wcag-contrast.cjs"), theme].concat(legacy ? ["--legacy-alpha"] : []), { encoding: "utf8" });
+  const out = (r.stdout || "") + (r.stderr || "");
+  const m = out.match(/TOTAL=(\d+) FAIL=(\d+)/);
+  const total = m ? +m[1] : -1, fails = m ? +m[2] : -1;
+  chk("wcag_contrast_aa>=4.5", r.status === 0 && fails === 0, m ? `TOTAL=${total} FAIL=${fails}（` + (legacy ? "legacy-alpha 192 项" : "v2 168 项：128 常规 + 24 disabled token(bg/surface/accentSoft) + 16 FaintHint muted 不透明；装饰线另列不计") + `）` : "脚本执行失败: " + out.slice(0, 200));
+  if (fails > 0) for (const line of out.split(/\r?\n/).filter((x) => /^FAIL /.test(x)).slice(0, 12)) note(line);
 } else { console.log("unknown case " + kase); process.exit(2); }
 console.log(`RESULT ${kase} bad=${bad}`);
 process.exit(bad ? 1 : 0);
