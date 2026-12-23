@@ -1,0 +1,28 @@
+# QA 复验工具（R1-c 89 复验 / 可复现）
+
+> 来源：R1-b 86/87/88 至 R1-c 89 复验期间在 QA 工作目录沉淀的工具，整理入仓库 `tools/qa/` 便于复现。
+> 全部为 **模拟器（AVD `ciyi_test` / `emulator-5554`）+ 主机脚本**；默认 QA 工作目录 `QA_ROOT=/a/projects/ciyi_qa_work/sim-20261220`（`QA_ROOT_W=A:/projects/ciyi_qa_work/sim-20261220`，用于 adb push/Windows 侧路径）。
+> 依赖：`$QA_ROOT/tools/r1a-lib.sh`（复用 rv83-lib：adb/UI dump 等）、`$QA_ROOT/tools/r1b87-pick.cjs`（节点 pick）、`$QA_ROOT/tools/sop.sh`（preflight/finalize）、`$QA_ROOT/tools/mf-check.sh`（MANIFEST 复核）；设备需 `adb root`（`su 0` 可用）、已装被测 APK、T11-R 夹具 / RV-85 基线包位于 `$QA_ROOT/T11-R`、`$QA_ROOT/RV-85`。
+> 说明：这些脚本只做读取/验证与（短时）夹具注入，收尾请按 `qa/R1-b-R1-c-WS5-WS6-复验预案（QA）-20261222.md` §5 固定动作复位。
+
+## 文件
+
+| 文件 | 用途 | 典型用法 |
+|------|------|----------|
+| `f881-matrix.sh` | **F-88-1 复验矩阵**（86/900/760 加横幅首屏/上滑达档位/采纳+忽略去横幅回位 + 横屏/默认/860 无横幅回归），自动断言并汇总 `TOTAL/FAILS` | `bash tools/qa/f881-matrix.sh R1-c-89/f881`（需 `adb root`；脚本自带唤醒+stayon） |
+| `f881-assert.cjs` | F-88-1 节点断言器（`init`/`dismiss`/`land`/`default`/`nobanner`），逐项打印 PASS/FAIL 读数 | `node tools/qa/f881-assert.cjs <nodes.txt> init` |
+| `wcag-contrast.cjs` | **A11Y-01 对比度核验**：解析 `Theme.kt`（Light/Dark × 4 强调色）+ WCAG 相对亮度，192 项（含 disabled 0.38 / FaintHint 0.45 合成） | `node tools/qa/wcag-contrast.cjs [Theme.kt] [--md]`（默认取仓库 `app/.../Theme.kt`） |
+| `r1c-assert.cjs` | R1-c 89 逐项节点断言：`txt01/02/03/04`、`df07`、`ui04`、`a11y02/03`、`td02`、`touch-scan` | `node tools/qa/r1c-assert.cjs txt03 <nodes.txt>` |
+| `r1c-td06-lib.sh` | TD-06 DB/prefs 快照（计数+明细+表 digest）与基线还原 | `source` 使用（见 `r1c-td06-prep.sh`） |
+| `r1c-td06-prep.sh` | TD-06 夹具 A 构建设备流程（手动回忆 + 2 提交 + 标签 qatag + 卡片夹 qafolder + 放入 1 词）并输出快照 | `bash tools/qa/r1c-td06-prep.sh R1-c-89/td06-prep` |
+| `r1c-td06-compare.sh` | TD-06 快照语义对比（忽略 db/prefs 原始 sha 与时间戳） | `bash tools/qa/r1c-td06-compare.sh A.snapshot B.snapshot` |
+| `make-td06-fixtures.cjs` | TD-06 坏样本夹具生成（缺字段/legacy v2/截断/类型错/语义坏行/未知高版本/过旧版本，sha 重算） | `node tools/qa/make-td06-fixtures.cjs <RV-85/df08/samples> <outdir>` |
+| `pages-net/NetProbe.java` | **D-B2 网络预测探针**（设备内 `app_process` 运行，分段计 DNS/TCP/TLS/HTTP，8s 超时） | 由 `build.sh`/`run.sh` 调用 |
+| `pages-net/build.sh` | 编译 NetProbe → `probe.jar`（JDK17 `javac --release 8` + build-tools `d8`；可覆盖 `JDK_BIN`/`D8`/`ANDROID_JAR`） | `bash tools/qa/pages-net/build.sh [out.jar]` |
+| `pages-net/run.sh` | 模拟器 NAT 实测（冷启×10/突发×10/不可解析/关闭端口/失败重试），跑后清 `/data/local/tmp/qa_net` | `bash tools/qa/pages-net/run.sh <outdir> [url]` |
+
+## 可复现性说明
+- 脚本内的 QA 根目录/设备序列号/工具链路径均可用环境变量覆盖：`QA_ROOT`、`QA_ROOT_W`、`ADB`、`SERIAL`、`JDK_BIN`、`D8`、`ANDROID_JAR`、`ANDROID_SDK`。
+- `probe.jar` 构建可复现（同源同工具链 sha256 一致：`dafa1a84…aac0`，3030 B）。
+- `wcag-contrast.cjs` 输出可复现（纯计算，读 `Theme.kt`）；88 基线全表见 `qa/R1-c-复验预案细化（QA）-20261223.md` §3。
+- `f881-matrix.sh` 在 88 实机试跑基线：`TOTAL=15 FAILS=4`（d900-accept/ignore、d760-accept/ignore），见 `qa/R1-c-复验预案细化（QA）-20261223.md` §8；89 期望 `FAILS=0`。
