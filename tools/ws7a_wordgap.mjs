@@ -463,6 +463,75 @@ function collectTatoebaCandidates(pairs, eng, cmn, targets, stats) {
   return byTarget;
 }
 
+/**
+ * 全量语料 ceiling 诊断（零模型成本）：评估在既有完整 eng-cmn links + cmn sentences 下，
+ * 放宽长度/繁简规则最多还能覆盖多少缺失例句词，用来说明「为什么 2776 缺口主力必须落阶段 B」。
+ * 仅统计，不产出待审例句；strict 规则结果仍以 collectTatoebaCandidates 为准。
+ */
+function analyzeExampleCeiling(pairs, eng, cmn, targets) {
+  const targetSet = new Set(targets.map(t => t.toLowerCase()));
+  const appeared = new Map();
+  let pairsContaining = 0;
+  for (const [enId, zhId] of pairs) {
+    const en = eng.get(enId);
+    const zh = cmn.get(zhId);
+    if (!en || !zh) continue;
+    const hits = new Set(tokensOf(en).filter(t => targetSet.has(t)));
+    if (hits.size === 0) continue;
+    pairsContaining++;
+    const trad = hasTraditional(zh);
+    for (const t of hits) {
+      const row = appeared.get(t) || { pairs: 0, simplifiedZh: 0, traditionalZh: 0 };
+      row.pairs++;
+      if (trad) row.traditionalZh++; else row.simplifiedZh++;
+      appeared.set(t, row);
+    }
+  }
+  const relaxedWords = new Set();
+  const relaxedNoProper = new Set();
+  for (const [enId, zhId] of pairs) {
+    const en = eng.get(enId);
+    const zh = cmn.get(zhId);
+    if (!en || !zh) continue;
+    const n = en.split(/\s+/).length;
+    if (n < 5 || n > 18) continue;
+    if (en.length < 10 || en.length > 160) continue;
+    if (!/[.!?]$/.test(en)) continue;
+    const tl = tokensOf(en);
+    for (const t of new Set(tl)) {
+      if (!targetSet.has(t)) continue;
+      if (tl.filter(x => x === t).length !== 1) continue;
+      relaxedWords.add(t);
+      if (!hasRareProperNoun(en, t)) relaxedNoProper.add(t);
+    }
+  }
+  const wordsWithSimplified = [...appeared.values()].filter(v => v.simplifiedZh > 0).length;
+  const wordRows = targets
+    .map(headword => {
+      const row = appeared.get(headword.toLowerCase());
+      return [headword, row ? row.pairs : 0, row ? row.simplifiedZh : 0, row ? row.traditionalZh : 0];
+    })
+    .filter(r => r[1] > 0)
+    .sort((a, b) => b[2] - a[2] || b[1] - a[1] || a[0].localeCompare(b[0]));
+  return {
+    summary: {
+      engSentences: eng.size,
+      cmnSentences: cmn.size,
+      pairs: pairs.length,
+      missingExampleWords: targetSet.size,
+      pairsContainingMissingWord: pairsContaining,
+      appearedWords: appeared.size,
+      appearedWithSimplifiedZh: wordsWithSimplified,
+      appearedOnlyTraditionalZh: appeared.size - wordsWithSimplified,
+      neverAppeared: targetSet.size - appeared.size,
+      relaxedAllowTraditionalWords: relaxedWords.size,
+      relaxedAllowTraditionalNoProperWords: relaxedNoProper.size,
+      relaxedRule: '允许繁体中文、英文 5–18 词/10–160 字符、目标恰现一次、非句首大写专名过滤；不要求 zh 长度',
+    },
+    wordRows,
+  };
+}
+
 function compareScore(a, b) {
   for (let i = 0; i < Math.min(a.length, b.length); i++) {
     if (a[i] !== b[i]) return a[i] - b[i];
@@ -540,6 +609,9 @@ function main() {
   const candidates = collectTatoebaCandidates(
     tatoeba.pairs, tatoeba.eng, tatoeba.cmn, missingExampleWords, tatoebaStats
   );
+  const ceiling = analyzeExampleCeiling(
+    tatoeba.pairs, tatoeba.eng, tatoeba.cmn, missingExampleWords.map(w => w.headword)
+  );
 
   const usedSentences = new Set();
   const usedZh = new Set();
@@ -598,6 +670,8 @@ function main() {
     ['headword', 'banks', 'tier', 'current', 'proposed', 'source_kind', 'source_ref', 'rules_version'], pendingPos);
   writeRows(path.join(OUT_DIR, 'qa-sample-examples.tsv'),
     ['headword', 'banks', 'tier', 'current_en', 'current_zh', 'proposed_en', 'proposed_zh', 'source_ref', 'source_url', 'rules_version'], qaExamples);
+  writeRows(path.join(OUT_DIR, 'example-ceiling.tsv'),
+    ['headword', 'pairsWithWord', 'pairsWithSimplifiedZh', 'pairsWithTraditionalZh'], ceiling.wordRows);
 
   const report = {
     rulesVersion: RULES_VERSION,
@@ -621,6 +695,7 @@ function main() {
       },
     },
     tatoebaStats,
+    exampleCeiling: ceiling.summary,
     proposals: {
       phonetics: pendingPhonetic.length,
       pos: pendingPos.length,
@@ -639,7 +714,8 @@ function main() {
     outputs: {
       dir: path.relative(ROOT, OUT_DIR).replace(/\\/g, '/'),
       files: ['pending-phonetics.tsv', 'pending-pos.tsv', 'pending-examples.tsv', 'remaining-gaps.tsv',
-        'qa-sample-phonetics.tsv', 'qa-sample-pos.tsv', 'qa-sample-examples.tsv', 'report.json'],
+        'qa-sample-phonetics.tsv', 'qa-sample-pos.tsv', 'qa-sample-examples.tsv',
+        'example-ceiling.tsv', 'report.json'],
     },
   };
   fs.writeFileSync(path.join(OUT_DIR, 'report.json'), JSON.stringify(report, null, 2) + '\n');
