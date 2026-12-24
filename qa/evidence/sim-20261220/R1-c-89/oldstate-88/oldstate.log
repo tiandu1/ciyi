@@ -1,0 +1,14 @@
+===== 88 oldstate capture 2026-12-23 23:34:42 ver=[    versionCode=88 minSdk=26 targetSdk=37     versionName=1.28.11 ] uid=10158:10158
+01 back: card=[单词卡片背面 system] hints=[轻点选档位 · 上滑提交 · 右滑回正面 ]
+02 front: card=[单词卡片 system，轻点选档位，左滑看释义，右滑打开抽屉] hints=[单词卡片 system，轻点选档位，左滑看释义，右滑打开抽屉 上滑提交 · 轻点选档位 · 左滑翻面 · 右滑开抽屉 ]
+== enter settings → 调整统计布局
+  drawer 设置 [194 529]
+  settings 调整统计布局 found=0
+== settings → 提醒星期 sheet
+  reminder days row found=0 line=[]
+== spell keypad (empty input: 检查 disabled)
+file=06-spell-keypad-empty.nodes.txt keys=31
+  row4: n=3 y=2043..2175 x=[22..1058] w=1036 keyH=132..132 :: -SP✓检查
+  letters=abcdefghijklmnopqrstuvwxyz (26=true) has⌫=true has-hyphen=true has-space=true has-check=true
+fatal=0 anr=0
+===== oldstate capture done 2026-12-23 23:38:59 =====

@@ -1,0 +1,8 @@
+===== 89 undo 2026-12-25 04:21:04
+== drawer undo
+  feed card=[单词卡片背面 government] counts(P/R/U/revoked)=1/1/0/1
+  tap 熟词 [664 1860]
+  after submit card=[单词卡片背面 government] counts=1/1/0/1
+  drawer undo btn []
+  after drawer undo counts=1/1/0/1 focus=[  mCurrentFocus=Window{3748e30 u0 com.ciyi.app/com.ciyi.app.]
+== batch undo

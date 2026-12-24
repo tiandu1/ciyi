@@ -60,6 +60,14 @@ for H in 860 900 760; do
   # 采纳
   inject_t11r; launch_feed >/dev/null; wait_banner || say "  (banner not seen)"; xy=$(ui_center '采纳' || true); say "  tap 采纳 [$xy]"; [ -n "$xy" ] && a shell input tap $xy >/dev/null; sleep 2.6; ui_dump; save "$W/d$H-accept" >/dev/null
   chk "$W/d$H-accept.nodes.txt" dismiss "d$H-accept"
+  # 去横幅回位后：盒内上滑确认档位可达（89 修复后 900/760 为 tight 单滚动列，chips 可在首屏折叠下方）
+  dfnd=0
+  for i in $(seq 1 10); do
+    ui_dump; xy=$(ui_center '熟词' || true); if [ -n "$xy" ]; then dfnd=$i; break; fi
+    a shell input swipe 540 $((H-250)) 540 $((H-430)) 300 >/dev/null; sleep 0.8
+  done
+  save "$W/d$H-accept-chips" >/dev/null
+  TOT=$((TOT+1)); if [ "$dfnd" != "0" ]; then say "PASS d$H-dismiss-chips-reachable (swipes=$dfnd)"; else FAILS=$((FAILS+1)); say "FAIL d$H-dismiss-chips-reachable (not reached in 10 swipes)"; fi
   # 忽略
   inject_t11r; launch_feed >/dev/null; wait_banner || say "  (banner not seen)"; xy=$(ui_center '忽略' || true); say "  tap 忽略 [$xy]"; [ -n "$xy" ] && a shell input tap $xy >/dev/null; sleep 2.6; ui_dump; save "$W/d$H-ignore" >/dev/null
   chk "$W/d$H-ignore.nodes.txt" dismiss "d$H-ignore"

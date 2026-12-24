@@ -1,0 +1,48 @@
+===== 89 restore replace 2026-12-25 03:12:36 =====
+  onboarding: tap 稍后设置 [540 2121]
+  fresh feed card=[单词卡片 government，轻点选档位，左滑看释义，右滑打开抽屉]
+  pre-restore: progress=0  word_tags=0  folders=1 
+  drawer 设置 [194 529]
+  tap group [474 1806]
+  tap 从备份恢复 [540 1569]
+  docsui focus:   mCurrentFocus=Window{78a4007 u0 com.android.documentsui/com.android.documentsui.picker.PickActivity}
+  docsui files: "" | "Preview the file ciyi-backup-20261224-1908.json" | com.android.documentsui:id/preview_icon | F "ciyi-backup-20261224-1908.json" | "" | android:id/title | TextView | false | [204,1348][496,1401] "" | "Preview the file ciyi-backup-20261219-2054.json" | com.android.documentsui:id/preview_icon | F "ciyi-backup-20261219-2054.json" | "" | android:id/title | TextView | false | [689,1348][981,1401] "" | "Preview the file ciyi-backup-20261127-1900.json" | com.android.documentsui:id/preview_icon | F "ciyi-backup-20261127-1900.json" | "" | android:id/title | TextView | false | [204,1974][496,2027] 
+  pick export file [463 929]
+  preview focus:   mCurrentFocus=Window{78a4007 u0 com.android.documentsui/com.android.documentsui.picker.PickActivity}
+  preview nodes: 
+  tap 替换全部 []
+  confirm nodes: 
+  tap 确认替换 []
+  after focus:   mCurrentFocus=Window{78a4007 u0 com.android.documentsui/com.android.documentsui.picker.PickActivity}
+  after nodes: 
+  restored: progress=0  word_tags=0  folders=1  folder_items=0  manual=0 
+grep: /a/projects/ciyi_qa_work/sim-20261220/R1-c-89/td06/td06-prep/snapshot-fixtureA.txt: No such file or directory
+TD06_COMPARE: DIFF :: /a/projects/ciyi_qa_work/sim-20261220/R1-c-89/td06/td06-prep/snapshot-fixtureA.txt vs /a/projects/ciyi_qa_work/sim-20261220/R1-c-89/td06/snapshot-restored.txt
+  0a1,25
+  >   banks=4  bank_words=19158  lexicon=7826 
+  >   progress=0  review_log=0  undo_stack=0 
+  >   word_tags=0  sense_recall_events=0 
+  >   card_folders=1  folder_items=0 
+  >   learning_events=0  learning_events_revoked=0 
+  >   study_resume=1  sense_tags=0 
+  >   -- progress detail:  
+  >   -- review_log detail:  
+  >   -- word_tags detail:  
+  >   -- card_folders detail: 1:卡片夹 
+  >   -- folder_items detail:  
+  >   -- sense_recall_events detail:  
+  >   digest[banks]=632376fdc2234dc845d5857332afed2694f8f80b8eadb3606229f33370bda3d9
+  >   digest[bank_words]=79cb55afd754c21749a112caf0d327744dc5d69c8c2f4b6656fecc542f23c23c
+  >   digest[lexicon]=75bcf722c3774ec555154b18ec5a9f8c23481c429e56b9d1eb775e67253e7286
+  >   digest[progress]=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  >   digest[review_log]=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  >   digest[undo_stack]=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  >   digest[word_tags]=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  >   digest[sense_recall_events]=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  >   digest[card_folders]=1e4b9e270120c0fec849f692f324ecfba24ec4f676536b56ed2d25e6065b3bed
+  >   digest[folder_items]=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  >   digest[learning_events]=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  >   digest[study_resume]=43b4ca47cc5e00d533a64457c17b12607c80f0ca3e4a7b6cff6c1bb69c65b097
+  >   digest[sense_tags]=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+fatal=0 anr=0
+===== restore replace done 2026-12-25 03:15:37 =====

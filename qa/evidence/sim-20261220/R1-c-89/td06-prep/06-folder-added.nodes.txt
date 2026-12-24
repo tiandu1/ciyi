@@ -1,0 +1,7 @@
+"" | "" | android:id/content | FrameLayout | false | [100,811][980,1532]
+"「system」的卡片夹" | "" |  | TextView | false | [166,877][619,960]
+"卡片夹 · 默认" | "" |  | TextView | false | [166,1041][655,1099]
+"移出卡片夹" | "" |  | TextView | false | [688,1043][881,1098]
+"qafolder" | "" |  | TextView | false | [166,1173][655,1231]
+"放入卡片夹" | "" |  | TextView | false | [688,1175][881,1230]
+"完成" | "" |  | TextView | false | [795,1373][873,1428]

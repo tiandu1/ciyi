@@ -1,0 +1,29 @@
+===== a11y pages capture 2026-12-25 02:54:16 ver=[    versionCode=89 minSdk=26 targetSdk=37     versionName=1.28.12 ] apk=3eb401836bf634a459888343dda2f228f42a2c16b4453042610c136ecb60dc0b
+== P4 hint back/front
+  p4-back: hint=[轻点选档位 · 上滑提交 · 右滑回正面]
+  p4-front: hint=[上滑提交 · 轻点选档位 · 左滑翻面 · 右滑开抽屉]
+== P2 stats layout editor
+  tap 学习统计 [781 208]
+  tap 自定义 [972 214]
+  p2: 自定义统计=1 上移=7 下移=7
+PASS | a11y03 | 上移今日_touch>=48dp | 132x132px box=[761,787][893,919] clickable=false min=132px
+PASS | a11y03 | 下移今日_touch>=48dp | 132x132px box=[893,787][1025,919] clickable=false min=132px
+PASS | a11y03 | 下移里程碑_touch>=48dp | 132x132px box=[893,1667][1025,1799] clickable=false min=132px
+RESULT a11y03 bad=0
+== P1 reminder days sheet
+  drawer 设置 [194 529]
+  tap 本地提醒分组 [380 1541]
+  tap 星期 row [166 1855]
+  p1 sheet: 至少选择一天=1 labels="周一" "周二" "周三" "周四" "周五" "周六" "周日" 
+  p1 left: "周一" | "" |  | TextView | false | [129,1658][209,1724] "周二" | "" |  | TextView | false | [349,1658][429,1724] "周三" | "" |  | TextView | false | [569,1658][649,1724] "周四" | "" |  | TextView | false | [789,1658][869,1724] "周五" | "" |  | TextView | false | [129,1812][209,1878] "周六" | "" |  | TextView | false | [349,1812][429,1878] "周日" | "" |  | TextView | false | [569,1812][649,1878] "周日" | "" |  | TextView | false | [55,1944][121,2010] 
+== P3 spell keypad (empty input)
+  spell resume rows=[1/-1/false/false/true/REVIEW_RECOMMENDED/true,1/-1/false/true/true/NEW_HEAVY/true,1/-1/false/true/true/REVIEW_RECOMMENDED/true,spell/1/-1/true/true,spell/7/-1/true/true ]
+  p3: keys=26 检查=["检查" | "" |  | TextView | false | [856,2076][938,2142]]
+  p3 tap 字母 q [69 1647]
+  p3 typed: 检查=["检查" | "" |  | TextView | false | [856,2076][938,2142]]
+== P5 light theme (feed back)
+  prefs theme now: theme_mode">LIGHT
+  p5 feed card=[单词卡片背面 system]
+  prefs restored: theme_mode">DARK
+fatal=0 anr=0
+===== a11y pages capture done 2026-12-25 02:58:19 =====

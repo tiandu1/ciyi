@@ -1,0 +1,28 @@
+## R1-c-89（关键子集）fatal/anr 汇总（app 进程；uiautomator 崩溃不计入 app；见各 log）
+./a11y/a11y-pages.log :: fatal=0 anr=0
+./f881/f881.log :: fatal=0 anr=0
+./oldstate-88/oldstate.log :: fatal=0 anr=0
+./oldstate-88/oldstate2.log :: fatal=0 anr=0
+./oldstate-88/oldstate3.log :: fatal=0 anr=0
+./td06-prep/td06-prep.log :: fatal=0 anr=0
+./td06/bad-fast.log :: fatal=0 anr=0
+./td06/bad-samples.log :: fatal=0 anr=0
+./td06/bad2.log :: fatal=0 anr=0
+./td06/bad4.log :: fatal=0 anr=0
+./td06/batchundo.log :: appfatal=0 pid=8723
+./td06/batchundo2.log :: appfatal=0 pid=8723
+./td06/export.log :: fatal=0
+./td06/restore-done.log :: fatal=0 anr=0
+./td06/restore-replace.log :: fatal=0 anr=0
+./td06/restore-step2.log ::   >   digest[banks]=632376fdc2234dc845d5857332affatal=0 anr=0
+./td06/undo2.log :: appfatal=0 pid=7950
+./txt/txt.log :: fatal=0 anr=0
+./wrapup/wrapup.log ::     fatal_after_finalize(app): 0
+-- wrapup/post-final.txt:
+   id: uid=2000(shell) gid=2000(shell)
+   pid: 
+   version:     versionCode=89 minSdk=26 targetSdk=37     versionName=1.28.12 
+   screen_off_timeout: 60000 stay_on_while_plugged_in: 0
+   fatal_after_finalize(app): 0
+
+## 说明：png 截图 / raw XML（*.xml）/ base.tar / 导出 JSON（td06/exports/fixtureA-export.json，5.2MB）留工作目录 A:\projects\ciyi_qa_work\sim-20261220\R1-c-89\ 不入库。

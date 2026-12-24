@@ -1,0 +1,18 @@
+===== 89 batch undo 2026-12-25 04:31:23
+  feed card=[单词卡片 part，轻点选档位，左滑看释义，右滑打开抽屉] counts=1/1/0
+  drawer top: 学习工具 line=[学习工具 分组，已收起]
+  tap 学习工具 [443 2168]
+  tap 智能集合 [233 1990]
+  tap 新入待学 [540 1024]
+  tap 多选 [939 359]
+  multiselect: "已选 0 个" | "" |  | TextView | false | [149,146][315,212] "全选" | "" |  | TextView | false | [102,331][180,386] "退出多选" | "" |  | TextView | false | [832,331][986,386] 
+  before batch counts=1/1/0
+  tap row1 []
+  tap row2 []
+  selected: "已选 0 个" | "" |  | TextView | false | [149,146][315,212] 
+  tap 标已掌握 []
+  after batch: "点选要批量操作的词" | "" |  | TextView | false | [149,215][392,281]  counts=1/1/0
+  tap 撤销 []
+  after batch undo counts=1/1/0
+appfatal=0 pid=8723
+===== batch undo done 2026-12-25 04:33:29 =====

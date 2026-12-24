@@ -1,0 +1,56 @@
+===== 89 restore done check 2026-12-25 03:18:09 =====
+  after nodes: "恢复时保留" | "" |  | TextView | false | [99,1111][264,1177] "从备份恢复" | "" |  | TextView | false | [456,1541][624,1596] "已恢复：新增 7826 词 · 1 条进度 · 1 条复习记录 · 1 条卡片夹" | "" |  | TextView | false "关闭后重置、删除、恢复前不再生成可恢复快照 · 旧库升级前保护仍保留" | "" |  |  
+  restored: progress=1  word_tags=1  folders=2  folder_items=1  manual=0  review_log=1 
+TD06_COMPARE: DIFF :: /a/projects/ciyi_qa_work/sim-20261220/R1-c-89/td06-prep/snapshot-fixtureA.txt vs /a/projects/ciyi_qa_work/sim-20261220/R1-c-89/td06/snapshot-restored.txt
+  2c2
+  <   progress=1  review_log=1  undo_stack=1 
+  ---
+  >   progress=1  review_log=1  undo_stack=0 
+  6,24c6,24
+  <   study_resume=4  sense_tags=0 
+  <   -- progress detail: 2:2:5:1:0 
+  <   -- review_log detail: 2:2:5 
+  <   -- word_tags detail: 2:qatag 
+  <   -- card_folders detail: 1:卡片夹 2:qafolder 
+  <   -- folder_items detail: 1:2 
+  <   -- sense_recall_events detail: 2:MANUAL 
+  <   digest[banks]=02c9ee985de79ca64bd92c84b3c19d83fcd555a87eab01a070fceb9854c9acf5
+  <   digest[bank_words]=79cb55afd754c21749a112caf0d327744dc5d69c8c2f4b6656fecc542f23c23c
+  <   digest[lexicon]=75bcf722c3774ec555154b18ec5a9f8c23481c429e56b9d1eb775e67253e7286
+  <   digest[progress]=df546d70b6500d6de73d8e7a5d2dcbc28e8bb74f1aaa051831715d3a9d7eb0cc
+  <   digest[review_log]=dc513da26fddfe5c4b4317240555398aaa857fb462f0c7325025f85a7e21834e
+  <   digest[undo_stack]=b8cc9c5b292ecbdbcf04d05f1fdf1ddf6b38ad75c0ecc9f87deff88bf81efeff
+  <   digest[word_tags]=03e2b4efc2003f631d6e473895cecf0d256b02dc512ee9ea1994c24e96db8354
+  <   digest[sense_recall_events]=1f381bd5678b91f884c48e062387a6b2137bba88d49ba6033e0296c0a5b2df7f
+  <   digest[card_folders]=93b260c39e789d46ae002e881363c8911aa021d70dbec98aa29a1e3bee3e838d
+  <   digest[folder_items]=bef8a050905fa938e66bbeab2aeb55c69620cc95e5c5ff701c857caa43e17778
+  <   digest[learning_events]=452f780d081808b2a76a2bca494135be4392861c0d6adb79e9fc2c9af9c6ead6
+  <   digest[study_resume]=34bfd375869af432b541c197acacf404f36152fad2cb5d537bbe7787f42642b3
+  ---
+  >   study_resume=1  sense_tags=0 
+  >   -- progress detail: 7828:2:5:1:0 
+  >   -- review_log detail: 1:7828:5 
+  >   -- word_tags detail: 7828:qatag 
+  >   -- card_folders detail: 2:卡片夹 3:qafolder 
+  >   -- folder_items detail: 2:7828 
+  >   -- sense_recall_events detail: 7828:AUTO 
+  >   digest[banks]=0276418f3f20939a41122d1ef18581b72ec2858f51e6641282cdc5c550ca5cb9
+  >   digest[bank_words]=832445853fb62fa8bd27421eb95847286016c129d514e0f9f4519b3ac2525566
+  >   digest[lexicon]=9a98f128dc2fec202f542e371a6ac83f2ce2c527183e1eb86d9d5f98b891d5ff
+  >   digest[progress]=2ebdfe90bd24d6d8a16356dcd733b31c8a269aa7671643c0fc68e30ba14b214a
+  >   digest[review_log]=2c131dbecdfcb1396dfb0ad8b74b09428c0bf9b3acc2d1a1b75dd6fa3c4d1023
+  >   digest[undo_stack]=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  >   digest[word_tags]=6bd10980703db6c685f179d6dd163810c3ad9062872cc1dd2be7aa58702bc0d6
+  >   digest[sense_recall_events]=4af428ede6f97d46fa85f169d78e585f29e2f0dee3e0f8995388b32a2278bda4
+  >   digest[card_folders]=975d4609ebecaf9b31ed5d98d9afd6a4a23d5e33844fad2dd140a2a6b53e9da0
+  >   digest[folder_items]=56083df867a1aa3531905eb21eb76f34fee9a477075a1845e1a3831b007151e8
+  >   digest[learning_events]=650cddffb47ac08094dba47ccca511d770e108b53c59899deeb04068a7e4f971
+  >   digest[study_resume]=17fe529921bea6b8e493331779848fb0d0e2c0dde3e83440a8f0038f90523841
+== UI: detail tag qatag
+  pick result [448 732]
+  detail: 移除标签qatag=1 qatag=0
+== UI: folders qafolder
+  tap 卡片夹 []
+  folders: qafolder=0 卡片夹=0
+fatal=0 anr=0
+===== restore done check end 2026-12-25 03:22:03 =====

@@ -1,0 +1,12 @@
+===== 89 export 2026-12-25 03:07:31 ver=[    versionCode=89 minSdk=26 targetSdk=37     versionName=1.28.12 ]
+  drawer 设置 [194 529]
+  备份与换机分组 found=1 line=[备份与换机分组，已收起]
+  tap group [474 1450]
+  tap 导出完整备份 [541 1634]
+  docsui focus:   mCurrentFocus=Window{6b62160 u0 com.android.documentsui/com.android.documentsui.picker.PickActivity}
+  docsui nodes: "Downloads" | "" | com.android.documentsui:id/breadcrumb_text | TextView | false | [0,268][303,400] "Files in Downloads" | "" | com.android.documentsui:id/header_title | TextView | false | [66,400][882,565] "Downloads" | "" |  | TextView | false | [198,165][471,239] "ciyi-backup-20261219-2054.json" | "" | android:id/title | TextView | false | [204,1216][496,1269] "ciyi-backup-20261127-1900.json" | "" | android:id/title | TextView | false | [689,1216][981,1269] "ciyi-backup-20261117-0812.json" | "" | android:id/title | TextView | false | [689,1842][981,1895] "ciyi-backup-20261224-1908.json" | "" | android:id/title | EditText | true | [198,2080][788,2204] "SAVE" | "" | android:id/button1 | Button | true | [799,2076][1041,2208] 
+  tap save [920 2142]
+  after-save focus:   mCurrentFocus=Window{eed38da u0 com.ciyi.app/com.ciyi.app.MainActivity}
+  Download files: total 42720 drwxrws--- 2 u0_a137 media_rw    4096 2026-11-30 13:13 FastMinding -rw-rw---- 1 u0_a137 media_rw  239680 2026-11-14 05:25 ciyi-backup-20261114-0525.json -rw-rw---- 1 u0_a137 media_rw 2722610 2026-11-15 15:29 ciyi-backup-20261115-1528.json -rw-rw---- 1 u0_a137 media_rw 2851213 2026-11-16 11:04 ciyi-backup-20261116-1104.json -rw-rw---- 1 u0_a137 media_rw 2851215 2026-11-16 12:02 ciyi-bac
+fatal=0
+===== export done 2026-12-25 03:09:30 =====

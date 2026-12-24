@@ -1,0 +1,49 @@
+===== TD-06 prep 2026-12-25 03:00:30 ver=[    versionCode=89 minSdk=26 targetSdk=37     versionName=1.28.12 ] uid=10158:10158
+restore baseline: base_restore=IDENTICAL
+feed card=[单词卡片背面 system]
+  标记回忆 [198 1182]
+  after mark: manual=1 
+  submit1 try1 card=[单词卡片背面 system] 熟词[664 1860]
+  submit1 try2 card=[单词卡片背面 system] 熟词[664 1860]
+  submit1 try3 card=[单词卡片背面 system] 熟词[664 1860]
+  submit1 -> WARN 未提交成功（progress 未增）
+  submit2 try1 card=[单词卡片背面 system] 熟词[664 1860]
+  submit2 try2 card=[单词卡片背面 system] 熟词[664 1860]
+  submit2 try3 card=[单词卡片背面 system] 熟词[664 1860]
+  submit2 -> ok card=[单词卡片 part，轻点选档位，左滑看释义，右滑打开抽屉] progress=1  review_log=1 
+  pick result [448 732]
+  添加标签 [927 1712]
+  添加 [774 1829]
+  after tag: word_tags=1 
+  tap 卡片夹 [214 1757]
+  tap 新建卡片夹 [246 603]
+  确定 [834 1346]
+  after createFolder: card_folders=2  qafolder=1
+  pick result [448 732]
+  bookmark chip [869 413]
+  dialog row 放入卡片夹 [785 1071]
+  完成 [834 1401]
+  after addToFolder: folder_items=1  folders=2 
+fatal=0 anr=0
+fixtureA snapshot:
+    == TD-06 DB snapshot 2026-12-25 03:06:53 ==
+      db_sha256=02881fe306923ad6d55058faa284a4805fde96f825de60bf1c1655aa7adea836
+      prefs_sha256=230b1fd0cbd41e3169cdb5cb0d56526419478f125887c95c3cb0b9a9b975bc3a
+      banks=4  bank_words=19158  lexicon=7826 
+      progress=1  review_log=1  undo_stack=1 
+      word_tags=1  sense_recall_events=1 
+      card_folders=2  folder_items=1 
+      learning_events=2  learning_events_revoked=1 
+      study_resume=4  sense_tags=0 
+      -- progress detail: 2:2:5:1:0 
+      -- review_log detail: 2:2:5 
+      -- word_tags detail: 2:qatag 
+      -- card_folders detail: 1:卡片夹 2:qafolder 
+      -- folder_items detail: 1:2 
+      -- sense_recall_events detail: 2:MANUAL 
+      digest[banks]=02c9ee985de79ca64bd92c84b3c19d83fcd555a87eab01a070fceb9854c9acf5
+      digest[bank_words]=79cb55afd754c21749a112caf0d327744dc5d69c8c2f4b6656fecc542f23c23c
+      digest[lexicon]=75bcf722c3774ec555154b18ec5a9f8c23481c429e56b9d1eb775e67253e7286
+      digest[progress]=df546d70b6500d6de73d8e7a5d2dcbc28e8bb74f1aaa051831715d3a9d7eb0cc
+      digest[review_log]=dc513da26fddfe5c4b4317240555398aaa857fb462f0c7325025f85a7e21834e
+===== TD-06 prep done 2026-12-25 03:07:10 =====

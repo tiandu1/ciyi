@@ -1,0 +1,13 @@
+===== 89 bad2 2026-12-25 03:51:38
+  [semantic-wordtags-empty-tag] pickerFile=[]
+  [semantic-wordtags-empty-tag] expectHit=0(词级标签为空) preview=0 dbSame=YES focus=[  mCurrentFocus=Window{dcaebbf u0 com.ciyi.app/com.ciyi.app.MainActivi]
+  [semantic-wordtags-dangling] pickerFile=[]
+  [semantic-wordtags-dangling] expectHit=0(词级标签悬空引用 lexicon_id=999999) preview=0 dbSame=YES focus=[  mCurrentFocus=Window{5d1cb75 u0 com.ciyi.app/com.ciyi.app.MainActivi]
+  [unknown-version-999] pickerFile=[]
+  [unknown-version-999] expectHit=0(备份来自更高版本（schemaVersion=999）) preview=0 dbSame=YES focus=[  mCurrentFocus=Window{c1412cc u0 com.ciyi.app/com.ciyi.app.MainActivi]
+  [too-old-v1] pickerFile=[]
+  [too-old-v1] expectHit=0(备份版本过旧（schemaVersion=1）) preview=0 dbSame=YES focus=[  mCurrentFocus=Window{981f597 u0 com.ciyi.app/com.ciyi.app.MainActivi]
+  [df08-legacy-v2] pickerFile=[350 1874]
+  [df08-legacy-v2] expectHit=1(个词库) preview=2 dbSame=NO focus=[  mCurrentFocus=Window{b9d375d u0 com.ciyi.app/com.ciyi.app.MainActivi]
+fatal=0 anr=0
+===== bad2 done 2026-12-25 04:01:38 =====

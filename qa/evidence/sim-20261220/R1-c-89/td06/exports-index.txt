@@ -1,0 +1,7 @@
+== exports-index 2026-12-25 04:37:57
+file=td06/exports/fixtureA-export.json sha256=8f6f5dc782a427ebac2bd5a9112636b9405d016a177978bfa769cc9ba8a2d251 bytes=5258252
+schemaVersion=13 app=ciyi kind=export
+counts: word_tags=1 sense_recall_events=1 card_folders=2 folder_items=1 progress=1 review_log=1 learning_events=2
+recalls=[{"id":1,"event_key":"df30036c-c2e7-48f0-afa2-7d2237e4426b","sense_id":"00000002-0000-4000-8000-000000000002","lexicon_id":2,"grade":5,"at":1798138874423,"duration_ms":0,"revoked":0,"source":"MANUAL"}]
+word_tags=[{"lexicon_id":2,"tag":"qatag"}]
+folders=1:卡片夹 2:qafolder

@@ -1,0 +1,13 @@
+===== 89 batch undo2 2026-12-25 04:34:21
+  header before: 
+  counts before=1/1/0
+  tap row1 [540 678]
+  tap row2 [540 854]
+  selected header: "已选 2 个" | "" |  | TextView | false | [149,146][315,212] ; picked lines: "" | "已选 abandon" |  | View | false | [0,590][1080,766] "" | "已选 ability" |  | View | false | [0,766][1080,942] "" | "未选 absence" |  | View | false | [0,942][1080,1118] "" | "未选 absolutely" |  | View | false | [0,1118][1080,1 
+  actions: "加标签" "标已掌握" "移出库" "移标签" 
+  tap 标已掌握 [851 1993]
+  after batch: "已标记已掌握 2 个词" | "" |  | TextView | false | [61,640][699,706] "撤销" | "" |  | TextView | false | [740,646][818,701]  counts=3/1/0
+  tap 撤销 [779 674]
+  after batch undo counts=1/1/0 
+appfatal=0 pid=8723
+===== batch undo2 done 2026-12-25 04:35:14 =====

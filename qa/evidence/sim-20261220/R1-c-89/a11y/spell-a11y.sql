@@ -1,0 +1,1 @@
+INSERT OR REPLACE INTO study_resume(scope,state) VALUES('spell/7/-1/true/true','{"key":"0a880000-0000-4000-8000-000000000088","words":[[910001,7]],"index":0,"input":"","checked":false,"correct":false,"revealed":false,"attempt":0,"errors":[],"elapsedMs":0,"summary":false}');

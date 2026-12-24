@@ -92,9 +92,11 @@ if (kase === "txt02") {
     chk("overlay_in_screen", ov.x2 <= screen[0] && ov.y2 <= screen[1], box(ov));
   }
 } else if (kase === "a11y02") {
+  // 显式「多选」入口：Compose TextButton 的文本节点本身 clickable=false（可点包装在父节点、nodes 列表不含无文本包装），
+  // 故断言=存在「多选」文本/desc 入口节点且尺寸合理；点击后进入多选态（已选 0 个/全选/退出多选）由流程核对。
   const rows = load(argv[0]);
-  const hit = rows.find((r) => /多选/.test(r.t + r.cd) && r.click);
-  chk("multi_select_entry_clickable", !!hit, hit ? `${JSON.stringify(hit.t || hit.cd)} box=${box(hit)}` : "未找到 clickable 的「多选」入口");
+  const hit = rows.find((r) => /多选/.test(r.t + r.cd) && r.w >= 40 && r.h >= 24);
+  chk("multi_select_entry_present", !!hit, hit ? `${JSON.stringify(hit.t || hit.cd)} box=${box(hit)}（入口为 TextButton 文本节点；点击进入多选态由流程核对）` : "未找到「多选」入口节点");
 } else if (kase === "a11y03") {
   const rows = load(argv[0]);
   const labels = opt("labels", "上移词性,下移词性").split(",").map((s) => s.trim()).filter(Boolean);

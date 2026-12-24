@@ -1,0 +1,20 @@
+===== 89 undo2 2026-12-25 04:27:16
+  state before drawer undo: card=[单词卡片 part，轻点选档位，左滑看释义，右滑打开抽屉] counts(P/R/U/rev)=2/2/1/1
+  drawer undo btn [292 1265]
+  after drawer undo: card=[单词卡片 part，轻点选档位，左滑看释义，右滑打开抽屉] counts=1/1/0/2
+== batch undo
+  feed card=[单词卡片 part，轻点选档位，左滑看释义，右滑打开抽屉] counts=1/1/0/2
+  tap 智能集合 []
+  tap 新入待学 []
+  tap 多选 []
+  multiselect nodes: 
+  before batch counts=1/1/0/2
+  tap row1 []
+  tap row2 []
+  selected header: 
+  tap 标已掌握 []
+  after batch:  counts=1/1/0/2
+  tap 撤销 []
+  after batch undo counts=1/1/0/2
+appfatal=0 pid=7950
+===== undo2 done 2026-12-25 04:30:35 =====

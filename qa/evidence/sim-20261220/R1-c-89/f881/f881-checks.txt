@@ -1,0 +1,84 @@
+### [i860-init] case=init file=i860-init.nodes.txt
+PASS | init | banner_present | banner=[94,238][986,370]
+PASS | init | compact_banner_single_line | descH=44
+PASS | init | word_visible_h>=100 | h=113 box=[88,392][390,505]
+PASS | init | meaning_visible_h>=60 | h=247
+PASS | init | no_overlap_banner_card | bannerBottom=370 cardTop=392 gap=22
+### [d860-accept] case=dismiss file=d860-accept.nodes.txt
+PASS | dismiss | banner_gone | gone
+PASS | dismiss | word_h>=100(readable) | h=113 box=[88,216][390,329]
+PASS | dismiss | meaning_h>=100(readable) | h=127
+PASS | dismiss | word_in_viewport | box=[88,216][390,329] screen=1080x860
+PASS | dismiss | meaning_in_viewport | box=[506,216][992,343] screen=1080x860
+PASS | dismiss | word_meaning_no_overlap | word=[88,216][390,329] meaning=[506,216][992,343]
+PASS | dismiss | no_overlap_word_chips | wordBottom=329 chipsTop=376
+### [d860-ignore] case=dismiss file=d860-ignore.nodes.txt
+PASS | dismiss | banner_gone | gone
+PASS | dismiss | word_h>=100(readable) | h=113 box=[88,216][390,329]
+PASS | dismiss | meaning_h>=100(readable) | h=127
+PASS | dismiss | word_in_viewport | box=[88,216][390,329] screen=1080x860
+PASS | dismiss | meaning_in_viewport | box=[506,216][992,343] screen=1080x860
+PASS | dismiss | word_meaning_no_overlap | word=[88,216][390,329] meaning=[506,216][992,343]
+PASS | dismiss | no_overlap_word_chips | wordBottom=329 chipsTop=376
+### [i900-init] case=init file=i900-init.nodes.txt
+PASS | init | banner_present | banner=[94,238][986,370]
+PASS | init | compact_banner_single_line | descH=44
+PASS | init | word_visible_h>=100 | h=113 box=[88,392][390,505]
+PASS | init | meaning_visible_h>=60 | h=258
+PASS | init | no_overlap_banner_card | bannerBottom=370 cardTop=392 gap=22
+### [d900-accept] case=dismiss file=d900-accept.nodes.txt
+PASS | dismiss | banner_gone | gone
+PASS | dismiss | word_h>=100(readable) | h=113 box=[88,260][390,373]
+PASS | dismiss | meaning_h>=100(readable) | h=258
+PASS | dismiss | word_in_viewport | box=[88,260][390,373] screen=1080x900
+PASS | dismiss | meaning_in_viewport | box=[506,260][992,518] screen=1080x900
+PASS | dismiss | word_meaning_no_overlap | word=[88,260][390,373] meaning=[506,260][992,518]
+INFO | dismiss | chips below fold（tight 单滚动列；由 matrix 滚动步骤 d* -*-chips-reachable 核实可达）
+### [d900-ignore] case=dismiss file=d900-ignore.nodes.txt
+PASS | dismiss | banner_gone | gone
+PASS | dismiss | word_h>=100(readable) | h=113 box=[88,260][390,373]
+PASS | dismiss | meaning_h>=100(readable) | h=258
+PASS | dismiss | word_in_viewport | box=[88,260][390,373] screen=1080x900
+PASS | dismiss | meaning_in_viewport | box=[506,260][992,518] screen=1080x900
+PASS | dismiss | word_meaning_no_overlap | word=[88,260][390,373] meaning=[506,260][992,518]
+INFO | dismiss | chips below fold（tight 单滚动列；由 matrix 滚动步骤 d* -*-chips-reachable 核实可达）
+### [i760-init] case=init file=i760-init.nodes.txt
+PASS | init | banner_present | banner=[94,238][986,370]
+PASS | init | compact_banner_single_line | descH=44
+PASS | init | word_visible_h>=100 | h=113 box=[88,392][390,505]
+PASS | init | meaning_visible_h>=60 | h=147
+PASS | init | no_overlap_banner_card | bannerBottom=370 cardTop=392 gap=22
+### [d760-accept] case=dismiss file=d760-accept.nodes.txt
+PASS | dismiss | banner_gone | gone
+PASS | dismiss | word_h>=100(readable) | h=113 box=[88,216][390,329]
+PASS | dismiss | meaning_h>=100(readable) | h=258
+PASS | dismiss | word_in_viewport | box=[88,216][390,329] screen=1080x760
+PASS | dismiss | meaning_in_viewport | box=[506,216][992,474] screen=1080x760
+PASS | dismiss | word_meaning_no_overlap | word=[88,216][390,329] meaning=[506,216][992,474]
+INFO | dismiss | chips below fold（tight 单滚动列；由 matrix 滚动步骤 d* -*-chips-reachable 核实可达）
+### [d760-ignore] case=dismiss file=d760-ignore.nodes.txt
+PASS | dismiss | banner_gone | gone
+PASS | dismiss | word_h>=100(readable) | h=113 box=[88,216][390,329]
+PASS | dismiss | meaning_h>=100(readable) | h=258
+PASS | dismiss | word_in_viewport | box=[88,216][390,329] screen=1080x760
+PASS | dismiss | meaning_in_viewport | box=[506,216][992,474] screen=1080x760
+PASS | dismiss | word_meaning_no_overlap | word=[88,216][390,329] meaning=[506,216][992,474]
+INFO | dismiss | chips below fold（tight 单滚动列；由 matrix 滚动步骤 d* -*-chips-reachable 核实可达）
+### [reg-landscape] case=land file=reg-landscape.nodes.txt
+PASS | land | banner_present | banner=[439,364][1901,496]
+PASS | land | word_visible_h>=100 | h=113
+PASS | land | phonetic_full_h>=50 | h=66 box=[693,648][854,714]
+PASS | land | meaning_visible_h>=140 | h=172
+PASS | land | chips_visible | 生词=1 熟词=1
+PASS | land | legend_absent | legendHits=0
+### [reg-default] case=default file=reg-default.nodes.txt
+PASS | default | standard_banner_2line | bannerH=353 descH=110
+PASS | default | legend_present | legendHits=1
+PASS | default | word_visible_h>=100 | h=113
+PASS | default | meaning_visible | h=172
+PASS | default | chips_visible | 生词=1 熟词=1
+### [reg-860-nobanner] case=nobanner file=reg-860-nobanner.nodes.txt
+PASS | nobanner | banner_absent | absent
+PASS | nobanner | word_h>=100 | h=113 box=[88,216][390,329]
+PASS | nobanner | meaning_visible | h=127
+PASS | nobanner | chips_visible | 生词=1 熟词=1

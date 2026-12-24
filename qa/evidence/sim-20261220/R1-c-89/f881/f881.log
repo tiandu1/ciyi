@@ -1,0 +1,37 @@
+===== F-88-1 matrix R1-c-89/f881 2026-12-25 02:44:54 ver=[    versionCode=89 minSdk=26 targetSdk=37     versionName=1.28.12 ] apk=3eb401836bf634a459888343dda2f228f42a2c16b4453042610c136ecb60dc0b uid=10158:10158
+screen: wakefulness=[mWakefulness=Awake]
+===== [860] + banner initial / scroll-chips / dismiss =====
+PASS i860-init (init)
+PASS i860-chips-reachable (swipes=5)
+  tapped 熟词 [697 633]
+  tap 采纳 [735 305]
+PASS d860-accept (dismiss)
+PASS d860-dismiss-chips-reachable (swipes=1)
+  tap 忽略 [906 305]
+PASS d860-ignore (dismiss)
+===== [900] + banner initial / scroll-chips / dismiss =====
+PASS i900-init (init)
+PASS i900-chips-reachable (swipes=4)
+  tapped 熟词 [697 678]
+  tap 采纳 [735 305]
+PASS d900-accept (dismiss)
+PASS d900-dismiss-chips-reachable (swipes=4)
+  tap 忽略 [906 305]
+PASS d900-ignore (dismiss)
+===== [760] + banner initial / scroll-chips / dismiss =====
+PASS i760-init (init)
+PASS i760-chips-reachable (swipes=5)
+  tapped 熟词 [697 533]
+  tap 采纳 [735 305]
+PASS d760-accept (dismiss)
+PASS d760-dismiss-chips-reachable (swipes=4)
+  tap 忽略 [906 305]
+PASS d760-ignore (dismiss)
+===== regression landscape 2340x1080 + banner =====
+PASS reg-landscape (land)
+===== regression default 1080x2340 + banner =====
+PASS reg-default (default)
+===== regression short 860 no-banner (RV-85 baseline data) =====
+PASS reg-860-nobanner (nobanner)
+fatal=0 anr=0
+===== F-88-1 matrix result: TOTAL=18 FAILS=0 =====

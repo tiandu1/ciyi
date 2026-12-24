@@ -1,0 +1,29 @@
+===== 89 K3 TXT 2026-12-25 02:58:58 ver=[    versionCode=89 minSdk=26 targetSdk=37     versionName=1.28.12 ]
+  drawer: 导入条目=["导入词本" | "" |  | TextView | false | [155,136][311,143] "CSV / JSON / TXT / APKG · 导入为自定义词本" | "" |  | TextView | false | [155,14 "导入模板与字段说明" | "" |  | TextView | false | [155,268][506,334] ]
+  tap 智能集合 [233 1894]
+  smart: 新入待学=2
+  tap 新入待学 [540 1024]
+  newimports hint nodes: "共 1072 个，仅列前 400 个；可返回首页用顶栏搜索（默认搜索当前词库，可切换全部词库）缩小范围。" | "" |  | Tex 
+PASS | txt03 | hint_present | text="共 1072 个，仅列前 400 个；可返回首页用顶栏搜索（默认搜索当前词库，可切换全部词库）缩小范围。" box=[61,441][1019,573]
+PASS | txt03 | no_misleading_search | 提示文本=共 1072 个，仅列前 400 个；可返回首页用顶栏搜索（默认搜索当前词库，可切换全部词库）缩小范围。
+PASS | txt03 | points_to_topbar_or_back | 共 1072 个，仅列前 400 个；可返回首页用顶栏搜索（默认搜索当前词库，可切换全部词库）缩小范围。
+PASS | txt03 | back_entry_present | 词表页顶栏「返回」clickable 入口（词表页无页内搜索，提示须指向返回顶栏搜索）
+RESULT txt03 bad=0
+INFO | txt04 | topbar import labels=["导入词本"]
+INFO | txt04 | drawer import labels=["导入词本","导入模板与字段说明"]
+PASS | txt04 | topbar_has_expect | topbar=["导入词本"] expect=导入词本
+PASS | txt04 | drawer_has_expect | drawer=["导入词本","导入模板与字段说明"] expect=导入词本
+RESULT txt04 bad=0
+INFO | txt01 | files=1 词库hits=0 词本hits=2
+PASS | txt01 | no_forbid_导入自定义词本 | hits=0 
+RESULT txt01 bad=0
+INFO | txt01 | files=1 词库hits=0 词本hits=2
+PASS | txt01 | no_forbid_重命名词库 | hits=0 
+RESULT txt01 bad=0
+INFO | txt01 | files=1 词库hits=0 词本hits=2
+PASS | txt01 | no_forbid_删除词库 | hits=0 
+RESULT txt01 bad=0
+PASS | txt02 | no_其它 | hits=0
+RESULT txt02 bad=0
+fatal=0 anr=0
+===== K3 done 2026-12-25 03:00:16 =====

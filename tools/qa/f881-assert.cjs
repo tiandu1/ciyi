@@ -17,6 +17,8 @@ const countText = (s) => rows.filter((r) => r.t === s).length;
 const countDesc = (s) => rows.filter((r) => r.cd === s).length;
 let bad = 0;
 function chk(name, ok, detail) { if (!ok) bad++; console.log((ok ? "PASS" : "FAIL") + " | " + kase + " | " + name + " | " + detail); }
+const boxOf = (r) => `[${r.x1},${r.y1}][${r.x2},${r.y2}]`;
+const overlap = (a, b) => !(a.x2 <= b.x1 || b.x2 <= a.x1 || a.y2 <= b.y1 || b.y2 <= a.y1);
 const word = byText(/^system$/);
 const meaning = byText(/^n\. 系统；体系/);
 const phonetic = byText(/^\/ˈs[ɪi]stəm\/$/);
@@ -32,12 +34,21 @@ if (kase === "init") {
   chk("meaning_visible_h>=60", !!meaning && meaning.h >= 60, meaning ? `h=${meaning.h}` : "missing");
   chk("no_overlap_banner_card", !!banner && !!word && word.y1 >= banner.y2, banner && word ? `bannerBottom=${banner.y2} cardTop=${word.y1} gap=${word.y1 - banner.y2}` : "n/a");
 } else if (kase === "dismiss") {
+  const root = rows[0] || { x2: 1080, y2: 900 }; const SW = root.x2, SH = root.y2;
   chk("banner_gone", !banner && !bannerDesc, banner ? "still present" : "gone");
   // F-88-1 判据：回位后词头/释义可读（≥113px 量级；允许 100..145 区间，破损态为 46/27px）
-  chk("word_h>=100(readable)", !!word && word.h >= 100 && word.h <= 145, word ? `h=${word.h} box=[${word.x1},${word.y1}][${word.x2},${word.y2}]` : "missing");
+  chk("word_h>=100(readable)", !!word && word.h >= 100 && word.h <= 145, word ? `h=${word.h} box=${boxOf(word)}` : "missing");
   chk("meaning_h>=100(readable)", !!meaning && meaning.h >= 100, meaning ? `h=${meaning.h}` : "missing");
-  chk("chips_visible", chipsOk, `生词=${countDesc("生词")} 模糊=${countDesc("模糊")} 熟词=${countDesc("熟词")}`);
-  chk("no_overlap_word_chips", !!word && countDesc("熟词") > 0 && byDesc(/^熟词$/).y1 >= word.y2, word && byDesc(/^熟词$/) ? `wordBottom=${word.y2} chipsTop=${byDesc(/^熟词$/).y1}` : "n/a");
+  chk("word_in_viewport", !!word && word.x1 >= 0 && word.x2 <= SW && word.y2 <= SH, word ? `box=${boxOf(word)} screen=${SW}x${SH}` : "missing");
+  chk("meaning_in_viewport", !!meaning && meaning.x1 >= 0 && meaning.x2 <= SW && meaning.y2 <= SH, meaning ? `box=${boxOf(meaning)} screen=${SW}x${SH}` : "missing");
+  chk("word_meaning_no_overlap", !!word && !!meaning && !overlap(word, meaning), word && meaning ? `word=${boxOf(word)} meaning=${boxOf(meaning)}` : "missing");
+  // 89 修复后 900/760 去横幅走 tight 单滚动列：档位允许在首屏下方（由 matrix 滚动步骤核实可达）；若在首屏则须不与词头重叠
+  if (chipsOk) {
+    const chip = byDesc(/^熟词$/);
+    chk("no_overlap_word_chips", !!word && !!chip && chip.y1 >= word.y2, word && chip ? `wordBottom=${word.y2} chipsTop=${chip.y1}` : "n/a");
+  } else {
+    console.log("INFO | " + kase + " | chips below fold（tight 单滚动列；由 matrix 滚动步骤 d* -*-chips-reachable 核实可达）");
+  }
 } else if (kase === "land") {
   chk("banner_present", !!banner, banner ? `banner=[${banner.x1},${banner.y1}][${banner.x2},${banner.y2}]` : "missing");
   chk("word_visible_h>=100", !!word && word.h >= 100 && word.h <= 145, word ? `h=${word.h}` : "missing");

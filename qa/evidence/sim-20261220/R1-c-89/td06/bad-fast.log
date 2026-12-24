@@ -1,0 +1,15 @@
+===== 89 bad fast 2026-12-25 03:45:25 focus=[  mCurrentFocus=Window{8601462 u0 com.android.documentsui/com.android.documentsu]
+  [semantic-wordtags-dangling] open picker via 从备份恢复 []
+  [semantic-wordtags-dangling] picker file at [] focus=[  mCurrentFocus=Window{70a4c26 u0 com.android.launcher3/com.android.la]
+  [semantic-wordtags-dangling] expectHit=0(词级标签悬空引用 lexicon_id=999999) preview=0 dbSame=YES focus=[  mCurrentFocus=Window{70a4c26 u0 com.android.launcher3/com.android.la]
+  [unknown-version-999] open picker via 从备份恢复 []
+  [unknown-version-999] picker file at [] focus=[  mCurrentFocus=Window{70a4c26 u0 com.android.launcher3/com.android.la]
+  [unknown-version-999] expectHit=0(备份来自更高版本（schemaVersion=999）) preview=0 dbSame=YES focus=[  mCurrentFocus=Window{70a4c26 u0 com.android.launcher3/com.android.la]
+  [too-old-v1] open picker via 从备份恢复 []
+  [too-old-v1] picker file at [] focus=[  mCurrentFocus=Window{70a4c26 u0 com.android.launcher3/com.android.la]
+  [too-old-v1] expectHit=0(备份版本过旧（schemaVersion=1）) preview=0 dbSame=YES focus=[  mCurrentFocus=Window{70a4c26 u0 com.android.launcher3/com.android.la]
+  [df08-legacy-v2] open picker via 从备份恢复 []
+  [df08-legacy-v2] picker file at [] focus=[  mCurrentFocus=Window{70a4c26 u0 com.android.launcher3/com.android.la]
+  [df08-legacy-v2] expectHit=0(个词库) preview=0 dbSame=YES focus=[  mCurrentFocus=Window{70a4c26 u0 com.android.launcher3/com.android.la]
+fatal=0 anr=0
+===== bad fast done 2026-12-25 03:51:05 =====

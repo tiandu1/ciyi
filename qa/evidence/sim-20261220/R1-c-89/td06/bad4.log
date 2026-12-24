@@ -1,0 +1,11 @@
+===== 89 bad4 2026-12-25 04:09:37 ver=[    versionCode=89 minSdk=26 targetSdk=37     versionName=1.28.12 ]
+  [semantic-wordtags-empty-tag] pickerFile=[835 1829] focus=[  mCurrentFocus=Window{cb7fd4f u0 com.android.documentsui/co]
+  [semantic-wordtags-empty-tag] expectHit=1(词级标签为空) preview=0 counts=1/1/2->1/1/2
+  [semantic-wordtags-dangling] pickerFile=[350 1893] focus=[  mCurrentFocus=Window{d5168d u0 com.android.documentsui/com]
+  [semantic-wordtags-dangling] expectHit=1(词级标签悬空引用 lexicon_id=999999) preview=0 counts=1/1/2->1/1/2
+  [unknown-version-999] pickerFile=[835 1670] focus=[  mCurrentFocus=Window{7d880d7 u0 com.android.documentsui/co]
+  [unknown-version-999] expectHit=1(备份来自更高版本（schemaVersion=999）) preview=0 counts=1/1/2->1/1/2
+  [too-old-v1] pickerFile=[350 1886] focus=[  mCurrentFocus=Window{dd21e85 u0 com.android.documentsui/co]
+  [too-old-v1] expectHit=1(备份版本过旧（schemaVersion=1）) preview=0 counts=1/1/2->1/1/2
+fatal=0 anr=0
+===== bad4 done 2026-12-25 04:15:08 =====

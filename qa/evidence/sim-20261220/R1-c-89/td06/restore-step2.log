@@ -1,0 +1,38 @@
+===== 89 restore step2 2026-12-25 03:16:25 focus=[  mCurrentFocus=Window{78a4007 u0 com.android.documentsui/com.android.documentsui.picker.P]
+  pick file title [350 1375]
+  focus=[  mCurrentFocus=Window{d6bc1b0 u0 com.ciyi.app/com.ciyi.app.MainActivity}]
+  preview nodes: "从备份恢复" | "" |  | TextView | false | [166,611][396,694] "4 个词库 · 7826 个单词" | "" |  | TextView | false | [166,824][545,882] "1 条学习进度 · 1 条复习记录 · 1 条卡片夹" | "" |  | TextView | false | [166,893][759,951] "合并：保留本机数据，同词补齐字段，进度取更充分的一条。&#10;替换：清空本机� "本机有 1 个未完成会话（刷卡 80 张）。恢复后这些进度会放弃，从队首重新开始。 "取消" | "" |  | TextView | false | [345,1640][423,1695] "替换全部" | "" |  | TextView | false | [519,1640][661,1695] "合并导入" | "" |  | TextView | false | [727,1640][881,1695] 
+  tap 替换全部 [590 1668]
+  confirm nodes: "替换全部数据？" | "" |  | TextView | false | [166,927][488,1010] "将以备份替换本机词库、学习记录、个人修订与笔记。旧版备份不含个人内容，替� "取消" | "" |  | TextView | false | [553,1324][631,1379] "确认替换" | "" |  | TextView | false | [727,1324][881,1379] 
+  tap 确认替换 [804 1352]
+  after focus=[  mCurrentFocus=Window{5c7faa6 u0 com.ciyi.app/com.ciyi.app.MainActivity}]
+  after nodes: "从备份恢复" | "" |  | TextView | false | [166,611][396,694] 
+  restored: progress=0  word_tags=0  folders=1  folder_items=0  manual=0 
+TD06_COMPARE: DIFF :: /a/projects/ciyi_qa_work/sim-20261220/R1-c-89/td06-prep/snapshot-fixtureA.txt vs /a/projects/ciyi_qa_work/sim-20261220/R1-c-89/td06/snapshot-restored.txt
+  2,13c2,13
+  <   progress=1  review_log=1  undo_stack=1 
+  <   word_tags=1  sense_recall_events=1 
+  <   card_folders=2  folder_items=1 
+  <   learning_events=2  learning_events_revoked=1 
+  <   study_resume=4  sense_tags=0 
+  <   -- progress detail: 2:2:5:1:0 
+  <   -- review_log detail: 2:2:5 
+  <   -- word_tags detail: 2:qatag 
+  <   -- card_folders detail: 1:卡片夹 2:qafolder 
+  <   -- folder_items detail: 1:2 
+  <   -- sense_recall_events detail: 2:MANUAL 
+  <   digest[banks]=02c9ee985de79ca64bd92c84b3c19d83fcd555a87eab01a070fceb9854c9acf5
+  ---
+  >   progress=0  review_log=0  undo_stack=0 
+  >   word_tags=0  sense_recall_events=0 
+  >   card_folders=1  folder_items=0 
+  >   learning_events=0  learning_events_revoked=0 
+  >   study_resume=1  sense_tags=0 
+  >   -- progress detail:  
+  >   -- review_log detail:  
+  >   -- word_tags detail:  
+  >   -- card_folders detail: 1:卡片夹 
+  >   -- folder_items detail:  
+  >   -- sense_recall_events detail:  
+  >   digest[banks]=632376fdc2234dc845d5857332affatal=0 anr=0
+===== step2 done 2026-12-25 03:17:29 =====

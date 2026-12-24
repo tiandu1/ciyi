@@ -1,0 +1,13 @@
+===== 89 bad samples 2026-12-25 03:25:50 ver=[    versionCode=89 minSdk=26 targetSdk=37     versionName=1.28.12 ]
+  drawer 设置 [194 529]
+  tap group [474 1640]
+  [bad:df08-missing-wordtags] pick=[835 1375] expectHit=1(备份缺少字段 word_tags) preview=0 dbSame=YES progress=1->1 :: "" | "备份与换机分组，已展开" |  | View | false | [44,408][904,590] "备份与换机" | "" |  | TextView | false | [88,430][293,496] 
+  [bad:wrongtype-wordtags-object] pick=[350 2001] expectHit=1(备份缺少字段 word_tags) preview=0 dbSame=YES progress=1->1 :: "" | "备份与换机分组，已展开" |  | View | false | [44,408][904,590] "备份与换机" | "" |  | TextView | false | [88,430][293,496] 
+  [bad:truncated] pick=[835 2001] expectHit=1(备份文件不是合法 JSON) preview=0 dbSame=YES progress=1->1 :: "" | "备份与换机分组，已展开" |  | View | false | [44,408][904,590] "备份与换机" | "" |  | TextView | false | [88,430][293,496] 
+  [bad:semantic-wordtags-empty-tag] pick=[463 2181] expectHit=0(词级标签为空) preview=0 dbSame=YES progress=1->1 :: 
+  [bad:semantic-wordtags-dangling] pick=[] expectHit=0(词级标签悬空引用 lexicon_id=999999) preview=0 dbSame=YES progress=1->1 :: 
+  [bad:unknown-version-999] pick=[] expectHit=0(备份来自更高版本（schemaVersion=999）) preview=0 dbSame=YES progress=1->1 :: 
+  [bad:too-old-v1] pick=[] expectHit=0(备份版本过旧（schemaVersion=1）) preview=0 dbSame=YES progress=1->1 :: 
+  [legacy-v2 preview] pick=[] expectHit=0(个词库) preview=0 dbSame=YES :: 
+fatal=0 anr=0
+===== bad samples done 2026-12-25 03:33:53 =====
