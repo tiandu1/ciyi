@@ -147,6 +147,18 @@ class PackInstallStoreTest {
         assertEquals(0, count("lexicon"))
     }
 
+    @Test fun packRepositoryInstallWrapsTransactionAndCommits() {
+        val dir = java.nio.file.Files.createTempDirectory("ciyi-pack-repo").toFile()
+        try {
+            val repo = PackRepository(cacheDir = dir, appVersionCode = 90)
+            val result = repo.installPack(pack(rows = listOf(row("alpha"), row("beta"))), db)
+            assertTrue(result.created)
+            assertEquals(2, result.linked)
+            assertEquals(1, count("banks", "code='cet6'"))
+            assertEquals(2, count("bank_words"))
+        } finally { dir.deleteRecursively() }
+    }
+
     @Test fun customBankNamePreservedOnDownloadedPackUpdate() {
         val first = db.tx { store.install(pack(code = "custom_1", name = "旧名", version = 1, rows = listOf(row("w1")))) }
         db.execute("UPDATE banks SET name='我的自定义名' WHERE id=?", listOf(first.bankId))

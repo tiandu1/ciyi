@@ -32,6 +32,10 @@ class PackRepository(
         return client.fetchManifest(endpoints, nowMs)
     }
 
+    /** WS5/B3：安装调用点强制包裹事务+失败回滚（PackInstallStore.install 会 check inTransaction）。 */
+    internal fun installPack(pack: PackExchange.Pack, db: JournalDatabase, now: () -> Long = { System.currentTimeMillis() }): PackInstallResult =
+        db.runInTransaction { PackInstallStore(db, now).install(pack) }
+
     suspend fun download(pack: PackIndexEntry, onProgress: (Long) -> Unit = {}): DownloadResult<File> =
         client.downloadPackage(pack, cacheDir, onProgress)
 

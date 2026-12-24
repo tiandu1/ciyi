@@ -36,6 +36,7 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         vm.refreshLight()
+        vm.resumePendingInstall()
     }
 
     override fun onConfigurationChanged(newConfig: Configuration) {

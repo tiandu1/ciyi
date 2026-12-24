@@ -53,6 +53,8 @@ import com.ciyi.app.core.ReminderKind
 import com.ciyi.app.core.StudyTime
 import com.ciyi.app.data.BankInfo
 import com.ciyi.app.data.WordRepository
+import com.ciyi.app.data.UpdateUiState
+import com.ciyi.app.BuildConfig
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -524,6 +526,77 @@ fun AppRoot(vm: MainViewModel) {
             }
         )
     }
+
+    if (vm.updateDialogVisible) UpdateDialog(vm)
+}
+
+/** WS6/A：新版弹窗（下载进度/取消/继续安装/失败重试；任一页面可弹出）。 */
+@Composable
+private fun UpdateDialog(vm: MainViewModel) {
+    val state = vm.updateState
+    val manifest = vm.currentUpdateManifest() ?: (state as? UpdateUiState.Available)?.manifest
+        ?: (state as? UpdateUiState.ReadyToInstall)?.manifest
+    val title = when {
+        manifest != null -> "发现新版本 v${manifest.versionName} (${manifest.versionCode})"
+        state is UpdateUiState.Failed -> "更新未完成"
+        else -> "应用更新"
+    }
+    AlertDialog(
+        onDismissRequest = { if (state !is UpdateUiState.Downloading && state !is UpdateUiState.Verifying) vm.dismissUpdateDialog() },
+        containerColor = CiyiBg,
+        shape = RoundedCornerShape(20.dp),
+        title = { Text(title, fontSize = 17.sp, fontWeight = FontWeight.Medium, color = CiyiInk) },
+        text = {
+            Column {
+                if (manifest != null && manifest.changelog.isNotBlank()) {
+                    Text(
+                        manifest.changelog,
+                        fontSize = 13.sp, lineHeight = 20.sp, color = CiyiInkSoft,
+                        modifier = Modifier.heightIn(max = 300.dp).verticalScroll(rememberScrollState())
+                    )
+                    Spacer(Modifier.height(10.dp))
+                }
+                when (state) {
+                    is UpdateUiState.Downloading -> {
+                        val pct = if (state.totalBytes > 0) (state.bytesRead * 100 / state.totalBytes).toInt() else 0
+                        Text("正在下载 $pct%（${state.bytesRead} / ${state.totalBytes} 字节）", fontSize = 13.sp, color = CiyiMuted)
+                    }
+                    UpdateUiState.Verifying -> Text("正在校验安装包…", fontSize = 13.sp, color = CiyiMuted)
+                    is UpdateUiState.ReadyToInstall -> Text("安装包已下载并校验通过。", fontSize = 13.sp, color = CiyiMuted)
+                    is UpdateUiState.Failed -> Text(state.message, fontSize = 13.sp, color = CiyiWarn)
+                    else -> Text("当前版本 ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})", fontSize = 12.sp, color = CiyiMuted)
+                }
+            }
+        },
+        confirmButton = {
+            when (state) {
+                is UpdateUiState.Available -> TextButton(onClick = { vm.downloadUpdate() }) {
+                    Text("立即更新", color = CiyiAccent, fontSize = 14.sp)
+                }
+                is UpdateUiState.ReadyToInstall -> TextButton(onClick = { vm.continueInstall() }) {
+                    Text("继续安装", color = CiyiAccent, fontSize = 14.sp)
+                }
+                is UpdateUiState.Downloading, UpdateUiState.Verifying -> TextButton(onClick = { vm.cancelUpdateDownload() }) {
+                    Text("取消", color = CiyiInkSoft, fontSize = 14.sp)
+                }
+                is UpdateUiState.Failed -> TextButton(onClick = {
+                    if (manifest != null) vm.downloadUpdate() else vm.checkForUpdate(true)
+                }) {
+                    Text("重试", color = CiyiAccent, fontSize = 14.sp)
+                }
+                else -> TextButton(onClick = { vm.dismissUpdateDialog() }) {
+                    Text("关闭", color = CiyiInkSoft, fontSize = 14.sp)
+                }
+            }
+        },
+        dismissButton = {
+            if (state is UpdateUiState.Available || state is UpdateUiState.ReadyToInstall || state is UpdateUiState.Failed) {
+                TextButton(onClick = { vm.dismissUpdateDialog() }) {
+                    Text("稍后", color = CiyiInkSoft, fontSize = 14.sp)
+                }
+            }
+        }
+    )
 }
 
 @Composable

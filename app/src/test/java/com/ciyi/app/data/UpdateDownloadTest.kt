@@ -178,6 +178,15 @@ class UpdateDownloadTest {
         } finally { cache.deleteRecursively() }
     }
 
+    @Test fun latestEndpointsSeamAcceptsOnlyWhitelistedNonEmptyOverride() {
+        val testTag = "https://raw.githubusercontent.com/tiandu1/ciyi/update-test/latest.json"
+        assertEquals(listOf(testTag), UpdateEndpoints.latestEndpoints(listOf(" $testTag ")))
+        assertEquals(UpdateEndpoints.LATEST_ENDPOINTS, UpdateEndpoints.latestEndpoints(null))
+        assertEquals(UpdateEndpoints.LATEST_ENDPOINTS, UpdateEndpoints.latestEndpoints(emptyList()))
+        assertEquals(UpdateEndpoints.LATEST_ENDPOINTS, UpdateEndpoints.latestEndpoints(listOf("https://evil.example.com/latest.json")))
+        assertEquals(UpdateEndpoints.LATEST_ENDPOINTS, UpdateEndpoints.latestEndpoints(listOf("http://github.com/latest.json")))
+    }
+
     @Test fun networkPolicySingleEntryWhitelistAndNoClearText() {
         val root = generateSequence(Path.of("").toAbsolutePath()) { it.parent }
             .firstOrNull { Files.exists(it.resolve("app/src/main/java/com/ciyi/app/data/DownloadClient.kt")) }

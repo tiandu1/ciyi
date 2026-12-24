@@ -32,6 +32,8 @@ internal class JdbcJournalDatabase(val connection: Connection) : JournalDatabase
             }
         }
 
+    override fun <T> runInTransaction(body: () -> T): T = tx(body)
+
     /** 事务内执行 block 并提交；异常回滚后重新抛出。 */
     fun <T> tx(block: () -> T): T {
         connection.autoCommit = false

@@ -4,6 +4,7 @@ import android.app.Application
 import android.database.Cursor
 import android.net.Uri
 import android.os.Build
+import android.content.pm.PackageManager
 import android.provider.OpenableColumns
 import android.util.Log
 import androidx.compose.runtime.getValue
@@ -28,6 +29,9 @@ import com.ciyi.app.core.resultUnlessCancelled
 import com.ciyi.app.core.withLockAndCleanup
 import com.ciyi.app.core.BackupReading
 import com.ciyi.app.core.Compensation
+import com.ciyi.app.core.UpdateDecision
+import com.ciyi.app.core.UpdatePolicy
+import com.ciyi.app.BuildConfig
 import com.ciyi.app.core.AdaptiveEngine
 import com.ciyi.app.core.ActivityCounts
 import com.ciyi.app.core.DailyGoal
@@ -88,6 +92,19 @@ import java.util.UUID
 import kotlinx.coroutines.CancellationException
 import com.ciyi.app.data.Settings
 import com.ciyi.app.data.Stats
+import com.ciyi.app.data.DownloadClient
+import com.ciyi.app.data.DownloadResult
+import com.ciyi.app.data.HttpUrlConnectionTransport
+import com.ciyi.app.data.InstallLaunch
+import com.ciyi.app.data.UpdateCleanup
+import com.ciyi.app.data.UpdateInstallPolicy
+import com.ciyi.app.data.UpdateInstallVerdict
+import com.ciyi.app.data.UpdateInstaller
+import com.ciyi.app.data.UpdateManifest
+import com.ciyi.app.data.UpdateEndpoints
+import com.ciyi.app.data.UpdateStateStore
+import com.ciyi.app.data.UpdateUiState
+import java.io.File
 import com.ciyi.app.data.StatisticsReport
 import com.ciyi.app.data.StatisticsCoverage
 import com.ciyi.app.data.TtsSpeaker
@@ -138,6 +155,16 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     var restoreError by mutableStateOf<String?>(null); private set
     /** T8-1：恢复成功的持久提示，与 vm.message 同源；设置页备份卡内展示，新选文件/取消/重新恢复时清除。 */
     var restoreSuccess by mutableStateOf<String?>(null); private set
+    // WS6/A：应用内更新（独立 prefs ciyi_updates，不进备份/Settings 快照）
+    private val updateStateStore = UpdateStateStore(app.getSharedPreferences(UpdateStateStore.PREFS_NAME, Application.MODE_PRIVATE))
+    var updateEnabled by mutableStateOf(updateStateStore.enabled); private set
+    var updateState by mutableStateOf<UpdateUiState>(UpdateUiState.Idle); private set
+    var updateCheckMessage by mutableStateOf<String?>(null); private set
+    var updateDialogVisible by mutableStateOf(false); private set
+    private var updateJob: Job? = null
+    private var activeUpdateManifest: UpdateManifest? = null
+    private val updateClient by lazy { DownloadClient(HttpUrlConnectionTransport()) }
+    private val updateInstaller by lazy { UpdateInstaller(app) }
     internal var committedRestore by mutableStateOf<CommittedRestore?>(null); private set
     val restoreCommitted: Boolean get() = committedRestore != null
     var undoCount by mutableIntStateOf(0); private set
@@ -419,6 +446,12 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 val guideSeen = prefs.getBoolean(SetupGuidePolicy.SEEN_KEY, false)
                 setupGuideVisible = SetupGuidePolicy.shouldShow(guideSeen, hasUserData, settings)
                 if (!guideSeen && !setupGuideVisible) markSetupGuideSeen()
+                val pendingUpdate = updateStateStore.pendingApkVersion.takeIf { it > BuildConfig.VERSION_CODE }
+                withContext(Dispatchers.IO) {
+                    UpdateCleanup.cleanup(updatesDir(), keepVersion = pendingUpdate, currentVersionCode = BuildConfig.VERSION_CODE)
+                }
+                if (pendingUpdate == null) updateStateStore.clearPending()
+                maybeAutoCheckUpdate()
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -966,6 +999,208 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             cardMillis.remove(uid)
         }
         timedRepeats = timedRepeats.filterNot { it.uid in removedSet }
+    }
+
+    // ------------------------------------------------------------------ WS6/A 应用内更新
+
+    private fun updatesDir(): File = File(getApplication<Application>().cacheDir, "updates")
+
+    /** 仅 debug/benchmark（BuildConfig.DEBUG）读取 externalFilesDir/latest_endpoints.txt 覆盖 latest 端点；release 恒为 null。 */
+    private fun latestEndpointsForClient(): List<String> {
+        val override = if (BuildConfig.DEBUG) {
+            try {
+                val dir = getApplication<Application>().getExternalFilesDir(null)
+                val file = dir?.let { File(it, "latest_endpoints.txt") }
+                if (file != null && file.isFile) file.readLines().map { it.trim() }.filter { it.isNotEmpty() } else null
+            } catch (e: Exception) {
+                null
+            }
+        } else null
+        return UpdateEndpoints.latestEndpoints(override)
+    }
+
+    private fun updateNetworkAllowed(): Boolean =
+        getApplication<Application>().checkSelfPermission(android.Manifest.permission.INTERNET) == PackageManager.PERMISSION_GRANTED
+
+    fun changeUpdateEnabled(value: Boolean) {
+        if (!updateStateStore.setEnabled(value)) {
+            updateCheckMessage = "保存设置失败，请重试"
+            return
+        }
+        updateEnabled = value
+        if (!value) {
+            updateJob?.cancel()
+            updateJob = null
+            updateState = UpdateUiState.Idle
+            updateDialogVisible = false
+            updateCheckMessage = "已关闭自动检查更新"
+        }
+    }
+
+    private fun maybeAutoCheckUpdate() {
+        if (!updateEnabled) return
+        if (!UpdatePolicy.shouldAutoCheck(true, updateStateStore.lastAttemptMs, System.currentTimeMillis())) return
+        if (!updateNetworkAllowed()) return
+        checkForUpdate(manual = false)
+    }
+
+    fun checkForUpdate(manual: Boolean = true) {
+        if (!updateEnabled) {
+            if (manual) updateCheckMessage = "自动更新已关闭，请先开启"
+            return
+        }
+        if (!updateNetworkAllowed()) {
+            if (manual) updateCheckMessage = "检查失败：网络不可用或清单无效"
+            return
+        }
+        updateJob?.cancel()
+        updateJob = viewModelScope.launch {
+            updateState = UpdateUiState.Checking
+            updateCheckMessage = "检查中…"
+            try {
+                val result = withContext(Dispatchers.IO) { updateClient.fetchLatest(latestEndpointsForClient()) }
+                updateStateStore.markAttempt(System.currentTimeMillis())
+                when (result) {
+                    is DownloadResult.Success -> {
+                        val m = result.value
+                        activeUpdateManifest = m
+                        when (val decision = UpdatePolicy.evaluate(BuildConfig.VERSION_CODE, Build.VERSION.SDK_INT, m)) {
+                            is UpdateDecision.Available -> {
+                                updateState = UpdateUiState.Available(m)
+                                updateCheckMessage = "发现新版本 v${m.versionName} (${m.versionCode})"
+                                updateDialogVisible = true
+                            }
+                            UpdateDecision.UpToDate -> {
+                                updateState = UpdateUiState.Idle
+                                updateCheckMessage = "已是最新版本"
+                                updateDialogVisible = false
+                            }
+                            is UpdateDecision.Unsupported -> {
+                                val msg = "当前系统版本不满足新版本要求"
+                                updateState = UpdateUiState.Failed(msg)
+                                updateCheckMessage = msg
+                            }
+                        }
+                    }
+                    is DownloadResult.Failure -> {
+                        val msg = "检查失败：${result.userMessage}"
+                        updateCheckMessage = msg
+                        if (manual || updateState !is UpdateUiState.ReadyToInstall) {
+                            updateState = if (manual) UpdateUiState.Failed(msg) else UpdateUiState.Idle
+                        }
+                    }
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                val msg = "检查失败：网络不可用或清单无效"
+                updateCheckMessage = msg
+                updateState = if (manual) UpdateUiState.Failed(msg) else UpdateUiState.Idle
+            }
+        }
+    }
+
+    fun downloadUpdate() {
+        val manifest = (updateState as? UpdateUiState.Available)?.manifest ?: activeUpdateManifest ?: return
+        val dir = updatesDir()
+        updateJob?.cancel()
+        updateJob = viewModelScope.launch {
+            updateDialogVisible = true
+            updateState = UpdateUiState.Downloading(manifest.versionCode, 0L, manifest.sizeBytes)
+            updateCheckMessage = "正在下载更新…"
+            try {
+                val result = withContext(Dispatchers.IO) {
+                    updateClient.downloadApk(manifest, getApplication<Application>().cacheDir, BuildConfig.VERSION_CODE) { read ->
+                        updateState = UpdateUiState.Downloading(manifest.versionCode, read, manifest.sizeBytes)
+                    }
+                }
+                when (result) {
+                    is DownloadResult.Success -> {
+                        updateState = UpdateUiState.Verifying
+                        val verdict = withContext(Dispatchers.IO) {
+                            UpdateInstallPolicy.verify(result.value, dir, manifest, BuildConfig.VERSION_CODE, Build.VERSION.SDK_INT)
+                        }
+                        if (verdict is UpdateInstallVerdict.Ok) {
+                            updateStateStore.setPending(manifest.versionCode)
+                            updateState = UpdateUiState.ReadyToInstall(manifest, result.value)
+                            updateCheckMessage = "已下载，可继续安装"
+                        } else {
+                            val reason = (verdict as UpdateInstallVerdict.Rejected).reason
+                            result.value.delete()
+                            updateStateStore.clearPending()
+                            updateState = UpdateUiState.Failed(reason)
+                            updateCheckMessage = reason
+                        }
+                    }
+                    is DownloadResult.Failure -> {
+                        val msg = result.userMessage
+                        updateState = UpdateUiState.Failed(msg)
+                        updateCheckMessage = msg
+                    }
+                }
+            } catch (e: CancellationException) {
+                updateState = UpdateUiState.Available(manifest)
+                updateCheckMessage = "已取消"
+                throw e
+            } catch (e: Exception) {
+                updateState = UpdateUiState.Failed("下载失败，请重试")
+                updateCheckMessage = "下载失败，请重试"
+            }
+        }
+    }
+
+    fun cancelUpdateDownload() {
+        updateJob?.cancel()
+        updateJob = null
+        val m = activeUpdateManifest
+        updateState = if (m != null) UpdateUiState.Available(m) else UpdateUiState.Idle
+        updateCheckMessage = "已取消"
+        updateDialogVisible = m != null
+    }
+
+    fun currentUpdateManifest(): UpdateManifest? = activeUpdateManifest
+
+    fun dismissUpdateDialog() {
+        updateDialogVisible = false
+    }
+
+    fun showUpdateDialog() {
+        val state = updateState
+        if (state is UpdateUiState.Available || state is UpdateUiState.ReadyToInstall ||
+            state is UpdateUiState.Downloading || state is UpdateUiState.Verifying || state is UpdateUiState.Failed
+        ) updateDialogVisible = true
+    }
+
+    fun continueInstall() {
+        val ready = updateState as? UpdateUiState.ReadyToInstall ?: return
+        val verdict = UpdateInstallPolicy.verify(
+            ready.file, updatesDir(), ready.manifest, BuildConfig.VERSION_CODE, Build.VERSION.SDK_INT
+        )
+        if (verdict is UpdateInstallVerdict.Rejected) {
+            ready.file.delete()
+            updateStateStore.clearPending()
+            updateState = UpdateUiState.Failed(verdict.reason)
+            updateCheckMessage = verdict.reason
+            return
+        }
+        updateStateStore.setPending(ready.manifest.versionCode)
+        when (val launch = updateInstaller.install(ready.file)) {
+            InstallLaunch.Launched -> updateCheckMessage = "已打开系统安装器"
+            InstallLaunch.NeedPermission -> {
+                val opened = updateInstaller.openUnknownSourcesSettings()
+                updateCheckMessage = if (opened) "请允许「词忆」安装未知来源应用，返回后继续安装"
+                else "无法打开未知来源设置，请手动开启后继续安装"
+            }
+            is InstallLaunch.Failed -> {
+                updateState = UpdateUiState.Failed(launch.message)
+                updateCheckMessage = launch.message
+            }
+        }
+    }
+
+    /** MainActivity.onResume：仅待安装且已授权时续装；无待安装零网络/零副作用。 */
+    fun resumePendingInstall() {
+        if (updateState is UpdateUiState.ReadyToInstall && updateInstaller.canRequestPackageInstalls()) continueInstall()
     }
 
     fun clearMessage() {

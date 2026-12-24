@@ -22,6 +22,15 @@ internal class AndroidJournalDatabase(private val db: SQLiteDatabase) : JournalD
 
     override fun execute(sql: String, args: List<Any?>) { db.execSQL(sql, args.toTypedArray()) }
 
+    override fun <T> runInTransaction(body: () -> T): T {
+        db.beginTransaction()
+        try {
+            val result = body()
+            db.setTransactionSuccessful()
+            return result
+        } finally { db.endTransaction() }
+    }
+
     /** 只读快照用 NonExclusive 事务：与导出备份同一套办法，读之间不互相阻塞写入。 */
     override fun <T> readSnapshot(body: () -> T): T {
         db.beginTransactionNonExclusive()

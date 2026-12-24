@@ -11,6 +11,9 @@ internal interface JournalDatabase {
      */
     fun <T> readSnapshot(body: () -> T): T = body()
 
+    /** 写事务：成功提交，失败回滚（Android=SQLite begin/endTransaction；JVM=connection tx）。 */
+    fun <T> runInTransaction(body: () -> T): T = body()
+
     fun insert(table: String, values: Map<String, Any?>): Long {
         execute("INSERT INTO $table(${values.keys.joinToString()}) VALUES(${values.keys.joinToString { "?" }})", values.values.toList())
         return (query("SELECT last_insert_rowid() AS id").single().getValue("id") as Number).toLong()

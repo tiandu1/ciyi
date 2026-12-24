@@ -63,6 +63,15 @@ object UpdateEndpoints {
         "raw.githubusercontent.com",
     )
 
+    /** WS6/A 可测 latest seam：debug/benchmark 可传白名单内的测试端点；release 永远传 null 走生产端点。 */
+    fun latestEndpoints(override: List<String>? = null): List<String> {
+        if (override != null) {
+            val clean = override.map { it.trim() }.filter { it.isNotEmpty() }
+            if (clean.isNotEmpty() && clean.all(::isAllowedUrl)) return clean
+        }
+        return LATEST_ENDPOINTS
+    }
+
     fun isAllowedUrl(url: String): Boolean {
         return try {
             val uri = URI(url)

@@ -69,6 +69,7 @@ import com.ciyi.app.data.SettingsGroup
 import com.ciyi.app.data.SettingsItem
 import com.ciyi.app.data.SettingsPresets
 import com.ciyi.app.data.TtsSpeaker
+import com.ciyi.app.data.UpdateUiState
 import kotlinx.coroutines.flow.first
 import kotlin.math.roundToInt
 
@@ -274,6 +275,11 @@ fun SettingsScreen(
                     }
                 }
             }
+            if (!searching) {
+                item(key = "update-card") {
+                    SettingsUpdateCard(vm, Modifier.padding(horizontal = 16.dp))
+                }
+            }
             item(key = "settings-footer") {
                 Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 8.dp)) {
                     HorizontalDivider(color = CiyiHairline)
@@ -402,6 +408,76 @@ fun SettingsScreen(
             },
             onDismiss = { resetTarget = null }
         )
+    }
+}
+
+/** WS6/A：设置页「应用更新」卡（独立 prefs ciyi_updates；仅管 App 更新，不限制词库包下载；只下载不上传学习数据）。 */
+@Composable
+private fun SettingsUpdateCard(vm: MainViewModel, modifier: Modifier = Modifier) {
+    val state = vm.updateState
+    val checking = state is UpdateUiState.Checking
+    val downloading = state is UpdateUiState.Downloading || state is UpdateUiState.Verifying
+    val status = when (state) {
+        UpdateUiState.Idle -> vm.updateCheckMessage ?: "尚未检查"
+        UpdateUiState.Checking -> "正在检查…"
+        is UpdateUiState.Available -> "发现新版本 v${state.manifest.versionName} (${state.manifest.versionCode})"
+        is UpdateUiState.Downloading -> {
+            val pct = if (state.totalBytes > 0) (state.bytesRead * 100 / state.totalBytes).toInt() else 0
+            "正在下载 $pct%（${state.bytesRead} / ${state.totalBytes} 字节）"
+        }
+        UpdateUiState.Verifying -> "正在校验安装包…"
+        is UpdateUiState.ReadyToInstall -> "已下载，可继续安装"
+        is UpdateUiState.Failed -> state.message
+    }
+    CiyiPanel(modifier = modifier.padding(vertical = CiyiTokens.Spacing.sm)) {
+        Column {
+            Text("应用更新", fontSize = 14.sp, fontWeight = FontWeight.Medium, color = CiyiInk)
+            Spacer(Modifier.height(CiyiTokens.Spacing.xxs))
+            Text(
+                "仅管理 App 更新；词库包下载不受此开关限制。联网只下载更新清单与安装包，不上传学习数据。",
+                fontSize = 11.sp, color = CiyiMuted
+            )
+            Spacer(Modifier.height(CiyiTokens.Spacing.sm))
+            SettingSwitch(
+                label = "启动时自动检查更新",
+                checked = vm.updateEnabled,
+                subtitle = "默认开启 · 24 小时内最多自动检查一次",
+                onChange = { vm.changeUpdateEnabled(it) }
+            )
+            Spacer(Modifier.height(CiyiTokens.Spacing.xs))
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    "当前版本 ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})",
+                    fontSize = 12.sp, color = CiyiInkSoft, modifier = Modifier.weight(1f)
+                )
+                when {
+                    downloading -> TextButton(
+                        onClick = { vm.cancelUpdateDownload() },
+                        modifier = Modifier.heightIn(min = CiyiTokens.Size.touchTarget)
+                    ) { Text("取消", color = CiyiInkSoft, fontSize = 12.sp) }
+                    state is UpdateUiState.ReadyToInstall -> TextButton(
+                        onClick = { vm.continueInstall() },
+                        modifier = Modifier.heightIn(min = CiyiTokens.Size.touchTarget)
+                    ) { Text("继续安装", color = CiyiAccent, fontSize = 12.sp) }
+                    state is UpdateUiState.Available -> TextButton(
+                        onClick = { vm.showUpdateDialog() },
+                        modifier = Modifier.heightIn(min = CiyiTokens.Size.touchTarget)
+                    ) { Text("查看", color = CiyiAccent, fontSize = 12.sp) }
+                    else -> TextButton(
+                        onClick = { vm.checkForUpdate(true) },
+                        enabled = vm.updateEnabled && !checking,
+                        modifier = Modifier.heightIn(min = CiyiTokens.Size.touchTarget)
+                    ) {
+                        Text(
+                            if (checking) "检查中…" else "检查更新",
+                            color = if (vm.updateEnabled && !checking) CiyiAccent else CiyiDisabled,
+                            fontSize = 12.sp
+                        )
+                    }
+                }
+            }
+            Text(status, fontSize = 11.sp, color = if (state is UpdateUiState.Failed) CiyiWarn else CiyiMuted)
+        }
     }
 }
 
