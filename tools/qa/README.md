@@ -10,6 +10,7 @@
 | 文件 | 用途 | 典型用法 |
 |------|------|----------|
 | `f881-matrix.sh` | **F-88-1 复验矩阵**（86/900/760 加横幅首屏/上滑达档位/采纳+忽略去横幅回位 + 横屏/默认/860 无横幅回归），自动断言并汇总 `TOTAL/FAILS` | `bash tools/qa/f881-matrix.sh R1-c-89/f881`（需 `adb root`；脚本自带唤醒+stayon） |
+| `a11y-pages-capture.sh` | **A11Y-01 实色抽页 P1–P5 一键采集**（P4 hint 背/正 → P2 统计布局禁用箭头 + `a11y03 --labels` → P1 提醒星期 sheet/单日禁用 chip → P3 拼写键盘空输入+敲 q → P5 浅色 feed；kbd 夹具注入；结束恢复基线 DARK） | `bash tools/qa/a11y-pages-capture.sh R1-c-89`（需 `adb root`；输出 `$QA_ROOT/R1-c-89/a11y/`；88 干跑 8 组 nodes+png、fatal0/anr0） |
 | `f881-assert.cjs` | F-88-1 节点断言器（`init`/`dismiss`/`land`/`default`/`nobanner`），逐项打印 PASS/FAIL 读数 | `node tools/qa/f881-assert.cjs <nodes.txt> init` |
 | `wcag-contrast.cjs` | **A11Y-01 对比度核验**：解析 `Theme.kt`（Light/Dark × 4 强调色）+ WCAG 相对亮度。**口径 v2（12-23 PM 确认）**：168 项 = 128 常规文字对 + 24 `CiyiPalette.disabled` 实体 token（对 bg/surface/accentSoft）+ 16 FaintHint（实为 `CiyiMuted` 不透明，对 bg/surface）；装饰分隔线 `Alpha.faintHint=0.45` 非文字→另列不计。`--legacy-alpha` 复现 88 旧口径（alpha 0.38/0.45 合成，192 项）作历史对照 | `node tools/qa/wcag-contrast.cjs [Theme.kt] [--md] [--legacy-alpha]`（默认取仓库 `app/.../Theme.kt`；FAIL=0 时退出码 0） |
 | `r1c-assert.cjs` | R1-c 89 逐项节点断言：`txt01/02/03/04`、`df07`、`ui04`、`a11y02/03`、`td02`、`touch-scan`、`a11y01`（调 wcag-contrast v2 判 FAIL=0） | `node tools/qa/r1c-assert.cjs a11y01`；`node tools/qa/r1c-assert.cjs txt03 <nodes.txt>` |
