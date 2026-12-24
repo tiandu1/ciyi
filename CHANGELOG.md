@@ -1,5 +1,21 @@
 # 更新日志
 
+## 1.28.12 (89) — 2026-12-25
+
+- **R1-c 单批（含 F-88-1 首项）**：
+  - F-88-1：`AdaptiveBannerLayout.TIGHT_FACE_BUDGET_DP` 100→120dp，覆盖 900/760 去横幅后 112.8/105.9dp 临界，正常横屏 132.4dp 与默认竖屏不回归。
+  - TD-02 恢复提示裁切：设置页备份卡 `BringIntoViewRequester` + 底部 8dp 留白。
+  - TD-03：Reminder cancel/consumeScheduled(2)/post、LocalSettingsStore migrate/read、MainViewModel 设置回滚检查 commit 结果并 Log.w。
+  - TD-07 读类 12 处：显式 try/catch（禁 runCatching、CancellationException 先重抛），失败保留上次态并经 message 通道提示（onReadFailed/ReadRefreshMessages）。
+  - DF-07 / F-87-1：词条详情/卡片夹/卡片夹词表 `ScreenMessage(vm)`（2.5s 自清），卡片夹归属弹窗内联消息。
+  - R1-PERF-02 目标历史日缓存 + 撤销/重置/恢复/删除/批量操作失效；R1-PERF-03 长会话保留当前页前 240 张并同步 Pager；R1-PERF-04 三路径自动快照移出写事务。
+  - 文案：TXT-03 hint 指向顶栏搜索并写口径；自定义词库统一「词本」；其它→其他；顶栏/抽屉导入入口统一「导入词本」。
+  - A11Y-01 对比度 token 一次定全（正文/次要/辅助/错误/困难/强调对 bg/surface/accentSoft ≥4.5；新增实体 `CiyiDisabled` LIGHT #6B665C / DARK #A29B8C；wcag-contrast v2 168/168 PASS）；A11Y-02 集合词表显式「多选」+onLongClickLabel；A11Y-03 设置卡片字段行/IconTap ≥48dp。
+  - TD-05 / UI-04：studyFailed 并入 BottomBar 统一槽位并按实测高度记账，不再与卡背提示重叠。
+- 兼容性：DB v15、备份 schema 13、包名 `com.ciyi.app`、权限 4 项（无 INTERNET）、SM-2/FSRS-5 排期与评分口径不变；88→89 同专用 release 证书可 `install -r` 覆盖；versionCode 只增（88→89）。
+- 测试：JVM **127 套件 / 1255 用例，0 失败、0 错误、0 跳过**；Lint 0 Error、Kotlin 零警告；门禁 14 项负对照 + verify-evidence 15 项负对照通过。
+- 正式产物：[ciyi-1.28.12-89-release-3eb401836bf634a459888343dda2f228f42a2c16b4453042610c136ecb60dc0b.apk](dist/ciyi-1.28.12-89-release-3eb401836bf634a459888343dda2f228f42a2c16b4453042610c136ecb60dc0b.apk)（**10,947,018 字节**，SHA-256 `3eb401836bf634a459888343dda2f228f42a2c16b4453042610c136ecb60dc0b`，非 debuggable、无 `INTERNET`，专用 release 证书 SHA-256 `b0bc9cd88819dbb4deb3e833952ada9415468ce39baa10e331b5e538db8b2079`）（SHA-256 `3eb401836bf634a459888343dda2f228f42a2c16b4453042610c136ecb60dc0b`）。
+
 ## 1.28.11 (88) — 2026-12-22
 
 - **F-86-1 热修（P1，短屏/极矮视口 + 紧凑横幅：背面正文不可见）**：根因——`wm size 1080×860/900/760` 下宽>高，`WordPage` 的 `landscape = maxWidth > maxHeight` 为 true 走横屏分支；87 的 `tightFace` 带 `!landscape &&` 永不命中，横屏 `BackFace` 固定档位行（Spacer 12dp + chips 48dp）+ 横屏底栏保底 44/72dp + 底部导航栏 48dp 把 `Row(weight(1f))` 正文压成 0（860/760）或 13px（900）。修复：`AdaptiveBannerLayout.TIGHT_FACE_BUDGET_DP` 160→100dp；`isTightFace(viewportHeightDp, topInsetDp, bottomInsetDp, navInsetDp)` 改按真实顶/底占位 + 实测 `WindowInsets.navigationBars` 判定；新增 `COMPACT_CHROME_HEIGHT_DP=360` 与 `shouldCompactChrome(viewportHeightDp)`，FeedPager 在视口高 <360dp 时给 `BottomBar` 传 `compact=true`（内边距 10/6dp、min 16dp，实测约 33dp），卡面底留白随 `onScrimHeightChanged` 自动收敛；`WordPage` 的 `tightFace` 不再排除横屏，命中时 `faceModifier` 底部改用 `bottomBarHeight`（取消横屏 44/72dp 保底）；`BackFace` 在横屏与竖屏的 `tightFace` 分支均将正文（横屏左右分栏 Row / 竖屏 `portraitContent`）、评分档位与短提示收进同一 `OverflowColumn(Modifier.weight(1f), Arrangement.Top, scrollEnabled=interactive)`，首屏可见词头/释义、上滑可滚动到档位；正常横屏 2340×1080（nav 在侧边、可用约 132dp ≥100 → tightFace=false）与默认竖屏布局不变；F-86-2（紧凑横幅单行 ellipsis + 无垂直内边距）保持。
