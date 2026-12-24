@@ -393,12 +393,14 @@ internal class RestoreRunner(
         for (i in 0 until backup.senseRecalls.length()) {
             val row = backup.senseRecalls.getJSONObject(i)
             val localLex = lexMap[row.optLong("lexicon_id", -1)] ?: continue
+            val rawSource = row.optString("source", RecallSource.AUTO)
+            val source = if (rawSource in RecallSource.ALL) rawSource else RecallSource.AUTO
             db.execute(
-                "INSERT OR IGNORE INTO sense_recall_events(event_key,sense_id,lexicon_id,grade,at,duration_ms,revoked) " +
-                    "VALUES(?,?,?,?,?,?,?)",
+                "INSERT OR IGNORE INTO sense_recall_events(event_key,sense_id,lexicon_id,grade,at,duration_ms,revoked,source) " +
+                    "VALUES(?,?,?,?,?,?,?,?)",
                 listOf(row.getString("event_key"), row.getString("sense_id"), localLex,
                     row.optInt("grade", 0), row.optLong("at", 0), row.optLong("duration_ms", 0),
-                    row.optInt("revoked", 0))
+                    row.optInt("revoked", 0), source)
             )
         }
         for (i in 0 until backup.wordTags.length()) {

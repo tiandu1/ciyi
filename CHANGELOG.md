@@ -13,8 +13,9 @@
   - A11Y-01 对比度 token 一次定全（正文/次要/辅助/错误/困难/强调对 bg/surface/accentSoft ≥4.5；新增实体 `CiyiDisabled` LIGHT #6B665C / DARK #A29B8C；wcag-contrast v2 168/168 PASS）；A11Y-02 集合词表显式「多选」+onLongClickLabel；A11Y-03 设置卡片字段行/IconTap ≥48dp。
   - TD-05 / UI-04：studyFailed 并入 BottomBar 统一槽位并按实测高度记账，不再与卡背提示重叠。
 - 兼容性：DB v15、备份 schema 13、包名 `com.ciyi.app`、权限 4 项（无 INTERNET）、SM-2/FSRS-5 排期与评分口径不变；88→89 同专用 release 证书可 `install -r` 覆盖；versionCode 只增（88→89）。
-- 测试：JVM **127 套件 / 1255 用例，0 失败、0 错误、0 跳过**；Lint 0 Error、Kotlin 零警告；门禁 14 项负对照 + verify-evidence 15 项负对照通过。
-- 正式产物：[ciyi-1.28.12-89-release-3eb401836bf634a459888343dda2f228f42a2c16b4453042610c136ecb60dc0b.apk](dist/ciyi-1.28.12-89-release-3eb401836bf634a459888343dda2f228f42a2c16b4453042610c136ecb60dc0b.apk)（**10,947,018 字节**，SHA-256 `3eb401836bf634a459888343dda2f228f42a2c16b4453042610c136ecb60dc0b`，非 debuggable、无 `INTERNET`，专用 release 证书 SHA-256 `b0bc9cd88819dbb4deb3e833952ada9415468ce39baa10e331b5e538db8b2079`）（SHA-256 `3eb401836bf634a459888343dda2f228f42a2c16b4453042610c136ecb60dc0b`）。
+- 已知问题（F-89-1，P1，既有缺陷）：恢复备份时 `sense_recall_events.source` 未写入（`MANUAL` 回落为 `AUTO`），手动标记回忆的展示/删除入口失效；已于 **1.29.0(90)** 修复（`RestoreRunner` INSERT 补 `source` 并按 `RecallSource.ALL` 校验/非法回落 `AUTO`），89 不热修（Release 说明已披露）。
+- 测试：JVM **128 套件 / 1256 用例，0 失败、0 错误、0 跳过**；Lint 0 Error、Kotlin 零警告；门禁 14 项负对照 + verify-evidence 15 项负对照通过。
+- 正式产物：[ciyi-1.28.12-89-release-2ec3cd4f53530100e345d57eb92d6fc682eca42e187406bdc9272caf744deb6e.apk](dist/ciyi-1.28.12-89-release-2ec3cd4f53530100e345d57eb92d6fc682eca42e187406bdc9272caf744deb6e.apk)（**10,947,018 字节**，SHA-256 `2ec3cd4f53530100e345d57eb92d6fc682eca42e187406bdc9272caf744deb6e`，非 debuggable、无 `INTERNET`，专用 release 证书 SHA-256 `b0bc9cd88819dbb4deb3e833952ada9415468ce39baa10e331b5e538db8b2079`）（SHA-256 `2ec3cd4f53530100e345d57eb92d6fc682eca42e187406bdc9272caf744deb6e`）。
 
 ## 1.28.11 (88) — 2026-12-22
 
