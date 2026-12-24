@@ -20,6 +20,8 @@
 | `pages-net/NetProbe.java` | **D-B2 网络预测探针**（设备内 `app_process` 运行，分段计 DNS/TCP/TLS/HTTP，8s 超时） | 由 `build.sh`/`run.sh` 调用 |
 | `pages-net/build.sh` | 编译 NetProbe → `probe.jar`（JDK17 `javac --release 8` + build-tools `d8`；可覆盖 `JDK_BIN`/`D8`/`ANDROID_JAR`） | `bash tools/qa/pages-net/build.sh [out.jar]` |
 | `pages-net/run.sh` | 模拟器 NAT 实测（冷启×10/突发×10/不可解析/关闭端口/失败重试），跑后清 `/data/local/tmp/qa_net` | `bash tools/qa/pages-net/run.sh <outdir> [url]` |
+| `pcap-hosts.cjs` | **WS6/A 网络审计 pcap 解析**：提取 DNS QNAME / TLS ClientHello SNI / 外网目的端点（过滤本地/私网）；`--baseline` 差分、`--allow` 白名单核对（仅 HTTPS 443、无明文 80）、`--json`；`--selftest [keep.pcap]` 合成自测 | `node tools/qa/pcap-hosts.cjs capture.pcap --baseline base.pcap --allow github.com,objects.githubusercontent.com,release-assets.githubusercontent.com,tiandu1.github.io,raw.githubusercontent.com` |
+| `ws6-assert.cjs` | **WS6/A 断言器**：`prefs`（ciyi_updates enabled/last_attempt_ms/pending）、`card`（应用更新卡）、`dialog`（新版弹窗）、`update-perms --expect 4\|5\|6`（权限分阶段）、`backup-no-updates`、`no-part`（updates 缓存无 .part）、`visible/absent` | `node tools/qa/ws6-assert.cjs prefs $QA_ROOT/.../ciyi_updates.xml --enabled true --last-attempt-recent 2` |
 
 ## 调用约定
 - 表中 `bash tools/qa/...` / `node tools/qa/...` 均指**仓库根目录（`A:\projects\ciyi` / `/a/projects/ciyi`）**下的脚本路径；也可从任意目录用绝对路径调用（如 `bash /a/projects/ciyi/tools/qa/f881-matrix.sh R1-c-89/f881`）。
