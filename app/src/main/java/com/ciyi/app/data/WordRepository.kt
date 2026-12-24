@@ -55,6 +55,17 @@ class WordRepository(context: Context) {
         }.getOrNull()
         if (packs != null) return seedPacks(db, packs, onProgress)
 
+        // 极端兜底（manifest 不可读 && 账本为空 && 0 库）：沿用旧内置导入 + demo；用户删光后不复活。
+        val prefs = appContext.getSharedPreferences(PackSeedPolicy.PREFS_NAME, Context.MODE_PRIVATE)
+        val fallback = PackSeedPolicy.fallbackDemoAllowed(
+            manifestReadable = false,
+            ledgerEmpty = PackSeedPolicy.ledgersFromPrefs(prefs.all).isEmpty(),
+            bankCount = countBanks(db).toInt(),
+        )
+        if (!fallback) {
+            onProgress(1f)
+            return false
+        }
         val builtin = listOf(
             BuiltinBank("cet4", "四级"),
             BuiltinBank("cet6", "六级"),
@@ -67,10 +78,6 @@ class WordRepository(context: Context) {
             }
         }
         val missing = builtin.filter { it.code !in existing }
-        if (missing.isEmpty()) {
-            onProgress(1f)
-            return false
-        }
         val total = missing.size.coerceAtLeast(1)
         missing.forEachIndexed { index, bank ->
             val rows = readAsset(bank.code)
@@ -90,30 +97,46 @@ class WordRepository(context: Context) {
         return false
     }
 
+    /**
+     * WS5/B §4.1：按 ciyi_packs 账本决策（PackSeedPolicy）；用户删除后不复活，老用户同版本只记账本不重导。
+     * 仅当发生了库版本升级（IMPORT 且 upgrade）返回 true，触发既有书签清理。
+     */
     private fun seedPacks(
         db: SQLiteDatabase,
         packs: List<PackInfo>,
         onProgress: (Float) -> Unit
     ): Boolean {
-        val installed = HashMap<String, Int>()
-        db.rawQuery("SELECT code, version FROM banks WHERE builtin=1", null).use { c ->
-            while (c.moveToNext()) installed[c.getString(0)] = c.getInt(1)
+        val prefs = appContext.getSharedPreferences(PackSeedPolicy.PREFS_NAME, Context.MODE_PRIVATE)
+        val ledgers = PackSeedPolicy.ledgersFromPrefs(prefs.all)
+        val local = db.rawQuery("SELECT code, version, builtin FROM banks", null).use { c ->
+            buildList {
+                while (c.moveToNext()) {
+                    add(LocalPackState(c.getString(0), c.getInt(1), c.getInt(2) == 1))
+                }
+            }
         }
-        val pending = packs.filter { (installed[it.code] ?: 0) < it.version }
-        if (pending.isEmpty()) {
+        val plan = PackSeedPolicy.plan(packs, local, ledgers)
+        val byCode = packs.associateBy { it.code }
+        val loaded = HashMap<String, List<PackRow>>()
+        plan.filter { it.action == SeedAction.IMPORT }.forEach { decision ->
+            val pack = byCode[decision.code] ?: return@forEach
+            val rows = readPack(pack.file)
+            if (rows.isNotEmpty()) loaded[decision.code] = rows
+        }
+        if (loaded.isEmpty()) {
+            advanceLedgers(prefs, plan.filter { it.action != SeedAction.IMPORT })
             onProgress(1f)
             return false
         }
         val started = System.currentTimeMillis()
-        val loaded = pending.map { it to readPack(it.file) }.filter { it.second.isNotEmpty() }
         val known = HashMap<String, Long>()
         db.rawQuery("SELECT id, headword FROM lexicon", null).use { c ->
             while (c.moveToNext()) known[c.getString(1).lowercase()] = c.getLong(0)
         }
-        // 单事务导入所有待升级词库：4 万行级别的写入只提交一次
         db.beginTransaction()
         try {
-            loaded.forEachIndexed { index, (pack, rows) ->
+            loaded.entries.forEachIndexed { index, (code, rows) ->
+                val pack = byCode.getValue(code)
                 val bankId = upsertBank(db, pack.code, pack.name, builtin = true, version = pack.version)
                 importRows(db, bankId, rows, known)
                 onProgress((index + 1).toFloat() / loaded.size)
@@ -122,9 +145,20 @@ class WordRepository(context: Context) {
         } finally {
             db.endTransaction()
         }
-        ensureDemoBank(db)
+        // 仅对本次实际导入成功或无需导入的决策推进账本；读取资产失败的不推进，下次启动可重试。
+        advanceLedgers(prefs, plan.filter { it.action != SeedAction.IMPORT || loaded.containsKey(it.code) })
         android.util.Log.i("ciyi", "builtin packs imported in ${System.currentTimeMillis() - started} ms")
-        return true
+        return plan.any { it.action == SeedAction.IMPORT && it.upgrade && loaded.containsKey(it.code) }
+    }
+
+    private fun advanceLedgers(
+        prefs: android.content.SharedPreferences,
+        decisions: List<SeedDecision>,
+    ) {
+        if (decisions.isEmpty()) return
+        val editor = prefs.edit()
+        decisions.forEach { editor.putInt(PackSeedPolicy.ledgerKey(it.code), it.nextLedger) }
+        editor.apply()
     }
 
     private fun ensureDemoBank(db: SQLiteDatabase) {
@@ -1725,6 +1759,28 @@ class WordRepository(context: Context) {
         return PackImportResult(bankId, bankName, added, enriched, linked)
     }
 
+    /**
+     * WS5/B §4.2：应用内下载包安装/更新（整包重建 bank_words 新顺序，lexicon/progress 按词保留；
+     * 新装 builtin=0，更新保留原 builtin 与名称）。既有 SAF 差量合并 [importPack] 不变。
+     */
+    fun installPack(pack: PackExchange.Pack): PackImportResult {
+        val db = helper.writableDatabase
+        db.beginTransaction()
+        try {
+            val result = PackInstallStore(AndroidJournalDatabase(db)).install(pack)
+            db.setTransactionSuccessful()
+            return PackImportResult(
+                bankId = result.bankId,
+                bankName = result.bankName,
+                added = result.added,
+                enriched = result.enriched,
+                linked = result.linked,
+            )
+        } finally {
+            db.endTransaction()
+        }
+    }
+
     private fun hasEmptyField(db: SQLiteDatabase, lexiconId: Long, r: PackRow): Boolean {
         db.rawQuery(
             "SELECT phonetic,pos,meaning,example,example_zh,mnemonic FROM lexicon WHERE id=?",
@@ -1769,26 +1825,33 @@ class WordRepository(context: Context) {
         return bankId
     }
 
+    /**
+     * WS5/B §4.3：全部词库（内置/下载/本地/自定义）均可删。DB 清理走 [PackDeleteStore]（logs 置 -1、
+     * 清 study_resume/bank_words/banks、清撤销凭据，lexicon/progress 等共享数据保留）；
+     * 另清 ciyi_prefs 会话/挂件绑定与 cacheDir/packs 该包临时文件。ciyi_packs 账本键保留（防内置复活）。
+     */
     fun deleteBank(bankId: Long) {
         val db = helper.writableDatabase
-        val deletable = db.rawQuery("SELECT 1 FROM banks WHERE id=? AND builtin=0", arrayOf(bankId.toString()))
-            .use { it.moveToFirst() }
-        check(deletable) { "不能删除内置词库或不存在的词库" }
+        val code = db.rawQuery("SELECT code FROM banks WHERE id=?", arrayOf(bankId.toString())).use { c ->
+            if (c.moveToFirst()) c.getString(0) else null
+        }
+        check(code != null) { "词库不存在：$bankId" }
         // R1-PERF-04：快照先于写事务完成，校验失败不产生快照。
         AutoBackup.snapshotV2(appContext, db, "before-delete")
         db.beginTransaction()
         try {
-            db.execSQL("UPDATE review_log SET bank_id=-1 WHERE bank_id=?", arrayOf(bankId))
-            db.execSQL("UPDATE learning_events SET bank_id=-1 WHERE bank_id=?", arrayOf(bankId))
-            db.execSQL("UPDATE spell_log SET bank_id=-1 WHERE bank_id=?", arrayOf(bankId))
-            db.delete("study_resume", null, null)
-            db.delete("bank_words", "bank_id=?", arrayOf(bankId.toString()))
-            db.delete("banks", "id=? AND builtin=0", arrayOf(bankId.toString()))
+            PackDeleteStore(AndroidJournalDatabase(db)).delete(bankId)
             clearUndoHistory(AndroidJournalDatabase(db))
             db.setTransactionSuccessful()
         } finally {
             db.endTransaction()
         }
+        val prefs = appContext.getSharedPreferences("ciyi_prefs", Context.MODE_PRIVATE)
+        val keys = PackDeleteCleanup.prefsKeysToClear(prefs.all, bankId)
+        if (keys.isNotEmpty()) {
+            prefs.edit().apply { keys.forEach { remove(it) } }.apply()
+        }
+        PackDeleteCleanup.cleanupPackFiles(java.io.File(appContext.cacheDir, "packs"), code!!)
     }
 
     fun renameBank(bankId: Long, newName: String) {

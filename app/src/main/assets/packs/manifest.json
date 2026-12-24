@@ -26,36 +26,6 @@
       "tier1": 1072,
       "bytes": 629187,
       "sha256": "acee8ba4c67a382c29b42adc83b3d8b5345ce081b85c4617db54ea904a9bbee5"
-    },
-    {
-      "code": "cet6",
-      "name": "六级",
-      "version": 3,
-      "file": "cet6.tsv",
-      "total": 5434,
-      "tier1": 1121,
-      "bytes": 814854,
-      "sha256": "dff2c288ec04aea1dc3617796384f0db6f4271e3148147636b35277cc3f8717b"
-    },
-    {
-      "code": "kaoyan",
-      "name": "考研",
-      "version": 3,
-      "file": "kaoyan.tsv",
-      "total": 4800,
-      "tier1": 1165,
-      "bytes": 755956,
-      "sha256": "611ae1b5ff67e35e7bae31e32131a7986a5d3d9f02119387bbbceb70d1f357d7"
-    },
-    {
-      "code": "ielts",
-      "name": "雅思",
-      "version": 3,
-      "file": "ielts.tsv",
-      "total": 5078,
-      "tier1": 1112,
-      "bytes": 754941,
-      "sha256": "4dacdf0313e288a55259d0578caf7fde6fb99adae81ce8bbead27806c22cb373"
     }
   ]
 }

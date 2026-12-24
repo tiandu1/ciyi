@@ -11,6 +11,8 @@ data class SeedDecision(
 )
 
 object PackSeedPolicy {
+    /** 独立 prefs 文件（不进 Settings 快照/备份）；仅存引导账本键 asset_seed_<code>。 */
+    const val PREFS_NAME = "ciyi_packs"
     const val LEDGER_KEY_PREFIX = "asset_seed_"
 
     fun ledgerKey(code: String): String = "$LEDGER_KEY_PREFIX$code"
