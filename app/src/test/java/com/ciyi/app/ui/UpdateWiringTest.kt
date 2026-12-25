@@ -127,6 +127,24 @@ class UpdateWiringTest {
         assertFalse(manifest.contains("android.permission.REQUEST_INSTALL_PACKAGES"))
     }
 
+    @Test fun staged91ArtifactsExistButManifestWaitsFor91Commit() {
+        val paths = file("app/src/main/res/xml/update_paths.xml")
+        assertTrue(paths.contains("<cache-path name=\"updates\" path=\"updates/\" />"))
+        val installer = file("app/src/main/java/com/ciyi/app/data/UpdateInstaller.kt")
+        assertTrue(installer.contains("FileProvider.getUriForFile("))
+        assertTrue(installer.contains("AUTHORITY_SUFFIX = \".fileprovider\""))
+        assertTrue(installer.contains("Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES"))
+        val manifest = file("app/src/main/AndroidManifest.xml")
+        assertFalse("90 主清单不含 provider（staged 到 91 出件 commit）", manifest.contains("androidx.core.content.FileProvider"))
+        assertFalse("90 主清单不含 REQUEST_INSTALL_PACKAGES（staged 到 91 出件 commit）", manifest.contains("android.permission.REQUEST_INSTALL_PACKAGES"))
+        assertTrue(manifest.contains("android.permission.INTERNET"))
+        val catalog = file("gradle/libs.versions.toml")
+        assertTrue(catalog.contains("androidx-core-ktx"))
+        assertTrue(catalog.contains("name = \"core-ktx\""))
+        val gradle = file("app/build.gradle.kts")
+        assertTrue(gradle.contains("implementation(libs.androidx.core.ktx)"))
+    }
+
     private fun file(relative: String): String {
         val root = generateSequence(Path.of("").toAbsolutePath()) { it.parent }
             .firstOrNull { Files.exists(it.resolve(relative)) || Files.exists(it.resolve("app/$relative")) }

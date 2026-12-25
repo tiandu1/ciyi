@@ -13,28 +13,66 @@ const testResults = path.join(root, 'app', 'build', 'test-results', 'testDebugUn
 const lintReport = path.join(root, 'app', 'build', 'reports', 'lint-results-release.xml');
 const wrapperJarSha256 = '3b8a25775a69158b5ad2b1d17a80a88dc7b40a352a73eb27d06c612a7ce68e98';
 const expectedApplicationId = 'com.ciyi.app';
-// 权限分阶段（老板 seq 559/720）：90=5 权限（+INTERNET，仅词库包白名单 HTTPS GET）；REQUEST_INSTALL_PACKAGES 留 91。
-const permissionStage = {
-  allowed: [
-    'android.permission.INTERNET',
-    'android.permission.POST_NOTIFICATIONS',
-    'android.permission.RECEIVE_BOOT_COMPLETED',
-    'android.permission.RECORD_AUDIO',
-    'com.ciyi.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'
-  ].sort(),
-  required: [
-    'android.permission.INTERNET',
-    'android.permission.POST_NOTIFICATIONS',
-    'android.permission.RECEIVE_BOOT_COMPLETED',
-    'android.permission.RECORD_AUDIO'
-  ].sort()
+// 权限分阶段（老板 seq 559/720）：90=5 权限（+INTERNET，仅词库包白名单 HTTPS GET）；91=6 权限（+REQUEST_INSTALL_PACKAGES 应用内更新安装）。
+const permissionStages = {
+  90: {
+    allowed: [
+      'android.permission.INTERNET',
+      'android.permission.POST_NOTIFICATIONS',
+      'android.permission.RECEIVE_BOOT_COMPLETED',
+      'android.permission.RECORD_AUDIO',
+      'com.ciyi.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'
+    ].sort(),
+    required: [
+      'android.permission.INTERNET',
+      'android.permission.POST_NOTIFICATIONS',
+      'android.permission.RECEIVE_BOOT_COMPLETED',
+      'android.permission.RECORD_AUDIO'
+    ].sort()
+  },
+  91: {
+    allowed: [
+      'android.permission.INTERNET',
+      'android.permission.POST_NOTIFICATIONS',
+      'android.permission.RECEIVE_BOOT_COMPLETED',
+      'android.permission.RECORD_AUDIO',
+      'android.permission.REQUEST_INSTALL_PACKAGES',
+      'com.ciyi.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'
+    ].sort(),
+    required: [
+      'android.permission.INTERNET',
+      'android.permission.POST_NOTIFICATIONS',
+      'android.permission.RECEIVE_BOOT_COMPLETED',
+      'android.permission.RECORD_AUDIO',
+      'android.permission.REQUEST_INSTALL_PACKAGES'
+    ].sort()
+  }
 };
 
-function verifyPermissions(permissions, label) {
+function permissionStageFor(versionCode) {
+  if (versionCode >= 91) return permissionStages[91];
+  if (versionCode >= 90) return permissionStages[90];
+  return {
+    allowed: [
+      'android.permission.POST_NOTIFICATIONS',
+      'android.permission.RECEIVE_BOOT_COMPLETED',
+      'android.permission.RECORD_AUDIO',
+      'com.ciyi.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'
+    ].sort(),
+    required: [
+      'android.permission.POST_NOTIFICATIONS',
+      'android.permission.RECEIVE_BOOT_COMPLETED',
+      'android.permission.RECORD_AUDIO'
+    ].sort()
+  };
+}
+
+function verifyPermissions(permissions, label, versionCode) {
+  const stage = permissionStageFor(versionCode);
   if (!Array.isArray(permissions) || permissions.some(value => typeof value !== 'string')) fail(`${label}权限列表无效`);
-  const unknown = permissions.filter(name => !permissionStage.allowed.includes(name));
+  const unknown = permissions.filter(name => !stage.allowed.includes(name));
   if (unknown.length) fail(`${label}含非白名单权限：${unknown.join('、')}`);
-  const missing = permissionStage.required.filter(name => !permissions.includes(name));
+  const missing = stage.required.filter(name => !permissions.includes(name));
   if (missing.length) fail(`${label}缺少必需权限：${missing.join('、')}`);
 }
 
@@ -343,7 +381,7 @@ function verifyApk(apk, version, buildTools, javaHome, wrapper, startedAt = 0) {
   if (badging.versionName !== version.versionName || badging.versionCode !== version.versionCode) {
     fail(`APK 版本不匹配：${badging.versionName}(${badging.versionCode})，应为 ${version.versionName}(${version.versionCode})`);
   }
-  verifyPermissions(badging.permissions, 'APK ');
+  verifyPermissions(badging.permissions, 'APK ', badging.versionCode);
   if (badging.debuggable) fail('APK 为 debuggable 构建，拒绝交付');
   const manifestResult = run(buildTools.aapt2, ['dump', 'xmltree', '--file', 'AndroidManifest.xml', apk]);
   requireSuccess(manifestResult, 'AndroidManifest.xml 读取', `${manifestResult.stdout || ''}${manifestResult.stderr || ''}`);
@@ -473,7 +511,7 @@ function verifyEvidenceMetadata(metadata, version) {
   if (metadata.applicationId !== expectedApplicationId || metadata.buildVariant !== 'release' || metadata.applicationDebuggable !== false) {
     fail('sidecar APK 身份不是预期的非 debuggable release');
   }
-  verifyPermissions(metadata.permissions, 'sidecar ');
+  verifyPermissions(metadata.permissions, 'sidecar ', metadata.versionCode);
   const expectedName = `ciyi-${version.versionName}-${version.versionCode}-release-${metadata.sha256}.apk`;
   if (path.basename((metadata.deliveryPath || '').replace(/\\/g, '/')) !== expectedName) fail('sidecar deliveryPath 文件名与版本/哈希不一致');
   const signer = metadata.signer;
@@ -594,16 +632,26 @@ function negativeControlSelfTest(version, tests, docContents, metadata, corpus, 
     ));
   }
   mustReject('not-run-omitted', () => verifyEvidenceMetadata({ ...metadata, notRun: [] }, version));
-  mustReject('apk-non-whitelisted-permission', () => verifyPermissions([...permissionStage.required, 'android.permission.CAMERA'], 'APK '));
-  mustReject('apk-missing-required-internet', () => verifyPermissions(permissionStage.required.filter(name => name !== 'android.permission.INTERNET'), 'APK '));
+  const stage = permissionStageFor(version.versionCode);
+  mustReject('apk-non-whitelisted-permission', () => verifyPermissions([...stage.required, 'android.permission.CAMERA'], 'APK ', version.versionCode));
+  mustReject('apk-missing-required-internet', () => verifyPermissions(stage.required.filter(name => name !== 'android.permission.INTERNET'), 'APK ', version.versionCode));
+  const forbiddenPermission = stage.allowed.includes('android.permission.REQUEST_INSTALL_PACKAGES')
+    ? 'android.permission.CAMERA'
+    : 'android.permission.REQUEST_INSTALL_PACKAGES';
   mustReject('sidecar-unknown-permission', () => verifyEvidenceMetadata({
     ...metadata,
-    permissions: [...metadata.permissions, 'android.permission.REQUEST_INSTALL_PACKAGES']
+    permissions: [...metadata.permissions, forbiddenPermission]
   }, version));
   mustReject('sidecar-missing-required-permission', () => verifyEvidenceMetadata({
     ...metadata,
     permissions: metadata.permissions.filter(name => name !== 'android.permission.INTERNET')
   }, version));
+  if (version.versionCode >= 91) {
+    mustReject('sidecar-missing-request-install-packages', () => verifyEvidenceMetadata({
+      ...metadata,
+      permissions: metadata.permissions.filter(name => name !== 'android.permission.REQUEST_INSTALL_PACKAGES')
+    }, version));
+  }
   const marker = `CIYI_NEVER_1_22_4_${crypto.randomBytes(24).toString('hex')}`;
   if (scanCorpus(corpus, marker) !== 0) fail('随机从没存在过的对照串意外命中');
   if (scanCorpus(corpus, expectedApplicationId) < 1) fail('已知存在串未命中，扫描器负对照无效');

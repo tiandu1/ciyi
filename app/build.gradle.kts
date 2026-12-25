@@ -117,6 +117,8 @@ dependencies {
     implementation(platform(libs.androidx.compose.bom))
     implementation("androidx.compose.animation:animation")
     implementation(libs.androidx.activity.compose)
+    // WS6/A：FileProvider 显式固定 androidx.core:core-ktx（既有 AndroidX，非第三方；原仅经 activity 传递）。
+    implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.compose.foundation)
     implementation(libs.androidx.compose.ui)
     implementation(libs.androidx.compose.material3)
