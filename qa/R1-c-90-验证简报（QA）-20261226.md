@@ -1,0 +1,71 @@
+# ciyi 1.29.0(90) 验证简报（QA · 模拟器）— 2026-12-26
+
+> 口径：PM seq=1020（夜间折扣窗 22–08）。设备 emulator-5554（AVD ciyi_test，Android 15），`adb root`。
+> 被测件：Release v1.29.0-90 / commit `16a7e39`；APK `dist/ciyi-1.29.0-90-release-274be827…c66e.apk`（9,854,762 B）。
+> 结论：**K0 通过；F-89-1 恢复往返 90 通过（先红后绿）；WS5/B 关键路径 全部通过**（含 debug seam 下载/取消/校验错拒/重下/删除/删空/重拉不复活/网络审计）；**无新增阻塞缺陷**；2 条观察（均非阻塞）；3 类 not-run 如实披露。
+> 收尾：03:03 还原 90 干净基线（7 文件 IDENTICAL / preflight 90 match=YES / finalize --rooted / uid=2000 / fatal=0 / 无 qa_* / DNAT 与 CA 挂载与 seam 全部撤除）。
+
+## 1. 结论总表
+
+| 项 | 结果 | 证据（工作目录 `A:\projects\ciyi_qa_work\sim-20261220\R1-c-90\`） |
+|---|---|---|
+| K0 出件核对（sha/证书/5 权限/覆盖 7 文件 IDENTICAL/preflight/wcag） | ✅ PASS | `state/install90.log`、`state/deliverable-check.txt`、`state/before-install.sha256`、`state/after-install.sha256`、`state/preflight.out`、`a11y/wcag-90-full.md` |
+| F-89-1 恢复往返回归（先红 89 → 后绿 90） | ✅ PASS | `td06/f891-a.log`、`td06/f891-b.log`、`td06/snapshot-90-*.txt`、`td06/exports/fixtureA90-export.json`、`td06/f891*.nodes.txt`；89 红对照见 `R1-c-89/td06/{exports-index.txt,snapshot-restored.txt,restore-06-detail.nodes.txt}` |
+| WS5/B 删除全库/残留=0/删空空态/重拉不复活（release 90） | ✅ PASS | `ws5/ws5-release.log`、`ws5/0*-*.nodes.txt` |
+| WS5/B 下载/取消/sha 错拒/size 错拒/需升级/重下/删除残留（debug seam） | ✅ PASS | `ws5/ws5-debug-b.log`、`ws5/db-*.nodes.txt`、`ws5/server-requests.log` |
+| 网络审计（白名单 GET 无体 + 静态入口） | ✅ PASS（范围见 §5） | `ws5/net-audit.txt`、`ws5/net-audit-static.txt`、`ws5/server-requests.log` |
+| 收尾/终态 | ✅ PASS | `wrapup/wrapup.log`、`wrapup/restored.sha256`、`wrapup/preflight.out`、`wrapup/post-final.txt` |
+
+## 2. K0 出件核对（02:12，release 90）
+- 主机：`274be827febb11c1bd0c9323ebbe2aafbb04a1702aa8130b148db795c1ffc66e` / **9,854,762 B**（match=YES）；apksigner 证书 SHA-256 `b0bc9cd88819dbb4deb3e833952ada9415468ce39baa10e331b5e538db8b2079`（DN CN=ciyi, OU=release）；aapt2 `com.ciyi.app` versionCode **90** / versionName **1.29.0** / targetSdk 37 / 非 debuggable。
+- 权限：`ws6-assert update-perms --expect 5` → **PASS**（`["DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION","INTERNET","POST_NOTIFICATIONS","RECEIVE_BOOT_COMPLETED","RECORD_AUDIO"]`，extra=[]，**无 REQUEST_INSTALL_PACKAGES**）。
+- wcag v2 全表：`TOTAL=168 FAIL=0`（`a11y/wcag-90-full.md`）。
+- 设备：装前 89/1.28.12 + 基线 7 文件 IDENTICAL（RV-85）→ `install -r 90` **Success** → 90/1.29.0、设备 APK sha=`274be827…`、**7 文件 IDENTICAL**（覆盖保留数据）；`preflight R1-c-90 --apk-sha256 274be…` → `match=YES`。
+
+## 3. F-89-1 恢复往返回归（先红 → 后绿）
+- **先红（89 路径，K4 既有证据 `R1-c-89/td06/`）**：导出 JSON `recalls=2:MANUAL` → 89 卸载重装后替换全部恢复 → DB `7828:AUTO`（`snapshot-restored.txt`）；详情无「手动标记」段仅「语境回忆 · 回忆 1 次」（`restore-06-detail.nodes.txt`）。
+- **90 绿 A（89 产出的夹具 A 导出件 → 90 restore）**：设置→备份与换机→从备份恢复→选 `ciyi-backup-20261224-1908.json`→替换全部→确认替换 → 提示「已恢复：新增 7826 词 · 1 条进度 · 1 条复习记录 · 1 条卡片夹」；DB `sense_recall_events` = **`7828:MANUAL`**（manual=1，word_tags=1，folders=2，folder_items=1，progress=1）；详情滚动见「手动标记」+「手动 · 12-24 19:01」+ desc「删除手动回忆：系统；体系；…」（`f891b-01-detail-manual.nodes.txt`；`f891a-05-detail` 首屏在折叠下方）；appfatal=0。
+- **90 导出**：设置→导出完整备份 → `/sdcard/Download/ciyi-backup-20261225-1819.json`（5,287,358 B，sha256 `438c5a25…b4d4c`）→ 拉回 `td06/exports/fixtureA90-export.json`：`schema=13 recalls=[{lex:7828,sense:00000002-0000-4000-8000-000000000002,source:"MANUAL",grade:5}] word_tags=["7828:qatag"] folders=2(卡片夹),3(qafolder) items=1 progress=1`。
+- **90 绿 B（卸载重装 90 干净 → 从 90 导出件恢复）**：`uninstall Success` → `install 90 Success`（新 uid 10160）→ 跳过引导（「稍后设置」）→ 替换全部恢复 90 导出件 → 提示「已恢复：新增 7826 词 · 1 条进度 · 1 条复习记录 · 1 条卡片夹」；DB recalls = **`3848:MANUAL`**（新库 lexicon 重映射 7828→3848；manual=1，tags=1，folders=2，items=1，progress=1）；详情「手动标记」=1 +「删除手动回忆」desc `[765,1785][925,1917]` +「手动 · 12-24 19:01」；点「删除手动回忆」`[845 1851]` → **manual=0 recalls=0 revoked=0**，详情 手动标记/删除/语境回忆 均 0；appfatal=0、pid 稳定。
+- 结论：**F-89-1 在 90 上修复成立（MANUAL 保留 + 详情手动回忆入口可见可用）**；对照 89 红证据一致。
+
+## 4. WS5/B 关键路径
+### 4.1 release 90（无网：生产端点不可达 → 本地列表+错误提示）
+- 包管理页（抽屉「词库包管理」）：加载后 `indexError=「无法连接网络或连接超时，请检查网络后重试」`+「重试」；rows 4 库「本地 / 3846 词 · — (本地)」等，删除按钮可用（`01/02-*.nodes.txt`）。
+- 删除内置库：六级（id=3, builtin=1）→ 对话框「删除词库？」+「将删除「六级」词库及本机下载的包/缓存；学习记录保留（挂到 -1），卡片夹与个人内容保留。此操作不可…」→ 确认 → 提示「已删除「六级」词库，学习记录、卡片夹与个人内容保留」；**banks 4→3、bank_words 19158→13724（-5434）**；残留：`cet6` 库=0、bank_words(bank3)=0、prefs 键=0、cache 包文件=0、files=0；`ciyi_packs.xml` 保留 `asset_seed_cet4=3`。
+- 删空：逐个删除剩余（四级/考研/雅思，均 builtin）→ **banks=0 bank_words=0 study_resume=0 undo_stack=0**、review_log/learning_events 归属置 -1（rl_m1=1、le_m1=2）；包管理页「还没有词库」+「去词库页下载内置词库，或导入自己的词本」；首页空态「还没有词库」+「下载词库」+「导入自定义词本」。
+- 重拉不复活：冷启后 `banks=0`、仍「还没有词库 / 下载词库」、appfatal=0；`ciyi_packs.xml` 仍仅 `asset_seed_cet4=3`（NO_REVIVE 生效）。
+
+### 4.2 debug seam（packs 未发布 → 本地 HTTPS 测试端点；仅调试）
+- 环境：干净 16a7e39 树构建 `app-90-debug-clean.apk`（13,964,866 B / sha256 `efe6f237…459e`，BuildConfig.DEBUG=true）；QA CA + server 证书（SAN tiandu1.github.io 等 4 域）经 zygote 挂载注入系统 CA 目录（仅本机测试环境，收尾已撤除）；`iptables -t nat` DNAT 443→10.0.2.2:8443；seam `externalFilesDir/pack_index_endpoints.txt`（release 恒不读，源码 `packIndexEndpointsForClient`）。
+- **索引加载**：`GET /ciyi/seam90-packs.json?t=…` → 200；rows：四级「已下载 3846 词 · 301 KB」、六级/考研/雅思「可下载 5434/4800/5078 词 · 387/361/357 KB」，无报错。
+- **下载成功（六级）**：对话框「下载词库包？」+「将下载并安装「六级」（387 KB）；学习进度按词保留。」→ 确认 → 提示「已安装「六级」：5434 词，新增 1984 词」；banks 1→2、bank_words 9280；行态变「已下载」；`cache/packs` 空（导入后删 zip）；服务端 `GET /ciyi/pack-cet6-v3.zip 200 395982B`。
+- **取消（慢速考研）+ 重下**：进度条「正在下载 53%（196608 / 369481 字节）」+「取消」；点取消 → 提示「已取消」、行回「可下载」、`cache/packs` 空、kaoyan 库=0；服务端 `slow aborted by client sent=…`；再正常下载 → 「已安装「考研」：4800 词，新增 341 词」、banks=3。
+- **sha256 错拒（更新态 v4，sha=0×64）**：对话框「更新词库包？」+「将按最新包重建「六级」词库顺序，已学进度按词保留。」→ 确认 → 提示「下载校验失败，已删除临时文件，请重试」；cet6 仍 v3、banks=3、cache 空；服务端 2 次 GET（重试上限）。
+- **size 错拒（更新态 v4，size+12345）**：提示「下载文件大小不符，已删除临时文件，请重试」；cet6 仍 v3、cache 空。
+- **非白名单 URL**：清单含 `http://example.com/...` → 清单整体被拒：「词库清单无效或已过期，请稍后重试」+「重试」（解析层 `isAllowedUrl` 校验；未向 example.com 发任何请求，服务端日志无该域）；旧索引保留（后续误触旧索引更新只走白名单旧 URL，得 size 不符文案）。
+- **需升级 App（minAppVersion=99）**：六级行「需升级 App」+「5434 词 · 387 KB (需升级 App)」+「需升级 App 后下载」（无可点下载按钮）。
+- **重新下载**：对话框「重新下载词库包？」→ 确认 → 「已安装「六级」：5434 词」；banks=3；cache 空。
+- **删除已下载包（六级）**：提示「已删除「六级」词库，学习记录、卡片夹与个人内容保留」；banks 3→2；残留扫描：`cet6_bank=0`、bank_words 8646、`cache/packs` 目录已删、prefs `cet6` 键=0、`$DATA/files` cet6 文件=0、外部 files cet6=0；`ciyi_packs.xml` 仍 `asset_seed_cet4=3`；appfatal=0。
+
+## 5. 网络审计（本环境范围）
+- 服务端请求日志（`ws5/server-requests.log`，19 条 HTTP）：**GET 19/19、非 GET=0、带请求体=0（body=0 全部）**；`host` 全部 `tiandu1.github.io`；路径仅 packs 索引（seam90-*.json，带 `?t=` 防缓存）与 `pack-*.zip`（含 slow 节流 1 条）；UA 为 `ciyi`（索引）与 `Dalvik/2.1.0 (… Android 15 …)`（zip 下载 HttpURLConnection 默认）；请求头仅 `cache-control,pragma,accept,connection`。
+- 静态（`16a7e39`）：全仓网络入口仅 `DownloadClient.kt:40` `URL(url).openConnection() as HttpURLConnection`；`requestMethod = "GET"`、无 `setDoOutput/getOutputStream`、无 Cookie/deviceId/androidId；白名单 5 域且仅 https/默认 443；主清单 5 权限（含 INTERNET，无 REQUEST_INSTALL_PACKAGES）。
+- 12 条 `TLS_CLIENT_ERROR`（CERTIFICATE_UNKNOWN）：为 CA 生效前的手动尝试与自动更新检查（WS6 接线随 90 出件）对未覆盖域名/证书的握手失败，**未形成任何 HTTP 请求**。
+- **局限（not-run 如实披露）**：① packs 资产尚未发布 → 真实公网下载/真实 gh-pages 索引 未验；② 未以 `-tcpdump` 重启抓包，审计基于端点服务端日志+静态入口；③ 85→90 覆盖安装 未验（本轮为 89→90）；④ 真机 未验。
+
+## 6. 观察（非阻塞，供 91 参考）
+- **O-90-1（文案一致性，低）**：删空后首页空态按钮为「导入自定义词本」，与 89 TXT 统一的「导入词本」（顶栏/抽屉）不一致（90 新空态引入）。建议 91 统一为「导入词本」。
+- **O-90-2（说明）**：非白名单 pack URL 在清单解析层即被整份拒绝（提示「词库清单无效或已过期，请稍后重试」），「下载地址不受信任，已停止下载」为 DownloadClient 层兜底文案（JVM 覆盖）；行为安全，仅提示语与“下载地址”字面略有差异。
+- **O-90-3（说明）**：90 主清单已含 INTERNET，WS6 自动检查（预留接线）会在启动时尝试拉取 latest 清单并在无网/证书不符时静默失败；WS6 正式启用/授权按计划在 91（REQUEST_INSTALL_PACKAGES 仍 staged）。
+
+## 7. 收尾终态（03:03）
+- 撤除测试环境：DNAT 规则已删（nat OUTPUT 空）、CA bind mount 已 umount（zygote 145/145）、`/data/local/tmp/qa_cacerts`、`/data/misc/keychain/cacerts-added`、外部 files 目录（含 seam）、QA 新导出件已删；QA node 服务端已停。
+- 卸 debug → 装回 **release 90**（设备 APK sha `274be827…`）→ 基线还原 7 文件 **IDENTICAL** → 配置复位（1080×2340/440、font_scale 1.0、accel_rot 1、user_rot 0、screen_off_timeout 60000、stay_on 0、DARK）。
+- `preflight R1-c-90` `match=YES`；`finalize --rooted` → `uid=2000(shell)`、pid 空、`90/1.29.0`、`fatal_after_finalize(app)=0`、无 `/data/local/tmp/qa_*`、无 `/sdcard/Download/qa-*`。**设备持 90 干净基线（未 root）**。
+
+## 8. 产物 / 归档 / 待提交
+- 工作目录：`A:\projects\ciyi_qa_work\sim-20261220\R1-c-90\`（png/raw xml/base.tar/debug APK/tls 密钥留工作目录）；本简报 `R1-c-90/REPORT.md`。
+- 仓库证据：`qa/evidence/sim-20261220/R1-c-90/`（文本：log/nodes.txt/txt/md/sha256）+ `MANIFEST.sha256` 更新。
+- 待 PM 提交（QA 未 commit）：`qa/R1-c-90-验证简报（QA）-20261226.md`、`qa/evidence/sim-20261220/R1-c-90/`、`qa/evidence/sim-20261220/MANIFEST.sha256`。
+- 未跑（余量/后续窗）：真实公网 packs 下载与真实网络审计（待 packs 发布）、85→90 覆盖、真机；全矩阵补验余量（PERF-02/03/04、A11Y-03 主用例、R0–R6、TD-06 余例）接续。

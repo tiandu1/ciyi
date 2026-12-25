@@ -1,0 +1,36 @@
+[18:41:14] == server listening 127.0.0.1:8443 2026-12-25T18:41:14.568Z
+[18:42:06] TLS_CLIENT_ERROR ERR_SSL_SSL/TLS_ALERT_CERTIFICATE_UNKNOWN 34440000:error:0A000416:SSL routines:ssl3_read_bytes:ssl/tls alert certificate unknown:openssl\ssl\record\rec_layer_s3.c
+[18:42:06] TLS_CLIENT_ERROR ERR_SSL_SSL/TLS_ALERT_CERTIFICATE_UNKNOWN 34440000:error:0A000416:SSL routines:ssl3_read_bytes:ssl/tls alert certificate unknown:openssl\ssl\record\rec_layer_s3.c
+[18:42:07] TLS_CLIENT_ERROR ERR_SSL_SSL/TLS_ALERT_CERTIFICATE_UNKNOWN 34440000:error:0A000416:SSL routines:ssl3_read_bytes:ssl/tls alert certificate unknown:openssl\ssl\record\rec_layer_s3.c
+[18:42:07] TLS_CLIENT_ERROR ERR_SSL_SSL/TLS_ALERT_CERTIFICATE_UNKNOWN 34440000:error:0A000416:SSL routines:ssl3_read_bytes:ssl/tls alert certificate unknown:openssl\ssl\record\rec_layer_s3.c
+[18:43:00] TLS_CLIENT_ERROR ERR_SSL_SSL/TLS_ALERT_CERTIFICATE_UNKNOWN 34440000:error:0A000416:SSL routines:ssl3_read_bytes:ssl/tls alert certificate unknown:openssl\ssl\record\rec_layer_s3.c
+[18:43:00] TLS_CLIENT_ERROR ERR_SSL_SSL/TLS_ALERT_CERTIFICATE_UNKNOWN 34440000:error:0A000416:SSL routines:ssl3_read_bytes:ssl/tls alert certificate unknown:openssl\ssl\record\rec_layer_s3.c
+[18:44:42] == server listening 127.0.0.1:8443 2026-12-25T18:44:42.211Z
+[18:46:02] TLS_CLIENT_ERROR ERR_SSL_SSL/TLS_ALERT_CERTIFICATE_UNKNOWN 340C0000:error:0A000416:SSL routines:ssl3_read_bytes:ssl/tls alert certificate unknown:openssl\ssl\record\rec_layer_s3.c
+[18:46:03] TLS_CLIENT_ERROR ERR_SSL_SSL/TLS_ALERT_CERTIFICATE_UNKNOWN 340C0000:error:0A000416:SSL routines:ssl3_read_bytes:ssl/tls alert certificate unknown:openssl\ssl\record\rec_layer_s3.c
+[18:46:36] TLS_CLIENT_ERROR ERR_SSL_SSL/TLS_ALERT_CERTIFICATE_UNKNOWN 340C0000:error:0A000416:SSL routines:ssl3_read_bytes:ssl/tls alert certificate unknown:openssl\ssl\record\rec_layer_s3.c
+[18:47:36] TLS_CLIENT_ERROR ERR_SSL_SSL/TLS_ALERT_CERTIFICATE_UNKNOWN 340C0000:error:0A000416:SSL routines:ssl3_read_bytes:ssl/tls alert certificate unknown:openssl\ssl\record\rec_layer_s3.c
+[18:47:37] TLS_CLIENT_ERROR ERR_SSL_SSL/TLS_ALERT_CERTIFICATE_UNKNOWN 340C0000:error:0A000416:SSL routines:ssl3_read_bytes:ssl/tls alert certificate unknown:openssl\ssl\record\rec_layer_s3.c
+[18:49:13] GET /ciyi/seam90-packs.json?t=29970409 host=tiandu1.github.io ua="ciyi" reqHeaders=cache-control,pragma,accept,connection body=0 -> 200 packs.json 1525B
+[18:50:03] == server listening 127.0.0.1:8443 2026-12-25T18:50:03.738Z
+[18:51:18] == server listening 127.0.0.1:8443 2026-12-25T18:51:18.924Z
+[18:52:01] GET /ciyi/seam90-packs.json?t=29970411 host=tiandu1.github.io ua="ciyi" reqHeaders=cache-control,pragma,accept,connection body=0 -> 200 packs.json 1525B
+[18:53:37] GET /ciyi/seam90-packs.json?t=29970413 host=tiandu1.github.io ua="ciyi" reqHeaders=cache-control,pragma,accept,connection body=0 -> 200 packs.json 1525B
+[18:54:09] GET /ciyi/pack-cet6-v3.zip host=tiandu1.github.io ua="Dalvik/2.1.0 (Linux; U; Android 15; Android SDK built for x86_64 Build/AE3A.240806.019)" reqHeaders=connection body=0 -> 200 zip 395982B
+[18:54:32] GET /ciyi/seam90-packs-slow.json?t=29970414 host=tiandu1.github.io ua="ciyi" reqHeaders=cache-control,pragma,accept,connection body=0 -> 200 packs-slow.json 1530B
+[18:55:06] GET /ciyi/slow/pack-kaoyan-v3.zip host=tiandu1.github.io ua="Dalvik/2.1.0 (Linux; U; Android 15; Android SDK built for x86_64 Build/AE3A.240806.019)" reqHeaders=connection body=0 -> slow aborted by client sent=344064/369481
+[18:55:24] GET /ciyi/seam90-packs.json?t=29970415 host=tiandu1.github.io ua="ciyi" reqHeaders=cache-control,pragma,accept,connection body=0 -> 200 packs.json 1525B
+[18:55:40] GET /ciyi/pack-kaoyan-v3.zip host=tiandu1.github.io ua="Dalvik/2.1.0 (Linux; U; Android 15; Android SDK built for x86_64 Build/AE3A.240806.019)" reqHeaders=connection body=0 -> 200 zip 369481B
+[18:56:01] GET /ciyi/seam90-packs-badhash.json?t=29970415 host=tiandu1.github.io ua="ciyi" reqHeaders=cache-control,pragma,accept,connection body=0 -> 200 packs-badhash.json 1525B
+[18:56:27] GET /ciyi/pack-cet6-v3.zip host=tiandu1.github.io ua="Dalvik/2.1.0 (Linux; U; Android 15; Android SDK built for x86_64 Build/AE3A.240806.019)" reqHeaders=connection body=0 -> 200 zip 395982B
+[18:56:28] GET /ciyi/pack-cet6-v3.zip host=tiandu1.github.io ua="Dalvik/2.1.0 (Linux; U; Android 15; Android SDK built for x86_64 Build/AE3A.240806.019)" reqHeaders=connection body=0 -> 200 zip 395982B
+[18:56:44] GET /ciyi/seam90-packs-badsize.json?t=29970416 host=tiandu1.github.io ua="ciyi" reqHeaders=cache-control,pragma,accept,connection body=0 -> 200 packs-badsize.json 1525B
+[18:56:56] TLS_CLIENT_ERROR ERR_SSL_SSL/TLS_ALERT_CERTIFICATE_UNKNOWN 58180000:error:0A000416:SSL routines:ssl3_read_bytes:ssl/tls alert certificate unknown:openssl\ssl\record\rec_layer_s3.c
+[18:56:59] GET /ciyi/pack-cet6-v3.zip host=tiandu1.github.io ua="Dalvik/2.1.0 (Linux; U; Android 15; Android SDK built for x86_64 Build/AE3A.240806.019)" reqHeaders=connection body=0 -> 200 zip 395982B
+[18:57:00] GET /ciyi/pack-cet6-v3.zip host=tiandu1.github.io ua="Dalvik/2.1.0 (Linux; U; Android 15; Android SDK built for x86_64 Build/AE3A.240806.019)" reqHeaders=connection body=0 -> 200 zip 395982B
+[18:57:16] GET /ciyi/seam90-packs-badurl.json?t=29970417 host=tiandu1.github.io ua="ciyi" reqHeaders=cache-control,pragma,accept,connection body=0 -> 200 packs-badurl.json 1518B
+[18:57:32] GET /ciyi/pack-cet6-v3.zip host=tiandu1.github.io ua="Dalvik/2.1.0 (Linux; U; Android 15; Android SDK built for x86_64 Build/AE3A.240806.019)" reqHeaders=connection body=0 -> 200 zip 395982B
+[18:57:32] GET /ciyi/pack-cet6-v3.zip host=tiandu1.github.io ua="Dalvik/2.1.0 (Linux; U; Android 15; Android SDK built for x86_64 Build/AE3A.240806.019)" reqHeaders=connection body=0 -> 200 zip 395982B
+[18:59:19] GET /ciyi/seam90-packs-future.json?t=29970419 host=tiandu1.github.io ua="ciyi" reqHeaders=cache-control,pragma,accept,connection body=0 -> 200 packs-future.json 1525B
+[18:59:36] GET /ciyi/seam90-packs.json?t=29970419 host=tiandu1.github.io ua="ciyi" reqHeaders=cache-control,pragma,accept,connection body=0 -> 200 packs.json 1525B
+[19:00:03] GET /ciyi/pack-cet6-v3.zip host=tiandu1.github.io ua="Dalvik/2.1.0 (Linux; U; Android 15; Android SDK built for x86_64 Build/AE3A.240806.019)" reqHeaders=connection body=0 -> 200 zip 395982B

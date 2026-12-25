@@ -1,0 +1,44 @@
+== WS5/B 90 静态网络审计 @ 16a7e39 2026-12-26 03:02:09
+-- [1] 全仓网络入口（openConnection/HttpURLConnection/Socket/openStream）
+16a7e39:app/src/main/java/com/ciyi/app/data/DownloadClient.kt:13:import java.net.HttpURLConnection
+16a7e39:app/src/main/java/com/ciyi/app/data/DownloadClient.kt:14:import java.net.SocketTimeoutException
+16a7e39:app/src/main/java/com/ciyi/app/data/DownloadClient.kt:33:/** 可注入的网络层：测试用 FakeTransport，生产用 HttpURLConnectionTransport；仅 GET。 */
+16a7e39:app/src/main/java/com/ciyi/app/data/DownloadClient.kt:40:        val conn = (URL(url).openConnection() as HttpURLConnection).apply {
+-- [2] DownloadClient 请求方法/头/体（requestMethod / headers / body）
+41:            requestMethod = "GET"
+46:            headers.forEach { (k, v) -> setRequestProperty(k, v) }
+72:        val headers = mapOf(
+73:            "Cache-Control" to "no-cache",
+74:            "Pragma" to "no-cache",
+75:            "Accept" to "application/json",
+106:        val headers = mapOf(
+107:            "Cache-Control" to "no-cache",
+108:            "Pragma" to "no-cache",
+109:            "Accept" to "application/json",
+-- [3] 其他网络相关类/权限（manifest）
+12:    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+13:    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+17:    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+21:    <uses-permission android:name="android.permission.INTERNET" />
+-- [4] 白名单（UpdateEndpoints.ALLOWED_HOSTS）
+58:    val ALLOWED_HOSTS: Set<String> = setOf(
+59-        "github.com",
+60-        "objects.githubusercontent.com",
+61-        "release-assets.githubusercontent.com",
+62-        "tiandu1.github.io",
+63-        "raw.githubusercontent.com",
+64-    )
+65-
+66-    /** WS6/A 可测 latest seam：debug/benchmark 可传白名单内的测试端点；release 永远传 null 走生产端点。 */
+--
+90:                uri.host.lowercase() in ALLOWED_HOSTS &&
+91-                (uri.port == -1 || uri.port == 443)
+92-        } catch (e: Exception) {
+93-            false
+94-        }
+95-    }
+96-
+97-    /** D-B2 版本防缓存：附加 ?t=<分钟时间戳>（同分钟复用，跨分钟变化）。 */
+98-    fun withCacheBuster(url: String, nowMs: Long): String {
+-- [5] 非 GET/上传关键字（DownloadClient 内应 0 处）
+(none)

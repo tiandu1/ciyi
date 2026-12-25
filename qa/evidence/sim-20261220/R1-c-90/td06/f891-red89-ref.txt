@@ -1,0 +1,7 @@
+== F-89-1 先红对照（89 路径，摘自 R1-c-89/td06，既有证据） 2026-12-26 03:04:45
+-- 89 exports-index recalls:
+recalls=[{"id":1,"event_key":"df30036c-c2e7-48f0-afa2-7d2237e4426b","sense_id":"00000002-0000-4000-8000-000000000002","lexicon_id":2,"grade":5,"at":1798138874423,"duration_ms":0,"revoked":0,"source":"MANUAL"}]
+-- 89 snapshot-restored sense_recall_events:
+  -- sense_recall_events detail: 7828:AUTO 
+-- 89 restore-06 detail（手动标记/语境回忆）:
+"语境回忆" | "" |  | TextView | false | [66,1503][189,1569]

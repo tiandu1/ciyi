@@ -1,0 +1,10 @@
+===== 90 WS5/B debug-A 2026-12-26 02:48:23 ver=[    versionCode=90 minSdk=26 targetSdk=37     versionName=1.29.0 ]
+  run-as read seam: []
+  feed: card=[<?xml version='1.0' encoding='UTF-8' standalone='yes' ?><hierarchy rotation="0">] banks=1 
+  server log lines before=13
+  drawer 词库包管理 [253 1118]
+  index(1 polls): loading=0 err=[]
+  rows: "四级" | "" |  | TextView | false | [100,358][890,424] "已下载" | "" |  | TextView | false | [890,358][980,424] "3846 词 · 301 KB (已下载)" | "" |  | TextView | false | [100,435 "六级" | "" |  | TextView | false | [100,816][890,882] "可下载" | "" |  | TextView | false | [890,816][980,882] "5434 词 · 387 KB (可下载)" | "" |  | TextView | false | [100,893 "考研" | "" |  | TextView | false | [100,1274][890,1340] "可下载" | "" |  | TextView | false | [890,1274][980,1340] "4800 词 · 361 KB (可下载)" | "" |  | TextView | false | [100,135 "考研英语核心词库（含例句与助记）" | "" |  | TextView  "雅思" | "" |  | TextView | false | [100,1732][890,1798] "可下载" | "" |  | TextView | false | [890,1732][980,1798] "5078 词 · 357 KB (可下载)" | "" |  | TextView | false | [100,180 "雅思核心词库（含例句与助记）" | "" |  | TextView | fals 
+  server log new: [18:49:13] GET /ciyi/seam90-packs.json?t=29970409 host=tiandu1.github.io ua="ciyi" reqHeaders=cache-control,pragma,accept,connection body=0 -> 200 packs.json 1525B 
+  tls/logcat ciyi: [--------- beginning of main 12-25 18:48:51.010 14807 14807 I ciyi    : prepare finished in 4770 ms, banks=1 ]
+===== debug-A done 2026-12-26 02:49:32 appfatal=0

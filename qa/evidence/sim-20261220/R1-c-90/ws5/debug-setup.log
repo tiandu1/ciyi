@@ -1,0 +1,18 @@
+===== 90 WS5/B debug setup 2026-12-26 02:41:23
+  uninstall release: [Success ]
+  install debug: [Performing Streamed Install Success ]
+  ver=[    flags=0x0     versionCode=90 minSdk=26 targetSdk=37     versionName=1.29.0     flags=[ DEBUGGABLE HAS_CODE ALLOW_CLEAR_USER_DATA ALLOW_BACKUP ]         android.permission.POST_NOTIFICATIONS: granted=false, flags=[ US]
+  run-as id: [uid=10161(u0_a161) gid=10161(u0_a161) groups=10161(u0_a161),1004(input),1007(log]
+  mkdir external files: [drwxrws--- 2 root ext_data_rw 4096 2026-12-25 18:41 /sdcard/Android/data/com.ciyi.app/files ]
+A:/projects/ciyi_qa_work/sim-20261220/R1-c-90/ws5/tls/d8e7b627.0: 1 file pushed, 0 skipped. 1.4 MB/s (1166 bytes in 0.001s)
+  ca files: total 24 drwxrwxrwx 2 root   root   u:object_r:keychain_data_file:s0  4096 2026-12-25 18:41 . drwxrwx--x 3 system system u:object_r:keychain_data_file:s0  4096 2026-12-25 18:41 .. -rw-r--r-- 1 system system u:object_r:keychain_data_file:s0 
+A:/projects/ciyi_qa_work/sim-20261220/R1-c-90/ws5/seam-endpoint.txt: 1 file pushed, 0 skipped. 0.1 MB/s (42 bytes in 0.001s)
+  seam file: https://tiandu1.github.io/ciyi/packs.json 
+  iptables: Chain OUTPUT (policy ACCEPT) target     prot opt source               destination          DNAT       6    --  0.0.0.0/0            0.0.0.0/0            tcp dpt:443 to:10.0.2.2:8443 
+  server log tail: [18:41:14] == server listening 127.0.0.1:8443 2026-12-25T18:41:14.568Z 
+===== setup done 2026-12-26 02:41:35 =====
+A:/projects/ciyi_qa_work/sim-20261220/R1-c-90/ws5/seam-endpoint.txt: 1 file pushed, 0 skipped. 0.1 MB/s (49 bytes in 0.000s)
+  app uid=10161:10161
+  ls: total 24 drwxr-xr-x 2 u0_a161 ext_data_rw 4096 2026-12-25 18:44 . drwxr-xr-x 3 u0_a161 ext_data_rw 4096 2026-12-25 18:41 .. -rw-r--r-- 1 root    ext_data_rw   49 2026-12-25 18:44 pack_index_endpoints.
+  run-as cat: [cat: /sdcard/Android/data/com.ciyi.app/files/pack_index_endpoints.txt: Permission denied ]
+  ca mounts: 2

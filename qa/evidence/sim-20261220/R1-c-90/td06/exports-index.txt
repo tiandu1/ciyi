@@ -1,0 +1,7 @@
+== 90 exports-index 2026-12-26 03:04:44
+file=td06/exports/fixtureA90-export.json sha256=438c5a259e416b51ed4e4c437d69aa8ab1f22a3af70c9958072bc9b57b0b4d4c bytes=5287358
+schemaVersion=13 app=ciyi kind=export
+counts: word_tags=1 sense_recall_events=1 card_folders=2 folder_items=1 progress=1
+recalls=[{"lexicon_id":7828,"sense_id":"00000002-0000-4000-8000-000000000002","source":"MANUAL","grade":5,"event_key":"df30036c-c2e7-48f0-afa2-7d2237e4426b"}]
+word_tags=[{"lexicon_id":7828,"tag":"qatag"}]
+folders=2:卡片夹 3:qafolder

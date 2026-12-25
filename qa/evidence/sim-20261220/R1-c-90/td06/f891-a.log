@@ -1,0 +1,27 @@
+===== 90 F-89-1 A 2026-12-26 02:14:25 ver=[    versionCode=90 minSdk=26 targetSdk=37     versionName=1.29.0 ]
+  pre: card=[单词卡片背面 system] manual=0  recalls=0 
+  drawer 设置 [194 529]
+  expand group [474 1944]
+  tap 从备份恢复 [540 1570]
+  docsui focus=[  mCurrentFocus=Window{a040335 u0 com.android.documentsui/com.android.documentsui.picker.P]
+  pick export file [350 1375]
+  preview nodes: "从备份恢复" | "" |  | TextView | false | [166,611][396,694] "4 个词库 · 7826 个单词" | "" |  | TextView | false | [166,824][545,882] "1 条学习进度 · 1 条复习记录 · 1 条卡片夹" | "" |  | TextView | false | [166,893][759,951] "合并：保留本机数据，同词补齐字段，进度取更充分的一条。&#10;替换：清空本机� "本机有 3 个未完成会话（刷卡 170 张 · 未提交计时 42 分）。恢复后这些进度会放弃 "取消" | "" |  | TextView | false | [345,1640][423,1695] "替换全部" | "" |  | TextView | false | [519,1640][661,1695] "合并导入" | "" |  | TextView | false | [727,1640][881,1695] 
+  tap 替换全部 [590 1668]
+  confirm nodes: "替换全部数据？" | "" |  | TextView | false | [166,927][488,1010] "将以备份替换本机词库、学习记录、个人修订与笔记。旧版备份不含个人内容，替� "取消" | "" |  | TextView | false | [553,1324][631,1379] "确认替换" | "" |  | TextView | false | [727,1324][881,1379] 
+  tap 确认替换 [804 1352]
+  after nodes: "已恢复：新增 7826 词 · 1 条进度 · 1 条复习记录 · 1 条卡片夹" | "" |  | TextView | false | [99,165 
+  DB after restore: manual=1  recalls=1  word_tags=1  folders=2  folder_items=1  progress=1 
+  DB recalls detail: 7828:MANUAL 
+  appfatal=0
+  pick result [448 732]
+  detail: header=1 手动标记=0 删除手动回忆=0 语境回忆=1
+"n. 系统；体系；制度；方式；秩序；分类原则" | "" |  | TextView | false | [66,750][988,822]
+"语境回忆" | "" |  | TextView | false | [66,2131][189,2197]
+"系统；体系；制度；方式；秩序；分类原则" | "" |  | TextView | false | [105,2263][309,2340]
+  expand group(export) [474 2180]
+  tap 导出完整备份 [541 1726]
+  docsui focus=[  mCurrentFocus=Window{4dd460c u0 com.android.documentsui/com.android.documentsui.picker.P] nameField=[ciyi-backup-20261224-1908.json ciyi-backup-20261219-2054.json ]
+  tap save [920 2142]
+  new export on device: []
+appfatal=0 focus=[  mCurrentFocus=Window{69f1cda u0 com.ciyi.app/com.ciyi.app.MainActivity}]
+===== 90 F-89-1 A done 2026-12-26 02:20:11 =====

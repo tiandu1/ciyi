@@ -1,0 +1,25 @@
+== WS5/B 90 网络审计（QA 本地 HTTPS 测试端点 127.0.0.1:8443；模拟器 iptables DNAT 443→10.0.2.2:8443；证书为 QA CA，仅调试环境安装）
+log=A:/projects/ciyi_qa_work/sim-20261220/R1-c-90/ws5/server-requests.log  lines=36
+http_requests=19  non_GET=0  requests_with_body=0  TLS_CLIENT_ERROR=12  other_lines=5
+methods={"GET":19}
+hosts={"tiandu1.github.io":19}
+user_agents={"ciyi":10,"Dalvik/2.1.0 (Linux; U; Android 15; Android SDK built for x86_64 Build/AE3A.240806.019)":9}
+paths:
+  8x /ciyi/pack-cet6-v3.zip
+  1x /ciyi/pack-kaoyan-v3.zip
+  1x /ciyi/seam90-packs-badhash.json
+  1x /ciyi/seam90-packs-badsize.json
+  1x /ciyi/seam90-packs-badurl.json
+  1x /ciyi/seam90-packs-future.json
+  1x /ciyi/seam90-packs-slow.json
+  5x /ciyi/seam90-packs.json
+tls_client_errors={"ERR_SSL_SSL/TLS_ALERT_CERTIFICATE_UNKNOWN":12}
+
+结论：
+- 全部 HTTP 请求为 GET（19/19），无 POST/无请求体（body=0 全部）；
+- 请求目标主机均在白名单内（tiandu1.github.io；hosts={"tiandu1.github.io":19}）；
+- 路径仅为 packs 索引（seam90-*.json 与 ?t= 防缓存）与 pack-*.zip 下载（含 slow 节流）；
+- TLS_CLIENT_ERROR 仅出现在自动化/自动检查尝试（非白名单清单或生产端点未覆盖证书），未发起明文 HTTP；
+- 局限（如实披露）：① pcap 未抓（未以 -tcpdump 重启模拟器）；本审计基于 QA 端点服务端日志 + 静态入口审计；
+  ② 真实公网下载/真实网络审计待 packs 资产发布（tag/gh-pages）后补验（本轮 not-run）；
+  ③ HTTPS 载荷加密，无学习数据上传结论由「单一网络入口 DownloadClient + 仅 GET 无 body + 仅白名单主机 + JVM 测试 + 服务端日志 body=0」综合得出。

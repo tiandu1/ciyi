@@ -1,0 +1,74 @@
+===== 90 WS5/B debug-B 2026-12-26 02:53:03 ver=[    versionCode=90 minSdk=26 targetSdk=37     versionName=1.29.0 ]
+  open packs [253 1118]
+  index: ok@1
+  rows: "四级" | "" |  | TextView | false | [100,358][890,424] "已下载" | "" |  | TextView | false | [890,358][980,424] "3846 词 · 301 KB (已下载)" | "" |  | TextView | false | [1 "六级" | "" |  | TextView | false | [100,816][890,882] "可下载" | "" |  | TextView | false | [890,816][980,882] "5434 词 · 387 KB (可下载)" | "" |  | TextView | false | [1 "考研" | "" |  | TextView | false | [100,1274][890,1340] "可下载" | "" |  | TextView | false | [890,1274][980,1340] "4800 词 · 361 KB (可下载)" | "" |  | TextView | false | [1 "考研英语核心词库（含例句与助记）" | "" |  | Tex "雅思" | "" |  | TextView | false | [100,1732][890,1798] "可下载" | "" |  | TextView | false | [890,1732][980,1798] 
+  pre: banks=1  cache=[ls: /data/data/com.ciyi.app/cache/packs: No such file or directory ]
+== B1 download cet6 (normal seam)
+  六级 下载 btn [180 1115]
+  dialog: "下载词库包？" | "" |  | TextView | false | [166,954][442,1037] "将下载并安装「六级」（387 KB）；学习进度按词保留。" | "" |  | TextView | false | [166,1081][914,1191] "取消" | "" |  | TextView | false | [613,1296][691,1351] 
+  dialog 确认下载 [834 1324]
+  install msg: yes@2
+  msg=["已安装「六级」：5434 词，新增 1984 词" | "" |  | TextView | false | [61,325][650,391]] state=["已安装「六级」：5434 词，新增 1984 词" | "" |  | T "已下载" | "" |  | TextView | false | [890,452][980,518] "3846 词 · 301 KB (已下载)" | "" |  | TextView | false | [1 "六级" | "" |  | TextView | false | [100,910][890,976] "已下载" | "" |  | TextView | false | [890,910][980,976] "5434 词 · 387 KB (已下载)" | "" |  | TextView | false | [1 ]
+  DB: banks=2  cet6_bank=1  bank_words=9280  cache=[total 16 drwx--S--- 2 u0_a161 u0_a161_cache 4096 2026-12-25 18:54 . drwxrws--x 3 u0_a161 u0_a161_cache 4096 2026-12-25 18:54 .. ] appfatal=0
+  server: [18:54:09] GET /ciyi/pack-cet6-v3.zip host=tiandu1.github.io ua="Dalvik/2.1.0 (Linux; U; Android 15; Android SDK built for x86_64 Build/AE3A.240806.019)" reqHeaders=connection body=0 -> 200 zip 395982B|
+== B2 cancel slow kaoyan download
+  刷新 [983 214]
+  index: ok@1
+  rows: "已安装「六级」：5434 词，新增 1984 词" | "" |  | T "已下载" | "" |  | TextView | false | [890,452][980,518] "3846 词 · 301 KB (已下载)" | "" |  | TextView | false | [1 "六级" | "" |  | TextView | false | [100,910][890,976] "已下载" | "" |  | TextView | false | [890,910][980,976] "5434 词 · 387 KB (已下载)" | "" |  | TextView | false | [1 "考研" | "" |  | TextView | false | [100,1368][890,1434] "可下载" | "" |  | TextView | false | [890,1368][980,1434] "4800 词 · 361 KB (可下载)" | "" |  | TextView | false | [1 "考研英语核心词库（含例句与助记）" | "" |  | Tex 
+  考研 下载 btn [180 1667]
+  dialog 确认下载 [834 1324]
+  progress: ["正在下载 53%（196608 / 369481 字节）" | "" |  | TextView | false | [100,1567][820,1633] "取消" | "" |  | TextView | false | [861,1573][939,1628] ] cache=[total 308 drwx--S--- 2 u0_a161 u0_a161_cache   4096 2026-12-25 18:54 . drwxrws--x 3 u0_a161 u0_a161_cache   4096 2026-12-25 18:54 .. -rw------- 1 u0_a161 u0_a161_cache 294912 2026-12-25 18:55 kaoyan-v]
+  取消 btn [900 1601]
+  cancel msg: yes@1
+  after cancel: msg=["已取消" | "" |  | TextView | false | [61,325][160,391]] rows=["考研" | "" |  | TextView | false | [100,1368][890,1434] "可下载" | "" |  | TextView | false | [890,1368][980,1434] "4800 词 · 361 KB (可下载)" | "" |  | TextView | false | [1 "考研英语核心词库（含例句与助记）" | "" |  | Tex "可下载" | "" |  | TextView | false | [890,1826][980,1892] ] cache=[total 16 drwx--S--- 2 u0_a161 u0_a161_cache 4096 2026-12-25 18:55 . drwxrws--x 3 u0_a161 u0_a161_cache 4096 2026-12-25 18:54 .. ] kaoyan_bank=0 
+  server: [18:55:06] GET /ciyi/slow/pack-kaoyan-v3.zip host=tiandu1.github.io ua="Dalvik/2.1.0 (Linux; U; Android 15; Android SDK built for x86_64 Build/AE3A.240806.019)" reqHeaders=connection body=0 -> slow aborted by client sent=344064/36|
+-- retry normal kaoyan download
+  index: ok@1
+  retry 考研 下载 [180 1667]
+  dialog 确认下载 [834 1324]
+  install msg: yes@2
+  msg=["已安装「考研」：4800 词，新增 341 词" | "" |  | TextView | false | [61,325][631,391]] banks=3  kaoyan_bank=1  cache=[total 16 drwx--S--- 2 u0_a161 u0_a161_cache 4096 2026-12-25 18:55 . drwxrws--x 3 u0_a161 u0_a161_cache 4096 2026-12-25 18:55 .. ]
+== B3 bad hash (cet6 update v4→v3 zip, sha256=0*64)
+  index: ok@1
+  rows: "下载或删除词库；新增词库无需更新 App" | "" |  | "已下载" | "" |  | TextView | false | [890,452][980,518] "3846 词 · 301 KB (已下载)" | "" |  | TextView | false | [1 "六级" | "" |  | TextView | false | [100,910][890,976] "可更新" | "" |  | TextView | false | [890,910][980,976] "5434 词 · 387 KB (可更新)" | "" |  | TextView | false | [1 "更新" | "" |  | TextView | false | [141,1181][219,1236] "已下载" | "" |  | TextView | false | [890,1368][980,1434] 
+  六级 更新 btn [180 1209]
+  dialog: "更新词库包？" | "" |  | TextView | false | [166,954][442,1037] "将按最新包重建「六级」词库顺序，已学进度按词保留。" | "" |  | TextView | false | [166,1081][91 "取消" | "" |  | TextView | false | [613,1296][691,1351] 
+  dialog 确认更新 [834 1324]
+  msg: yes@1
+  after: msg=["下载校验失败，已删除临时文件，请重试" | "" |  | TextView | false | [61,325][655,391] ] cet6_ver=3  banks=3  cache=[total 16 drwx--S--- 2 u0_a161 u0_a161_cache 4096 2026-12-25 18:56 . drwxrws--x 3 u0_a161 u0_a161_cache 4096 2026-12-25 18:56 .. ]
+  server: [18:56:27] GET /ciyi/pack-cet6-v3.zip host=tiandu1.github.io ua="Dalvik/2.1.0 (Linux; U; Android 15; Android SDK built for x86_64 Build/AE3A.240806.019)" reqHeaders=connection body=0 -> 200 zip 395982B|[18:56:28] GET /ciyi/pack-cet6-v3.zip host=tiandu1.github.io ua="Dalvik/2.1.0 (Linux; U; Android 15; Android SDK built for x86_64 Build/AE3A.240806.019)" reqHeaders=connection body=0 -> 200 zip 395982B|
+== B4 bad size (cet6 update v4 size+12345)
+  index: ok@1
+  六级 更新 btn [180 1209]
+  dialog 确认更新 [834 1324]
+  msg: yes@1
+  after: msg=["下载文件大小不符，已删除临时文件，请重试" | "" |  | TextView | false | [61,325][721,391] ] cet6_ver=3  banks=3  cache=[total 16 drwx--S--- 2 u0_a161 u0_a161_cache 4096 2026-12-25 18:56 . drwxrws--x 3 u0_a161 u0_a161_cache 4096 2026-12-25 18:56 .. ]
+  server: [18:56:56] TLS_CLIENT_ERROR ERR_SSL_SSL/TLS_ALERT_CERTIFICATE_UNKNOWN 58180000:error:0A000416:SSL routines:ssl3_read_bytes:ssl/tls alert certificate unknown:openssl\ssl\record\rec_layer_s3.c|[18:56:59] GET /ciyi/pack-cet6-v3.zip host=tiandu1.github.io ua="Dalvik/2.1.0 (Linux; U; Android 15; Android SDK built for x86_64 Build/AE3A.240806.019)" reqHeaders=connection body=0 -> 200 zip 395982B|[18:57:00] GET /ciyi/pack-cet6-v3.zip host=tiandu1.github.io ua="Dalvik/2.1.0 (Linux; U; Android 15; Android SDK built for x86_64 Build/AE3A.240806.019)" reqHeaders=connection body=0 -> 200 zip 395982B|
+== B5 untrusted url (http://example.com/...)
+  index: ok@1
+  六级 更新 btn [180 1369]
+  dialog 确认更新 [834 1324]
+  msg: no
+  after: msg=[] cet6_ver=3  banks=3  cache=[total 16 drwx--S--- 2 u0_a161 u0_a161_cache 4096 2026-12-25 18:57 . drwxrws--x 3 u0_a161 u0_a161_cache 4096 2026-12-25 18:57 .. ]
+  server(new requests): [[18:57:32] GET /ciyi/pack-cet6-v3.zip host=tiandu1.github.io ua="Dalvik/2.1.0 (Linux; U; Android 15; Android SDK built for x86_64 Build/AE3A.240806.019)" reqHeaders=connection body=0 -> 200 zip 395982B|[18:57:32] GET /ciyi/pack-cet6-v3.zip host=tiandu1.github.io ua="Dalvik/2.1.0 (Linux; U; Android 15; Android SDK built for x86_64 Build/AE3A.240806.019)" reqHeaders=connection body=0 -> 200 zip 395982B|]
+== B6 need app upgrade (cet6 minAppVersion=99)
+  index: ok@1
+  rows: "已下载" | "" |  | TextView | false | [890,452][980,518] "3846 词 · 301 KB (已下载)" | "" |  | TextView | false | [100,529 "六级" | "" |  | TextView | false | [100,910][829,976] "需升级 App" | "" |  | TextView | false | [829,910][980,976] "5434 词 · 387 KB (需升级 App)" | "" |  | TextView | false | [100 "需升级 App 后下载" | "" |  | TextView | false | [100,1175][809, "已下载" | "" |  | TextView | false | [890,1368][980,1434] "4800 词 · 361 KB (已下载)" | "" |  | TextView | false | [100,144 
+== B7 redownload cet6 (normal index)
+  index: ok@1
+  rows: "下载或删除词库；新增词库无需更新 App" | "" |  | "下载文件大小不符，已删除临时文件，请重试" | "四级" | "" |  | TextView | false | [100,452][890,518] "已下载" | "" |  | TextView | false | [890,452][980,518] "3846 词 · 301 KB (已下载)" | "" |  | TextView | false | [1 "重新下载" | "" |  | TextView | false | [133,723][287,778] "删除" | "" |  | TextView | false | [372,723][450,778] "六级" | "" |  | TextView | false | [100,910][890,976] "已下载" | "" |  | TextView | false | [890,910][980,976] "5434 词 · 387 KB (已下载)" | "" |  | TextView | false | [1 
+  六级 重新下载 btn [210 1209]
+  dialog: "重新下载词库包？" | "" |  | TextView | false | [166,954][534,1037] "将按最新包重建「六级」词库顺序，已学进度按词保留。" | "" |  | TextView | false | [166,1081][91 "取消" | "" |  | TextView | false | [553,1296][631,1351] 
+  dialog 确认重新下载 [804 1324]
+  msg: yes@2
+  after: msg=["已安装「六级」：5434 词" | "" |  | TextView | false | [61,325][426,391]] banks=3  cache=[total 16 drwx--S--- 2 u0_a161 u0_a161_cache 4096 2026-12-25 19:00 . drwxrws--x 3 u0_a161 u0_a161_cache 4096 2026-12-25 19:00 .. ]
+  server: [19:00:03] GET /ciyi/pack-cet6-v3.zip host=tiandu1.github.io ua="Dalvik/2.1.0 (Linux; U; Android 15; Android SDK built for x86_64 Build/AE3A.240806.019)" reqHeaders=connection body=0 -> 200 zip 395982B|
+== B8 delete cet6 (downloaded) + delete kaoyan(downloaded) wait—keep kaoyan; delete cet6 only
+  六级 删除 btn [411 1209]
+  dialog: "删除词库？" | "" |  | TextView | false | [166,927][396,1010] "将删除「六级」词库及本机下载的包/缓存；学习记录保留（挂到 -1），卡片夹与个人内容� 
+  dialog 确认删除 [834 1352]
+  msg: yes@3
+  after del cet6: msg=["已删除「六级」词库，学习记录、卡片夹与个人内容保留" | "" |  | TextView | f] banks=2  cet6_bank=0  bank_words=8646  cache=[ls: /data/data/com.ciyi.app/cache/packs: No such file or directory ] cet6_prefs=0 cet6_files=0 cet6_ext=0
+  ciyi_packs.xml: <?xml version='1.0' encoding='utf-8' standalone='yes' ?> <map> <int name="asset_seed_cet4" value="3" /> </map> 
+  final: banks=2  codes=cet4,kaoyan  appfatal=0 pid=15563
+===== 90 WS5/B debug-B done 2026-12-26 03:01:05 =====

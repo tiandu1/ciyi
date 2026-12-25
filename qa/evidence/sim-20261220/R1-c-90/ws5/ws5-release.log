@@ -1,0 +1,39 @@
+===== 90 WS5/B release-A 2026-12-26 02:33:22 ver=[    versionCode=90 minSdk=26 targetSdk=37     versionName=1.29.0 ]
+  banks: 
+  before: banks=4 bank_words=19158 progress=1 review_log=1 rl_m1=0 le_m1=0 study_resume=1 undo_stack=0 
+  prefs files: ciyi_packs.xml ciyi_prefs.xml ciyi_updates.xml 
+  ciyi_packs.xml: <?xml version='1.0' encoding='utf-8' standalone='yes' ?> <map> <int name="asset_seed_cet4" value="3" /> </map> 
+  cache before: /data/data/com.ciyi.app/cache: drwxrws--x 3 u0_a160 u0_a160_cache 4096 2026-12-25 18:22 . drwx------ 7 u0_a160 u0_a160       4096 2026-12-25 18:22 .. drwx--S--- 3 u0_a160 u0_a160_cache 4096 2026-12-25 18:22 oat_primary  /data/data/com.ciyi.app/cache/oat_primar
+  drawer 词库包管理 [253 1682]
+  page header=1 rows=["四级" | "" |  | TextView | false | [100,452][920,518] "本地" | "" |  | TextView | false | [920,452][980,518] "3846 词 · — (本地)" | "" |  | TextView | false | [100,529][347,595] "六级" | "" |  | TextView | false | [100,838][920,904] "本地" | "" |  | TextView | false | [920,838][980,904] "5434 词 · — (本地)" | "" |  | TextView | false | [100,915][347,981] "考研" | "" |  | TextView | false | [100,1224][920,1290] "本地" | "" |  | TextView | false | [920,1224][980,1290] "4800 词 · — (本地)" | "" |  | TextView | false | [100,1301][347,1367] "雅思" | "" |  | TextView | false | [100,1610][920,1676] "本地" | "" |  | TextView | false | [920,1610][980,1676] "5078 词 · — (本地)" | "" |  | TextView | false | [100,1687][347,1753] ]
+  settled(9 polls): loading=[0] err=["无法连接网络或连接超时，请检查网络后重试" | "" |  | TextView | false | [61,358][859,424] "重试" | "" |  | TextView | false | [900,364][978,419] ] states=[      8 本地 ]
+== delete cet6 (id=3, builtin=1)
+  row 删除 btn [180 1131]
+  dialog: "删除词库？" | "" |  | TextView | false | [166,927][396,1010] "将删除「六级」词库及本机下载的包/缓存；学习记录保留（挂到 -1），卡片夹与个人内容保留。此操作不可撤销� "取消" | "" |  | TextView | false | [613,1324][691,1379] 
+  all 删除 matches: 0 834 1352 795 1324 873 1379 删除;
+  dialog 确认删除 [834 1352]
+  after: banks=3 bank_words=13724 progress=1 review_log=1 rl_m1=0 le_m1=0 study_resume=1 undo_stack=0 
+  msg node: ["已删除「六级」词库，学习记录、卡片夹与个人内容保留" | "" |  | TextView | false | [61,485][886, ]
+  cet6 residual: db_banks=0  bank_words_bank3=0  prefs=0 cache=0 files=0
+  ciyi_packs.xml: <?xml version='1.0' encoding='utf-8' standalone='yes' ?> <map> <int name="asset_seed_cet4" value="3" /> </map> 
+== delete remaining banks
+  [1] banks=3  first删除=[0 180 839 141 811 219 866 删除]
+      dialog confirm [834 1352]
+  [2] banks=2  first删除=[0 180 839 141 811 219 866 删除]
+      dialog confirm [834 1352]
+  [3] banks=1  first删除=[0 180 839 141 811 219 866 删除]
+      dialog confirm [834 1352]
+  [4] banks=0  first删除=[]
+      dialog confirm []
+  [5] banks=0  first删除=[]
+      dialog confirm []
+  [6] banks=0  first删除=[]
+      dialog confirm []
+  after delete-all: banks=0 bank_words=0 progress=1 review_log=1 rl_m1=1 le_m1=2 study_resume=0 undo_stack=0 
+  packs page empty: 还没有词库=1 text=["还没有词库" | "" |  | TextView | false | [61,673][291,739] "去词库页下载内置词库，或导入自己的词本" | "" |  | TextView | false | [61,767][707,833] ]
+  feed empty: 还没有词库=1 下载词库=1 导入=["去词库页下载内置词库，或导入自己的词本" | "" |  | TextView | false | [ "导入自定义词本" | "" |  | TextView | false | [406,1341][675,1396] "" | "导入词本" |  | View | true | [847,142][979,274] ]
+  ciyi_packs.xml: <?xml version='1.0' encoding='utf-8' standalone='yes' ?> <map> <int name="asset_seed_cet4" value="3" /> </map> 
+  relaunch: banks=0  card=[] 还没有词库=1 下载词库=1 appfatal=0
+  ciyi_packs.xml(after relaunch): <?xml version='1.0' encoding='utf-8' standalone='yes' ?> <map> <int name="asset_seed_cet4" value="3" /> </map> 
+  cache after: /data/data/com.ciyi.app/cache: drwxrws--x 3 u0_a160 u0_a160_cache 4096 2026-12-25 18:22 . drwx------ 7 u0_a160 u0_a160       4096 2026-12-25 18:22 .. drwx--S--- 3 u0_a160 u0_a160_cache 4096 2026-12-25 18:22 oat_primary  /data/data/com.ciyi.app/cache/oat_primar
+===== 90 WS5/B release-A done 2026-12-26 02:38:01 =====

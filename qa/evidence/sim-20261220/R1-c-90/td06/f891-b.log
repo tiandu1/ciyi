@@ -1,0 +1,37 @@
+===== 90 F-89-1 B 2026-12-26 02:21:35 ver=[    versionCode=90 minSdk=26 targetSdk=37     versionName=1.29.0 ]
+== B1 current 90 (restored from 89 export) detail manual section
+  pick result [448 732]
+  scroll to 手动标记: yes
+  detail: 手动标记=1 删除=1 手动_=1 语境回忆=1
+"语境回忆" | "" |  | TextView | false | [66,1307][189,1373]
+"手动标记" | "" |  | TextView | false | [66,1769][186,1835]
+"手动 · 12-24 19:01" | "" |  | TextView | false | [155,2011][395,2077]
+"" | "删除手动回忆：系统；体系；制度；方式；秩序；分类原则" |  | View | false | [765,1912][925,2044]
+== B2 uninstall + fresh install 90
+  uninstall: [Success ]
+  install: [Performing Streamed Install Success ]
+  post-install ver=[    versionCode=90 minSdk=26 targetSdk=37     versionName=1.29.0 ] uid=10160:10160
+  onboarding: tap 稍后设置 [540 2121]
+  fresh feed card=[单词卡片 government，轻点选档位，左滑看释义，右滑打开抽屉] manual=0  recalls=0  banks=1 
+  drawer 设置 [194 529]
+  expand group [474 1976]
+  tap 从备份恢复 [540 1595]
+  docsui focus=[  mCurrentFocus=Window{5d0e25a u0 com.android.documentsui/com.android.documentsu]
+  pick 90 export file [350 1375]
+  preview: "从备份恢复" | "" |  | TextView | false | [166,611][396,694] "4 个词库 · 7826 个单词" | "" |  | TextView | false | [166,824][545,882] "替换全部" | "" |  | TextView | false | [519,1640][661,1695] 
+  tap 替换全部 [590 1668]
+  tap 确认替换 [804 1352]
+  after nodes: "已恢复：新增 7826 词 · 1 条进度 · 1 条复习记录 · 1 条卡片夹" | "" |  | TextView | false | [99,168 
+  DB after 90 reinstall restore: manual=1  recalls=1  word_tags=1  folders=2  items=1  progress=1 
+  DB recalls detail: 3848:MANUAL 
+  pick result [448 732]
+  scroll to 手动标记: yes
+  detail: 手动标记=1 删除=1 手动_=1 语境回忆=1
+"语境回忆" | "" |  | TextView | false | [66,1180][189,1246]
+"手动标记" | "" |  | TextView | false | [66,1642][186,1708]
+"手动 · 12-24 19:01" | "" |  | TextView | false | [155,1884][395,1950]
+"" | "删除手动回忆：系统；体系；制度；方式；秩序；分类原则" |  | View | false | [765,1785][925,1917]
+  tap 删除手动回忆 [845 1851]
+  after delete: manual=0  recalls=0  revoked=0  detail手动标记=0 删除=0 语境回忆=0
+  appfatal=0 pid=11454
+===== 90 F-89-1 B done 2026-12-26 02:27:01 =====
