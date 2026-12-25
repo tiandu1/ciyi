@@ -13,6 +13,31 @@ const testResults = path.join(root, 'app', 'build', 'test-results', 'testDebugUn
 const lintReport = path.join(root, 'app', 'build', 'reports', 'lint-results-release.xml');
 const wrapperJarSha256 = '3b8a25775a69158b5ad2b1d17a80a88dc7b40a352a73eb27d06c612a7ce68e98';
 const expectedApplicationId = 'com.ciyi.app';
+// 权限分阶段（老板 seq 559/720）：90=5 权限（+INTERNET，仅词库包白名单 HTTPS GET）；REQUEST_INSTALL_PACKAGES 留 91。
+const permissionStage = {
+  allowed: [
+    'android.permission.INTERNET',
+    'android.permission.POST_NOTIFICATIONS',
+    'android.permission.RECEIVE_BOOT_COMPLETED',
+    'android.permission.RECORD_AUDIO',
+    'com.ciyi.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'
+  ].sort(),
+  required: [
+    'android.permission.INTERNET',
+    'android.permission.POST_NOTIFICATIONS',
+    'android.permission.RECEIVE_BOOT_COMPLETED',
+    'android.permission.RECORD_AUDIO'
+  ].sort()
+};
+
+function verifyPermissions(permissions, label) {
+  if (!Array.isArray(permissions) || permissions.some(value => typeof value !== 'string')) fail(`${label}权限列表无效`);
+  const unknown = permissions.filter(name => !permissionStage.allowed.includes(name));
+  if (unknown.length) fail(`${label}含非白名单权限：${unknown.join('、')}`);
+  const missing = permissionStage.required.filter(name => !permissions.includes(name));
+  if (missing.length) fail(`${label}缺少必需权限：${missing.join('、')}`);
+}
+
 const notRunReasons = [
   '真实设备 TTS 音频输出与 1.22.3 未触达的字段显隐、排序组合（模拟器无可用 TTS 引擎）',
   '真机端到端验收',
@@ -23,7 +48,9 @@ const notRunReasons = [
   '空自定义夹升级与算法切换并发的设备端注入（真实 SQLite 与源码机械回归已覆盖）',
   '真实系统时间回拨、时区与夏令时变化的设备端注入',
   '真实设备 TalkBack 焦点、朗读顺序与触控目标验证（模拟器已检查语义结构）',
-  'Compose 帧率、recomposition 与大词库性能基准（本轮只做稳定 remember 边界与源码机械检查）'
+  'Compose 帧率、recomposition 与大词库性能基准（本轮只做稳定 remember 边界与源码机械检查）',
+  '真实网络词库包下载、取消、残留扫描与网络审计（90 由 QA 设备端验证）',
+  '85→90 覆盖安装保留四库与进度、老库「本地」展示（90 由 QA 设备端验证）'
 ];
 
 function fail(message) {
@@ -316,7 +343,7 @@ function verifyApk(apk, version, buildTools, javaHome, wrapper, startedAt = 0) {
   if (badging.versionName !== version.versionName || badging.versionCode !== version.versionCode) {
     fail(`APK 版本不匹配：${badging.versionName}(${badging.versionCode})，应为 ${version.versionName}(${version.versionCode})`);
   }
-  if (badging.permissions.includes('android.permission.INTERNET')) fail('APK 含有 INTERNET 权限');
+  verifyPermissions(badging.permissions, 'APK ');
   if (badging.debuggable) fail('APK 为 debuggable 构建，拒绝交付');
   const manifestResult = run(buildTools.aapt2, ['dump', 'xmltree', '--file', 'AndroidManifest.xml', apk]);
   requireSuccess(manifestResult, 'AndroidManifest.xml 读取', `${manifestResult.stdout || ''}${manifestResult.stderr || ''}`);
@@ -446,9 +473,7 @@ function verifyEvidenceMetadata(metadata, version) {
   if (metadata.applicationId !== expectedApplicationId || metadata.buildVariant !== 'release' || metadata.applicationDebuggable !== false) {
     fail('sidecar APK 身份不是预期的非 debuggable release');
   }
-  if (!Array.isArray(metadata.permissions) || metadata.permissions.some(value => typeof value !== 'string') || metadata.permissions.includes('android.permission.INTERNET')) {
-    fail('sidecar 权限身份无效或含 INTERNET');
-  }
+  verifyPermissions(metadata.permissions, 'sidecar ');
   const expectedName = `ciyi-${version.versionName}-${version.versionCode}-release-${metadata.sha256}.apk`;
   if (path.basename((metadata.deliveryPath || '').replace(/\\/g, '/')) !== expectedName) fail('sidecar deliveryPath 文件名与版本/哈希不一致');
   const signer = metadata.signer;
@@ -569,6 +594,16 @@ function negativeControlSelfTest(version, tests, docContents, metadata, corpus, 
     ));
   }
   mustReject('not-run-omitted', () => verifyEvidenceMetadata({ ...metadata, notRun: [] }, version));
+  mustReject('apk-non-whitelisted-permission', () => verifyPermissions([...permissionStage.required, 'android.permission.CAMERA'], 'APK '));
+  mustReject('apk-missing-required-internet', () => verifyPermissions(permissionStage.required.filter(name => name !== 'android.permission.INTERNET'), 'APK '));
+  mustReject('sidecar-unknown-permission', () => verifyEvidenceMetadata({
+    ...metadata,
+    permissions: [...metadata.permissions, 'android.permission.REQUEST_INSTALL_PACKAGES']
+  }, version));
+  mustReject('sidecar-missing-required-permission', () => verifyEvidenceMetadata({
+    ...metadata,
+    permissions: metadata.permissions.filter(name => name !== 'android.permission.INTERNET')
+  }, version));
   const marker = `CIYI_NEVER_1_22_4_${crypto.randomBytes(24).toString('hex')}`;
   if (scanCorpus(corpus, marker) !== 0) fail('随机从没存在过的对照串意外命中');
   if (scanCorpus(corpus, expectedApplicationId) < 1) fail('已知存在串未命中，扫描器负对照无效');

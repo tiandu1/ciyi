@@ -118,9 +118,10 @@ class PackManagerWiringTest {
         assertTrue(del.contains("packJob?.cancel()"))
         assertTrue(del.contains("packManager = packManager.copy(message = doneText)"))
         assertTrue(del.contains("refreshPackRows()"))
-        // 权限分阶段：B4 实现预备仍不提前改主清单
+        // 权限分阶段：90 主清单 5 权限含 INTERNET；REQUEST_INSTALL_PACKAGES 留 91
         val manifest = file("app/src/main/AndroidManifest.xml")
-        assertFalse(manifest.contains("android.permission.INTERNET"))
+        assertTrue(manifest.contains("android.permission.INTERNET"))
+        assertFalse(manifest.contains("android.permission.REQUEST_INSTALL_PACKAGES"))
     }
 
     private fun file(relative: String): String {

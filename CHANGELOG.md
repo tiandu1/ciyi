@@ -1,5 +1,23 @@
 # 更新日志
 
+## 1.29.0 (90) — 2026-12-26
+
+- **F-89-1 修复（P1，90 首项）**：恢复备份时 `sense_recall_events.source` 保留（`RestoreRunner` INSERT 补 `source` 列，`row.optString("source", RecallSource.AUTO)` 并按 `RecallSource.ALL` 校验、非法回落 `AUTO`）；手动标记回忆的展示/删除入口恢复；新增 `RecallRestoreSourceTest`（MANUAL 原样 / AUTO / 缺省→AUTO / 非法→AUTO，真实 SQLite 先红后绿）。
+- **WS5/B 词库包下载与管理**：
+  - 资产裁剪：APK 仅内置 CET4（`assets/packs/cet4.tsv` + 只含 cet4 的 manifest）；cet6/ielts/kaoyan 源 TSV 移出 APK 至 `packs-src/`。
+  - `tools/build-pack.cjs`（Node 零第三方依赖）：TSV → PackExchange zip（manifest.json + 9 列 TSV）→ `dist/packs/pack-<id>-v<N>.zip` 并更新 `release/packs.json`（cet4 308,212 B / cet6 395,982 B / kaoyan 369,481 B / ielts 365,366 B）；packs 资产发布待批，不在本版发布。
+  - seed 账本 `ciyi_packs`（`asset_seed_<code>`）：首装仅导 CET4；85→90 老库同版本只记账本不重导；用户删除后 `NO_REVIVE` 不复活；demo 仅 manifest 不可读+账本空+0 库极端兜底。
+  - `WordRepository.installPack`（事务内 `PackInstallStore`）：整包重建 `bank_words` 新顺序，lexicon/progress/标签/卡片夹/个人内容按词保留；新装 `builtin=0`、更新保留原 `builtin` 与名称；旧 SAF 差量合并 `importPack` 不变。
+  - `deleteBank` 全库可删（内置/下载/本地/自定义）：`AutoBackup.snapshotV2("before-delete")` 先于写事务 → `PackDeleteStore`（logs `bank_id=-1`、清 `study_resume/bank_words/banks/undo`，共享数据保留）→ 清 `ciyi_prefs` 会话/挂件键（保留 `asset_seed_cet4`）→ 清 `cacheDir/packs` 该包 `.zip/.part`。
+  - `PackManagerScreen`（抽屉「词库包管理」入口 + 空态「下载词库」入口）：五态列表（名称/词数/大小/已下载/可更新/可下载/本地/需升级 App）、下载进度+取消、校验（zip 解包 + code/version/词数，失败拒绝不落库）、更新/重新下载/删除确认、刷新与失败重试；一次仅一包；按钮 ≥48dp、低饱和配色、无底栏。
+  - D-B2 网络健壮性：清单 `PACK_INDEX_ENDPOINTS` 三端点 fallback、`?t=<分钟>` 防缓存、超时/重试/总预算；主 URL 2 次 + mirrors 各 1 次（≤4 次）；仅白名单主机 HTTPS GET、重定向逐跳校验；仅 `DownloadClient` 一处网络入口。
+  - D-B5 临时包清理：下载中 `.part`→校验后 `.zip`→导入 `finally` 即删；失败/取消 finally 删；启动兜底 + 进页/新下载前清 `cacheDir/packs` 孤儿并删空目录。
+  - 删空后首页空态「还没有词库」+「下载词库」/「导入自定义词本」；抽屉词库段空提示；抽屉删除按钮对全部词库显示（重命名仍仅非内置）。
+- 兼容性：**权限 5 项（新增 `INTERNET`；无 `REQUEST_INSTALL_PACKAGES`，留 91）**；DB 仍 v15、备份 schema 13（MIN=2）、备份设置键数不变；包名 `com.ciyi.app`、SM-2/FSRS-5 排期与评分口径不变；89→90 同专用 release 证书可 `install -r` 覆盖保留数据；versionCode 只增（89→90）；85→90 老内置 cet6/ielts/kaoyan 保留为「本地」可删、可由清单接管更新（整包重建、进度按词保留）。
+- 测试：JVM **132 套件 / 1270 用例，0 失败、0 错误、0 跳过**；Lint 0 Error、Kotlin 零警告；门禁 18 项负对照 + verify-evidence 19 项负对照通过。
+- 正式产物：[ciyi-1.29.0-90-release-274be827febb11c1bd0c9323ebbe2aafbb04a1702aa8130b148db795c1ffc66e.apk](dist/ciyi-1.29.0-90-release-274be827febb11c1bd0c9323ebbe2aafbb04a1702aa8130b148db795c1ffc66e.apk)（**9,854,762 字节**，SHA-256 `274be827febb11c1bd0c9323ebbe2aafbb04a1702aa8130b148db795c1ffc66e`，非 debuggable、权限 5 项含 `INTERNET`，专用 release 证书 SHA-256 `b0bc9cd88819dbb4deb3e833952ada9415468ce39baa10e331b5e538db8b2079`）。
+- 已知问题 / not-run：真实网络下载/取消/force-stop 中断残留/85→90 覆盖/网络审计由 QA 在 90 出件后验证（已列入 sidecar not-run）；packs 资产发布待批；`REQUEST_INSTALL_PACKAGES` 与 FileProvider 留 91。
+
 ## 1.28.12 (89) — 2026-12-25
 
 - **R1-c 单批（含 F-88-1 首项）**：
@@ -15,7 +33,8 @@
 - 兼容性：DB v15、备份 schema 13、包名 `com.ciyi.app`、权限 4 项（无 INTERNET）、SM-2/FSRS-5 排期与评分口径不变；88→89 同专用 release 证书可 `install -r` 覆盖；versionCode 只增（88→89）。
 - 已知问题（F-89-1，P1，既有缺陷）：恢复备份时 `sense_recall_events.source` 未写入（`MANUAL` 回落为 `AUTO`），手动标记回忆的展示/删除入口失效；已于 **1.29.0(90)** 修复（`RestoreRunner` INSERT 补 `source` 并按 `RecallSource.ALL` 校验/非法回落 `AUTO`），89 不热修（Release 说明已披露）。
 - 测试：JVM **128 套件 / 1256 用例，0 失败、0 错误、0 跳过**；Lint 0 Error、Kotlin 零警告；门禁 14 项负对照 + verify-evidence 15 项负对照通过。
-- 正式产物：[ciyi-1.28.12-89-release-2ec3cd4f53530100e345d57eb92d6fc682eca42e187406bdc9272caf744deb6e.apk](dist/ciyi-1.28.12-89-release-2ec3cd4f53530100e345d57eb92d6fc682eca42e187406bdc9272caf744deb6e.apk)（**10,947,018 字节**，SHA-256 `2ec3cd4f53530100e345d57eb92d6fc682eca42e187406bdc9272caf744deb6e`，非 debuggable、无 `INTERNET`，专用 release 证书 SHA-256 `b0bc9cd88819dbb4deb3e833952ada9415468ce39baa10e331b5e538db8b2079`）（SHA-256 `2ec3cd4f53530100e345d57eb92d6fc682eca42e187406bdc9272caf744deb6e`）。
+- 正式产物（F-89-1 修复预备重编，随 90 发布；非 89 重发布）：[ciyi-1.28.12-89-release-2ec3cd4f53530100e345d57eb92d6fc682eca42e187406bdc9272caf744deb6e.apk](dist/ciyi-1.28.12-89-release-2ec3cd4f53530100e345d57eb92d6fc682eca42e187406bdc9272caf744deb6e.apk)（**10,947,018 字节**，SHA-256 `2ec3cd4f53530100e345d57eb92d6fc682eca42e187406bdc9272caf744deb6e`，非 debuggable、无 `INTERNET`，专用 release 证书 SHA-256 `b0bc9cd88819dbb4deb3e833952ada9415468ce39baa10e331b5e538db8b2079`）。
+- 发布澄清：已发布 Release v1.28.12-89 的正式件为原 `3eb401836bf634a459888343dda2f228f42a2c16b4453042610c136ecb60dc0b`（127 套件 / 1255 用例，QA 已验，**不重发**）；本仓库 89 文档链接的 `2ec3cd4f…deb6e`（128/1256）为 F-89-1 修复预备重编，随 1.29.0(90) 出件，不属于 89 重发布。
 
 ## 1.28.11 (88) — 2026-12-22
 

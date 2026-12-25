@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- 仅用于发现系统离线语音引擎；不声明 INTERNET 权限 -->
+    <!-- 仅用于发现系统离线语音引擎 -->
     <queries>
         <intent>
             <action android:name="android.intent.action.TTS_SERVICE" />
@@ -15,6 +15,10 @@
     <!-- 1.27.5 口语回忆：仅本地录音供用户回放自评；不联网、不上传、不转文字、不进备份；
          录音写入 cacheDir、回放后即弃。运行时按需请求，拒绝则降级为不录音的自评。 -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
+
+    <!-- 1.29.0(90)：仅词库包清单/词库包（91 起另含应用更新清单/APK）经白名单主机 HTTPS GET 下载（老板 seq 559/720）；
+         不上传学习数据；DownloadClient 为全仓唯一网络入口。REQUEST_INSTALL_PACKAGES 留到 91。 -->
+    <uses-permission android:name="android.permission.INTERNET" />
 
     <application
         android:name=".CiyiApp"

@@ -121,9 +121,9 @@ class UpdateWiringTest {
             val text = file(f)
             assertFalse("$f 不得包含 ciyi_updates", text.contains("ciyi_updates"))
         }
-        // 权限分阶段：主清单不提前改
+        // 权限分阶段：90 主清单 5 权限含 INTERNET；REQUEST_INSTALL_PACKAGES 留 91 不提前改
         val manifest = file("app/src/main/AndroidManifest.xml")
-        assertFalse(manifest.contains("android.permission.INTERNET"))
+        assertTrue(manifest.contains("android.permission.INTERNET"))
         assertFalse(manifest.contains("android.permission.REQUEST_INSTALL_PACKAGES"))
     }
 
