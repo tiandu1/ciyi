@@ -1,0 +1,7 @@
+===== 89 B1c retry 2026-12-25 11:25:15
+  start card=[单词卡片背面 part]
+  before card=[单词卡片背面 part] tabs=banks
+  tap 熟词 [664 1860]
+  retry: card=[单词卡片 area，轻点选档位，左滑看释义，右滑打开抽屉] head=[] logwRB=[] logwRS=[] appfatal=0 pid=5405
+  ciyi log: 
+===== B1c done 2026-12-25 11:25:36 =====

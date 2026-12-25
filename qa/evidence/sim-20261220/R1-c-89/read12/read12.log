@@ -1,0 +1,18 @@
+===== S1 exclusive-lock cold launch 2026-12-25 05:13:06 ver=[    versionCode=89 minSdk=26 targetSdk=37     versionName=1.28.12 ] pid=14386
+-- force-stop app
+  pid_after_fs=[]
+-- start EXCLUSIVE holder (22s)
+  holder_out=[exclusive 7826 ]
+  probe readonly: Error: in prepare, database is locked (5) 
+-- launched; wait 9s
+  logw: refreshStats=[] | computeAdaptiveSuggestion=[] | refreshBanks=[]
+  pid=[14577] appfatal=0
+  logcat ciyi lines:
+  nodes msg=[]
+  nodes top=["" | "" | android:id/content | FrameLayout | false | [0,0][1080,2340] "这一组已刷完" | "" |  | TextView | false | [365,977][715,1059] "共 0 词 · 已学 0 · 待复习 0" | "" |  | TextView | false | [3 "从头再看" | "" |  | TextView | false | [345,1275][499,1330] "选择词库" | "" |  | TextView | false | [582,1275][736,1330] ]
+-- wait holder release
+  lock released
+-- retry / recover (force-stop + relaunch unlocked)
+  recovered: card=[单词卡片背面 system] pid=[14692] appfatal=0
+  recovered ciyi warn count=[0]
+===== S1 done 2026-12-25 05:13:58

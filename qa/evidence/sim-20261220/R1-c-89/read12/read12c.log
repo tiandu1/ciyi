@@ -1,0 +1,33 @@
+===== 89 read12c 2026-12-25 05:20:12 ver=[    versionCode=89 minSdk=26 targetSdk=37     versionName=1.28.12 ] uid=10159:10159
+  baseline: card=[单词卡片背面 system] pid=14897 tabs=lexicon
+== A1 loadRecentHits (search page open, lexicon renamed)
+  table=qa_bak_lexicon
+  logw=[loadRecentHits 失败：no such table: lexicon (code 1 SQLITE_ERROR)] pid=14897 appfatal=0
+  page: header=1 recent=0 nodes=13
+  restored table=lexicon
+  retry: header=1 recent=0 hits=[]
+== A2 updateSearchQuery (type in search, lexicon renamed)
+  pre: edit=[text="sys"] hits=[5]
+  table=qa_bak_lexicon
+  logw=[updateSearchQuery 失败：no such table: lexicon (code 1 SQLITE_ERROR)] pid=14897 appfatal=0
+  state: edit=[text="sysx"] oldHits_kept=[5]
+  restored table=lexicon
+  retry: edit=[text="syst"] hits=[5]
+== A3 openWord (tap result, lexicon renamed)
+  table=qa_bak_lexicon
+  tap result [460 732]
+  logw: openWord=[openWord 失败：no such table: lexicon (code 1 SQLITE_ERROR)] | foldersOfWord=[] pid=14897 appfatal=0
+  page: detailHeader=1 notFound=1 msg=[]
+  restored table=lexicon
+  retry tap result [460 732]
+  retry: detail=1 meaning=1 msgErr=0
+== A4 foldersOfWord (detail → 放入卡片夹 dialog, folder_items renamed)
+  table=qa_bak_folder_items
+  放入卡片夹 [869 413]
+  logw=[foldersOfWord 失败：no such table: folder_items (code 1 SQLITE_ERROR)] pid=14897 appfatal=0
+  dialog: title=1 msg=[]
+  close dialog [834 1335]
+  restored table=folder_items
+  retry 放入卡片夹 [869 413]
+  retry dialog: title=1 folders=["「system」的卡片夹" | "" |  | TextView | false | [166 "卡片夹 · 默认" | "" |  | TextView | false | [166,1107 "放入卡片夹" | "" |  | TextView | false | [688,1109][88 ] msgErr=0
+== A5 loadLeeches (drawer → 难词处理, lexicon renamed)

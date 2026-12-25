@@ -1,4 +1,4 @@
-== exports-index 2026-12-25 04:37:57
+== exports-index 2026-12-25 11:41:08
 file=td06/exports/fixtureA-export.json sha256=8f6f5dc782a427ebac2bd5a9112636b9405d016a177978bfa769cc9ba8a2d251 bytes=5258252
 schemaVersion=13 app=ciyi kind=export
 counts: word_tags=1 sense_recall_events=1 card_folders=2 folder_items=1 progress=1 review_log=1 learning_events=2

@@ -1,0 +1,7 @@
+"" | "" | android:id/content | FrameLayout | false | [0,0][1080,2340]
+"" | "返回" |  | View | true | [17,147][149,279]
+"卡片夹" | "" |  | TextView | false | [149,146][272,212]
+"全部词库 · 0 词" | "" |  | TextView | false | [149,215][327,281]
+"只看当前词库" | "" |  | TextView | false | [61,347][271,413]
+"这个夹还是空的。刷词时长按卡片拿起，松手在「卡片夹」区域即可放入；词条详情里也有按钮。" | "" |  | TextView | false | [83,1351][997,1457]
+"" | "" | android:id/navigationBarBackground | View | false | [0,2208][1080,2340]

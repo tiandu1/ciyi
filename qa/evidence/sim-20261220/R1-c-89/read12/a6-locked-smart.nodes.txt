@@ -1,0 +1,6 @@
+"" | "" | android:id/content | FrameLayout | false | [0,0][1080,2340]
+"" | "返回" |  | View | true | [17,147][149,279]
+"智能集合" | "" |  | TextView | false | [149,146][313,212]
+"四级 · 按学习状态自动归拢" | "" |  | TextView | false | [149,215][467,281]
+"集合内容随时变化，不复制词条、不影响复习排期；点开可逐个查看或直接跳详情。" | "" |  | TextView | false | [61,320][1019,408]
+"" | "" | android:id/navigationBarBackground | View | false | [0,2208][1080,2340]

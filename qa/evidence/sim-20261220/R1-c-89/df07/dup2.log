@@ -1,0 +1,11 @@
+===== 89 DF-07 dup2 2026-12-25 04:59:56 word_tags=1 
+  pick result [460 732]
+  添加标签 [927 1848]
+  dialog nodes: text="qatag" resource-id="" class="android.widget.EditText" package="com.ciyi.app" content-desc="" checkable="false" checked="false" clickable="true" enabled="true" focusable="true" focused="true" scrollable="false" long-clickable="true" password="false" selected="false" bounds="[66,2019][672,2173]" text="添加" resource-id="" class="android.widget.TextView" package="com.ciyi.app" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" selected="false" bounds="[735,2069][813,2124]" text="取消" resource-id="" class="android.widget.TextView" package="com.ciyi.app" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" selected="false" bounds="[895,2069][973,2124]" 
+  添加 btn [774 2097]
+  tap (774 2097)
+  after tap: word_tags=1  edit_open=0 msg=[]
+FAIL | df07 | message_visible | sub="该标签已存在" visibleHits=0（详情页未渲染或不在屏内）
+RESULT df07 bad=1
+appfatal=0
+===== dup2 done 2026-12-25 05:01:15 =====

@@ -1,0 +1,40 @@
+===== 89 DF-07 2026-12-25 04:51:30 ver=[    versionCode=89 minSdk=26 targetSdk=37     versionName=1.28.12 ]
+  fixture manual: sid=00000002-0000-4000-8000-000000000002  manual=1  tags=0  folders=1 
+  pick result [460 732]
+== a) addWordTag locked
+  添加标签 [927 1927]
+  添加 [774 2044]
+  locked: logw=[addWordTag 失败：database is locked (code 5 SQLITE_BUSY)] word_tags=0  pid=10178 appfatal=0
+PASS | df07 | message_visible | sub="添加标签失败，请重试" visibleHits=1 first="添加标签失败，请重试" box=[61,309][391,375]
+RESULT df07 bad=0
+  lock released
+  retry 添加标签 [927 1927]
+  retry 添加 [774 2044]
+  after retry: word_tags=1  chip=1
+== b) addWordTag dup
+  dup 添加标签 [927 1927]
+  dup 添加 [774 2176]
+  dup: word_tags=1  chip=1
+FAIL | df07 | message_visible | sub="该标签已存在" visibleHits=0（详情页未渲染或不在屏内）
+RESULT df07 bad=1
+== c) deleteManualRecall locked
+  删除手动回忆 [845 1524]
+  locked: logw=[deleteManualRecall 失败：database is locked (code 5 SQLITE_BUSY)] manual=1  appfatal=0
+PASS | df07 | message_visible | sub="删除手动回忆记录失败，已保留上次状态，可重试" visibleHits=1 first="删除手动回忆记录失败，已保留上次状态，可重试" box=[61,309][787,375]
+RESULT df07 bad=0
+  lock released
+  retry del [845 1524]
+  after retry: manual=0  delNode=0
+== d) createFolder locked
+  tap 卡片夹 [214 1480]
+  tap 新建卡片夹 [246 603]
+  确定 [834 1346]
+  locked: logw=[createFolder 失败：database is locked (code 5 SQLITE_BUSY)] folders=1 ->1  appfatal=0
+PASS | df07 | message_visible | sub="新建卡片夹失败，请重试" visibleHits=1 first="新建卡片夹失败，请重试" box=[61,309][424,375]
+RESULT df07 bad=0
+  lock released
+  retry open 新建卡片夹 [246 603]
+  retry 确定 [834 1346]
+  after retry: folders=1 ->2  qafolder=1
+appfatal=0 pid=10178
+===== DF-07 done 2026-12-25 04:56:20 =====

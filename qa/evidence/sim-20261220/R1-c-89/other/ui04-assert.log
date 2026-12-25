@@ -1,0 +1,5 @@
+PASS | ui04 | overlay_present | "保存或载入未完成，学习已暂停" box=[38,2059][570,2125]
+PASS | ui04 | no_overlap_card_hint | cardHintHits=1（0 或已让位）
+PASS | ui04 | no_overlap_fail_message | msgHits=0
+PASS | ui04 | overlay_in_screen | [38,2059][570,2125]
+RESULT ui04 bad=0

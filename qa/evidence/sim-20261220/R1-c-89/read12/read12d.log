@@ -1,0 +1,78 @@
+===== 89 read12d (resume) 2026-12-25 11:13:04 ver=[    versionCode=89 minSdk=26 targetSdk=37     versionName=1.28.12 ] uid=10159:10159
+  baseline: card=[单词卡片背面 system] pid=2018 lex=lexicon recentIds=
+== A1redo loadRecentHits (lexicon renamed → reopen search → recover)
+  table=qa_bak_lexicon
+  locked: logw=[loadRecentHits 失败：no such table: lexicon (code 1 SQLITE_ERROR)] pid=2018 appfatal=0 header=1 recent=0
+  restored table=lexicon
+  back to feed=[1]
+  retry: header=1 最近查看=1 hits=["level" | "" |  | TextView | false | [61 ] logw=[loadRecentHits 失败：no such table: lexicon (code 1 SQLITE_ERROR)]
+== A5 loadLeeches (drawer → 难词处理, lexicon renamed)
+  难词处理 [233 2121]
+  table=qa_bak_lexicon
+  logw=[loadLeeches 失败：no such table: lexicon (code 1 SQLITE_ERROR)] pid=2018 appfatal=0
+  page: header=1 body=["难词处理" | "" |  | TextView | false | [149,146][313,212] "遗忘 ≥ 8 次 · 共 0 个" | "" |  | TextView | false | [149,215] "当前词库没有难词。&#10;遗忘次数达到 8 次后会出现� ]
+  restored table=lexicon
+  retry 难词处理 [233 2121]
+  retry: header=1 body=["难词处理" | "" |  | TextView | false | [149,146][313,212] "遗忘 ≥ 8 次 · 共 0 个" | "" |  | TextView | false | [149,215] "当前词库没有难词。&#10;遗忘次数达到 8 次后会出现� ] msgErr=0
+== A6 loadSmartCollections (drawer → 智能集合, lexicon renamed)
+  智能集合 [233 1930]
+  table=qa_bak_lexicon
+  logw=[loadSmartCollections 失败：no such table: lexicon (code 1 SQLITE_ERROR)] pid=2018 appfatal=0
+  page: header=1 new=0 body=[]
+  restored table=lexicon
+  retry 智能集合 [233 1930]
+  retry: header=1 new=2 msgErr=0
+== A7 openCollection (smart page → tap 新入待学, lexicon renamed)
+  新入待学 [540 1024]
+  table=qa_bak_lexicon
+  logw=[openCollection 失败：no such table: lexicon (code 1 SQLITE_ERROR)] pid=2018 appfatal=0
+  state: smartHeader=1 newStill=2 msg=[]
+  restored table=lexicon
+  retry 新入待学 [540 1024]
+  retry: header=1 rows=10 msgErr=0
+== A8 refreshFolders (drawer → 卡片夹, card_folders renamed)
+  卡片夹 [214 1739]
+  table=qa_bak_card_folders
+  logw=[refreshFolders 失败：no such table: card_folders (code 1 SQLITE_ERROR)] pid=2018 appfatal=0
+  page: header=4 msg=[]
+  restored table=card_folders
+  retry 卡片夹 [214 1739]
+  retry: header=4 folderRows=["1 个夹 · 共 0 词 · 独立于词库" | "" |  | TextView | false  "新建卡片夹" | "" |  | TextView | false | [143,570][348,636] ] msgErr=0
+== A9 loadFolderWords (folders page → tap folder row, folder_items renamed)
+  folder row [127 375]
+  table=qa_bak_folder_items
+  logw=[loadFolderWords 失败：no such table: folder_items (code 1 SQLITE_ERROR)] pid=2018 appfatal=0
+  page: header=2 msg=[]
+  restored table=folder_items
+  retry folder row [127 375]
+  retry: page=["卡片夹" | "" |  | TextView | false | [149,146][272,212] "这个夹还是空的。刷词时长按卡片拿起，松手在「卡 ] msgErr=0
+== B1 refreshBanks (feed rating with banks renamed)
+  feed card=[单词卡片背面 system]
+  before counts(P/R/U)=
+  table=qa_bak_banks
+  tap 熟词 [664 1860]
+  logw: refreshBanks=[] | refreshStats=[] pid=2018 appfatal=0
+  after counts(P/R/U)= card=[单词卡片背面 system] msg=[]
+  restored table=banks
+  retry 熟词 [664 1860]
+  retry: counts(P/R/U)= logwBanks=[] card=[单词卡片背面 system]
+== B2 refreshStats + computeAdaptiveSuggestion (cold start with review_log renamed)
+  table=qa_bak_review_log
+  launched ok=1 waited=1s
+  logw: refreshStats=[refreshStats 失败：no such table: review_log (code 1 SQLITE_ERROR): , while compiling: SELECT COUNT(*) FROM review_log r JOIN lexicon l ON l.id=r.lexicon_id WHERE r.bank_id=? AND r.at>=? AND l.tier=1] | computeAdaptiveSuggestion=[computeAdaptiveSuggestion 失败：no such table: review_log (code 1 SQLITE_ERROR): , while compiling: SELECT CASE WHEN r.grade<=2 THEN 'a' WHEN r.grade<=4 THEN 'h' ELSE 'g' END AS bucket, COUNT(*) AS n FROM review_log r JOIN lexicon l ON l.id=r.lexicon_id WHERE r.bank_id=? AND r.at>=? AND l.tier=1 GROUP BY bucket] | refreshBanks=[refreshBanks 失败：no such table: review_log (code 1 SQLITE_ERROR): , while compiling: SELECT COUNT(*) FROM review_log r JOIN lexicon l ON l.id=r.lexicon_id WHERE r.bank_id=? AND r.at>=? AND l.tier=1]
+  pid=4430 appfatal=0 card=[单词卡片背面 system] msg=[]
+  restored table=review_log
+-- recovery: force-stop + relaunch unlocked
+  recovered ok=1 card=[单词卡片背面 system] pid=4603 appfatal=0 logwRS=[] logwCAS=[] logwRB=[]
+== TD-03 prefs commit readback (设置→卡片显示→音标 switch)
+  before: [name="show_phonetic" value="true"]
+  drawer 设置 [194 529]
+  音标 row [93 1815]
+  after tap: [name="show_phonetic" value="false"] nodes=["音标" | "" |  | TextView | false | [55,1782][131,1848] ]
+  after force-stop prefs: [name="show_phonetic" value="false"]
+  relaunch 音标 row [93 1757]
+  after relaunch nodes=["在旧书页里发现这个词，记住了那次意外的喜悦。" | "" |  | TextView |  "音标" | "" |  | TextView | false | [55,1724][131,1790] "恢复默认" | "" |  | TextView | false | [870,1884][992,1939] ]
+  logw LocalSettingsStore=[]
+-- final tables: lex=lexicon rl=review_log banks=banks cf=card_folders fi=folder_items
+appfatal=0 pid=5004 ver=[versionCode=89minSdk=26targetSdk=37]
+===== read12d done 2026-12-25 11:23:05 =====

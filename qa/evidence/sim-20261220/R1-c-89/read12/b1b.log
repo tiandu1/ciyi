@@ -1,0 +1,15 @@
+===== 89 B1b refreshBanks 2026-12-25 11:23:55 ver=[versionCode=89minSdk=26targetSdk=37]
+  card=[单词卡片背面 system]
+  before headword="system"
+  banks table=qa_bak_banks
+  tap 熟词 [664 1860]
+  swipe v1: card=[单词卡片背面 system] head="system"
+  re-tap 熟词 [664 1860]
+  swipe v2: card=[单词卡片 part，轻点选档位，左滑看释义，右滑打开抽屉] head=
+  submitted=1
+  LOCKED: logw refreshBanks=[refreshBanks 失败：no such table: banks (code 1 SQLITE_ERROR)] refreshStats=[] pid=5405 appfatal=0 card=[单词卡片 part，轻点选档位，左滑看释义，右滑打开抽屉]
+  restored banks=banks
+  retry card=[单词卡片背面 part] head=
+  RETRY: card=[单词卡片背面 part] head= logw refreshBanks=[] appfatal=0
+  final tables: banks=banks
+===== B1b done 2026-12-25 11:25:01 =====

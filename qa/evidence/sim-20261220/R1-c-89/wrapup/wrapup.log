@@ -1,4 +1,4 @@
-===== 89 wrapup 2026-12-25 04:35:55 =====
+===== 89 wrapup 2026-12-25 11:26:04 =====
 uid=10159:10159
 HASH CHECK: 7 files IDENTICAL to baseline OK
 screen: off_timeout=60000 stay_on=0 cfg: wm=[Physical size: 1080x2340 ] density=[Physical density: 440 ] font_scale=1.0 accel_rot=1 user_rot=0 theme=theme_mode">DARK
@@ -6,7 +6,7 @@ preflight:     versionName=1.28.12 expected_sha256=3eb401836bf634a459888343dda2f
 List of devices attached
 emulator-5554	device
 [ok] 收尾完成
-    == post-finalize 2026-12-25 04:36:18 ==
+    == post-finalize 2026-12-25 11:26:23 ==
     id: uid=2000(shell) gid=2000(shell)
     pid: 
     version:     versionCode=89 minSdk=26 targetSdk=37     versionName=1.28.12 
@@ -17,4 +17,4 @@ emulator-5554	device
     -- /data/local/tmp qa_*: ls: /data/local/tmp/qa_*: No such file or directory 
     -- sdcard Download qa-*: ls: /sdcard/Download/qa-*: No such file or directory 
     -- sdcard media: 
-===== 89 wrapup done 2026-12-25 04:36:22 =====
+===== 89 wrapup done 2026-12-25 11:26:27 =====

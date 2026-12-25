@@ -1,0 +1,49 @@
+===== offline TD-02 + TXT static 2026-12-25 11:17:38
+== TD-02 r1c-assert (K4 nodes replay)
+PASS | td02 | restore_text_in_view | "已恢复：新增 7826 词 · 1 条进度 · 1 条复习记录 · 1 条卡片夹" box=[99,1656][974,1722] bottomMargin=618px
+RESULT td02 bad=0
+RESULT td02-restore-json rc=0
+PASS | td02 | restore_text_in_view | "备份缺少字段 word_tags" box=[99,1840][459,1906] bottomMargin=434px
+RESULT td02 bad=0
+RESULT td02-bad-df08 rc=0
+
+== TXT static scan @ 89 release commit aa37a28
+-- [1] UI 源码「其它」命中（期望 0 处 UI 文案；注释不计）
+aa37a28:app/src/main/java/com/ciyi/app/ui/ProgressRefreshGuard.kt:29: * - 其它异常（如 DB 写锁 SQLITE_BUSY / SQLiteDatabaseLockedException）只回报失败、不应用任何新值，
+aa37a28:app/src/main/java/com/ciyi/app/ui/WriteActionGuard.kt:24: * - 其它异常（SQLITE_BUSY / SQLiteDatabaseLockedException / 磁盘满 / IO 异常等）只回报失败并返回 null，
+-- [2] 禁用旧文案 导入自定义词本/重命名词库/删除词库 作为按钮文案（human labels）
+aa37a28:app/src/main/java/com/ciyi/app/ui/ExtrasScreens.kt:1953:    else -> vm.banks.firstOrNull { it.id == vm.historyBankId }?.name ?: "已删除词库"
+aa37a28:app/src/main/java/com/ciyi/app/ui/ExtrasScreens.kt:2071:            "${fmtDate(row.at, "HH:mm")} · ${row.bankName.ifBlank { "已删除词库" }}",
+aa37a28:app/src/main/java/com/ciyi/app/ui/ExtrasScreens.kt:2132:                    "记录时间 ${fmtDate(row.at, "yyyy-MM-dd HH:mm")} · ${row.bankName.ifBlank { "已删除词库" }}",
+aa37a28:app/src/main/java/com/ciyi/app/ui/SettingsScreen.kt:289:                    Text("恢复默认只改设置，不删除词库、学习记录或个人笔记。", fontSize = 11.sp, color = CiyiMuted)
+aa37a28:app/src/main/java/com/ciyi/app/ui/SettingsScreen.kt:390:                append("不会删除词库、学习记录或个人笔记。")
+-- [3] 统一入口文案「导入词本」
+aa37a28:app/src/main/java/com/ciyi/app/ui/AppRoot.kt:663:                Text("导入词本", fontSize = 18.sp, fontWeight = FontWeight.Medium, color = CiyiInk)
+aa37a28:app/src/main/java/com/ciyi/app/ui/AppTopBar.kt:117:                IconTap(onClick = onImport, label = "导入词本", enabled = actionsEnabled) {
+aa37a28:app/src/main/java/com/ciyi/app/ui/CiyiDrawer.kt:174:                title = "导入词本",
+-- [4] TD-03 commit 6 处 Log.w（Reminder/LocalSettingsStore/MainViewModel rollback）
+aa37a28:app/src/main/java/com/ciyi/app/data/LocalSettingsStore.kt:10:        if (!migrate(prefs)) Log.w(TAG, "本地设置迁移未写入（无迁移项或写入失败），继续读取当前快照")
+aa37a28:app/src/main/java/com/ciyi/app/data/LocalSettingsStore.kt:19:        if (!saved) Log.w(TAG, "本地设置迁移 commit 失败，下次读取将重试")
+aa37a28:app/src/main/java/com/ciyi/app/data/Reminder.kt:114:            Log.w(TAG, "提醒排程写入失败，跳过本次闹钟设置")
+aa37a28:app/src/main/java/com/ciyi/app/data/Reminder.kt:129:        if (!cleared) Log.w(TAG, "提醒取消写入失败，排程记录可能残留")
+aa37a28:app/src/main/java/com/ciyi/app/data/Reminder.kt:155:            if (!snoozeCleared) Log.w(TAG, "贪睡标记清除失败，可能重复投递") 
+aa37a28:app/src/main/java/com/ciyi/app/data/Reminder.kt:163:        if (!scheduledCleared) Log.w(TAG, "已排程提醒清除失败，可能残留旧触发时间")
+aa37a28:app/src/main/java/com/ciyi/app/data/Reminder.kt:253:        if (!historySaved) Log.w(TAG, "提醒投递历史写入失败，同日去重可能受影响")
+aa37a28:app/src/main/java/com/ciyi/app/ui/MainViewModel.kt:572:        Log.w(TAG, "$operation 失败：${e.message}", e)
+aa37a28:app/src/main/java/com/ciyi/app/ui/MainViewModel.kt:578:        Log.w(TAG, "$operation 失败：${e.message}", e)
+aa37a28:app/src/main/java/com/ciyi/app/ui/MainViewModel.kt:2762:                    if (!rollback.commit()) Log.w(TAG, "设置回滚写入失败，内存映射可能与磁盘不一致")
+-- [5] R1cWiringTest 用例名（TD-03/TD-07/DF-07 接线）
+17:    @Test fun restoreMessageBringsIntoViewAndKeepsBottomPadding() {
+33:    @Test fun allSixCommitSitesCheckResultAndLogWarnings() {
+58:    @Test fun twelveReadFunctionsUseExplicitCancellationSafeTryCatch() {
+84:    @Test fun openWordRestoresPreviousDetailOnFailure() {
+95:    @Test fun detailFolderAndTagSurfacesRenderVmMessage() {
+113:    @Test fun goalRefreshReusesHistoryCacheAndInvalidatesOnHistoryMutation() {
+131:    @Test fun longSessionPrunesOldCardsAndMapsAndSyncsPager() {
+151:    @Test fun autoSnapshotRunsOutsideWriteTransactionForAllThreePaths() {
+178:    @Test fun copyFixesCoverHintTerminologyAndImportNames() {
+201:    @Test fun paletteMeetsWcagAaForAllNormalPairsAndSolidDisabledToken() {
+238:    @Test fun collectionWordsHasExplicitMultiSelectEntryAndLongClickLabel() {
+247:    @Test fun cardOrderControlsGuaranteeTouchTargetHeight() {
+261:    @Test fun studyFailedUsesUnifiedBottomSlotInsteadOfOverlay() {
+===== offline done 2026-12-25 11:17:40

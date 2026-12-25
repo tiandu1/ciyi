@@ -1,0 +1,13 @@
+===== 89 UI-04 2026-12-25 04:49:52 ver=[    versionCode=89 minSdk=26 targetSdk=37     versionName=1.28.12 ]
+  start card=[单词卡片背面 system] pid=9901
+  DB locked; flip card
+  locked: overlay=1 retry=1 hints=1 logw=[进度刷新失败，保留上次结果 ] pid=9901 appfatal=0
+  lock released
+  retry btn [817 2093]
+  recovered: overlay=0 card=[单词卡片背面 system] pid=9901 appfatal=0
+===== UI-04 done 2026-12-25 04:50:42 =====
+PASS | ui04 | overlay_present | "保存或载入未完成，学习已暂停" box=[38,2059][570,2125]
+PASS | ui04 | no_overlap_card_hint | cardHintHits=1（0 或已让位）
+PASS | ui04 | no_overlap_fail_message | msgHits=0
+PASS | ui04 | overlay_in_screen | [38,2059][570,2125]
+RESULT ui04 bad=0

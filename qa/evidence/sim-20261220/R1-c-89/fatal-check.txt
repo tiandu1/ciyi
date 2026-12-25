@@ -1,9 +1,17 @@
 ## R1-c-89（关键子集）fatal/anr 汇总（app 进程；uiautomator 崩溃不计入 app；见各 log）
 ./a11y/a11y-pages.log :: fatal=0 anr=0
+./df07/df07.log :: appfatal=0 pid=10178
+./df07/dup2.log :: appfatal=0
 ./f881/f881.log :: fatal=0 anr=0
 ./oldstate-88/oldstate.log :: fatal=0 anr=0
 ./oldstate-88/oldstate2.log :: fatal=0 anr=0
 ./oldstate-88/oldstate3.log :: fatal=0 anr=0
+./other/ui04.log ::   recovered: overlay=0 card=[单词卡片背面 system] pid=9901 appfatal=0
+./read12/b1b.log ::   RETRY: card=[单词卡片背面 part] head= logw refreshBanks=[] appfatal=0
+./read12/b1c.log ::   retry: card=[单词卡片 area，轻点选档位，左滑看释义，右滑打开抽屉] head=[] logwRB=[] logwRS=[] appfatal=0 pid=5405
+./read12/read12.log ::   recovered: card=[单词卡片背面 system] pid=[14692] appfatal=0
+./read12/read12c.log ::   logw=[foldersOfWord 失败：no such table: folder_items (code 1 SQLITE_ERROR)] pid=14897 appfatal=0
+./read12/read12d.log :: appfatal=0 pid=5004 ver=[versionCode=89minSdk=26targetSdk=37]
 ./td06-prep/td06-prep.log :: fatal=0 anr=0
 ./td06/bad-fast.log :: fatal=0 anr=0
 ./td06/bad-samples.log :: fatal=0 anr=0

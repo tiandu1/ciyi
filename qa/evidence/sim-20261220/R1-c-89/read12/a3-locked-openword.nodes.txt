@@ -1,0 +1,6 @@
+"" | "" | android:id/content | FrameLayout | false | [0,0][1080,2340]
+"" | "返回" |  | View | true | [17,147][149,279]
+"词条详情" | "" |  | TextView | false | [149,146][313,212]
+"共享进度 · 所有包含这个词的词库" | "" |  | TextView | false | [149,215][548,281]
+"词条不存在" | "" |  | TextView | false | [455,1283][625,1349]
+"" | "" | android:id/navigationBarBackground | View | false | [0,2208][1080,2340]
