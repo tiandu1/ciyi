@@ -1,5 +1,19 @@
 # 更新日志
 
+## 1.29.1 (91) — 2026-12-26
+
+- **WS6/A 应用内自动更新**：
+  - 检查：启动后按 24h 节流静默检查 `latest.json`（`releases/latest/download` → 滚动 tag fallback、`?t=<分钟>` 防缓存、超时/重试/总预算）；设置「应用更新」开关（独立 prefs `ciyi_updates`，不入备份/设置键数不变）——**关闭=零网络**（自动不触发、手动检查置灰/提示）；手动「检查更新」绕过节流；降级保护 `versionCode` 只接受更高且 `> 当前安装版`。
+  - 弹窗与下载：新版弹窗（版本号 + changelog ≤4000 字 + 当前版本）；下载 APK（进度/取消，`DownloadClient.downloadApk` 白名单/重定向逐跳/超时重试/sha256/size≤60 MiB）；校验失败/取消 `finally` 删 `.part`（`cacheDir/updates`）；安装前 `UpdateInstallPolicy` 复核（目录/大小/sha/版本/minSdk）。
+  - 安装链路：`FileProvider`（authority `${applicationId}.fileprovider`，`update_paths.xml` 仅暴露 `cacheDir/updates/`）+ `REQUEST_INSTALL_PACKAGES` + `ACTION_VIEW` 调系统安装器（不静默安装；同证书由系统校验）；`canRequestPackageInstalls()` 未授权 → 引导 `ACTION_MANAGE_UNKNOWN_APP_SOURCES`，`MainActivity.onResume` 返回续装；`ActivityNotFoundException`/`SecurityException` 捕获提示「无法打开系统安装器」。
+  - 缓存清理：启动/下载前清理 `cacheDir/updates` 旧包与 ≤ 当前版本文件，仅保留 pending；`ciyi_updates` 仅存开关/上次尝试/待安装版本。
+  - O-90-1 文案统一：删空首页空态按钮「导入自定义词本」统一为「导入词本」（与抽屉/顶栏一致）。
+- **F-90-1 免崩修（91 起）**：`UpdateInstaller.canRequestPackageInstalls()` 包 `try/catch`（SecurityException/异常→false）；新增 `hasInstallPermissionDeclared()`/`hasFileProvider()` 与纯路由 `UpdatePolicy.installRoute`（安装权限/provider 缺失 → 不调用系统 API，直接引导「请到 Release 页手动下载新版覆盖安装」）；`continueInstall()` 与 `resumePendingInstall()`（onResume）覆盖该路径；`FileProvider.getUriForFile`/`startActivity` 的 `IllegalArgumentException`/`SecurityException`/`ActivityNotFoundException` 全部捕获免崩。**90 端无安装权限/provider 不在 90 修复（老板裁定不重发 90）；90 用户请手动下载 91 APK 覆盖安装，应用内安装能力自 91 起可用。**
+- 兼容性：**权限 6 项（新增 `REQUEST_INSTALL_PACKAGES`；含 `INTERNET`）**；DB 仍 v15、备份 schema 13（MIN=2）、设置键数不变；包名 `com.ciyi.app`、SM-2/FSRS-5 排期与评分口径不变；90→91 同专用 release 证书可 `install -r` 覆盖保留数据；versionCode 只增（90→91）；**90 用户请手动下载 91 APK 覆盖安装：应用内安装能力自 91 起可用（90 无 `REQUEST_INSTALL_PACKAGES`/FileProvider，不在 90 端修，老板裁定不重发 90）**。
+- 测试：JVM **133 套件 / 1277 用例，0 失败、0 错误、0 跳过**；Lint 0 Error、Kotlin 零警告；门禁 19 项负对照 + verify-evidence 20 项负对照通过。
+- 正式产物：[ciyi-1.29.1-91-release-394fb94f4f9fb10d7555869f915fad1250a4063a8b419ffe1c67cbe4a51d1034.apk](dist/ciyi-1.29.1-91-release-394fb94f4f9fb10d7555869f915fad1250a4063a8b419ffe1c67cbe4a51d1034.apk)（**9,855,218 字节**，SHA-256 `394fb94f4f9fb10d7555869f915fad1250a4063a8b419ffe1c67cbe4a51d1034`，非 debuggable、权限 6 项含 `INTERNET`/`REQUEST_INSTALL_PACKAGES`，专用 release 证书 SHA-256 `b0bc9cd88819dbb4deb3e833952ada9415468ce39baa10e331b5e538db8b2079`）。
+- 已知问题 / not-run：真实系统安装器界面/未知来源授权/真实公网更新下载与 D-A3 老板真机覆盖安装走查由发布前真机验证覆盖（门禁不跑设备，D-A3 必须走一次）；packs 资产发布仍待批。
+
 ## 1.29.0 (90) — 2026-12-26
 
 - **F-89-1 修复（P1，90 首项）**：恢复备份时 `sense_recall_events.source` 保留（`RestoreRunner` INSERT 补 `source` 列，`row.optString("source", RecallSource.AUTO)` 并按 `RecallSource.ALL` 校验、非法回落 `AUTO`）；手动标记回忆的展示/删除入口恢复；新增 `RecallRestoreSourceTest`（MANUAL 原样 / AUTO / 缺省→AUTO / 非法→AUTO，真实 SQLite 先红后绿）。

@@ -1552,7 +1552,7 @@ private fun EmptyFeed(vm: MainViewModel, onOpenDrawer: () -> Unit, onImport: () 
                 Text("下载词库", color = CiyiAccent, fontSize = 14.sp)
             }
             TextButton(onClick = onImport) {
-                Text("导入自定义词本", color = CiyiInkSoft, fontSize = 14.sp)
+                Text("导入词本", color = CiyiInkSoft, fontSize = 14.sp)
             }
         } else {
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {

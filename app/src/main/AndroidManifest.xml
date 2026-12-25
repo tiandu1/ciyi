@@ -16,9 +16,12 @@
          录音写入 cacheDir、回放后即弃。运行时按需请求，拒绝则降级为不录音的自评。 -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
 
-    <!-- 1.29.0(90)：仅词库包清单/词库包（91 起另含应用更新清单/APK）经白名单主机 HTTPS GET 下载（老板 seq 559/720）；
-         不上传学习数据；DownloadClient 为全仓唯一网络入口。REQUEST_INSTALL_PACKAGES 留到 91。 -->
+    <!-- 1.29.0(90)：仅词库包清单/词库包（1.29.1(91) 起另含应用更新清单/APK）经白名单主机 HTTPS GET 下载（老板 seq 559/720）；
+         不上传学习数据；DownloadClient 为全仓唯一网络入口。 -->
     <uses-permission android:name="android.permission.INTERNET" />
+
+    <!-- 1.29.1(91)：应用内更新安装。仅用于 ACTION_VIEW 调起系统安装器（同证书校验由系统完成）；不静默安装。 -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
     <application
         android:name=".CiyiApp"
@@ -79,6 +82,17 @@
                 <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
             </intent-filter>
         </activity>
+
+        <!-- 1.29.1(91)：应用内更新安装包仅经 FileProvider 暴露 cacheDir/updates/（update_paths.xml）；不导出、不暴露其他目录。 -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/update_paths" />
+        </provider>
     </application>
 
 </manifest>

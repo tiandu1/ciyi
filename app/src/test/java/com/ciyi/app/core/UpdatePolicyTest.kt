@@ -40,6 +40,16 @@ class UpdatePolicyTest {
         assertEquals(UpdateDecision.UpToDate, UpdatePolicy.evaluate(91, 25, manifest.copy(minSdk = 26)))
     }
 
+    @Test fun installRouteFallsBackToManualDownloadWhenInstallCapabilityMissing() {
+        // F-90-1：权限/provider 缺失（如 90 降级路径）绝不 LAUNCH，直接手动下载引导。
+        assertEquals(InstallRoute.MANUAL_DOWNLOAD, UpdatePolicy.installRoute(false, false, false))
+        assertEquals(InstallRoute.MANUAL_DOWNLOAD, UpdatePolicy.installRoute(false, false, true))
+        assertEquals(InstallRoute.MANUAL_DOWNLOAD, UpdatePolicy.installRoute(true, false, true))
+        assertEquals(InstallRoute.MANUAL_DOWNLOAD, UpdatePolicy.installRoute(true, true, false))
+        assertEquals(InstallRoute.REQUEST_UNKNOWN_SOURCES, UpdatePolicy.installRoute(false, true, true))
+        assertEquals(InstallRoute.LAUNCH, UpdatePolicy.installRoute(true, true, true))
+    }
+
     @Test fun installAndFileChecksAreStrict() {
         assertTrue(UpdatePolicy.canInstall(90, 91))
         assertFalse(UpdatePolicy.canInstall(91, 91))

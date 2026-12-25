@@ -210,15 +210,18 @@ class UpdateDownloadTest {
             UpdateEndpoints.ALLOWED_HOSTS)
         assertTrue(UpdateEndpoints.LATEST_JSON.startsWith("https://github.com/tiandu1/ciyi/releases/latest/download/"))
         assertTrue(UpdateEndpoints.LATEST_ENDPOINTS.all(UpdateEndpoints::isAllowedUrl))
-        // 权限分阶段红线：90 主清单 5 权限（含 INTERNET）；REQUEST_INSTALL_PACKAGES 留到 91 不提前加入
+        // 权限分阶段红线：91 主清单 6 权限（含 INTERNET + REQUEST_INSTALL_PACKAGES）；门禁按阶段 90/91 白名单
         val manifestText = Files.readString(root.resolve("app/src/main/AndroidManifest.xml"))
-        assertTrue("90 应声明 INTERNET（仅词库包 HTTPS GET）", manifestText.contains("android.permission.INTERNET"))
-        assertFalse("90 不得提前声明 REQUEST_INSTALL_PACKAGES", manifestText.contains("android.permission.REQUEST_INSTALL_PACKAGES"))
+        assertTrue("91 应声明 INTERNET（白名单 HTTPS GET）", manifestText.contains("android.permission.INTERNET"))
+        assertTrue("91 应声明 REQUEST_INSTALL_PACKAGES（应用内更新安装）", manifestText.contains("android.permission.REQUEST_INSTALL_PACKAGES"))
         assertTrue(manifestText.contains("POST_NOTIFICATIONS"))
         val gate = Files.readString(root.resolve("tools/release-gate.cjs"))
-        assertTrue("门禁白名单含 INTERNET", gate.contains("android.permission.INTERNET"))
-        val allowedBlock = gate.substringAfter("allowed:").substringBefore("required:")
-        assertTrue("门禁白名单/必需集结构存在", allowedBlock.isNotBlank() && gate.contains("required:"))
-        assertFalse("90 白名单不得包含 REQUEST_INSTALL_PACKAGES", allowedBlock.contains("REQUEST_INSTALL_PACKAGES"))
+        val stage90 = gate.substringAfter("90: {").substringBefore("91: {")
+        val stage91 = gate.substringAfter("91: {").substringBefore("function permissionStageFor")
+        assertTrue("90 阶段白名单含 INTERNET", stage90.contains("android.permission.INTERNET"))
+        assertFalse("90 阶段白名单不得含 REQUEST_INSTALL_PACKAGES", stage90.contains("REQUEST_INSTALL_PACKAGES"))
+        assertTrue("91 阶段白名单含 INTERNET 与 REQUEST_INSTALL_PACKAGES",
+            stage91.contains("android.permission.INTERNET") && stage91.contains("android.permission.REQUEST_INSTALL_PACKAGES"))
+        assertTrue("91 阶段必需集含 REQUEST_INSTALL_PACKAGES", stage91.substringAfter("required:").contains("REQUEST_INSTALL_PACKAGES"))
     }
 }

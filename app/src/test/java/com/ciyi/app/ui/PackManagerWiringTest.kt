@@ -71,7 +71,7 @@ class PackManagerWiringTest {
         assertTrue(feed.contains("还没有词库"))
         assertTrue(feed.contains("去词库页下载内置词库，或导入自己的词本"))
         assertTrue(feed.contains("Text(\"下载词库\", color = CiyiAccent, fontSize = 14.sp)"))
-        assertTrue(feed.contains("Text(\"导入自定义词本\", color = CiyiInkSoft, fontSize = 14.sp)"))
+        assertTrue(feed.contains("Text(\"导入词本\", color = CiyiInkSoft, fontSize = 14.sp)"))
         assertTrue(feed.contains("还没有词库 · 去词库包管理下载或导入词本"))
     }
 
@@ -118,10 +118,10 @@ class PackManagerWiringTest {
         assertTrue(del.contains("packJob?.cancel()"))
         assertTrue(del.contains("packManager = packManager.copy(message = doneText)"))
         assertTrue(del.contains("refreshPackRows()"))
-        // 权限分阶段：90 主清单 5 权限含 INTERNET；REQUEST_INSTALL_PACKAGES 留 91
+        // 权限分阶段：91 主清单 6 权限（含 INTERNET + REQUEST_INSTALL_PACKAGES）
         val manifest = file("app/src/main/AndroidManifest.xml")
         assertTrue(manifest.contains("android.permission.INTERNET"))
-        assertFalse(manifest.contains("android.permission.REQUEST_INSTALL_PACKAGES"))
+        assertTrue(manifest.contains("android.permission.REQUEST_INSTALL_PACKAGES"))
     }
 
     private fun file(relative: String): String {

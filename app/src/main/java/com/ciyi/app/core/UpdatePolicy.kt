@@ -9,6 +9,9 @@ sealed class UpdateDecision {
     data class Unsupported(val minSdk: Int) : UpdateDecision()
 }
 
+/** F-90-1：安装路由——缺安装权限/provider 时绝不调用系统 API，直接引导手动下载覆盖安装。 */
+enum class InstallRoute { LAUNCH, REQUEST_UNKNOWN_SOURCES, MANUAL_DOWNLOAD }
+
 object UpdatePolicy {
     const val AUTO_CHECK_THROTTLE_MS = 24L * 60 * 60 * 1000
     const val DEFAULT_ENABLED = true
@@ -43,4 +46,18 @@ object UpdatePolicy {
     /** 下载/安装前复核清单体积/哈希格式（复用 codec 拒绝口径）。 */
     fun manifestMatchesFile(manifest: UpdateManifest, sizeBytes: Long, sha256: String): Boolean =
         sizeBytes == manifest.sizeBytes && sha256.equals(manifest.sha256, ignoreCase = false)
+
+    /**
+     * F-90-1：安装能力缺失（清单未声明 REQUEST_INSTALL_PACKAGES 或 FileProvider 未配置，例如 90 降级路径）
+     * → MANUAL_DOWNLOAD（免崩引导手动覆盖安装）；已声明但未授权未知来源 → REQUEST_UNKNOWN_SOURCES；否则 LAUNCH。
+     */
+    fun installRoute(
+        canRequestPackageInstalls: Boolean,
+        inAppInstallDeclared: Boolean,
+        fileProviderReady: Boolean,
+    ): InstallRoute = when {
+        !inAppInstallDeclared || !fileProviderReady -> InstallRoute.MANUAL_DOWNLOAD
+        canRequestPackageInstalls -> InstallRoute.LAUNCH
+        else -> InstallRoute.REQUEST_UNKNOWN_SOURCES
+    }
 }

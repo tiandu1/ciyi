@@ -1,5 +1,7 @@
 package com.ciyi.app.ui
 
+import com.ciyi.app.core.InstallRoute
+import com.ciyi.app.core.UpdatePolicy
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -88,7 +90,7 @@ class UpdateWiringTest {
         assertTrue(install.contains("InstallLaunch.NeedPermission"))
         assertTrue(install.contains("openUnknownSourcesSettings"))
         val resume = vm.substringAfter("fun resumePendingInstall()").substringBefore("fun clearMessage()")
-        assertTrue(resume.contains("updateState is UpdateUiState.ReadyToInstall"))
+        assertTrue(resume.contains("updateState !is UpdateUiState.ReadyToInstall"))
         assertTrue(resume.contains("canRequestPackageInstalls()"))
         assertTrue(resume.contains("continueInstall()"))
         // 变异：取消不删/不回到 Available → 断言转红。
@@ -121,13 +123,13 @@ class UpdateWiringTest {
             val text = file(f)
             assertFalse("$f 不得包含 ciyi_updates", text.contains("ciyi_updates"))
         }
-        // 权限分阶段：90 主清单 5 权限含 INTERNET；REQUEST_INSTALL_PACKAGES 留 91 不提前改
+        // 权限分阶段：91 主清单 6 权限（含 INTERNET + REQUEST_INSTALL_PACKAGES）
         val manifest = file("app/src/main/AndroidManifest.xml")
         assertTrue(manifest.contains("android.permission.INTERNET"))
-        assertFalse(manifest.contains("android.permission.REQUEST_INSTALL_PACKAGES"))
+        assertTrue(manifest.contains("android.permission.REQUEST_INSTALL_PACKAGES"))
     }
 
-    @Test fun staged91ArtifactsExistButManifestWaitsFor91Commit() {
+    @Test fun updatePathsAndFileProviderManifestMatch91Stage() {
         val paths = file("app/src/main/res/xml/update_paths.xml")
         assertTrue(paths.contains("<cache-path name=\"updates\" path=\"updates/\" />"))
         val installer = file("app/src/main/java/com/ciyi/app/data/UpdateInstaller.kt")
@@ -135,14 +137,57 @@ class UpdateWiringTest {
         assertTrue(installer.contains("AUTHORITY_SUFFIX = \".fileprovider\""))
         assertTrue(installer.contains("Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES"))
         val manifest = file("app/src/main/AndroidManifest.xml")
-        assertFalse("90 主清单不含 provider（staged 到 91 出件 commit）", manifest.contains("androidx.core.content.FileProvider"))
-        assertFalse("90 主清单不含 REQUEST_INSTALL_PACKAGES（staged 到 91 出件 commit）", manifest.contains("android.permission.REQUEST_INSTALL_PACKAGES"))
+        val provider = manifest.substringAfter("<provider").substringBefore("</provider>")
+        assertTrue("91 主清单含 FileProvider provider", provider.contains("androidx.core.content.FileProvider"))
+        assertTrue(provider.contains("android:authorities=\"\${applicationId}.fileprovider\""))
+        assertTrue(provider.contains("android:exported=\"false\""))
+        assertTrue(provider.contains("android:grantUriPermissions=\"true\""))
+        assertTrue(provider.contains("@xml/update_paths"))
+        assertFalse("provider 不得 exported=true", provider.contains("android:exported=\"true\""))
+        assertTrue("91 主清单含 REQUEST_INSTALL_PACKAGES", manifest.contains("android.permission.REQUEST_INSTALL_PACKAGES"))
         assertTrue(manifest.contains("android.permission.INTERNET"))
         val catalog = file("gradle/libs.versions.toml")
         assertTrue(catalog.contains("androidx-core-ktx"))
         assertTrue(catalog.contains("name = \"core-ktx\""))
         val gradle = file("app/build.gradle.kts")
         assertTrue(gradle.contains("implementation(libs.androidx.core.ktx)"))
+    }
+
+    @Test fun installCapabilityMissingNeverCrashesAndGuidesManualDownload() {
+        // F-90-1：canRequestPackageInstalls/install 路径全 try/catch；权限/provider 缺失 → 手动下载引导。
+        val installer = file("app/src/main/java/com/ciyi/app/data/UpdateInstaller.kt")
+        val canRequest = installer.substringAfter("fun canRequestPackageInstalls()").substringBefore("fun hasInstallPermissionDeclared()")
+        assertTrue(canRequest.contains("try"))
+        assertTrue(canRequest.contains("catch (e: SecurityException)"))
+        assertTrue(canRequest.contains("false"))
+        val install = installer.substringAfter("fun install(file: File)").substringBefore("private fun launchInstaller")
+        assertTrue(install.contains("UpdatePolicy.installRoute("))
+        assertTrue(install.contains("InstallRoute.MANUAL_DOWNLOAD -> InstallLaunch.Failed(MANUAL_UPDATE_MESSAGE)"))
+        assertTrue(install.contains("InstallRoute.REQUEST_UNKNOWN_SOURCES -> InstallLaunch.NeedPermission"))
+        assertTrue(install.contains("hasInstallPermissionDeclared()"))
+        assertTrue(install.contains("hasFileProvider()"))
+        assertTrue(installer.contains("const val MANUAL_UPDATE_MESSAGE = \"请到 Release 页手动下载新版覆盖安装\""))
+        val launch = installer.substringAfter("private fun launchInstaller").substringBefore("companion object")
+        assertTrue(launch.contains("catch (e: IllegalArgumentException)"))
+        assertTrue(launch.contains("catch (e: ActivityNotFoundException)"))
+        assertTrue(launch.contains("catch (e: SecurityException)"))
+        assertTrue(launch.contains("InstallLaunch.Failed(MANUAL_UPDATE_MESSAGE)"))
+        val vm = file("app/src/main/java/com/ciyi/app/ui/MainViewModel.kt")
+        val continueInstall = vm.substringAfter("fun continueInstall()").substringBefore("fun resumePendingInstall()")
+        assertTrue(continueInstall.contains("!updateInstaller.hasInstallPermissionDeclared() || !updateInstaller.hasFileProvider()"))
+        assertTrue(continueInstall.contains("updateState = UpdateUiState.Failed(UpdateInstaller.MANUAL_UPDATE_MESSAGE)"))
+        assertTrue(continueInstall.indexOf("hasInstallPermissionDeclared()") < continueInstall.indexOf("openUnknownSourcesSettings()"))
+        val resume = vm.substringAfter("fun resumePendingInstall()").substringBefore("// ------------------------------------------------------------------ WS5/B 词库包管理")
+        assertTrue(resume.contains("updateState !is UpdateUiState.ReadyToInstall"))
+        assertTrue(resume.contains("hasInstallPermissionDeclared()"))
+        assertTrue(resume.contains("hasFileProvider()"))
+        assertTrue(resume.contains("UpdateInstaller.MANUAL_UPDATE_MESSAGE"))
+        assertTrue(resume.contains("canRequestPackageInstalls()"))
+        assertTrue(resume.contains("continueInstall()"))
+        // 变异：恢复旧版 resume 无条件 canRequestPackageInstalls → 断言转红。
+        val oldResume = "if (updateState is UpdateUiState.ReadyToInstall && updateInstaller.canRequestPackageInstalls()) continueInstall()"
+        assertFalse(resume.contains(oldResume))
+        assertTrue(UpdatePolicy.installRoute(false, false, false) == InstallRoute.MANUAL_DOWNLOAD)
     }
 
     private fun file(relative: String): String {

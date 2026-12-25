@@ -1,12 +1,16 @@
 package com.ciyi.app.data
 
+import android.Manifest
+import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
 import android.util.Log
 import androidx.core.content.FileProvider
+import com.ciyi.app.core.InstallRoute
 import com.ciyi.app.core.UpdatePolicy
 import java.io.File
 import java.security.MessageDigest
@@ -71,10 +75,36 @@ sealed class InstallLaunch {
     data class Failed(val message: String) : InstallLaunch()
 }
 
-/** WS6/A Android 侧薄壳：未知来源授权引导 + FileProvider ACTION_VIEW 安装。Manifest provider/权限随 91 出件 staged。 */
+/** WS6/A Android 侧薄壳：未知来源授权引导 + FileProvider ACTION_VIEW 安装。 */
 class UpdateInstaller(private val context: Context) {
-    fun canRequestPackageInstalls(): Boolean =
+    /** F-90-1：权限未声明时系统 API 会抛 SecurityException，捕获为 false（不崩溃）。 */
+    fun canRequestPackageInstalls(): Boolean = try {
         Build.VERSION.SDK_INT < Build.VERSION_CODES.O || context.packageManager.canRequestPackageInstalls()
+    } catch (e: SecurityException) {
+        Log.w(TAG, "查询安装未知来源权限被拒：${e.message}")
+        false
+    } catch (e: Exception) {
+        Log.w(TAG, "查询安装未知来源权限失败：${e.message}")
+        false
+    }
+
+    /** 当前已安装清单是否声明 REQUEST_INSTALL_PACKAGES（缺失 → 手动下载引导，不触发系统 API）。 */
+    @Suppress("DEPRECATION")
+    fun hasInstallPermissionDeclared(): Boolean = try {
+        val info = context.packageManager.getPackageInfo(context.packageName, PackageManager.GET_PERMISSIONS)
+        info.requestedPermissions?.contains(Manifest.permission.REQUEST_INSTALL_PACKAGES) == true
+    } catch (e: Exception) {
+        Log.w(TAG, "读取安装权限声明失败：${e.message}")
+        false
+    }
+
+    /** 当前清单是否配置了 FileProvider（${applicationId}.fileprovider）。 */
+    fun hasFileProvider(): Boolean = try {
+        context.packageManager.resolveContentProvider("${context.packageName}$AUTHORITY_SUFFIX", 0) != null
+    } catch (e: Exception) {
+        Log.w(TAG, "查询 FileProvider 失败：${e.message}")
+        false
+    }
 
     fun openUnknownSourcesSettings(): Boolean {
         return try {
@@ -91,15 +121,44 @@ class UpdateInstaller(private val context: Context) {
     }
 
     fun install(file: File): InstallLaunch {
-        if (!canRequestPackageInstalls()) return InstallLaunch.NeedPermission
+        val route = UpdatePolicy.installRoute(
+            canRequestPackageInstalls = canRequestPackageInstalls(),
+            inAppInstallDeclared = hasInstallPermissionDeclared(),
+            fileProviderReady = hasFileProvider(),
+        )
+        return when (route) {
+            InstallRoute.MANUAL_DOWNLOAD -> InstallLaunch.Failed(MANUAL_UPDATE_MESSAGE)
+            InstallRoute.REQUEST_UNKNOWN_SOURCES -> InstallLaunch.NeedPermission
+            InstallRoute.LAUNCH -> launchInstaller(file)
+        }
+    }
+
+    private fun launchInstaller(file: File): InstallLaunch {
+        val uri = try {
+            FileProvider.getUriForFile(context, "${context.packageName}$AUTHORITY_SUFFIX", file)
+        } catch (e: IllegalArgumentException) {
+            Log.w(TAG, "FileProvider 不可用：${e.message}")
+            return InstallLaunch.Failed(MANUAL_UPDATE_MESSAGE)
+        } catch (e: SecurityException) {
+            Log.w(TAG, "FileProvider 拒绝：${e.message}")
+            return InstallLaunch.Failed(MANUAL_UPDATE_MESSAGE)
+        } catch (e: Exception) {
+            Log.w(TAG, "生成安装包 URI 失败：${e.message}")
+            return InstallLaunch.Failed(MANUAL_UPDATE_MESSAGE)
+        }
         return try {
-            val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
             val intent = Intent(Intent.ACTION_VIEW).apply {
                 setDataAndType(uri, "application/vnd.android.package-archive")
                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
             }
             context.startActivity(intent)
             InstallLaunch.Launched
+        } catch (e: ActivityNotFoundException) {
+            Log.w(TAG, "无法调起系统安装器：${e.message}")
+            InstallLaunch.Failed("无法打开系统安装器")
+        } catch (e: SecurityException) {
+            Log.w(TAG, "调起系统安装器被拒：${e.message}")
+            InstallLaunch.Failed(MANUAL_UPDATE_MESSAGE)
         } catch (e: Exception) {
             Log.w(TAG, "无法调起系统安装器：${e.message}")
             InstallLaunch.Failed("无法打开系统安装器")
@@ -108,6 +167,7 @@ class UpdateInstaller(private val context: Context) {
 
     companion object {
         const val AUTHORITY_SUFFIX = ".fileprovider"
+        const val MANUAL_UPDATE_MESSAGE = "请到 Release 页手动下载新版覆盖安装"
         private const val TAG = "UpdateInstaller"
     }
 }

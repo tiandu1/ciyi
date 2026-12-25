@@ -1198,9 +1198,15 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         when (val launch = updateInstaller.install(ready.file)) {
             InstallLaunch.Launched -> updateCheckMessage = "已打开系统安装器"
             InstallLaunch.NeedPermission -> {
-                val opened = updateInstaller.openUnknownSourcesSettings()
-                updateCheckMessage = if (opened) "请允许「词忆」安装未知来源应用，返回后继续安装"
-                else "无法打开未知来源设置，请手动开启后继续安装"
+                // F-90-1：安装能力缺失（权限/provider 未声明）时不打开未知来源设置，直接引导手动下载覆盖安装。
+                if (!updateInstaller.hasInstallPermissionDeclared() || !updateInstaller.hasFileProvider()) {
+                    updateState = UpdateUiState.Failed(UpdateInstaller.MANUAL_UPDATE_MESSAGE)
+                    updateCheckMessage = UpdateInstaller.MANUAL_UPDATE_MESSAGE
+                } else {
+                    val opened = updateInstaller.openUnknownSourcesSettings()
+                    updateCheckMessage = if (opened) "请允许「词忆」安装未知来源应用，返回后继续安装"
+                    else UpdateInstaller.MANUAL_UPDATE_MESSAGE
+                }
             }
             is InstallLaunch.Failed -> {
                 updateState = UpdateUiState.Failed(launch.message)
@@ -1209,9 +1215,15 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    /** MainActivity.onResume：仅待安装且已授权时续装；无待安装零网络/零副作用。 */
+    /** MainActivity.onResume：仅待安装且具备安装能力时续装；能力缺失给手动下载引导（不崩、零网络/零副作用）。 */
     fun resumePendingInstall() {
-        if (updateState is UpdateUiState.ReadyToInstall && updateInstaller.canRequestPackageInstalls()) continueInstall()
+        if (updateState !is UpdateUiState.ReadyToInstall) return
+        if (!updateInstaller.hasInstallPermissionDeclared() || !updateInstaller.hasFileProvider()) {
+            updateState = UpdateUiState.Failed(UpdateInstaller.MANUAL_UPDATE_MESSAGE)
+            updateCheckMessage = UpdateInstaller.MANUAL_UPDATE_MESSAGE
+            return
+        }
+        if (updateInstaller.canRequestPackageInstalls()) continueInstall()
     }
 
     // ------------------------------------------------------------------ WS5/B 词库包管理

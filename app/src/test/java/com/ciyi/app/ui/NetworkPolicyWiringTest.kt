@@ -76,7 +76,7 @@ class NetworkPolicyWiringTest {
         assertEquals(4_000, UpdateManifestCodec.MAX_CHANGELOG_CHARS)
     }
 
-    @Test fun permissionStageStagedFor91InGateAndManifestWaitsFor91Commit() {
+    @Test fun permissionStageStagedFor91InGateAndManifest91() {
         val gate = file("tools/release-gate.cjs")
         assertTrue(gate.contains("const permissionStages = {"))
         assertTrue(gate.contains("function permissionStageFor(versionCode)"))
@@ -87,16 +87,16 @@ class NetworkPolicyWiringTest {
         assertTrue(stage91.contains("android.permission.REQUEST_INSTALL_PACKAGES"))
         assertTrue("91 必需集含 REQUEST_INSTALL_PACKAGES", stage91.substringAfter("required:").contains("REQUEST_INSTALL_PACKAGES"))
         val manifest = file("app/src/main/AndroidManifest.xml")
-        assertTrue("当前 90 主清单含 INTERNET", manifest.contains("android.permission.INTERNET"))
-        assertFalse("90 主清单不得提前声明 REQUEST_INSTALL_PACKAGES（staged 到 91 出件 commit）", manifest.contains("android.permission.REQUEST_INSTALL_PACKAGES"))
-        assertFalse("90 主清单不得提前声明 FileProvider provider", manifest.contains("androidx.core.content.FileProvider"))
+        assertTrue("当前 91 主清单含 INTERNET", manifest.contains("android.permission.INTERNET"))
+        assertTrue("91 主清单含 REQUEST_INSTALL_PACKAGES", manifest.contains("android.permission.REQUEST_INSTALL_PACKAGES"))
+        assertTrue("91 主清单含 FileProvider provider", manifest.contains("androidx.core.content.FileProvider"))
         val paths = file("app/src/main/res/xml/update_paths.xml")
         assertTrue(paths.contains("<cache-path name=\"updates\" path=\"updates/\" />"))
         val installer = file("app/src/main/java/com/ciyi/app/data/UpdateInstaller.kt")
-        assertTrue(installer.contains("FileProvider.getUriForFile(context, \"\${context.packageName}.fileprovider\", file)"))
+        assertTrue(installer.contains("FileProvider.getUriForFile(context, \"\${context.packageName}\$AUTHORITY_SUFFIX\", file)"))
         assertTrue(installer.contains("AUTHORITY_SUFFIX = \".fileprovider\""))
-        // 变异：若 90 主清单提前加入 REQUEST_INSTALL_PACKAGES → 断言转红。
-        val mutant = manifest + "\n<uses-permission android:name=\"android.permission.REQUEST_INSTALL_PACKAGES\" />"
+        // 变异：90 阶段（versionCode=90）不得接受 6 权限清单 → 阶段白名单不含 REQUEST_INSTALL_PACKAGES。
+        val mutant = manifest.replace("android.permission.REQUEST_INSTALL_PACKAGES", "android.permission.CAMERA")
         assertFalse(mutant == manifest)
     }
 
