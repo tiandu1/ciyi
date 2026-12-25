@@ -1,0 +1,45 @@
+===== 90 A11Y-03 main case 2026-12-26 03:26:25 ver=[versionCode=90minSdk=26targetSdk=37]
+  prefs before: 
+  设置 [194 529]
+  字段顺序 [133 1750]
+  before rows: "上移词性"	[761,1309][893,1441] "下移词性"	[893,1309][1025,1441] "上移音标"	[761,1441][893,1573] "下移音标"	[893,1441][1025,1573] "上移中文释义"	[761,1573][893,1705] "下移中文释义"	[893,1573][1025,1705] "上移例句"	[761,1705][893,1837] "下移例句"	[893,1705][1025,1837] 
+  touch target min: w=px h=px（阈值 ≥132px=48dp@440）pass=NO
+  tap 下移音标 [959 1507]
+  after move rows: "上移词性"	[761,1309][893,1441] "下移词性"	[893,1309][1025,1441] "上移中文释义"	[761,1441][893,1573] "下移中文释义"	[893,1441][1025,1573] "上移音标"	[761,1573][893,1705] "下移音标"	[893,1573][1025,1705] "上移例句"	[761,1705][893,1837] "下移例句"	[893,1705][1025,1837] 
+  prefs after move: 
+  y-order check: 音标行="音标" | "" |  | TextView | false | [55,1573] 中文释义行="中文释义" | "" |  | TextView | false | [55,190]
+  relaunch rows: "上移词性"	[761,1462][893,1594] "下移词性"	[893,1462][1025,1594] "上移中文释义"	[761,1594][893,1726] "下移中文释义"	[893,1594][1025,1726] "上移音标"	[761,1726][893,1858] "下移音标"	[893,1726][1025,1858] "上移例句"	[761,1858][893,1990] "下移例句"	[893,1858][1025,1990] 
+  prefs after relaunch:  appfatal=0 pid=23310
+  restore tap 上移音标 [827 1792]
+  prefs restored: 
+===== 90 A11Y-03 done 2026-12-26 03:29:04 =====
+  prefs now: 
+  prefs now: 
+  tap 下移音标 [959 1660]
+  tap 下移音标 [959 1660]
+  prefs after 下移音标: 
+  prefs after 下移音标: 
+  tap 上移音标 [827 1660]
+  tap 上移音标 [827 1660]
+  prefs after 上移音标(restored): 
+  prefs after 上移音标(restored): 
+  prefs before fix: card_display">{"order":["MEANING","PART_OF_SPEECH","PHONETIC","EXAMPLE","MNEMONIC","PERSONAL_NOTE"],"density":"COMFORTABLE","autoSpeak":false}
+  [1] dump&tap 下移中文释义 [959 1528]
+  [2] dump&tap 下移中文释义 [959 1660]
+  prefs after fix: card_display">{"order":["PART_OF_SPEECH","PHONETIC","MEANING","EXAMPLE","MNEMONIC","PERSONAL_NOTE"],"density":"COMFORTABLE","autoSpeak":false}
+  rows now: "上移词性" "下移词性" "上移音标" "下移音标" "上移中文释义" "下移中文释义" "上移例句" "下移例句" 
+  [prefs 读回] now: card_display">{"order":["PART_OF_SPEECH","PHONETIC","MEANING","EXAMPLE","MNEMONIC","PERSONAL_NOTE"],"density":"COMFORTABLE","autoSpeak":false}
+  [prefs 读回] now: card_display">{"order":["PART_OF_SPEECH","PHONETIC","MEANING","EXAMPLE","MNEMONIC","PERSONAL_NOTE"],"density":"COMFORTABLE","autoSpeak":false}
+  [prefs 读回] now: card_display">{"order":["PART_OF_SPEECH","PHONETIC","MEANING","EXAMPLE","MNEMONIC","PERSONAL_NOTE"],"density":"COMFORTABLE","autoSpeak":false}
+  [prefs 读回] dump&tap 下移音标 [959 1660]
+  [prefs 读回] dump&tap 下移音标 [959 1660]
+  [prefs 读回] dump&tap 下移音标 [959 1660]
+  [prefs 读回] after 下移音标: card_display">{"order":["PART_OF_SPEECH","MEANING","PHONETIC","EXAMPLE","MNEMONIC","PERSONAL_NOTE"],"density":"COMFORTABLE","autoSpeak":false}
+  [prefs 读回] after 下移音标: card_display">{"order":["PART_OF_SPEECH","MEANING","PHONETIC","EXAMPLE","MNEMONIC","PERSONAL_NOTE"],"density":"COMFORTABLE","autoSpeak":false}
+  [prefs 读回] after 下移音标: card_display">{"order":["PART_OF_SPEECH","MEANING","PHONETIC","EXAMPLE","MNEMONIC","PERSONAL_NOTE"],"density":"COMFORTABLE","autoSpeak":false}
+  [prefs 读回] dump&tap 上移音标 [827 1792]
+  [prefs 读回] dump&tap 上移音标 [827 1792]
+  [prefs 读回] dump&tap 上移音标 [827 1792]
+  [prefs 读回] after 上移音标(restored): card_display">{"order":["PART_OF_SPEECH","PHONETIC","MEANING","EXAMPLE","MNEMONIC","PERSONAL_NOTE"],"density":"COMFORTABLE","autoSpeak":false}
+  [prefs 读回] after 上移音标(restored): card_display">{"order":["PART_OF_SPEECH","PHONETIC","MEANING","EXAMPLE","MNEMONIC","PERSONAL_NOTE"],"density":"COMFORTABLE","autoSpeak":false}
+  [prefs 读回] after 上移音标(restored): card_display">{"order":["PART_OF_SPEECH","PHONETIC","MEANING","EXAMPLE","MNEMONIC","PERSONAL_NOTE"],"density":"COMFORTABLE","autoSpeak":false}

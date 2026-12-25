@@ -69,3 +69,16 @@
 - 仓库证据：`qa/evidence/sim-20261220/R1-c-90/`（文本：log/nodes.txt/txt/md/sha256）+ `MANIFEST.sha256` 更新。
 - 待 PM 提交（QA 未 commit）：`qa/R1-c-90-验证简报（QA）-20261226.md`、`qa/evidence/sim-20261220/R1-c-90/`、`qa/evidence/sim-20261220/MANIFEST.sha256`。
 - 未跑（余量/后续窗）：真实公网 packs 下载与真实网络审计（待 packs 发布）、85→90 覆盖、真机；全矩阵补验余量（PERF-02/03/04、A11Y-03 主用例、R0–R6、TD-06 余例）接续。
+
+## 9. 余量补验（03:07–03:43，90 实机 + 脚本修正）
+> 说明：03:03 首轮 wrapup 因 QA 脚本竞态（`adb exec-in` 返回早于 tar 解包完成 → `chown -R` 先于文件写入，文件属主残留旧 uid）导致 03:07 复跑时 App 读不到数据（首页「还没有词库」，DB 实为 4 库）——**QA 收尾脚本问题，非产品缺陷**（覆盖安装 uid 不变不触发）。已复赋属主（find -not -user=0）恢复；wrapup 脚本已加「解包后校验/重试 chown」（二次收尾 `chown try1 left_not_owner=[0]`）。以下余量项在修正后的 90 基线上执行，03:42 重新收尾终态同 §7（uid 10163→finalize uid=2000；`prepare finished … banks=4` 复核数据可读；preflight match=YES；fatal 0）。
+- **R3 TD-07 写类持锁抽验 3 处（90）PASS**（`r3/r3-write.log`）：
+  - markSenseRecalled：`W ciyi markSenseRecalled 失败：database is locked (code 5 SQLITE_BUSY)`，manual 0→0；解锁重试 0→1；
+  - addWordTag：`addWordTag 失败：database is locked (code 5 SQLITE_BUSY)`，word_tags=0，ScreenMessage「添加标签失败，请重试」PASS；重试 → 1、chip 在；
+  - deleteManualRecall：`deleteManualRecall 失败：database is locked (code 5 SQLITE_BUSY)`，manual 保持，ScreenMessage「删除手动回忆记录失败，已保留上次状态，可重试」PASS；重试 → manual−1、条目消失；全程 appfatal=0。
+- **A11Y-03 主用例（设置→卡片字段顺序）PASS**（`a11y03/a11y03.log`、`a11y03-*.nodes.txt`）：上移/下移按钮全部 **132×132px**（48dp@440，≥132 阈值）；点「下移音标」→ 行序 词性→中文释义→音标→例句，prefs `card_display.order` `[PART_OF_SPEECH,PHONETIC,MEANING,…]`→`[PART_OF_SPEECH,MEANING,PHONETIC,…]`；冷启重进设置行序保持（持久化）；点「上移音标」恢复默认（prefs 回读一致）。注：过程中一次脚本取旧坐标误触致顺序偏移，已按规范恢复默认并留痕（非产品问题）。
+- **TD-06 余例 04/05 PASS**（`td06/td06-rest.log`）：
+  - 04 恢复预览「取消」：预览含 替换全部/合并导入/取消；点取消后对话框关闭，业务表计数不变（`0/0/1/1/0/1/1`），compare 仅 `study_resume` 会话摘要随回前台重存变化（预期噪声）；
+  - 05「合并导入」：提示「已恢复：新增 0 词 · 1 条进度 · 1 条复习记录 · 1 条卡片夹」；计数 `0/0/1/1/0/1/1 → 1/1/1/2/1/2/2`（progress+1、review_log+1、word_tags 同标签不重复=1、card_folders+1、folder_items+1、MANUAL 事件本机+备份两条并存=2）；appfatal=0。
+- **R0 默认回归页走查（90）PASS**（`r0/r0-walk.log`）：feed 背（档位 生词/模糊/熟词 + hint）→ 正（legend）→ 抽屉（词忆/词库包管理/导入词本/设置）→ 搜索（system 6 命中）→ 详情（词条详情+释义）→ 学习统计（自定义在）→ 拼写（26 字母键渲染）→ 回刷卡 → 顶栏「导入词本」（打开系统文件选择器 DocumentsUI）→ 设置（外观/卡片字段分组展开）→ 词库包管理（header + 本地行）；**fatal=0 anr=0 pid 不变**。
+- **未跑（如实）**：PERF-02/03/04（89 已由 JVM `R1cWiringTest` 覆盖：goalCache/longSessionPrune/autoSnapshotOutsideTx；本窗未做设备侧性能量测）；R2 键盘 A~I 抽样（`7358b9b→aa37a28` 与 `aa37a28→16a7e39` 的 app/src/main diff 均未触 Spell/Keyboard 代码；R0 已见拼写页 26 键）；TD-06 03 legacy/08 中断；BM 可选（未跑）。

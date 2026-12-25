@@ -1,4 +1,4 @@
-== 90 exports-index 2026-12-26 03:04:44
+== 90 exports-index 2026-12-26 03:43:39
 file=td06/exports/fixtureA90-export.json sha256=438c5a259e416b51ed4e4c437d69aa8ab1f22a3af70c9958072bc9b57b0b4d4c bytes=5287358
 schemaVersion=13 app=ciyi kind=export
 counts: word_tags=1 sense_recall_events=1 card_folders=2 folder_items=1 progress=1

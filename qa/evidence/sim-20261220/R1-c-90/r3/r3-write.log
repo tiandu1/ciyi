@@ -1,0 +1,60 @@
+===== 90 R3 write-guards 2026-12-26 03:11:56 ver=[    versionCode=90 minSdk=26 targetSdk=37     versionName=1.29.0 ]
+  feed card=[单词卡片 government，轻点选档位，左滑看释义，右滑打开抽屉]
+  after flip card=[单词卡片背面 government]
+== a) markSenseRecalled locked
+  before manual=0 
+  标记回忆 [198 1064]
+  locked: logw=[markSenseRecalled 失败：database is locked (code 5 SQLITE_BUSY)] manual=0 ->0  appfatal=0
+  lock released
+  retry 标记回忆 [198 1064]
+  retry: manual=0 ->1  appfatal=0
+== b) addWordTag locked
+  pick result [460 732]
+  添加标签 [927 1927]
+  添加 [774 2044]
+  locked: logw=[addWordTag 失败：database is locked (code 5 SQLITE_BUSY)] word_tags=0  appfatal=0
+PASS | df07 | message_visible | sub="添加标签失败，请重试" visibleHits=1 first="添加标签失败，请重试" box=[61,309][391,375]
+RESULT df07 bad=0
+  lock released
+  retry 添加标签 [927 1927]
+  retry 添加 [774 2044]
+  after retry: word_tags=1  chip=1
+== c) createFolder locked
+  tap 卡片夹 []
+  tap 新建卡片夹 []
+  确定 []
+  SKIP createFolder: 确定 not found
+appfatal=0 pid=19323
+===== 90 R3 done 2026-12-26 03:15:58 =====
+== c-bis createFolder locked (03:16:28)
+  drawer 卡片夹 []
+  tap 新建卡片夹 []
+  确定 []
+  SKIP: 确定 not found
+== c-bis done 03:18:27
+== c-bis createFolder locked (03:19:20)
+  drawer 卡片夹 []
+  tap 新建卡片夹 []
+  确定 []
+  SKIP: 确定 not found
+== c-bis done 03:21:17
+== c-bis createFolder locked (03:21:41)
+  expand group [443 199]
+  drawer 卡片夹 []
+  expand group2 [443 327]
+  drawer 卡片夹(2nd) []
+  tap 新建卡片夹 []
+  确定 []
+  SKIP: 确定 not found
+== c-bis done 03:23:49
+== c-ter deleteManualRecall locked (03:24:12)
+  fixture manual: sid=00000002-0000-4000-8000-000000000002  manual=2 
+  pick result [460 732]
+  删除手动回忆 [845 1575]
+  locked: logw=[deleteManualRecall 失败：database is locked (code 5 SQLITE_BUSY)] manual=2  appfatal=0
+PASS | df07 | message_visible | sub="删除手动回忆记录失败，已保留上次状态，可重试" visibleHits=1 first="删除手动回忆记录失败，已保留上次状态，可重试" box=[61,309][787,375]
+RESULT df07 bad=0
+  lock released
+  retry del [845 1575]
+  after retry: manual=1  delNode=0 appfatal=0
+== c-ter done 03:25:27 pid=22432

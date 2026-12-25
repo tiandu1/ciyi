@@ -1,0 +1,25 @@
+===== 90 TD-06 rest (cancel/merge) 2026-12-26 03:31:22 ver=[versionCode=90minSdk=26targetSdk=37]
+  before: counts(P/R/T/F/I/M/All)=0/0/1/1/0/1/1  folders=[]
+== 04 cancel at preview
+  drawer 设置 [194 529]
+  expand group [474 1604]
+  tap 从备份恢复 [540 1952]
+  pick export file [835 1375]
+  preview: title=1 替换全部=1 合并导入=1 取消=1 info=["4 个词库 · 7826 个单词" | "" |  | TextView | false | [166,824][545,882] "1 条学习进度 · 1 条复习记录 · 1 条卡片夹" | "" |  | TextView | false | [1 "合并：保留本机数据，同词补齐字段，进度取更充分的一条。&#10;替 ]
+  tap 取消 [384 1668]
+  after cancel: dialogGone=yes counts=0/0/1/1/0/1/1  appfatal=0
+TD06_COMPARE: DIFF :: /a/projects/ciyi_qa_work/sim-20261220/R1-c-90/td06/snapshot-before-rest.txt vs /a/projects/ciyi_qa_work/sim-20261220/R1-c-90/td06/snapshot-after-cancel.txt
+  24c24
+  <   digest[study_resume]=6acb2e05004c60f9dfa7f766ab9ddf0389ade059a79feda78d10830a32a50d27
+  ---
+  >   digest[study_resume]=b3e0a0e89b6ef7025053c5a3d6b03eb663d323a2bcbd1c5185b54bafa6fa6a0b
+== 05 merge import
+  drawer 设置 [194 529]
+  expand group [474 1714]
+  tap 从备份恢复 [540 2101]
+  pick export file [835 1375]
+  tap 合并导入 [804 1668]
+  after merge: msg=["已恢复：新增 0 词 · 1 条进度 · 1 条复习记录 · 1 条卡片夹" | "" |  | TextView | false | [99,2142][ ] counts(P/R/T/F/I/M/All)=1/1/1/2/1/2/2 
+  folders=[] tag detail=[2:qatag ] manual detail=[1:MANUAL:d2d00a4e-63a8-4d84-b4bb-3878ef28f046 2:MANUAL:df30036c-c2e7-48f0-afa2-7d2237e4426b ]
+  appfatal=0 pid=23310
+===== 90 TD-06 rest done 2026-12-26 03:36:15 =====
