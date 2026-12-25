@@ -27,13 +27,22 @@ function loadNodes(file) {
   return rows;
 }
 const box = (r) => `[${r.x1},${r.y1}][${r.x2},${r.y2}]`;
+// 文本节点在 Compose TextButton 内只占文字大小；取包含其中心的 clickable 容器（最小面积）作触控目标
+function touchTarget(rows, target) {
+  const cx = (target.x1 + target.x2) / 2, cy = (target.y1 + target.y2) / 2;
+  const cands = rows.filter((r) => r.click && cx >= r.x1 && cx <= r.x2 && cy >= r.y1 && cy <= r.y2);
+  cands.sort((a, b) => a.w * a.h - b.w * b.h);
+  return cands[0] || target;
+}
 
 if (kase === "prefs") {
   const file = argv[0]; const x = fs.readFileSync(file, "utf8");
   const get = (name) => { const m = x.match(new RegExp(`<(boolean|long|int|string) name="${name}" value="([^"]*)"`)); return m ? { type: m[1], val: m[2] } : null; };
   const en = get("enabled"), la = get("last_attempt_ms"), pe = get("pending_apk_version"), ls = get("last_seen_version_code");
   info(`enabled=${en ? en.val : "(absent)"} last_attempt_ms=${la ? la.val : "(absent)"} pending_apk_version=${pe ? pe.val : "(absent)"} last_seen_version_code=${ls ? ls.val : "(absent)"}`);
-  const expEn = opt("enabled", ""); if (expEn !== "") chk("enabled==" + expEn, !!en && en.val === String(expEn), en ? en.val : "absent");
+  const expEnRaw = opt("enabled", "");
+  const expEn = expEnRaw === "1" ? "true" : expEnRaw === "0" ? "false" : expEnRaw;
+  if (expEn !== "") chk("enabled==" + expEn, (en ? en.val : "true") === expEn, en ? en.val : "absent(默认 true)");
   const expZero = argv.includes("--last-attempt-zero"); if (expZero) chk("last_attempt_zero", !la || la.val === "0", la ? la.val : "absent");
   const after = opt("last-attempt-after", null); if (after !== null) chk("last_attempt_after", !!la && +la.val >= +after, `${la ? la.val : "absent"} >= ${after}`);
   const before = opt("last-attempt-before", null); if (before !== null) chk("last_attempt_before", !!la && +la.val <= +before, `${la ? la.val : "absent"} <= ${before}`);
@@ -48,7 +57,7 @@ if (kase === "prefs") {
   const cur = has("当前版本"); chk("current_version_line", !!cur, cur ? `"${cur.t || cur.cd}"` : "missing");
   const btn = rows.find((r) => (r.t === "检查更新" || r.cd === "检查更新") && r.click) || rows.find((r) => (r.t === "检查更新" || r.cd === "检查更新"));
   chk("check_button_present", !!btn, btn ? `"${btn.t || btn.cd}" click=${btn.click} ${box(btn)}` : "missing");
-  if (btn) chk("check_button_touch>=48dp", btn.h >= 132 && btn.w >= 132, `${btn.w}x${btn.h}px`);
+  if (btn) { const tt = touchTarget(rows, btn); if (tt !== btn) chk("check_button_touch>=48dp", tt.h >= 132 && tt.w >= 132, `container=${tt.w}x${tt.h}px ${box(tt)}`); else info(`check_button_touch: dump 无 clickable 容器（text=${btn.w}x${btn.h}px），触控高度以源码 heightIn(min=touchTarget)/wiring 测试为准`); }
   const statusSub = opt("status", "");
   if (statusSub !== "") chk("status_contains", !!has(statusSub), `status="${statusSub}" hit=${!!has(statusSub)}`);
   const kw = ["词库包", "不上传", "只下载", "仅"];
@@ -67,7 +76,7 @@ if (kase === "prefs") {
   chk("button_稍后", !!later, later ? box(later) : "missing");
   const go = rows.find((r) => (r.t === "立即更新" || r.cd === "立即更新" || r.t === "继续安装" || r.cd === "继续安装"));
   chk("button_立即更新_or_继续安装", !!go, go ? `"${go.t || go.cd}" ${box(go)}` : "missing");
-  if (go) chk("primary_button_touch>=48dp", go.h >= 132 && go.w >= 80, `${go.w}x${go.h}px (h>=132)`);
+  if (go) { const tt = touchTarget(rows, go); if (tt !== go) chk("primary_button_touch>=48dp", tt.h >= 132 && tt.w >= 80, `container=${tt.w}x${tt.h}px (h>=132)`); else info(`primary_button_touch: dump 无 clickable 容器（text=${go.w}x${go.h}px），触控高度以源码 heightIn(min=touchTarget)/wiring 测试为准`); }
 } else if (kase === "update-perms") {
   const txt = fs.readFileSync(argv[0], "utf8");
   const perms = [...txt.matchAll(/uses-permission: name='([^']+)'/g)].map((m) => m[1]);

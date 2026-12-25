@@ -1,0 +1,27 @@
+===== 90 WS6 rehearsal4 2026-12-26 04:33:25
+== U3-1 recent last_attempt（set 1798230000000 过去约 1.5h？改为真实近期：用 date 当前）
+  prefs: <?xml version='1.0' encoding='utf-8' standalone='yes' ?> <map> <long name="last_attempt_ms" value="1798230810179" /> <boolean name="enabled" value="true" /> </map> 
+  recent: newRequests=0（期望 0）dialog=[0] feed=["" | "单词卡片 government，轻点选档位，]
+== U3-2 last_attempt=1（过期）→ 冷启应请求 + 弹窗
+  expired: dialog=yes@2
+INFO | prefs | enabled=true last_attempt_ms=1798230844747 pending_apk_version=(absent) last_seen_version_code=(absent)
+PASS | prefs | last_attempt_after | 1798230844747 >= 1798230838723
+RESULT prefs bad=0
+  expired server: [20:34:04] GET /tiandu1/ciyi/releases/latest/download/latest.json?t=29970514 host=github.com ua="ciyi" reqHeaders=cache-control,pragma,accept,connection body=0 -> 200 latest.json mode=good 3|
+== U10 ready -> 继续安装 gate（90 无权限）
+  立即更新 [804 1367]
+  ready=yes@2
+INFO | prefs | enabled=true last_attempt_ms=1798230844747 pending_apk_version=91 last_seen_version_code=(absent)
+PASS | prefs | pending==91 | 91
+RESULT prefs bad=0
+  继续安装 [804 1367]
+  gate focus=[  mCurrentFocus=Window{748d292 u0 com.android.launcher3/com.android.launcher3.uioverrides.QuickstepLauncher}]
+  gate nodes: []
+  after back focus=[  mCurrentFocus=Window{748d292 u0 com.android.launcher3/com.android.launcher3.uioverrides.]
+== U2 switch off (enabled=false) -> zero request
+INFO | prefs | enabled=false last_attempt_ms=1 pending_apk_version=91 last_seen_version_code=(absent)
+FAIL | prefs | enabled==0 | false
+RESULT prefs bad=1
+  switch off: newRequests=0（期望 0）dialog=[0] feed=["" | "单词卡片 government，轻点选档位，]
+  END appfatal=0 pid=
+===== 90 WS6 rehearsal4 done 2026-12-26 04:35:35 =====

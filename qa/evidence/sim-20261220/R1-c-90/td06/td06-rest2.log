@@ -1,0 +1,123 @@
+===== 90 TD-06 rest2 2026-12-26 03:48:36 ver=[versionCode=90minSdk=26targetSdk=37]
+  start: counts=0/0/0/1/0/0/0/4/19158  export_on_device=[/sdcard/Download/ciyi-backup-20261224-1908.json ]
+== [1] replace-all -> fixture A state
+  pick [ciyi-backup-20261224-1908.json] -> [835 1375]
+  tap 替换全部 [590 1668]
+  tap 确认替换 [804 1352]
+  msg: yes@3
+  after: counts=1/1/1/2/1/1/1/4/19158  msg=[<?xml version='1.0' encoding='UTF-8' standalone='yes' ?><hierarchy rotation="0"><node index="0" text]
+== [2] create 异态 (extra MANUAL event via SQL)
+  system lexicon=7828  sense=00000002-0000-4000-8000-000000000002 
+  异态 counts=1/1/1/2/1/2/2/4/19158 （期望 MANUAL=2）
+== [3] TD06-06 replace-all over 异态
+  pick [ciyi-backup-20261224-1908.json] -> [835 1375]
+  tap 替换全部 [590 1668]
+  tap 确认替换 [804 1352]
+  msg: yes@3
+  after: counts=1/1/1/2/1/1/1/4/19158 （期望回到 MANUAL=1） msg=[<?xml version='1.0' encoding='UTF-8' standalone='yes' ?><hierarchy rotation="0"><node index="0" text]
+TD06_COMPARE: DIFF :: /a/projects/ciyi_qa_work/sim-20261220/R1-c-90/td06/snapshot-A.txt vs /a/projects/ciyi_qa_work/sim-20261220/R1-c-90/td06/snapshot-replaced.txt
+  7,17c7,17
+  <   -- progress detail: 7828:2:5:1:0 
+  <   -- review_log detail: 2:7828:5 
+  <   -- word_tags detail: 7828:qatag 
+  <   -- card_folders detail: 2:卡片夹 3:qafolder 
+  <   -- folder_items detail: 2:7828 
+  <   -- sense_recall_events detail: 7828:MANUAL 
+  <   digest[banks]=0276418f3f20939a41122d1ef18581b72ec2858f51e6641282cdc5c550ca5cb9
+  <   digest[bank_words]=832445853fb62fa8bd27421eb95847286016c129d514e0f9f4519b3ac2525566
+  <   digest[lexicon]=9a98f128dc2fec202f542e371a6ac83f2ce2c527183e1eb86d9d5f98b891d5ff
+  <   digest[progress]=2ebdfe90bd24d6d8a16356dcd733b31c8a269aa7671643c0fc68e30ba14b214a
+  <   digest[review_log]=e8b5773e4b0d0d34850dd799b47c6c953b0997a688d525a606d46e11a8970430
+  ---
+  >   -- progress detail: 15654:2:5:1:0 
+  >   -- review_log detail: 3:15654:5 
+  >   -- word_tags detail: 15654:qatag 
+  >   -- card_folders detail: 4:卡片夹 5:qafolder 
+  >   -- folder_items detail: 4:15654 
+  >   -- sense_recall_events detail: 15654:MANUAL 
+  >   digest[banks]=34e439e410a6afdc52cb27f9e67abc1d1f426a0928060be29507be521a52292b
+  >   digest[bank_words]=f0536e19114b47d5c17cea618f1a08a820c1a9e6639e2b699a3ee1c0a363f475
+  >   digest[lexicon]=a5d33c8a7f6aad63a0738765a2ec082a50cfc66a2c6c07db8bcc017f229e95b6
+  >   digest[progress]=18a66deb8a70ef7f915bf64886f41f97d2a5efea47c5bb28a8599a612293db53
+  >   digest[review_log]=dbf96afed3dd36a81286965bd7dc191a7674abdc4ad4ba075e3196c850ff251a
+  19,24c19,24
+  <   digest[word_tags]=6bd10980703db6c685f179d6dd163810c3ad9062872cc1dd2be7aa58702bc0d6
+  <   digest[sense_recall_events]=bf3f3217fce37e5b7387b3e229f422593d0f8a0eb6eb2848a0aaa1e57a576027
+  <   digest[card_folders]=975d4609ebecaf9b31ed5d98d9afd6a4a23d5e33844fad2dd140a2a6b53e9da0
+  <   digest[folder_items]=56083df867a1aa3531905eb21eb76f34fee9a477075a1845e1a3831b007151e8
+  <   digest[learning_events]=d2ef681926acb46bd3cad12702bc0098bc61ee4f14082696bc5eb84f0f7711c4
+  <   digest[study_resume]=af945a8c6a69c54ae1ecd34db21c11cd3bb2979fb13ca2e3a8623679a818e0e9
+  ---
+  >   digest[word_tags]=cb3b4bc9e9aadd2f5758946444c590152920408392cdd945938a966317b7c437
+  >   digest[sense_recall_events]=1e373c271c05730d9808825e65836aa09a57af71007664ae2ffe086b6a6d3941
+  >   digest[card_folders]=64f3ce02c23d20cd812c0b6fcbf0a86598badf2b034909190c26936967aba041
+  >   digest[folder_items]=0fb08b31a4f5292ce9fbb2d4d3411f0531bc935d1bed1f8f2192b2018d6bf2af
+  >   digest[learning_events]=85381932f9e48f0d7483ab9574fa818bcabc5b02582edd187675d4568e05e5a5
+  >   digest[study_resume]=239246acccfbdf2399a013678357991aecdefe7e8844c1c619e66163f66e778d
+== [4] TD06-08 interrupt: 造异态 → 替换全部确认 → 0.25s force-stop
+  异态2 counts=1/1/1/2/1/2/2/4/19158 （期望 MANUAL=2）
+  pick [ciyi-backup-20261224-1908.json] -> [835 1375]
+  tap 替换全部 [590 1668]
+  tap 确认替换 [804 1352]
+  force-stop at +0.25s: []
+  integrity after kill: [ok ]
+  relaunch ok=yes focus=[  mCurrentFocus=Window{ed820da u0 com.ciyi.app/com.ciyi.app.MainActivity}] feed=["" | "单词卡片 government，轻点选档位，左滑看释义，�] 还没有词库=0 载入失败=0
+  after interrupt: counts=1/1/1/2/1/2/2/4/19158  appfatal=0
+  integrity after relaunch: [ok ]
+== [5] re-restore after interrupt
+  pick [ciyi-backup-20261224-1908.json] -> [835 1375]
+  tap 替换全部 [590 1668]
+  tap 确认替换 [804 1352]
+  msg: yes@3
+  after re-restore: counts=1/1/1/2/1/1/1/4/19158 （期望 MANUAL=1） msg=[<?xml version='1.0' encoding='UTF-8' standalone='yes' ?><hierarchy rotation="0"><node index="0" text]
+TD06_COMPARE: DIFF :: /a/projects/ciyi_qa_work/sim-20261220/R1-c-90/td06/snapshot-A.txt vs /a/projects/ciyi_qa_work/sim-20261220/R1-c-90/td06/snapshot-after-rerestore.txt
+  7,17c7,17
+  <   -- progress detail: 7828:2:5:1:0 
+  <   -- review_log detail: 2:7828:5 
+  <   -- word_tags detail: 7828:qatag 
+  <   -- card_folders detail: 2:卡片夹 3:qafolder 
+  <   -- folder_items detail: 2:7828 
+  <   -- sense_recall_events detail: 7828:MANUAL 
+  <   digest[banks]=0276418f3f20939a41122d1ef18581b72ec2858f51e6641282cdc5c550ca5cb9
+  <   digest[bank_words]=832445853fb62fa8bd27421eb95847286016c129d514e0f9f4519b3ac2525566
+  <   digest[lexicon]=9a98f128dc2fec202f542e371a6ac83f2ce2c527183e1eb86d9d5f98b891d5ff
+  <   digest[progress]=2ebdfe90bd24d6d8a16356dcd733b31c8a269aa7671643c0fc68e30ba14b214a
+  <   digest[review_log]=e8b5773e4b0d0d34850dd799b47c6c953b0997a688d525a606d46e11a8970430
+  ---
+  >   -- progress detail: 23480:2:5:1:0 
+  >   -- review_log detail: 4:23480:5 
+  >   -- word_tags detail: 23480:qatag 
+  >   -- card_folders detail: 6:卡片夹 7:qafolder 
+  >   -- folder_items detail: 6:23480 
+  >   -- sense_recall_events detail: 23480:MANUAL 
+  >   digest[banks]=ce4223bd704a700d865ddf5799567a44b3b2495468df405dfbeda47ce618cbee
+  >   digest[bank_words]=35dce7b86feaa0f8c3d980f625b10604191e89f2ef682f5bd0d0ab6e10caaaf2
+  >   digest[lexicon]=7a0e3a53093e216357d28070fc97646946127ec67cd69f77535435fe8106bcc9
+  >   digest[progress]=2bd233de8604e29cd432b3005cc1711c09ad4d7bc4029df36a10f4c05513f5f1
+  >   digest[review_log]=7448b391093daee30e74784ecbf023a05ac0872de89f81beb50b66c3b3da3af7
+  19,24c19,24
+  <   digest[word_tags]=6bd10980703db6c685f179d6dd163810c3ad9062872cc1dd2be7aa58702bc0d6
+  <   digest[sense_recall_events]=bf3f3217fce37e5b7387b3e229f422593d0f8a0eb6eb2848a0aaa1e57a576027
+  <   digest[card_folders]=975d4609ebecaf9b31ed5d98d9afd6a4a23d5e33844fad2dd140a2a6b53e9da0
+  <   digest[folder_items]=56083df867a1aa3531905eb21eb76f34fee9a477075a1845e1a3831b007151e8
+  <   digest[learning_events]=d2ef681926acb46bd3cad12702bc0098bc61ee4f14082696bc5eb84f0f7711c4
+  <   digest[study_resume]=af945a8c6a69c54ae1ecd34db21c11cd3bb2979fb13ca2e3a8623679a818e0e9
+  ---
+  >   digest[word_tags]=bb43b84e1434cea3794e7d9a1d767bf6c61c955dcbe9709fbbff6310ee49ae0f
+  >   digest[sense_recall_events]=344363e65b7132cabb345d3394e3ef870df8d4c715d526a0a5bdc725abae7689
+  >   digest[card_folders]=530b9a7c52b9f7e53693b1f695acfea8ee97555225ef99113aefd7563c8f15f6
+  >   digest[folder_items]=21df89aafe6d9949ca2ccd6fddf76cb301a38490e95f1f5bfe7b18c8cb47394c
+  >   digest[learning_events]=03d14f92294937f3f503d211723ef0d33e2c5855b63db8cef11b4155f2931601
+  >   digest[study_resume]=9fa34b408e4e4b7f371ea26d8d417916a735bede0c5622f52972afb81328eede
+== [6] TD06-11 stats readout light check
+  tap 学习统计 [781 208]
+  stats texts: ["今日学习" | "" |  | TextView | false | [44,347][220,411] "每日目标 · 跨词库去重词数与有效时长，不是下方的当前词 "今日目标 10 个不同单词" | "" |  | TextView | false | [282,626][655,692 "还差 10 个 · 今天已学 0 个" | "" |  | TextView | false | [282,703][603 "次数按提交累计；重复学习同一个词也会累计。" | "" |  | Text "有效学习时长" | "" |  | TextView | false | [83,1731][260,1797] "时长仅累计有计时的前台评分事件，单次最多 2 分钟；未记� ]
+  DB: progress=1  review_log=1  今日(本地日界)=0 
+== [7] TD06-03 legacy v2 preview (90)
+A:/projects/ciyi_qa_work/sim-20261220/R1-c-prep-20261223/td06-fixtures/qa-bad-df08-legacy-v2.json: 1 file pushed, 0 skipped. 0.5 MB/s (297 bytes in 0.001s)
+  pick [qa-bad-df08-legacy-v2.json] -> [350 2001]
+  legacy preview: title=1 替换全部=1 合并导入=1 info=["1 个词库 · 1 个单词" | "" |  | TextView | false | [166,824][482,882] "合并：保留本机数据，同词补齐字段，进度取更充分的一条。&#10;替 ]
+  tap 取消 [384 1668]
+  after cancel counts=1/1/1/2/1/1/1/4/19158 （应与步骤5一致 MANUAL=1）
+  END appfatal=0 pid=30817
+===== 90 TD-06 rest2 done 2026-12-26 04:01:33 =====

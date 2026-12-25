@@ -1,0 +1,31 @@
+===== 90 WS6 rehearsal3 2026-12-26 04:23:37
+== open update card: found@4
+PASS | card | title_应用更新 | "应用更新"
+PASS | card | switch_启动时自动检查更新 | present
+PASS | card | current_version_line | "当前版本 1.29.0 (90)"
+PASS | card | check_button_present | "检查更新" click=false [825,1909][959,1964]
+FAIL | card | check_button_touch>=48dp | 134x55px
+INFO | card | copy keyword hits=["词库包","不上传","只下载","仅"]
+PASS | card | copy_declares_scope | 需含「词库包」与「不上传/只下载」说明
+RESULT card bad=1
+== U5 uptodate (mode=uptodate)
+  检查更新 [892 1937]
+  uptodate: yes@1
+  ["已是最新版本" | "" |  | TextView | false | [88,2002][268,2068]]
+== U5b unsupported (mode=unsupported)
+  检查更新 [892 1937]
+  unsupported: yes@1
+== U8 badhash (mode=badhash)
+  检查更新 [892 1937]
+  dialog: yes@1
+  立即更新 [804 1367]
+  badhash msg: no
+  after: []
+INFO | prefs | enabled=(absent) last_attempt_ms=1798230316382 pending_apk_version=(absent) last_seen_version_code=(absent)
+PASS | prefs | pending_absent | absent
+RESULT prefs bad=0
+PASS | no-part | no_part_files | none
+RESULT no-part bad=0
+  cache: total 16 drwx--S--- 2 u0_a163 u0_a163_cache 4096 2026-12-25 20:25 . drwxrws--x 4 u0_a163 u0_a163_cache 4096 2026-12-25 20:25 .. 
+== U10 download good -> ReadyToInstall -> 继续安装门禁(90)
+  检查更新 []

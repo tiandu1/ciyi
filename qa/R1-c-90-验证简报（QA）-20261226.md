@@ -82,3 +82,21 @@
   - 05「合并导入」：提示「已恢复：新增 0 词 · 1 条进度 · 1 条复习记录 · 1 条卡片夹」；计数 `0/0/1/1/0/1/1 → 1/1/1/2/1/2/2`（progress+1、review_log+1、word_tags 同标签不重复=1、card_folders+1、folder_items+1、MANUAL 事件本机+备份两条并存=2）；appfatal=0。
 - **R0 默认回归页走查（90）PASS**（`r0/r0-walk.log`）：feed 背（档位 生词/模糊/熟词 + hint）→ 正（legend）→ 抽屉（词忆/词库包管理/导入词本/设置）→ 搜索（system 6 命中）→ 详情（词条详情+释义）→ 学习统计（自定义在）→ 拼写（26 字母键渲染）→ 回刷卡 → 顶栏「导入词本」（打开系统文件选择器 DocumentsUI）→ 设置（外观/卡片字段分组展开）→ 词库包管理（header + 本地行）；**fatal=0 anr=0 pid 不变**。
 - **未跑（如实）**：PERF-02/03/04（89 已由 JVM `R1cWiringTest` 覆盖：goalCache/longSessionPrune/autoSnapshotOutsideTx；本窗未做设备侧性能量测）；R2 键盘 A~I 抽样（`7358b9b→aa37a28` 与 `aa37a28→16a7e39` 的 app/src/main diff 均未触 Spell/Keyboard 代码；R0 已见拼写页 26 键）；TD-06 03 legacy/08 中断；BM 可选（未跑）。
+
+## 10. 余窗补验（03:47–04:42）：TD-06 余例收尾 + WS6 预演 + F-90-1
+### 10.1 TD-06 余例（90 实机，`td06/td06-rest2.log`）
+- **TD06-06 替换全部（覆盖异态）PASS**：先替换全部得夹具 A 态（`1/1/1/2/1/1/1/4/19158`）→ SQL 造异态（额外 MANUAL，manual=2）→ 再从导出件替换全部 → 计数回 `1/1/1/2/1/1/1/4/19158`（异态独有条目被覆盖，manual 2→1）。注：每次「替换全部」重新导入 lexicon 行（id 7828→15654…），compare 的 DIGEST/ID 差异仅源于 id 重映射，语义计数一致。
+- **TD06-08 恢复中断 PASS**：异态（manual=2）→ 替换全部→确认替换 → **+0.25s `am force-stop`**（pid 为空）→ `PRAGMA integrity_check`=ok → 重拉 feed 正常（卡片 government、无「还没有词库/载入失败」，appfatal=0）→ 计数保持异态 `1/1/1/2/1/2/2/4/19158`（事务回滚，旧态完整，无半写）→ 再次替换全部恢复成功 → `1/1/1/2/1/1/1/4/19158`（manual=1）。
+- **TD06-03 legacy-v2 预览（90 复核）PASS**：push `qa-bad-df08-legacy-v2.json` → 从备份恢复选入 → 预览「1 个词库 · 1 个单词」+ 替换全部/合并导入 → 取消 → 计数不变。
+- **TD06-11 统计读数（轻）PASS**：恢复后开「学习统计」→「今日目标 10 个不同单词」「还差 10 个 · 今天已学 0 个」；DB `progress=1 review_log=1 今日(本地日界)=0`（夹具事件为 12-24）→ 一致，无负值。
+
+### 10.2 WS6/A 更新流 QA 预演（90 release + QA 本地 HTTPS 端点，`ws6-rehearsal/`）
+> 目的：准备 91 验收脚本/用例并在 90 已落地的 WS6 客户端流上预演（安装步骤 90 无权限/provider，按预期暴露 F-90-1）。端点接管生产路径 `github.com/.../releases/latest/download/latest.json`（DNAT 443→10.0.2.2:8443 + QA CA 注入 zygote/init 系统 CA，收尾已撤）。
+- **通过**：冷启自动检查→弹窗「发现新版本 v1.29.1 (91)」/当前版本 1.29.0 (90)/稍后/立即更新（`ws6-assert dialog` bad=0，prefs last_attempt 更新）；下载 9.8MB 真实 APK 载荷→「安装包已下载并校验通过。」+「继续安装」/pending=91/`update-91.apk` 9,854,762 B/无 .part；取消（slow 21%→取消→回 Available、缓存清空、服务端 aborted）；手动检查 uptodate→「已是最新版本」；minSdk 99→「当前系统版本不满足新版本要求」；badhash→2 次重试后拒（缓存清空、pending 清、无 .part）；24h 节流（近期 last_attempt→冷启 0 请求；=1→请求+弹窗+last_attempt 更新）；enabled=false→冷启 0 请求；设置卡断言 bad=0（标题/开关/当前版本/检查更新/文案）；端点日志全 GET、body=0、host=github.com。
+- **F-90-1（新发现，P1 建议，条件触发）**：90 上「继续安装」→ `java.lang.SecurityException: Need to declare android.permission.REQUEST_INSTALL_PACKAGES to call this api`（`UpdateInstaller.canRequestPackageInstalls:77`←`install:94`←`MainViewModel.continueInstall:1198`←`AppRoot.kt:581`）→ 崩溃；重拉无弹窗/无「继续安装」（pending+apk 残留不续装），再查再崩。根因：90 已带 WS6 客户端 UI+自动检查（INTERNET），但 REQUEST_INSTALL_PACKAGES/FileProvider staged 到 91；**当前 latest.json 未发布故 90 日常不触发；91 发布 latest.json 后 90 用户命中此路径**。证据：`ws6-rehearsal/{u10-crash.log,u10-crash-fatal.txt,u10-crash-focus.txt,u10-crash-screenshot.png,u10-before-tap-crash.nodes.txt,u10-after-relaunch.nodes.txt}`；11 字段与处置建议已报 PM（seq=1050）。QA 不修代码。
+- **QA 工具修正**：本地端点 APK 必须流式发送（`createReadStream().pipe`；一次性 `res.end` 在 ~90% 被客户端 IOException 中断）；`ws6-assert` 触控断言（Compose dump 无 clickable wrapper → 有容器才量，否则 INFO 以源码/测试为准）、`--enabled` 兼容 1/0/true/false 且 absent=默认 true。
+- **产出（待 PM 提交）**：`qa/WS6-A-91-验收执行单与用例（QA）-20261226.md`（K0 91 + U1–U15 用例 + 环境/收尾/局限）、`tools/qa/ws6-serve.cjs`、`tools/qa/ws6-set-prefs.cjs`、`tools/qa/ws6-audit-91.sh`、`tools/qa/ws6-assert.cjs`（修正）。
+- 未跑：真实 GitHub latest.json/APK（待 91 Release）；真机 D-A3（老板）；pcap（服务端日志+静态替代）；U12 备份不含更新 prefs（90 预演未跑）。
+
+### 10.3 余窗终态（04:42 收尾）
+- 撤 DNAT/CA 挂载/qa_cacerts/seam/端点；卸重装回 release 90（sha 274be827…）；基线还原 7 文件 IDENTICAL（`chown try1 left_not_owner=[0]`，并清 cache/updates、cache/packs）；preflight 90 match=YES；finalize --rooted → uid=2000 / pid 空 / 90·1.29.0 / fatal 0 / 无 qa_*；`wrapup/wrapup.log`。

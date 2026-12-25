@@ -1,0 +1,44 @@
+===== 90 WS6 rehearsal 2026-12-26 04:02:12 ver=[versionCode=90minSdk=26targetSdk=37]
+  server: [[19:52:57] == ws6-serve listening 127.0.0.1:8443 apk=ciyi-1.29.0-90-release-274be827febb11c1bd0c9323ebbe2aafbb04a1702aa8]
+  ca in zygote: 146
+  iptables: Chain OUTPUT (policy ACCEPT) target     prot opt source               destination          DNAT       6    --  0.0.0.0/0            0.0.0.0/
+== U1/U3 auto check on cold launch (fresh ciyi_updates)
+  dialog: yes@2
+PASS | dialog | new_version_title | "发现新版本 v1.29.1 (91)"
+PASS | dialog | dialog_shows_version | ver=1.29.1 code=91
+PASS | dialog | dialog_current_version | "当前版本 1.29.0 (90)"
+PASS | dialog | button_稍后 | [553,1339][631,1394]
+PASS | dialog | button_立即更新_or_继续安装 | "立即更新" [727,1339][881,1394]
+FAIL | dialog | primary_button_touch>=48dp | 154x55px (h>=132)
+RESULT dialog bad=1
+INFO | prefs | enabled=(absent) last_attempt_ms=1798228949874 pending_apk_version=(absent) last_seen_version_code=(absent)
+FAIL | prefs | enabled==1 | absent
+PASS | prefs | last_attempt_after | 1798228949874 >= 1798228944363
+RESULT prefs bad=1
+  prefs: <?xml version='1.0' encoding='utf-8' standalone='yes' ?> <map> <long name="last_attempt_ms" value="1798228949874" /> </map> 
+  server new: [20:02:29] GET /tiandu1/ciyi/releases/latest/download/latest.json?t=29970482 host=github.com ua="ciyi" reqHeaders=cache-control,pragma,accept,connection body=0 -> 200 latest.json mode=good 391B|
+== U7 download -> ReadyToInstall
+  立即更新 [804 1367]
+  ready: no
+  dialog: 
+INFO | prefs | enabled=(absent) last_attempt_ms=1798228949874 pending_apk_version=(absent) last_seen_version_code=(absent)
+FAIL | prefs | pending==91 | absent
+RESULT prefs bad=1
+  cache: total 16 drwx--S--- 2 u0_a163 u0_a163_cache 4096 2026-12-25 20:03 . drwxrws--x 4 u0_a163 u0_a163_cache 4096 2026-12-25 20:02 .. 
+PASS | no-part | no_part_files | none
+FAIL | no-part | apk_present | expect .apk
+RESULT no-part bad=1
+  server: [20:02:29] GET /tiandu1/ciyi/releases/latest/download/latest.json?t=29970482 host=github.com ua="ciyi" reqHeaders=cache-control,pragma,accept,connection body=0 -> 200 latest.json mode=good 391B|[20:02:48] GET /tiandu1/ciyi/releases/download/v1.29.1-91/ciyi-1.29.1-91-release.apk host=github.com ua="Dalvik/2.1.0 (Linux; U; Android 15; Android SDK built for x86_64 Build/AE3A.240806.019)" reqHeaders=conne|[20:02:55] GET /tiandu1/ciyi/releases/download/v1.29.1-91/ciyi-1.29.1-91-release.apk host=github.com ua="Dalvik/2.1.0 (Linux; U; Android 15; Android SDK built for x86_64 Build/AE3A.240806.019)" reqHeaders=conne|
+== U10 continueInstall gate on 90 (expect NeedPermission -> unknown sources settings)
+  继续安装 []
+  focus=[  mCurrentFocus=null]
+  gate nodes: []
+== U6 cancel slow download
+FAIL | card | title_应用更新 | missing
+FAIL | card | switch_启动时自动检查更新 | missing
+FAIL | card | current_version_line | missing
+FAIL | card | check_button_present | missing
+INFO | card | copy keyword hits=[]
+FAIL | card | copy_declares_scope | 需含「词库包」与「不上传/只下载」说明
+RESULT card bad=5
+  检查更新 []

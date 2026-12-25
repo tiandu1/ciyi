@@ -1,0 +1,10 @@
+===== U10 crash capture 2026-12-26 04:37:36 ver=[    versionCode=90 minSdk=26 targetSdk=37     versionName=1.29.0 ]
+  dialog=yes@1
+  立即更新 [804 1367]
+  ready=yes@2
+  继续安装 [804 1367]
+  focus@1.2s=[  mCurrentFocus=Window{748d292 u0 com.android.launcher3/com.android.launcher3.uioverrides.QuickstepLauncher}]
+  fatal head: [12-25 20:38:09.191  8557  8557 E AndroidRuntime: FATAL EXCEPTION: main 12-25 20:38:09.191  8557  8557 E AndroidRuntime: java.lang.SecurityException: Need to declare android.permission.REQUEST_INSTALL_PACKAGES to call this api ]
+  after crash: pid=[] prefs=[<?xml version='1.0' encoding='utf-8' standalone='yes' ?> <map> <int name="pending_apk_version" value="91" /> <long name="last_attempt_ms" value="1798231065024" /> </map> ] cache=[total 9644 drwx--S--- 2 u0_a163 u0_a163_cache    4096 2026-12-25 20:38 . drwxrws--x 4 u0_a163 u0_a163_cache    4096 2026-12-25 20:37 .. -rw------- 1 u0_a163 u0_a163_cache 9854762 2026-12-25 20:38 upda]
+  relaunch: feed=["" | "单词卡片 government，轻点选档位，左滑看�] dialog=0 继续安装=0 已下载=0 appfatal_after=0
+===== U10 crash capture done 2026-12-26 04:38:34 =====

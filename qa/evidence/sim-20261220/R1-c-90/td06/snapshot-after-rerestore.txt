@@ -1,0 +1,28 @@
+== TD-06 DB snapshot 2026-12-26 03:58:45 ==
+  db_sha256=8bc1713e793196de2ecc05cb90ab27f3383df29c470c6a213af19724f313e5dc
+  prefs_sha256=9596a6d0b9fb2110b941d9cdfef8f2591b4e650b8556546425b7dbd5294440d2
+  banks=4  bank_words=19158  lexicon=7826 
+  progress=1  review_log=1  undo_stack=0 
+  word_tags=1  sense_recall_events=1 
+  card_folders=2  folder_items=1 
+  learning_events=2  learning_events_revoked=1 
+  study_resume=1  sense_tags=0 
+  -- progress detail: 23480:2:5:1:0 
+  -- review_log detail: 4:23480:5 
+  -- word_tags detail: 23480:qatag 
+  -- card_folders detail: 6:卡片夹 7:qafolder 
+  -- folder_items detail: 6:23480 
+  -- sense_recall_events detail: 23480:MANUAL 
+  digest[banks]=ce4223bd704a700d865ddf5799567a44b3b2495468df405dfbeda47ce618cbee
+  digest[bank_words]=35dce7b86feaa0f8c3d980f625b10604191e89f2ef682f5bd0d0ab6e10caaaf2
+  digest[lexicon]=7a0e3a53093e216357d28070fc97646946127ec67cd69f77535435fe8106bcc9
+  digest[progress]=2bd233de8604e29cd432b3005cc1711c09ad4d7bc4029df36a10f4c05513f5f1
+  digest[review_log]=7448b391093daee30e74784ecbf023a05ac0872de89f81beb50b66c3b3da3af7
+  digest[undo_stack]=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  digest[word_tags]=bb43b84e1434cea3794e7d9a1d767bf6c61c955dcbe9709fbbff6310ee49ae0f
+  digest[sense_recall_events]=344363e65b7132cabb345d3394e3ef870df8d4c715d526a0a5bdc725abae7689
+  digest[card_folders]=530b9a7c52b9f7e53693b1f695acfea8ee97555225ef99113aefd7563c8f15f6
+  digest[folder_items]=21df89aafe6d9949ca2ccd6fddf76cb301a38490e95f1f5bfe7b18c8cb47394c
+  digest[learning_events]=03d14f92294937f3f503d211723ef0d33e2c5855b63db8cef11b4155f2931601
+  digest[study_resume]=9fa34b408e4e4b7f371ea26d8d417916a735bede0c5622f52972afb81328eede
+  digest[sense_tags]=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855

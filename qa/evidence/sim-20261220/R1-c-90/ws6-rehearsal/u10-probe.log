@@ -1,0 +1,9 @@
+== U10 probe 04:36:01
+  dialog=yes@1
+  立即更新 [804 1367]
+  ready=yes@2
+  继续安装 [804 1367]
+  focus@1.4s=[  mCurrentFocus=Window{b2bd133 u0 Application Error: com.ciyi.app}]
+  nodes: []
+  focus@2.6s+=[  mCurrentFocus=Window{748d292 u0 com.android.launcher3/com.android.launcher3.uioverrides.QuickstepLauncher}] appfatal=1
+  logcat[intent]: [12-25 20:36:05.345   608  1070 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.ciyi.app/.MainActivity} with LAUNCH_MULTIPLE from uid 0 (BAL_AL 12-25 20:36:05.919  8291  8291 V GraphicsEnvironment: Global.Settings values are invalid: number of packages: 0, number of values: 0 ]

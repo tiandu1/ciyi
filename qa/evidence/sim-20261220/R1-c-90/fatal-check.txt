@@ -5,10 +5,13 @@
 ./td06/f891-a.log :: appfatal=0 focus=[  mCurrentFocus=Window{69f1cda u0 com.ciyi.app/com.ciyi.app.MainActivity}]
 ./td06/f891-b.log ::   appfatal=0 pid=11454
 ./td06/td06-rest.log ::   appfatal=0 pid=23310
+./td06/td06-rest2.log ::   END appfatal=0 pid=30817
 ./wrapup/wrapup.log ::     fatal_after_finalize(app): 0
 ./ws5/ws5-debug-a.log :: ===== debug-A done 2026-12-26 02:49:32 appfatal=0
 ./ws5/ws5-debug-b.log ::   final: banks=2  codes=cet4,kaoyan  appfatal=0 pid=15563
 ./ws5/ws5-release.log ::   relaunch: banks=0  card=[] 还没有词库=1 下载词库=1 appfatal=0
+./ws6-rehearsal/rehearsal4.log ::   END appfatal=0 pid=
+./ws6-rehearsal/u10-probe.log ::   focus@2.6s+=[  mCurrentFocus=Window{748d292 u0 com.android.launcher3/com.android.launcher3.uioverrides.QuickstepLauncher}] appfatal=1
 -- wrapup/post-final.txt:
    /a/projects/ciyi_qa_work/sim-20261220/R1-c-90/wrapup/post-final.txt:id: uid=2000(shell) gid=2000(shell)
    /a/projects/ciyi_qa_work/sim-20261220/R1-c-90/wrapup/post-final.txt:pid: 
@@ -20,7 +23,7 @@
    /a/projects/ciyi_qa_work/sim-20261220/R1-c-90/wrapup/wrapup.log:  cacerts after umount: zygoteApex=145 zygoteSys=145
    /a/projects/ciyi_qa_work/sim-20261220/R1-c-90/wrapup/wrapup.log:  env cleaned: qa_cacerts=[ls: /data/local/tmp/qa_cacerts: No such file or directory ] cacerts-added=[ls: /data/misc/keychain/cacerts-added: No such file or directory ]
    /a/projects/ciyi_qa_work/sim-20261220/R1-c-90/wrapup/wrapup.log:  ver=[    versionCode=90 minSdk=26 targetSdk=37     versionName=1.29.0 ] apk_sha=274be827febb11c1bd0c9323ebbe2aafbb04a1702aa8130b148db795c1ffc66e
-   /a/projects/ciyi_qa_work/sim-20261220/R1-c-90/wrapup/wrapup.log:  uid=10163:10163
+   /a/projects/ciyi_qa_work/sim-20261220/R1-c-90/wrapup/wrapup.log:  uid=10164:10164
    /a/projects/ciyi_qa_work/sim-20261220/R1-c-90/wrapup/wrapup.log:  screen: off_timeout=60000 stay_on=0 cfg: wm=[Physical size: 1080x2340 ] density=[Physical density: 440 ] font_scale=1.0 accel_rot=1 user_rot=0 theme=theme_mode">DARK
    /a/projects/ciyi_qa_work/sim-20261220/R1-c-90/wrapup/wrapup.log:  preflight:     versionName=1.29.0 expected_sha256=274be827febb11c1bd0c9323ebbe2aafbb04a1702aa8130b148db795c1ffc66e match=YES 
    /a/projects/ciyi_qa_work/sim-20261220/R1-c-90/wrapup/wrapup.log:    id: uid=2000(shell) gid=2000(shell)
