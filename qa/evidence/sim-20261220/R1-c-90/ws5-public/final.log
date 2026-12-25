@@ -1,0 +1,25 @@
+===== WS5/B 真实公网收尾 2026-12-26 05:13:14 ver=[versionCode=90minSdk=26targetSdk=37]
+  start page: banks=4  msg=["无法连接网络或连接超时，请检查网络后重试"]
+  [四级] try1: t=5s ok:1
+  [四级] => SUCCESS
+    msg=["已安装「四级」：3846 词"] banks=4  cache=[total 16 drwx--S--- 2 u0_a164 u0_a164_cache 4096 2026-12-25 21:13 . drwxrws--x 4 u0_a164 u0_a164_cache 4096 2026-12-25 21:13 .. ]
+  [考研] try1: t=5s ok:1
+  [考研] => SUCCESS
+    msg=["已安装「考研」：4800 词"] banks=4  cache=[total 16 drwx--S--- 2 u0_a164 u0_a164_cache 4096 2026-12-25 21:14 . drwxrws--x 4 u0_a164 u0_a164_cache 4096 2026-12-25 21:14 .. ]
+  [雅思] try1: t=5s ok:1
+  [雅思] => SUCCESS
+    msg=["已安装「雅思」：5078 词"] banks=4  cache=[total 16 drwx--S--- 2 u0_a164 u0_a164_cache 4096 2026-12-25 21:14 . drwxrws--x 4 u0_a164 u0_a164_cache 4096 2026-12-25 21:14 .. ]
+  after redl all: banks=4  appfatal=0
+== 删除 六级（残留扫描）
+  del btn [411 1209]
+  确认删除 [834 1352]
+  del msg=["已删除「六级」词库，学习记录、卡片夹与个人内容保留"] banks=3  cet6=0  bank_words=13724 
+  resid: cache=[0] prefs=0 files=0 ciyi_packs=[<?xml version='1.0' encoding='utf-8' standalone='yes' ?> <map> <int name="asset_seed_cet4" value="3" /> </map> ]
+== 下载 六级（真实公网 → 安装）
+  [六级] try1: t=5s ok:1
+  [六级] => SUCCESS msg=["已安装「六级」：5434 词"] banks=4  cet6=1  cet6_words= cache=[total 16 drwx--S--- 2 u0_a164 u0_a164_cache 4096 2026-12-25 21:15 . drwxrws--x 4 u0_a164 u0_a164_cache 4096 2026-12-25 21:15 .. ]
+== 再删除 六级（下载后残留复核）
+  del2 btn [411 1209]
+  banks=3  cet6=0  resid: cache=[0] prefs=0 ciyi_packs=[<?xml version='1.0' encoding='utf-8' standalone='yes' ?> <map> <int name="asset_seed_cet4" value="3" /> </map> ]
+  END appfatal=0 pid=9488
+===== done 2026-12-26 05:16:21 =====

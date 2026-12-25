@@ -100,3 +100,15 @@
 
 ### 10.3 余窗终态（04:42 收尾）
 - 撤 DNAT/CA 挂载/qa_cacerts/seam/端点；卸重装回 release 90（sha 274be827…）；基线还原 7 文件 IDENTICAL（`chown try1 left_not_owner=[0]`，并清 cache/updates、cache/packs）；preflight 90 match=YES；finalize --rooted → uid=2000 / pid 空 / 90·1.29.0 / fatal 0 / 无 qa_*；`wrapup/wrapup.log`。
+
+## 11. WS5/B 真实公网验证（packs 发布后，05:49–05:16；90 release，无 seam/DNAT/CA 全真实生产路径）
+> 背景：老板批准 packs 对外发布（4× `pack-<id>-v3` Release tag + gh-pages `packs.json`，PM 执行）。本段在 90 release（sha 274be827…）上走真实公网。
+- **packs.json 公网**：`https://tiandu1.github.io/ciyi/packs.json` 设备 NetProbe `httpCode=200 bytes=2097`（两次）；主机拉取 200 / 2097 B / sha256 `d0917261…8ea09` 与仓库 `release/packs.json` **IDENTICAL**（`ws5-public/packs-gh-pages.json` 留工作目录）。
+- **4 个 Release 资产交叉核对**（gh API，`ws5-public/probe.log`）：4 tag 均 target=a14f3cc、非 draft/pre；asset size/digest 与 packs.json 逐一吻合（cet4 308212/54d54d1c…90e2；cet6 395982/508608b9…b50f；kaoyan 369481/1786d5f2…d259；ielts 365366/e6d8c16d…42f8）。
+- **设备侧真实下载（App 内，生产 URL：github.com→release-assets.githubusercontent.com 302→200）全部成功**（`ws5-public/final.log`、`fin-*.nodes.txt`）：
+  - 重新下载：四级 5s「已安装「四级」：3846 词」；考研 5s「已安装「考研」：4800 词」；雅思 5s「已安装「雅思」：5078 词」；六级（首轮）9s「已安装「六级」：5434 词」；每次后 `cache/packs` 空（无 .part/.zip）；
+  - 删除六级：msg「已删除「六级」词库，学习记录、卡片夹与个人内容保留」；banks 4→3、bank_words 19158→13724；残留 cache=0 / prefs=0 / files=0；`ciyi_packs.xml` 保留 `asset_seed_cet4=3`；
+  - 真实「下载」六级（全新安装）：5s「已安装「六级」：5434 词」、banks=4、cet6 库=1、cache 清空；
+  - 再删除六级：banks=3、残留 cache/prefs=0；appfatal=0、pid 稳定。
+- **本网络对 github.com 不稳定（如实披露）**：设备 NetProbe 首轮 `github.com` TCP connect 12s 超时（解析 20.247.166.64）、`raw.githubusercontent.com` TLS reset；主机 curl/node 曾 ECONNRESET；但 `tiandu1.github.io`=200、`api.github.com`=200、`objects.githubusercontent.com` TCP/TLS 可达；随后网络恢复时主机 node 直连 github.com 抓 kaoyan zip 成功（655ms 369481 B），App 全部下载成功。期间失败尝试（四级/考研/雅思首轮 ~0% 卡住）App 表现：提示「无法连接网络或连接超时，请检查网络后重试」、行回可下载、缓存清空、无崩溃（优雅失败）；重试即成功。→ 结论：**packs 公网发布物（索引+4 资产）可用；本环境对 github.com 间歇阻断为网络环境因素，非产品缺陷**；建议用户侧网络异常时重试（应用内已支持重试）。
+- 收尾：`tools/r1c90-restore-base.sh` 还原 90 基线（7 文件 IDENTICAL、chown left=0）→ 转 91 K0（91 验证另见 `qa/R1-c-91-*.md`）。

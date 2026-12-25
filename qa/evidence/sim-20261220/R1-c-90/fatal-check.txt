@@ -7,6 +7,8 @@
 ./td06/td06-rest.log ::   appfatal=0 pid=23310
 ./td06/td06-rest2.log ::   END appfatal=0 pid=30817
 ./wrapup/wrapup.log ::     fatal_after_finalize(app): 0
+./ws5-public/app.log ::   cache: [total 16 drwx--S--- 2 u0_a164 u0_a164_cache 4096 2026-12-25 21:02 . drwxrws--x 4 u0_a164 u0_a164_cache 4096 2026-12-25 21:02 .. ] banks=4 cet6=1 appfatal=0 pid=9488
+./ws5-public/final.log ::   END appfatal=0 pid=9488
 ./ws5/ws5-debug-a.log :: ===== debug-A done 2026-12-26 02:49:32 appfatal=0
 ./ws5/ws5-debug-b.log ::   final: banks=2  codes=cet4,kaoyan  appfatal=0 pid=15563
 ./ws5/ws5-release.log ::   relaunch: banks=0  card=[] 还没有词库=1 下载词库=1 appfatal=0

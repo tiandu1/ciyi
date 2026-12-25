@@ -1,0 +1,44 @@
+===== WS5/B 真实公网 App 流程 2026-12-26 04:57:34 ver=[    versionCode=90 minSdk=26 targetSdk=37     versionName=1.29.0 ]
+  baseline: banks=4 card=[<?xml version='1.0' encoding='UTF-8' standalone='yes' ?><hie]
+  drawer 词库包管理 [253 1682]
+  index(1 polls): loading=0 err=[]
+  rows: "四级" | "" |  | TextView | false | [100,358][890,424] "已下载" | "" |  | TextView | false | [890,358][980,424] "3846 词 · 301 KB (已下载)" | "" |  | TextView | false | [100,435][ "六级" | "" |  | TextView | false | [100,816][890,882] "已下载" | "" |  | TextView | false | [890,816][980,882] "5434 词 · 387 KB (已下载)" | "" |  | TextView | false | [100,893][ "考研" | "" |  | TextView | false | [100,1274][890,1340] "已下载" | "" |  | TextView | false | [890,1274][980,1340] "4800 词 · 361 KB (已下载)" | "" |  | TextView | false | [100,1351] "考研英语核心词库（含例句与助记）" | "" |  | TextView |  "雅思" | "" |  | TextView | false | [100,1732][890,1798] "已下载" | "" |  | TextView | false | [890,1732][980,1798] "5078 词 · 357 KB (已下载)" | "" |  | TextView | false | [100,1809] "雅思核心词库（含例句与助记）" | "" |  | TextView | false  
+== real public download cet6 (github.com blocked on this network)
+  六级 下载 [935 849]
+  dialog: ["联网仅用于获取词库清单与下载词库包，不上传学习数据。" | "" |  | TextView | false |  ]
+  确认下载 []
+  result: no
+  msg: []
+  rows after: []
+  cache: ls: /data/data/com.ciyi.app/cache/packs: No such file or directory  banks=4 cet6=1 appfatal=0 pid=9488
+  ciyi warn: [--------- beginning of main 12-25 20:57:52.105  9488  9488 I ciyi    : prepare finished in 4820 ms, banks=4 ]
+===== 真实公网 App 流程 done 2026-12-26 05:02:03 =====
+===== 真实公网 redownload cet6 2026-12-26 05:02:23
+  六级 重新下载 [210 1115]
+  dialog: ["重新下载词库包？" | "" |  | TextView | false | [166,954][534,1037] "将按最新包重建「六级」词库顺序，已学进度按词保留。" | "" |  | TextView | false | [16 "取消" | "" |  | TextView | false | [553,1296][631,1351] ]
+  确认重新下载 [804 1324]
+  result: yes@2(t=9s)
+  msg: ["已安装「六级」：5434 词" | "" |  | TextView | false | [61,325][426,391] ]
+  rows after: ["已安装「六级」：5434 词" | "" |  | TextView | false | [61,325] "已下载" | "" |  | TextView | false | [890,452][980,518] "3846 词 · 301 KB (已下载)" | "" |  | TextView | false | [100,529][ "六级" | "" |  | TextView | false | [100,910][890,976] "已下载" | "" |  | TextView | false | [890,910][980,976] "5434 词 · 387 KB (已下载)" | "" |  | TextView | false | [100,987][ ]
+  cache: [total 16 drwx--S--- 2 u0_a164 u0_a164_cache 4096 2026-12-25 21:02 . drwxrws--x 4 u0_a164 u0_a164_cache 4096 2026-12-25 21:02 .. ] banks=4 cet6=1 appfatal=0 pid=9488
+===== done 2026-12-26 05:03:01 =====
+===== WS5/B 真实公网全流程 2026-12-26 05:03:34
+  page ok: banks=4  errors=[]
+== 重新下载 四级/考研/雅思（真实公网 URL 拉包）
+  [四级] 重新下载 btn []
+    dialog=[]
+    confirm []
+===== WS5/B 真实公网全流程 2026-12-26 05:05:59
+  page ok: banks=4  errors=[]
+== 重新下载 四级/考研/雅思（真实公网 URL 拉包）
+  [四级] 重新下载 btn [210 751]
+    dialog=["0" "0" ]
+    confirm [804 1324]
+    result=no t=146s msg=[]
+  [考研] 重新下载 btn [210 1667]
+    dialog=["0" "0" ]
+    confirm [804 1324]
+    result=no t=143s msg=[]
+  [雅思] 重新下载 btn [210 2125]
+    dialog=["0" "0" ]
+    confirm [804 1324]

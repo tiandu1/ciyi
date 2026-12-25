@@ -1,0 +1,41 @@
+===== WS5/B 真实公网探针 2026-12-26 04:51:40 ver=[versionCode=90minSdk=26targetSdk=37]
+  net: Active default network: 100
+A:/projects/ciyi_qa_work/sim-20261220/R1-c-90/ws5-public/probe.jar: 1 file pushed, 0 skipped. 0.7 MB/s (3030 bytes in 0.004s)
+-- [packs-json] https://tiandu1.github.io/ciyi/packs.json?t=1798231902
+    probe url=https://tiandu1.github.io/ciyi/packs.json?t=1798231902 host=tiandu1.github.io port=443 attempts=2 intervalMs=800 timeoutMs=12000
+    attempt=1 dnsMs=89 ip=185.199.108.153,185.199.111.153,185.199.110.153,185.199.109.153,2606:50c0:8001::153,2606:50c0:8003::153,2606:50c0:8000::153,2606:50c0:8002::153 tcpMs=111 tlsMs=338 httpCode=200 bytes=2097 httpMs=635
+    attempt=2 dnsMs=16 ip=185.199.108.153,185.199.111.153,185.199.110.153,185.199.109.153,2606:50c0:8001::153,2606:50c0:8003::153,2606:50c0:8000::153,2606:50c0:8002::153 tcpMs=103 tlsMs=116 httpCode=200 bytes=2097 httpMs=357
+-- [pack-cet4] https://github.com/tiandu1/ciyi/releases/download/pack-cet4-v3/pack-cet4-v3.zip
+    probe url=https://github.com/tiandu1/ciyi/releases/download/pack-cet4-v3/pack-cet4-v3.zip host=github.com port=443 attempts=2 intervalMs=800 timeoutMs=12000
+    attempt=1 dnsMs=32 ip=20.247.166.64 tcpMs=93 tlsMs=222 httpCode=-1 bytes=-1 httpMs=-1 httpErr=SocketTimeoutException:failed to connect to github.com/20.247.166.64 (port 443) from /10.0.2.15 (port 48984) after 12000ms
+    attempt=2 dnsMs=21 ip=20.247.166.64 tcpMs=-1 tlsMs=-1 httpCode=-1 bytes=-1 httpMs=-1 tlsErr=SocketTimeoutException:failed to connect to github.com/20.247.166.64 (port 443) from /10.0.2.15 (port 36456) after 12000ms httpErr=SocketTimeoutException:failed to connect to github.com/20.247.166.64 (port 443) from /10.0.2.15 (port 50852) after 12000ms
+-- [pack-cet6] https://github.com/tiandu1/ciyi/releases/download/pack-cet6-v3/pack-cet6-v3.zip
+    probe url=https://github.com/tiandu1/ciyi/releases/download/pack-cet6-v3/pack-cet6-v3.zip host=github.com port=443 attempts=2 intervalMs=800 timeoutMs=12000
+    attempt=1 dnsMs=17 ip=20.247.166.64 tcpMs=-1 tlsMs=-1 httpCode=-1 bytes=-1 httpMs=-1 tlsErr=SocketTimeoutException:failed to connect to github.com/20.247.166.64 (port 443) from /10.0.2.15 (port 54890) after 12000ms httpErr=SocketTimeoutException:failed to connect to github.com/20.247.166.64 (port 443) from /10.0.2.15 (port 37240) after 12000ms
+    attempt=2 dnsMs=8 ip=20.247.166.64 tcpMs=-1 tlsMs=-1 httpCode=-1 bytes=-1 httpMs=-1 tlsErr=SocketTimeoutException:failed to connect to github.com/20.247.166.64 (port 443) from /10.0.2.15 (port 41658) after 12000ms httpErr=SocketTimeoutException:failed to connect to github.com/20.247.166.64 (port 443) from /10.0.2.15 (port 54952) after 12000ms
+-- [pack-kaoyan] https://github.com/tiandu1/ciyi/releases/download/pack-kaoyan-v3/pack-kaoyan-v3.zip
+    probe url=https://github.com/tiandu1/ciyi/releases/download/pack-kaoyan-v3/pack-kaoyan-v3.zip host=github.com port=443 attempts=2 intervalMs=800 timeoutMs=12000
+    attempt=1 dnsMs=7 ip=20.247.166.64 tcpMs=-1 tlsMs=-1 httpCode=-1 bytes=-1 httpMs=-1 tlsErr=SocketTimeoutException:failed to connect to github.com/20.247.166.64 (port 443) from /10.0.2.15 (port 34742) after 12000ms httpErr=SocketTimeoutException:failed to connect to github.com/20.247.166.64 (port 443) from /10.0.2.15 (port 37714) after 12000ms
+    attempt=2 dnsMs=8 ip=20.247.166.64 tcpMs=-1 tlsMs=-1 httpCode=-1 bytes=-1 httpMs=-1 tlsErr=SocketTimeoutException:failed to connect to github.com/20.247.166.64 (port 443) from /10.0.2.15 (port 45898) after 12000ms httpErr=SocketTimeoutException:failed to connect to github.com/20.247.166.64 (port 443) from /10.0.2.15 (port 55866) after 12000ms
+-- [pack-ielts] https://github.com/tiandu1/ciyi/releases/download/pack-ielts-v3/pack-ielts-v3.zip
+    probe url=https://github.com/tiandu1/ciyi/releases/download/pack-ielts-v3/pack-ielts-v3.zip host=github.com port=443 attempts=2 intervalMs=800 timeoutMs=12000
+    attempt=1 dnsMs=18 ip=20.247.166.64 tcpMs=-1 tlsMs=-1 httpCode=-1 bytes=-1 httpMs=-1 tlsErr=SocketTimeoutException:failed to connect to github.com/20.247.166.64 (port 443) from /10.0.2.15 (port 42182) after 12000ms httpErr=SocketTimeoutException:failed to connect to github.com/20.247.166.64 (port 443) from /10.0.2.15 (port 57200) after 12000ms
+    attempt=2 dnsMs=13 ip=20.247.166.64 tcpMs=-1 tlsMs=-1 httpCode=-1 bytes=-1 httpMs=-1 tlsErr=SocketTimeoutException:failed to connect to github.com/20.247.166.64 (port 443) from /10.0.2.15 (port 57156) after 12000ms httpErr=SocketTimeoutException:failed to connect to github.com/20.247.166.64 (port 443) from /10.0.2.15 (port 35586) after 12000ms
+  device time=2026-12-25 20:55:02 GMT
+===== probe done 2026-12-26 04:55:03 =====
+-- [api-github] https://api.github.com/repos/tiandu1/ciyi/releases/tags/pack-cet6-v3
+    attempt=1 dnsMs=26 ip=20.205.243.168 tcpMs=97 tlsMs=191 httpCode=200 bytes=3337 httpMs=556
+-- [objects-github] https://objects.githubusercontent.com/
+    attempt=1 dnsMs=40 ip=185.199.111.133,185.199.108.133,185.199.109.133,185.199.110.133 tcpMs=105 tlsMs=185 httpCode=404 bytes=425 httpMs=339
+-- [raw-github] https://raw.githubusercontent.com/tiandu1/ciyi/gh-pages/packs.json
+    attempt=1 dnsMs=45 ip=185.199.110.133,185.199.108.133,185.199.109.133,185.199.111.133,2606:50c0:8000::154,2606:50c0:8001::154,2606:50c0:8002::154,2606:50c0:8003::154 tcpMs=97 tlsMs=-1 httpCode=-1 bytes=-1 httpMs=-1 tlsErr=SocketException:Connection reset httpErr=SocketTimeoutException:failed to connect to raw.githubusercontent.com/2606:50c0:8003::154 (port 443) from /fec0::5054:ff:fe12:3456 (port 57104) after 10000ms
+  (注：github.com 直连超时见前次 probe.log)
+== gh API 4 pack tags 2026-12-26 04:57:01
+  [cet4] pack-cet4-v3 target=a14f3cc618eb79a6c3e221ac03199c2d398937df draft=false pre=false assets=pack-cet4-v3.zip size=308212 digest=sha256:54d54d1ca264f89be9b2852b24779c180784b3384aa7c30020ecda37e40f90e2
+  [cet6] pack-cet6-v3 target=a14f3cc618eb79a6c3e221ac03199c2d398937df draft=false pre=false assets=pack-cet6-v3.zip size=395982 digest=sha256:508608b975fcf5bd87b1cacbb4a82f9e7582c3926172d7b548300ea9e9ecb50f
+  [kaoyan] pack-kaoyan-v3 target=a14f3cc618eb79a6c3e221ac03199c2d398937df draft=false pre=false assets=pack-kaoyan-v3.zip size=369481 digest=sha256:1786d5f2d1dd935f5c2b2b5842719bdba40ae2c2227bbc569f2657b8506ad259
+  [ielts] pack-ielts-v3 target=a14f3cc618eb79a6c3e221ac03199c2d398937df draft=false pre=false assets=pack-ielts-v3.zip size=365366 digest=sha256:e6d8c16d41f3a788af36775b91b3fd8e33ff9b73c0b23ebb961356b0e6cb42f8
+  packs.json cet4 v3 size=308212 sha=54d54d1ca264f89be9b2852b24779c180784b3384aa7c30020ecda37e40f90e2 minApp=90 mirrors=[] url=https://github.com/tiandu1/ciyi/releases/download/pack-cet4-v3/pack-cet4-v3.zip
+  packs.json cet6 v3 size=395982 sha=508608b975fcf5bd87b1cacbb4a82f9e7582c3926172d7b548300ea9e9ecb50f minApp=90 mirrors=[] url=https://github.com/tiandu1/ciyi/releases/download/pack-cet6-v3/pack-cet6-v3.zip
+  packs.json kaoyan v3 size=369481 sha=1786d5f2d1dd935f5c2b2b5842719bdba40ae2c2227bbc569f2657b8506ad259 minApp=90 mirrors=[] url=https://github.com/tiandu1/ciyi/releases/download/pack-kaoyan-v3/pack-kaoyan-v3.zip
+  packs.json ielts v3 size=365366 sha=e6d8c16d41f3a788af36775b91b3fd8e33ff9b73c0b23ebb961356b0e6cb42f8 minApp=90 mirrors=[] url=https://github.com/tiandu1/ciyi/releases/download/pack-ielts-v3/pack-ielts-v3.zip
