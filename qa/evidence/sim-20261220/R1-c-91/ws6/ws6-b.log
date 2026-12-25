@@ -1,0 +1,52 @@
+===== 91 WS6-B 2026-12-26 05:25:09 ver=[versionCode=91minSdk=26targetSdk=37]
+== U6 cancel slow download
+  dialog=yes@1
+  立即更新 [804 1367]
+  progress=["正在下载 20%（2031616 / 9855218 字节）" | "" |  | TextView | false | [166 "取消" | "" |  | TextView | false | [795,1339][873,1394] ] cache=[total 2964 drwx--S--- 2 u0_a164 u0_a164_cache    4096 2026-12-25 21:25 . drwxrws--x 4 u0_a164 u0_a164_cache    4096 2026-12-25 21:25 .. -rw-]
+  取消 [834 1367]
+  after cancel: ["发现新版本 v1.29.2 (92)" | "" |  | TextView | false | [166,911][655,994] "稍后" | "" |  | TextView | false | [553,1339][631,1394] "立即更新" | "" |  | TextView | false | [727,1339][881,1394] ]
+PASS | no-part | no_part_files | none
+RESULT no-part bad=0
+  cache=[total 16 drwx--S--- 2 u0_a164 u0_a164_cache 4096 2026-12-25 21:25 . drwxrws--x 4 u0_a164 u0_a164_cache 4096 2026-12-25 21:25 .. ] server=[21:25:19] GET /tiandu1/ciyi/releases/latest/download/latest.json?t=29970565 host=github.com ua="ciyi" reqHeaders=cache-control,pragma,accept,connection body=0 -> 200 latest.json m|[21:25:48] GET /tiandu1/ciyi/releases/download/v1.29.2-92/ciyi-1.29.2-92-release.apk host=github.com ua="Dalvik/2.1.0 (Linux; U; Android 15; Android SDK built for x86_64 Build/AE3A|
+== card + U5/U5b/U8/U9: open=found@5
+PASS | card | title_应用更新 | "应用更新"
+PASS | card | switch_启动时自动检查更新 | present
+PASS | card | current_version_line | "当前版本 1.29.1 (91)"
+PASS | card | check_button_present | "检查更新" click=false [825,1650][959,1705]
+INFO | card | check_button_touch: dump 无 clickable 容器（text=134x55px），触控高度以源码 heightIn(min=touchTarget)/wiring 测试为准
+INFO | card | copy keyword hits=["词库包","不上传","只下载","仅"]
+PASS | card | copy_declares_scope | 需含「词库包」与「不上传/只下载」说明
+RESULT card bad=0
+  [U5] 检查更新 [892 1678]
+  [U5] uptodate=yes@1
+  [U5b] unsupported=yes@1
+== U8 bad hash
+  dialog=yes@1
+  badhash msg=yes@3
+  u8 nodes: ["下载校验失败，已删除临时文件，请重试" | "" |  | TextView | false  "重试" | "" |  | TextView | false | [795,1339][873,1394] ]
+INFO | prefs | enabled=(absent) last_attempt_ms=1798234073407 pending_apk_version=(absent) last_seen_version_code=(absent)
+PASS | prefs | pending_absent | absent
+RESULT prefs bad=0
+PASS | no-part | no_part_files | none
+RESULT no-part bad=0
+== U9 bad size
+  dialog=yes@1
+  badsize msg=yes@1
+  u9 nodes: ["下载文件大小不符，已删除临时文件，请重试" | "" |  | TextView |  "重试" | "" |  | TextView | false | [795,1339][873,1394] ]
+PASS | no-part | no_part_files | none
+RESULT no-part bad=0
+== U3-2 throttle
+  prefs: <?xml version='1.0' encoding='utf-8' standalone='yes' ?> <map> <long name="last_attempt_ms" value="1798234128733" /> </map> 
+  recent: newRequests=0（期望 0） dialog=[0]
+  expired(last_attempt=1): dialog=yes@2
+INFO | prefs | enabled=(absent) last_attempt_ms=1798234186878 pending_apk_version=(absent) last_seen_version_code=(absent)
+PASS | prefs | last_attempt_after | 1798234186878 >= 1798234180300
+RESULT prefs bad=0
+  server=[21:29:45] GET /tiandu1/ciyi/releases/latest/download/latest.json?t=29970569 host=github.com ua="ciyi" reqHeaders=cache-control,pragma,accept,connection body=0 -> 200 latest.json m|
+== U2 switch off
+INFO | prefs | enabled=false last_attempt_ms=1 pending_apk_version=(absent) last_seen_version_code=(absent)
+PASS | prefs | enabled==false | false
+RESULT prefs bad=0
+  switch off: newRequests=0（期望 0） dialog=[0] feed=["" | "单词卡片背面 system" |  | View | false]
+  appops=[REQUEST_INSTALL_PACKAGES: allow; time=+7m9s839ms ago ] END appfatal=0 pid=
+===== 91 WS6-B done 2026-12-26 05:30:36 =====

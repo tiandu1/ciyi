@@ -1,0 +1,12 @@
+===== 91 real-public latest check 2026-12-26 05:44:13
+  env: iptables=[Chain OUTPUT (policy ACCEPT) target     prot opt source               destinatio] ca=145
+  after 12s: prefs=[<?xml version='1.0' encoding='utf-8' standalone='yes' ?> <map /> ] dialog=[0] focus=[  mCurrentFocus=Window{4e9bac u0 com.ciyi.app/com.ciyi.app.MainActivit]
+  card: 应用更新=1 status=["启动时自动检查更新" | "" |  | TextView | false | [88,1446][430,1512] "检查更新" | "" |  | TextView | false | [825,1650][959,1705] "检查失败：无法连接网络或连接超时，请检查网络后重试" |  ]
+  retry1 tap [892 1678]
+    status=["正在检查…" | "" |  | TextView | false | [88,1743][228,1809] ]
+  retry2 tap []
+    status=["正在检查…" | "" |  | TextView | false | [88,1743][228,1809] ]
+  retry3 tap []
+    status=["检查失败：无法连接网络或连接超时，请检查网络后重试" | "" |  | Te ]
+  final: prefs=[<?xml version='1.0' encoding='utf-8' standalone='yes' ?> <map> <long name="last_attempt_ms" value="1798235154295" /> </map> ] appfatal=0
+===== done 2026-12-26 05:46:09 =====

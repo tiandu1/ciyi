@@ -1,0 +1,9 @@
+== WS6/A 91 网络审计（QA 本地 HTTPS 端点 127.0.0.1:8443 接管生产路径 github.com/.../latest.json 与 APK；DNAT+临时 QA CA，收尾撤除）
+log=A:/projects/ciyi_qa_work/sim-20261220/R1-c-91/ws6/ws6-requests.log lines=18 http_requests=11 non_GET=0 requests_with_body=0 TLS_CLIENT_ERROR=3 other=4
+methods={"GET":11} hosts={"github.com":11}
+user_agents={"ciyi":8,"Dalvik/2.1.0 (Linux; U; Android 15; Android SDK built for x86_64 Build/AE3A.240806.019)":3}
+paths:
+  3x /tiandu1/ciyi/releases/download/v1.29.2-92/ciyi-1.29.2-92-release.apk
+  8x /tiandu1/ciyi/releases/latest/download/latest.json
+结论：全部 HTTP 请求 GET、无请求体（body=0 全部）、主机仅白名单 github.com；路径仅 latest.json 与 release APK（+ ?t= 防缓存）。
+局限：未抓 pcap（服务端日志+静态入口审计替代）；真实公网 latest.json 由主机与 91 实机另验（见 latest-public / real-latest 证据）。

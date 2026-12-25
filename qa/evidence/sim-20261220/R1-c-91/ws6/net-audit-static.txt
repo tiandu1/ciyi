@@ -1,0 +1,70 @@
+== WS6/A 91 静态网络审计 @ e7f149b 2026-12-26 05:47:58
+-- [1] 全仓网络入口（openConnection/HttpURLConnection/Socket/openStream）
+e7f149b:app/src/main/java/com/ciyi/app/data/DownloadClient.kt:13:import java.net.HttpURLConnection
+e7f149b:app/src/main/java/com/ciyi/app/data/DownloadClient.kt:14:import java.net.SocketTimeoutException
+e7f149b:app/src/main/java/com/ciyi/app/data/DownloadClient.kt:33:/** 可注入的网络层：测试用 FakeTransport，生产用 HttpURLConnectionTransport；仅 GET。 */
+e7f149b:app/src/main/java/com/ciyi/app/data/DownloadClient.kt:40:        val conn = (URL(url).openConnection() as HttpURLConnection).apply {
+-- [2] DownloadClient 请求方法/头/体
+41:            requestMethod = "GET"
+46:            headers.forEach { (k, v) -> setRequestProperty(k, v) }
+72:        val headers = mapOf(
+73:            "Cache-Control" to "no-cache",
+74:            "Pragma" to "no-cache",
+75:            "Accept" to "application/json",
+106:        val headers = mapOf(
+107:            "Cache-Control" to "no-cache",
+108:            "Pragma" to "no-cache",
+109:            "Accept" to "application/json",
+-- [3] 主清单权限/联网/组件
+12:    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+13:    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+17:    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+21:    <uses-permission android:name="android.permission.INTERNET" />
+24:    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+86:        <!-- 1.29.1(91)：应用内更新安装包仅经 FileProvider 暴露 cacheDir/updates/（update_paths.xml）；不导出、不暴露其他目录。 -->
+89:            android:authorities="${applicationId}.fileprovider"
+94:                android:resource="@xml/update_paths" />
+-- [4] 白名单（UpdateEndpoints.ALLOWED_HOSTS / isAllowedUrl）
+58:    val ALLOWED_HOSTS: Set<String> = setOf(
+59-        "github.com",
+60-        "objects.githubusercontent.com",
+61-        "release-assets.githubusercontent.com",
+62-        "tiandu1.github.io",
+63-        "raw.githubusercontent.com",
+64-    )
+65-
+66-    /** WS6/A 可测 latest seam：debug/benchmark 可传白名单内的测试端点；release 永远传 null 走生产端点。 */
+--
+90:                uri.host.lowercase() in ALLOWED_HOSTS &&
+91-                (uri.port == -1 || uri.port == 443)
+92-        } catch (e: Exception) {
+93-            false
+94-        }
+95-    }
+96-
+97-    /** D-B2 版本防缓存：附加 ?t=<分钟时间戳>（同分钟复用，跨分钟变化）。 */
+98-    fun withCacheBuster(url: String, nowMs: Long): String {
+-- [5] 非 GET/上传关键字（DownloadClient 内应 0 处）
+(none)
+-- [6] F-90-1 免崩修（canRequestPackageInstalls try/catch + installRoute + MANUAL_UPDATE_MESSAGE）
+80:    /** F-90-1：权限未声明时系统 API 会抛 SecurityException，捕获为 false（不崩溃）。 */
+81:    fun canRequestPackageInstalls(): Boolean = try {
+83:    } catch (e: SecurityException) {
+93:    fun hasInstallPermissionDeclared(): Boolean = try {
+102:    fun hasFileProvider(): Boolean = try {
+124:        val route = UpdatePolicy.installRoute(
+126:            inAppInstallDeclared = hasInstallPermissionDeclared(),
+127:            fileProviderReady = hasFileProvider(),
+130:            InstallRoute.MANUAL_DOWNLOAD -> InstallLaunch.Failed(MANUAL_UPDATE_MESSAGE)
+138:            FileProvider.getUriForFile(context, "${context.packageName}$AUTHORITY_SUFFIX", file)
+141:            return InstallLaunch.Failed(MANUAL_UPDATE_MESSAGE)
+142:        } catch (e: SecurityException) {
+144:            return InstallLaunch.Failed(MANUAL_UPDATE_MESSAGE)
+147:            return InstallLaunch.Failed(MANUAL_UPDATE_MESSAGE)
+159:        } catch (e: SecurityException) {
+161:            InstallLaunch.Failed(MANUAL_UPDATE_MESSAGE)
+13:enum class InstallRoute { LAUNCH, REQUEST_UNKNOWN_SOURCES, MANUAL_DOWNLOAD }
+52:     * → MANUAL_DOWNLOAD（免崩引导手动覆盖安装）；已声明但未授权未知来源 → REQUEST_UNKNOWN_SOURCES；否则 LAUNCH。
+54:    fun installRoute(
+59:        !inAppInstallDeclared || !fileProviderReady -> InstallRoute.MANUAL_DOWNLOAD
+61:        else -> InstallRoute.REQUEST_UNKNOWN_SOURCES

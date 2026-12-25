@@ -1,0 +1,8 @@
+"" | "" | android:id/content | FrameLayout | false | [0,0][1080,2340]
+"词忆" | "" |  | TextView | false | [484,846][596,926]
+"1.29.1" | "" |  | TextView | false | [487,943][594,988]
+"Allow from this source" | "" |  | TextView | false | [66,1082][638,1146]
+"Your phone and personal data are more vulnerable to attack by unknown apps. By installing apps from this source, you agree that you are responsible for any damage to your phone or loss of data that may result from their use." | "" |  | TextView | false | [66,1350][1036,1615]
+"" | "Navigate up" |  | View | false | [44,180][110,246]
+"Install unknown apps" | "" |  | TextView | false | [66,449][1000,570]
+"" | "" | android:id/navigationBarBackground | View | false | [0,2208][1080,2340]

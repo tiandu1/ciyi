@@ -1,0 +1,24 @@
+===== 91 wrapup 2026-12-26 05:46:55 =====
+  killed 19296 node.exe
+  env: iptables=[Chain OUTPUT (policy ACCEPT) target     prot opt source               destination         ] ca_in_zygote=145
+  uid=10164:10164
+  chown try1 left_not_owner=[0]
+HASH CHECK: 7 files IDENTICAL to baseline OK
+  screen: off_timeout=60000 stay_on=0 cfg: wm=[Physical size: 1080x2340 ] density=[Physical density: 440 ] font_scale=1.0 accel_rot=1 user_rot=0 theme=theme_mode">DARK
+  preflight:     versionName=1.29.1 expected_sha256=394fb94f4f9fb10d7555869f915fad1250a4063a8b419ffe1c67cbe4a51d1034 match=YES 
+List of devices attached
+emulator-5554	device
+[ok] 收尾完成
+    == post-finalize 2026-12-26 05:47:23 ==
+    id: uid=2000(shell) gid=2000(shell)
+    pid: 
+    version:     versionCode=91 minSdk=26 targetSdk=37     versionName=1.29.1 
+    wm: Physical size: 1080x2340  density: Physical density: 440 
+    font_scale: 1.0 accel_rot: 1 user_rot: 0
+    screen_off_timeout: 60000 stay_on_while_plugged_in: 0
+    fatal_after_finalize(app): 0
+    iptables_nat: Chain OUTPUT (policy ACCEPT) target     prot opt source               destination          
+    -- /data/local/tmp qa_*: ls: /data/local/tmp/qa_*: No such file or directory 
+    -- sdcard Download qa-*: ls: /sdcard/Download/qa-*: No such file or directory 
+    -- sdcard Android/data com.ciyi: ls: /sdcard/Android/data/com.ciyi.app: No such file or directory 
+===== 91 wrapup done 2026-12-26 05:47:28 =====

@@ -1,0 +1,53 @@
+== 静态核对 @ e7f149b 2026-12-26 05:20:16
+-- UpdateInstaller.kt: canRequestPackageInstalls try/catch / installRoute / hasInstallPermissionDeclared / hasFileProvider / MANUAL_UPDATE_MESSAGE
+4:import android.content.ActivityNotFoundException
+34:        } catch (e: Exception) {
+39:        } catch (e: Exception) {
+67:    } catch (e: Exception) {
+80:    /** F-90-1：权限未声明时系统 API 会抛 SecurityException，捕获为 false（不崩溃）。 */
+81:    fun canRequestPackageInstalls(): Boolean = try {
+83:    } catch (e: SecurityException) {
+86:    } catch (e: Exception) {
+93:    fun hasInstallPermissionDeclared(): Boolean = try {
+96:    } catch (e: Exception) {
+102:    fun hasFileProvider(): Boolean = try {
+104:    } catch (e: Exception) {
+117:        } catch (e: Exception) {
+124:        val route = UpdatePolicy.installRoute(
+126:            inAppInstallDeclared = hasInstallPermissionDeclared(),
+127:            fileProviderReady = hasFileProvider(),
+130:            InstallRoute.MANUAL_DOWNLOAD -> InstallLaunch.Failed(MANUAL_UPDATE_MESSAGE)
+138:            FileProvider.getUriForFile(context, "${context.packageName}$AUTHORITY_SUFFIX", file)
+139:        } catch (e: IllegalArgumentException) {
+141:            return InstallLaunch.Failed(MANUAL_UPDATE_MESSAGE)
+142:        } catch (e: SecurityException) {
+144:            return InstallLaunch.Failed(MANUAL_UPDATE_MESSAGE)
+145:        } catch (e: Exception) {
+147:            return InstallLaunch.Failed(MANUAL_UPDATE_MESSAGE)
+-- UpdatePolicy.installRoute / MainViewModel.continueInstall+resumePendingInstall 引用
+13:enum class InstallRoute { LAUNCH, REQUEST_UNKNOWN_SOURCES, MANUAL_DOWNLOAD }
+52:     * → MANUAL_DOWNLOAD（免崩引导手动覆盖安装）；已声明但未授权未知来源 → REQUEST_UNKNOWN_SOURCES；否则 LAUNCH。
+54:    fun installRoute(
+59:        !inAppInstallDeclared || !fileProviderReady -> InstallRoute.MANUAL_DOWNLOAD
+60:        canRequestPackageInstalls -> InstallRoute.LAUNCH
+61:        else -> InstallRoute.REQUEST_UNKNOWN_SOURCES
+1202:                if (!updateInstaller.hasInstallPermissionDeclared() || !updateInstaller.hasFileProvider()) {
+1219:    fun resumePendingInstall() {
+1221:        if (!updateInstaller.hasInstallPermissionDeclared() || !updateInstaller.hasFileProvider()) {
+1226:        if (updateInstaller.canRequestPackageInstalls()) continueInstall()
+-- 单测名（F-90-1 免崩 6 组合 + 接线）
+e7f149b:app/src/test/java/com/ciyi/app/core/UpdatePolicyTest.kt:43:    @Test fun installRouteFallsBackToManualDownloadWhenInstallCapabilityMissing() {
+e7f149b:app/src/test/java/com/ciyi/app/ui/UpdateWiringTest.kt:156:    @Test fun installCapabilityMissingNeverCrashesAndGuidesManualDownload() {
+-- O-90-1 空态按钮（FeedScreen 无Banks 空态应「导入词本」，无「导入自定义词本」）
+144:                        listOf("还没有词库 · 去词库包管理下载或导入词本")
+1555:                Text("导入词本", color = CiyiInkSoft, fontSize = 14.sp)
+-- 公告（CHANGELOG 91 手动下载/应用内安装自 91）
+11:- **F-90-1 免崩修（91 起）**：`UpdateInstaller.canRequestPackageInstalls()` 包 `try/catch`（SecurityException/异常→false）；新增 `hasInstallPermissionDeclared()`/`hasFileProvider()` 与纯路由 `UpdatePolicy.installRoute`（安装权限/provider 缺失 → 不调用系统 API，直接引导「请到 Release 页手动下载新版覆盖安装」）；`continueInstall()` 与 `resumePendingInstall()`（onResume）覆盖该路径；`FileProvider.getUriForFile`/`startActivity` 的 `IllegalArgumentException`/`SecurityException`/`ActivityNotFoundException` 全部捕获免崩。**90 端无安装权限/provider 不在 90 修复（老板裁定不重发 90）；90 用户请手动下载 91 APK 覆盖安装，应用内安装能力自 91 起可用。**
+12:- 兼容性：**权限 6 项（新增 `REQUEST_INSTALL_PACKAGES`；含 `INTERNET`）**；DB 仍 v15、备份 schema 13（MIN=2）、设置键数不变；包名 `com.ciyi.app`、SM-2/FSRS-5 排期与评分口径不变；90→91 同专用 release 证书可 `install -r` 覆盖保留数据；versionCode 只增（90→91）；**90 用户请手动下载 91 APK 覆盖安装：应用内安装能力自 91 起可用（90 无 `REQUEST_INSTALL_PACKAGES`/FileProvider，不在 90 端修，老板裁定不重发 90）**。
+-- 主清单 provider 段（manifest 源码）
+24:    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+86:        <!-- 1.29.1(91)：应用内更新安装包仅经 FileProvider 暴露 cacheDir/updates/（update_paths.xml）；不导出、不暴露其他目录。 -->
+88:            android:name="androidx.core.content.FileProvider"
+89:            android:authorities="${applicationId}.fileprovider"
+91:            android:grantUriPermissions="true">
+94:                android:resource="@xml/update_paths" />

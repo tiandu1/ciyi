@@ -1,0 +1,21 @@
+## R1-c-91 fatal/anr 汇总（app 进程；见各 log）
+./wrapup/wrapup.log ::     fatal_after_finalize(app): 0
+./ws6/real-latest.log ::   final: prefs=[<?xml version='1.0' encoding='utf-8' standalone='yes' ?> <map> <long name="last_attempt_ms" value="1798235154295" /> </map> ] appfatal=0
+./ws6/ws6-a.log ::   END appfatal=0 pid=14693
+./ws6/ws6-b.log ::   appops=[REQUEST_INSTALL_PACKAGES: allow; time=+7m9s839ms ago ] END appfatal=0 pid=
+./ws6/ws6-c.log ::   appfatal=0 done 05:43:52
+-- wrapup/post-final.txt:
+   /a/projects/ciyi_qa_work/sim-20261220/R1-c-91/wrapup/post-final.txt:id: uid=2000(shell) gid=2000(shell)
+   /a/projects/ciyi_qa_work/sim-20261220/R1-c-91/wrapup/post-final.txt:pid: 
+   /a/projects/ciyi_qa_work/sim-20261220/R1-c-91/wrapup/post-final.txt:version:     versionCode=91 minSdk=26 targetSdk=37     versionName=1.29.1 
+   /a/projects/ciyi_qa_work/sim-20261220/R1-c-91/wrapup/post-final.txt:screen_off_timeout: 60000 stay_on_while_plugged_in: 0
+   /a/projects/ciyi_qa_work/sim-20261220/R1-c-91/wrapup/post-final.txt:fatal_after_finalize(app): 0
+   /a/projects/ciyi_qa_work/sim-20261220/R1-c-91/wrapup/post-final.txt:iptables_nat: Chain OUTPUT (policy ACCEPT) target     prot opt source               destination          
+   /a/projects/ciyi_qa_work/sim-20261220/R1-c-91/wrapup/wrapup.log:  env: iptables=[Chain OUTPUT (policy ACCEPT) target     prot opt source               destination         ] ca_in_zygote=145
+   /a/projects/ciyi_qa_work/sim-20261220/R1-c-91/wrapup/wrapup.log:  uid=10164:10164
+   /a/projects/ciyi_qa_work/sim-20261220/R1-c-91/wrapup/wrapup.log:  screen: off_timeout=60000 stay_on=0 cfg: wm=[Physical size: 1080x2340 ] density=[Physical density: 440 ] font_scale=1.0 accel_rot=1 user_rot=0 theme=theme_mode">DARK
+   /a/projects/ciyi_qa_work/sim-20261220/R1-c-91/wrapup/wrapup.log:  preflight:     versionName=1.29.1 expected_sha256=394fb94f4f9fb10d7555869f915fad1250a4063a8b419ffe1c67cbe4a51d1034 match=YES 
+   /a/projects/ciyi_qa_work/sim-20261220/R1-c-91/wrapup/wrapup.log:    id: uid=2000(shell) gid=2000(shell)
+   /a/projects/ciyi_qa_work/sim-20261220/R1-c-91/wrapup/wrapup.log:    pid: 
+
+## 说明：png 截图（u10-installer.png）/ raw XML（*.xml）/ state/base.tar / u12-export.json（5.2MB）/ latest-public.json 留工作目录 A:\projects\ciyi_qa_work\sim-20261220\R1-c-91\；本目录仅文本证据。
