@@ -122,6 +122,7 @@ fun FeedScreen(
     onProgressDetailChange: (Boolean) -> Unit,
     onOpenDrawer: () -> Unit,
     onImport: () -> Unit,
+    onOpenPacks: () -> Unit,
     onOpenSearch: () -> Unit,
     onOpenStats: () -> Unit,
     onOpenWord: (Long) -> Unit
@@ -135,11 +136,15 @@ fun FeedScreen(
             vm.loading -> LoadingScreen(vm.seedProgress)
             vm.feedLoading -> LoadingScreen(1f, "正在载入词库")
             vm.cards.isEmpty() -> {
-                EmptyFeed(vm, onOpenDrawer)
+                EmptyFeed(vm, onOpenDrawer, onImport, onOpenPacks)
                 AppTopBar(
                     bankLabel = vm.currentBank?.name ?: "词库",
                     progress = 0f,
-                    detailLines = listOf("这个词库还没有开始学 · 已学 ${vm.stats.learned} / ${vm.currentBank?.total ?: 0} 词"),
+                    detailLines = if (vm.currentBank == null) {
+                        listOf("还没有词库 · 去词库包管理下载或导入词本")
+                    } else {
+                        listOf("这个词库还没有开始学 · 已学 ${vm.stats.learned} / ${vm.currentBank?.total ?: 0} 词")
+                    },
                     showDetail = showProgressDetail,
                     onShowDetailChange = onProgressDetailChange,
                     vm = vm,
@@ -1498,7 +1503,8 @@ private fun LoadingScreen(progress: Float, label: String = "正在准备离线�
 }
 
 @Composable
-private fun EmptyFeed(vm: MainViewModel, onOpenDrawer: () -> Unit) {
+private fun EmptyFeed(vm: MainViewModel, onOpenDrawer: () -> Unit, onImport: () -> Unit, onOpenPacks: () -> Unit) {
+    val noBanks = vm.banks.isEmpty()
     Column(
         Modifier
             .fillMaxSize()
@@ -1510,6 +1516,7 @@ private fun EmptyFeed(vm: MainViewModel, onOpenDrawer: () -> Unit) {
     ) {
         Text(
             text = when {
+                noBanks -> "还没有词库"
                 vm.folderSession != null -> "这一夹已刷完"
                 vm.reviewOnly -> "暂无到期复习"
                 else -> "这一组已刷完"
@@ -1521,7 +1528,11 @@ private fun EmptyFeed(vm: MainViewModel, onOpenDrawer: () -> Unit) {
         )
         Spacer(Modifier.height(10.dp))
         Text(
-            text = "共 ${vm.stats.total} 词 · 已学 ${vm.stats.learned} · 待复习 ${vm.stats.due}",
+            text = if (noBanks) {
+                "去词库页下载内置词库，或导入自己的词本"
+            } else {
+                "共 ${vm.stats.total} 词 · 已学 ${vm.stats.learned} · 待复习 ${vm.stats.due}"
+            },
             fontSize = 13.sp,
             color = CiyiMuted,
             textAlign = TextAlign.Center
@@ -1536,20 +1547,29 @@ private fun EmptyFeed(vm: MainViewModel, onOpenDrawer: () -> Unit) {
             )
         }
         Spacer(Modifier.height(30.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            when {
-                vm.folderSession != null -> TextButton(onClick = { vm.exitFolderSession() }) {
-                    Text("回到词库", color = CiyiAccent, fontSize = 14.sp)
-                }
-                vm.reviewOnly -> TextButton(onClick = { vm.exitReviewOnly() }) {
-                    Text("回到新词", color = CiyiAccent, fontSize = 14.sp)
-                }
-                else -> TextButton(onClick = { vm.restartBank() }) {
-                    Text("从头再看", color = CiyiAccent, fontSize = 14.sp)
-                }
+        if (noBanks) {
+            TextButton(onClick = onOpenPacks) {
+                Text("下载词库", color = CiyiAccent, fontSize = 14.sp)
             }
-            TextButton(onClick = onOpenDrawer) {
-                Text("选择词库", color = CiyiInkSoft, fontSize = 14.sp)
+            TextButton(onClick = onImport) {
+                Text("导入自定义词本", color = CiyiInkSoft, fontSize = 14.sp)
+            }
+        } else {
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                when {
+                    vm.folderSession != null -> TextButton(onClick = { vm.exitFolderSession() }) {
+                        Text("回到词库", color = CiyiAccent, fontSize = 14.sp)
+                    }
+                    vm.reviewOnly -> TextButton(onClick = { vm.exitReviewOnly() }) {
+                        Text("回到新词", color = CiyiAccent, fontSize = 14.sp)
+                    }
+                    else -> TextButton(onClick = { vm.restartBank() }) {
+                        Text("从头再看", color = CiyiAccent, fontSize = 14.sp)
+                    }
+                }
+                TextButton(onClick = onOpenDrawer) {
+                    Text("选择词库", color = CiyiInkSoft, fontSize = 14.sp)
+                }
             }
         }
     }

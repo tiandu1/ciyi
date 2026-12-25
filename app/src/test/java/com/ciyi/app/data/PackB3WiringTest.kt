@@ -17,6 +17,8 @@ class PackB3WiringTest {
         assertTrue(seed.contains("if (!fallback)"))
         assertTrue(seed.indexOf("if (!fallback)") < seed.indexOf("ensureDemoBank(db)"))
         assertTrue(seed.indexOf("PackSeedPolicy.ledgersFromPrefs") < seed.indexOf("if (!fallback)"))
+        // D-B5：启动兜底清理 cacheDir/packs 孤儿临时包
+        assertTrue(seed.contains("PackCacheCleanup.cleanup(java.io.File(appContext.cacheDir, \"packs\"))"))
         val packs = body(repo, "seedPacks")
         assertTrue(packs.contains("PackSeedPolicy.PREFS_NAME"))
         assertTrue(packs.contains("PackSeedPolicy.plan(packs, local, ledgers)"))

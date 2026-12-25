@@ -72,7 +72,12 @@ import com.ciyi.app.data.ImportedSettings
 import com.ciyi.app.data.LeechWord
 import com.ciyi.app.data.LearningPreferences
 import com.ciyi.app.data.LocalSettingsStore
+import com.ciyi.app.data.LocalPackState
+import com.ciyi.app.data.PackDownloadVerifier
 import com.ciyi.app.data.PackExchange
+import com.ciyi.app.data.PackIndex
+import com.ciyi.app.data.PackManagerUiState
+import com.ciyi.app.data.PackRepository
 import com.ciyi.app.data.PendingImportedSettings
 import com.ciyi.app.data.PendingSettingsCommit
 import com.ciyi.app.data.PendingSettingsStore
@@ -165,6 +170,12 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     private var activeUpdateManifest: UpdateManifest? = null
     private val updateClient by lazy { DownloadClient(HttpUrlConnectionTransport()) }
     private val updateInstaller by lazy { UpdateInstaller(app) }
+    // WS5/B：词库包管理（独立于 App 更新开关；清单不持久化，仅在进页/显式操作时请求）
+    private val packRepository by lazy { PackRepository(getApplication<Application>().cacheDir, BuildConfig.VERSION_CODE) }
+    var packManager by mutableStateOf(PackManagerUiState()); private set
+    private var packIndex: PackIndex? = null
+    private var packIndexJob: Job? = null
+    private var packJob: Job? = null
     internal var committedRestore by mutableStateOf<CommittedRestore?>(null); private set
     val restoreCommitted: Boolean get() = committedRestore != null
     var undoCount by mutableIntStateOf(0); private set
@@ -1201,6 +1212,164 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     /** MainActivity.onResume：仅待安装且已授权时续装；无待安装零网络/零副作用。 */
     fun resumePendingInstall() {
         if (updateState is UpdateUiState.ReadyToInstall && updateInstaller.canRequestPackageInstalls()) continueInstall()
+    }
+
+    // ------------------------------------------------------------------ WS5/B 词库包管理
+
+    /** 仅 debug/benchmark 读取 externalFilesDir/pack_index_endpoints.txt 覆盖 packs 索引端点；release 恒为 null。 */
+    private fun packIndexEndpointsForClient(): List<String> {
+        val override = if (BuildConfig.DEBUG) {
+            try {
+                val dir = getApplication<Application>().getExternalFilesDir(null)
+                val file = dir?.let { File(it, "pack_index_endpoints.txt") }
+                if (file != null && file.isFile) file.readLines().map { it.trim() }.filter { it.isNotEmpty() } else null
+            } catch (e: Exception) {
+                null
+            }
+        } else null
+        return UpdateEndpoints.packIndexEndpoints(override)
+    }
+
+    private fun localPackStates(): List<LocalPackState> =
+        banks.map { LocalPackState(it.code, it.version, it.builtin) }
+
+    private fun refreshPackRows() {
+        packManager = packManager.copy(rows = packRepository.rows(packIndex, localPackStates()))
+    }
+
+    /** 进入包管理页：清上次提示、先渲染本地已装列表，再刷新 packs.json（失败不阻塞本地列表）。 */
+    fun openPackManager() {
+        packManager = packManager.copy(message = null)
+        refreshPackRows()
+        refreshPacks()
+    }
+
+    fun refreshPacks() {
+        packIndexJob?.cancel()
+        packManager = packManager.copy(loadingIndex = true, indexError = null)
+        refreshPackRows()
+        if (!updateNetworkAllowed()) {
+            packManager = packManager.copy(loadingIndex = false, indexError = "无法连接网络，已显示本地状态；可稍后重试")
+            return
+        }
+        packIndexJob = viewModelScope.launch {
+            try {
+                val result = withContext(Dispatchers.IO) { packRepository.loadIndex(packIndexEndpointsForClient()) }
+                when (result) {
+                    is DownloadResult.Success -> {
+                        packIndex = result.value
+                        packManager = packManager.copy(loadingIndex = false, indexError = null)
+                    }
+                    is DownloadResult.Failure -> {
+                        packManager = packManager.copy(loadingIndex = false, indexError = result.userMessage)
+                    }
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                packManager = packManager.copy(loadingIndex = false, indexError = "词库清单无效或已过期，请稍后重试")
+            }
+            refreshPackRows()
+        }
+    }
+
+    /**
+     * 下载并安装/更新/重新下载清单包：一次仅允许一个包；失败/取消保留原状态并提示；
+     * 校验（code/version/词数）→ 导入 DB → finally 删 zip（D-B5：不长期保留包体）。
+     */
+    fun downloadPack(id: String) {
+        val entry = packIndex?.packs?.firstOrNull { it.id == id } ?: return
+        if (packManager.downloadingId != null) return
+        if (entry.minAppVersion > BuildConfig.VERSION_CODE) {
+            packManager = packManager.copy(message = "需升级 App 后下载")
+            return
+        }
+        if (!updateNetworkAllowed()) {
+            packManager = packManager.copy(message = "无法连接网络或连接超时，请检查网络后重试")
+            return
+        }
+        packJob?.cancel()
+        packManager = packManager.copy(downloadingId = id, downloadBytes = 0L, downloadTotal = entry.sizeBytes, message = null)
+        packJob = viewModelScope.launch {
+            var outcome: String? = null
+            try {
+                val result = withContext(Dispatchers.IO) {
+                    packRepository.download(entry) { read ->
+                        packManager = packManager.copy(downloadBytes = read)
+                    }
+                }
+                when (result) {
+                    is DownloadResult.Success -> {
+                        val file = result.value
+                        val pack = try {
+                            withContext(Dispatchers.IO) {
+                                try {
+                                    PackDownloadVerifier.verify(entry, PackExchange.read(file.readBytes()))
+                                } catch (e: CancellationException) {
+                                    throw e
+                                } catch (e: Exception) {
+                                    if (!file.delete()) Log.w("ciyi", "词库包临时文件删除失败：${file.name}")
+                                    throw e
+                                }
+                            }
+                        } catch (e: CancellationException) {
+                            throw e
+                        } catch (e: Exception) {
+                            null
+                        }
+                        if (pack == null) {
+                            outcome = PackDownloadVerifier.INVALID_MESSAGE
+                        } else {
+                            try {
+                                val installed = withContext(Dispatchers.IO) {
+                                    try {
+                                        repo.installPack(pack)
+                                    } finally {
+                                        if (!file.delete()) Log.w("ciyi", "词库包临时文件删除失败：${file.name}")
+                                    }
+                                }
+                                banks = withContext(Dispatchers.IO) { repo.banks() }
+                                invalidateGoalCache()
+                                if (currentBankId < 0) {
+                                    banks.firstOrNull { it.code == entry.id }?.let { selectBank(it.id) }
+                                }
+                                outcome = buildString {
+                                    append("已安装「${entry.name}」：${installed.linked} 词")
+                                    if (installed.added > 0) append("，新增 ${installed.added} 词")
+                                }
+                            } catch (e: CancellationException) {
+                                throw e
+                            } catch (e: Exception) {
+                                Log.w("ciyi", "词库包安装失败：${entry.id}", e)
+                                outcome = "安装失败，请重试"
+                            }
+                        }
+                    }
+                    is DownloadResult.Failure -> outcome = result.userMessage
+                }
+            } catch (e: CancellationException) {
+                outcome = "已取消"
+                throw e
+            } catch (e: Exception) {
+                outcome = "下载失败，请重试"
+            } finally {
+                packManager = packManager.copy(
+                    downloadingId = null,
+                    downloadBytes = 0L,
+                    downloadTotal = 0L,
+                    message = outcome ?: packManager.message,
+                )
+                refreshPackRows()
+            }
+        }
+    }
+
+    fun cancelPackDownload() {
+        packJob?.cancel()
+    }
+
+    fun redownloadPack(id: String) {
+        downloadPack(id)
     }
 
     fun clearMessage() {
@@ -3213,6 +3382,12 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun deleteBank(bankId: Long) {
+        val target = banks.firstOrNull { it.id == bankId }
+        if (target != null && packManager.downloadingId == target.code) {
+            packJob?.cancel()
+            packJob = null
+            packManager = packManager.copy(downloadingId = null, downloadBytes = 0L, downloadTotal = 0L, message = "已取消")
+        }
         feedLoading = true
         feedJob?.cancel()
         loadMoreJob?.cancel()
@@ -3235,15 +3410,21 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                             withContext(Dispatchers.IO) { repo.banks() }.also { banks = it }
                             invalidateGoalCache()
                         }
-                        message = "已删除词本，卡片夹和学习记录已保留" +
+                        val doneText = "已删除「${target?.name ?: "词库"}」词库，学习记录、卡片夹与个人内容保留" +
                             if (synchronized.isFailure) "；词库列表刷新失败，请稍后重试" else ""
+                        message = doneText
+                        packManager = packManager.copy(message = doneText)
                     }.onFailure {
                         message = "删除失败：${it.message}"
+                        packManager = packManager.copy(message = "删除失败：${it.message}")
                     }
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
                     message = "删除失败：${e.message}"
+                    packManager = packManager.copy(message = "删除失败：${e.message}")
+                } finally {
+                    refreshPackRows()
                 }
             }
         }

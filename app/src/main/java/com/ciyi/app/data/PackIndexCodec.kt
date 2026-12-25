@@ -72,6 +72,15 @@ object UpdateEndpoints {
         return LATEST_ENDPOINTS
     }
 
+    /** WS5/B 可测 packs 索引 seam：debug/benchmark 可传白名单内测试端点；release 恒走生产端点。 */
+    fun packIndexEndpoints(override: List<String>? = null): List<String> {
+        if (override != null) {
+            val clean = override.map { it.trim() }.filter { it.isNotEmpty() }
+            if (clean.isNotEmpty() && clean.all(::isAllowedUrl)) return clean
+        }
+        return PACK_INDEX_ENDPOINTS
+    }
+
     fun isAllowedUrl(url: String): Boolean {
         return try {
             val uri = URI(url)

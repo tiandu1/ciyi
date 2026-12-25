@@ -297,7 +297,8 @@ class DesignTokensWiringTest {
         val overlayStart = code.indexOf("            detailId != null -> ScreenFrame {")
         assertTrue("语义摘除没有挂在底屏 ScreenFrame 上", callIndex > 0)
         assertTrue("语义摘除写到了覆盖页分支而不是被盖住的底屏", callIndex < overlayStart)
-        assertEquals("整屏覆盖页的 ScreenFrame 分支数量变了，判定与量具需同步", 16,
+        // WS5/B：新增整屏覆盖页 screen == "packs"（词库包管理），16 → 17。
+        assertEquals("整屏覆盖页的 ScreenFrame 分支数量变了，判定与量具需同步", 17,
             Regex("ScreenFrame \\{").findAll(code).count())
         val neverHidden = code.replace(hideCall, "modifier = Modifier")
         assertEquals("摘除分支被改成永不摘除", 0, Regex("Modifier\\.clearAndSetSemantics").findAll(neverHidden).count())

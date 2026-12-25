@@ -62,7 +62,9 @@ data class BankInfo(
     val learned: Int,
     val due: Int,
     val coreTotal: Int = 0,
-    val coreLearned: Int = 0
+    val coreLearned: Int = 0,
+    /** WS5/B：banks.version（包管理页「可更新」判定用；默认 1 兼容旧构造）。 */
+    val version: Int = 1
 )
 
 /** 刷词流中的一张卡：新词卡 or 复习卡 */

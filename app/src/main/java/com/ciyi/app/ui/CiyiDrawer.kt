@@ -95,6 +95,7 @@ fun CiyiDrawer(
     onOpenBookmarks: () -> Unit,
     onOpenLeech: () -> Unit,
     onOpenSmartCollections: () -> Unit,
+    onOpenPacks: () -> Unit,
     onOpenHistory: () -> Unit,
     onOpenSettings: () -> Unit,
     onReminderToggle: (Boolean) -> Unit,
@@ -168,6 +169,24 @@ fun CiyiDrawer(
                     onRename = { onRenameBank(bank) }
                 )
             }
+            if (vm.banks.isEmpty()) {
+                Text(
+                    "还没有词库，去「词库包管理」下载或导入词本",
+                    fontSize = 11.5.sp,
+                    color = CiyiMuted,
+                    modifier = Modifier.padding(vertical = 6.dp)
+                )
+            }
+
+            Spacer(Modifier.height(14.dp))
+            ActionRow(
+                title = "词库包管理",
+                subtitle = "下载 / 更新 / 删除内置与下载词库",
+                onClick = {
+                    onClose()
+                    onOpenPacks()
+                }
+            ) { ChevronDownIcon(Modifier.size(17.dp), CiyiMuted) }
 
             Spacer(Modifier.height(14.dp))
             ActionRow(
@@ -845,16 +864,18 @@ internal fun BankRow(
             ) {
                 PencilIcon(Modifier.size(16.dp), CiyiMuted.copy(alpha = 0.85f))
             }
-            Box(
-                Modifier
-                    .size(CiyiTokens.Size.touchTarget)
-                    .clip(RoundedCornerShape(CiyiTokens.Radius.small))
-                    .semantics { contentDescription = "删除词本 ${bank.name}" }
-                    .clickable(onClick = onDelete),
-                contentAlignment = Alignment.Center
-            ) {
-                TrashIcon(Modifier.size(17.dp), CiyiMuted.copy(alpha = 0.85f))
-            }
+        }
+        // WS5/B：内置/下载/本地/自定义词库全部可删（删除确认文案与残留清理见 PackDelete/deleteBank）。
+        Spacer(Modifier.width(2.dp))
+        Box(
+            Modifier
+                .size(CiyiTokens.Size.touchTarget)
+                .clip(RoundedCornerShape(CiyiTokens.Radius.small))
+                .semantics { contentDescription = "删除词本 ${bank.name}" }
+                .clickable(onClick = onDelete),
+            contentAlignment = Alignment.Center
+        ) {
+            TrashIcon(Modifier.size(17.dp), CiyiMuted.copy(alpha = 0.85f))
         }
     }
 }

@@ -48,6 +48,8 @@ class WordRepository(context: Context) {
      */
     fun seedBuiltinIfNeeded(onProgress: (Float) -> Unit = {}): Boolean {
         val db = helper.writableDatabase
+        // D-B5：启动兜底清理 cacheDir/packs 孤儿 .part/.zip（进程被杀/断电残留）；目录空则删。
+        PackCacheCleanup.cleanup(java.io.File(appContext.cacheDir, "packs"))
         val packs = runCatching {
             assets.open(PackCatalog.MANIFEST_PATH).use { stream ->
                 PackCatalog.parseManifest(String(stream.readBytes(), Charsets.UTF_8))
@@ -454,7 +456,8 @@ class WordRepository(context: Context) {
                  WHERE bw.bank_id=b.id AND l.tier=1) AS core_total,
               (SELECT COUNT(*) FROM bank_words bw JOIN lexicon l ON l.id=bw.lexicon_id
                  JOIN progress p ON p.lexicon_id=bw.lexicon_id
-                 WHERE bw.bank_id=b.id AND l.tier=1 AND p.state>0) AS core_learned
+                 WHERE bw.bank_id=b.id AND l.tier=1 AND p.state>0) AS core_learned,
+              b.version AS version
             FROM banks b ORDER BY b.builtin DESC, b.id ASC
         """.trimIndent()
         val out = ArrayList<BankInfo>()
@@ -469,7 +472,8 @@ class WordRepository(context: Context) {
                     learned = c.getInt(5),
                     due = c.getInt(6),
                     coreTotal = c.getInt(7),
-                    coreLearned = c.getInt(8)
+                    coreLearned = c.getInt(8),
+                    version = if (c.isNull(9)) 1 else c.getInt(9)
                 )
             }
         }

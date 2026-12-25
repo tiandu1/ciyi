@@ -240,6 +240,7 @@ fun AppRoot(vm: MainViewModel) {
                     onOpenBookmarks = { screen = "folders" },
                     onOpenLeech = { screen = "leech" },
                     onOpenSmartCollections = { vm.closeCollection(); screen = "smart-collections" },
+                    onOpenPacks = { screen = "packs" },
                     onOpenHistory = {
                         historyReturn = "feed"
                         vm.selectHistoryWindow(vm.historyWindow)
@@ -291,6 +292,7 @@ fun AppRoot(vm: MainViewModel) {
                     onProgressDetailChange = { showProgressDetail = it },
                     onOpenDrawer = { scope.launch { drawerState.open() } },
                     onImport = { picker.launch(arrayOf("*/*")) },
+                    onOpenPacks = { screen = "packs" },
                     onOpenSearch = { screen = "search" },
                     onOpenStats = { statsReturn = "feed"; screen = "stats" },
                     onOpenWord = { detailId = it }
@@ -403,6 +405,9 @@ fun AppRoot(vm: MainViewModel) {
                     onOpenWord = { detailId = it }
                 )
             }
+            screen == "packs" -> ScreenFrame {
+                PackManagerScreen(vm = vm, onBack = { screen = "feed" })
+            }
             screen == "history" -> ScreenFrame {
                 HistoryScreen(
                     vm = vm,
@@ -505,8 +510,8 @@ fun AppRoot(vm: MainViewModel) {
 
     bankToDelete?.let { bank ->
         ConfirmDialog(
-            title = "删除词本？",
-            message = "将删除「${bank.name}」的词库入口；单词、卡片夹和学习记录保留。${snapshotNotice}",
+            title = "删除词库？",
+            message = "将删除「${bank.name}」词库及本机下载的包/缓存；学习记录保留（挂到 -1），卡片夹与个人内容保留。${snapshotNotice}此操作不可撤销。",
             confirmLabel = "删除",
             onConfirm = {
                 bankToDelete = null
