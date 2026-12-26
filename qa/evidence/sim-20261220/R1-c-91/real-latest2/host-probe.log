@@ -1,0 +1,6 @@
+2026-12-27 00:55:10 == host wait latest.json start (max 120 x 15s)
+2026-12-27 00:55:19 attempt 1: TIMEOUT
+2026-12-27 00:56:57 attempt 5: TIMEOUT
+2026-12-27 00:58:32 attempt 9: TIMEOUT
+2026-12-27 01:00:06 attempt 13: TIMEOUT
+2026-12-27 01:02 stopped watcher (github.com still blocked; D-A3 老板真机经梯�?UpToDate + gh-channel validator PASS 已闭�?

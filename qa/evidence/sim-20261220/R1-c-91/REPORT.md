@@ -78,3 +78,15 @@
 - 工作目录：`A:\projects\ciyi_qa_work\sim-20261220\R1-c-91\`（png/raw xml/exports json/base.tar 留工作目录）；本简报 `R1-c-91/REPORT.md`。
 - 仓库证据：`qa/evidence/sim-20261220/R1-c-91/`（文本：log/nodes.txt/txt/md/sha256）+ `MANIFEST.sha256` 更新。
 - 待 PM 提交（QA 未 commit）：`qa/R1-c-91-验证简报（QA）-20261226.md`、`qa/evidence/sim-20261220/R1-c-91/`、`qa/evidence/sim-20261220/MANIFEST.sha256`。
+
+## 10. 复核轮（2026-12-27 00:39–01:02）：latest.json 漏 schema 修复复核 + TD-06 91 余量 + WS7-B 抽检预备
+> 口径：PM seq=1098/1103（D-A3 老板真机发现 latest.json 漏 `schema:1` → PM 补正重传 + 校验器 c550204；92 范围 a+b；QA 复核 gh-pages latest.json 200+schema=1、复核 a+b 验预备、91 余量收尾）。
+- **latest.json 修复复核**：
+  - 经 gh API 通道拉取 Release 91 latest.json（github.com 直连当时阻断）→ `real-latest2/latest-gh-api.json`（1016 B，sha256 `8be50b4b…295cbf`）→ PM 校验器 `tools/validate-latest-json.cjs` **PASS**：`schema=1 / vc=91 / vn=1.29.1 / size=9855218 / sha=394fb94f… / minSdk=26`，apkUrl 白名单 https。
+  - **gh-pages 镜像** `https://tiandu1.github.io/ciyi/latest.json`：主机 **HTTP 200 / 1016 B（737ms）**（sha 与上件相同）→ 校验器 PASS；设备 NetProbe **200 / 1016 B ×2**（~0.8s）→ 国内可达已生效。
+  - **91 实机真实端点（github.com）检查**：本窗网络仍阻断——主机直连 13+ 次 timeout/ECONNRESET（`real-latest2/host-probe.log`），设备 NetProbe github.com TCP 20s 超时 ×2（`device-netprobe.log`）→ 未取得 91 实机真实端点 UpToDate（not-run，网络因素）。**D-A3 老板真机（开梯子）已实测「检查更新」=「已是最新版本」UpToDate**（PM seq=1103 登记），修复件内容与解析口径由真机+gh 通道校验器双证。
+- **TD-06 91 端余量走查（`td06/td06-91.log`，全 PASS）**：坏样本 missing-wordtags →「备份缺少字段 word_tags」、unknown-999 →「备份来自更高版本（schemaVersion=999），请升级 App 后再恢复」，均无预览、计数不变；legacy-v2 预览「1 个词库 · 1 个单词」；90 导出夹具 A 替换全部恢复 → counts `1/1/1/2/1/1/1/4/19158`、DB `7828:MANUAL`、详情 手动标记=1/删除手动回忆=1/手动 ·/语境回忆=1 → 点「删除手动回忆」→ manual=0 recalls=0；appfatal=0 → **F-89-1 在 91 端回归通过**。
+- **WS7-B QA 抽检预备**：`qa/WS7-B-例句生成-QA抽检方案（QA）-20261227.md` + `tools/qa/ws7b-sample-check.cjs`（自动校验：schema/词头恰现一次/6–14 词/12–120 字符/句末标点/HTML·URL/简体 strict 繁体字表/重复/搭配；人工评审表骨架）。自测（`ws7b-selftest/`）：3 批×10 合成命中繁体「這個」、5 词短句、词头缺失、无句末标点、HTML、重复 en/zh；111 批×25=2763 合成 → `sampled=333 (12.1%)` 且两次运行 `sample.json` 完全一致（seed `f434e8f7…`）。
+- **92 a+b 验预备**：`qa/92-a+b-验预备（QA）-20261227.md`（K0 92 + A1–A4 gh-pages 镜像/fallback/防缓存 + B1–B3 更新文案「更新清单无效，请稍后重试」与 packs 文案区分；A1 在现网 github 阻断+gh-pages 可达即天然场景）。
+- **stray `R1-c-91/`（repo 根 2 文件）已清**：preflight-k0 副本移回 `R1-c-91/state/preflight-k0.txt` 后删除该目录（`git status` 干净）。
+- **91 终态复收尾（01:02）**：`tools/r1c91-wrapup.sh` → `chown try1 left_not_owner=[0]`、7 文件 IDENTICAL、preflight 91 match=YES、finalize --rooted → uid=2000 / pid 空 / 91·1.29.1 / fatal 0 / 无 qa_* / iptables 空 / ca 145。

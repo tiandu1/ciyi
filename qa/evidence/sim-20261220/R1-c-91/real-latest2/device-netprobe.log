@@ -1,0 +1,6 @@
+== device NetProbe latest.json 2026-12-27 00:58:07
+probe url=https://github.com/tiandu1/ciyi/releases/latest/download/latest.json host=github.com port=443 attempts=2 intervalMs=800 timeoutMs=8000
+attempt=1 dnsMs=64 ip=20.6.7.17 tcpMs=125 tlsMs=222 httpCode=-1 bytes=-1 httpMs=-1 httpErr=SocketTimeoutException:timeout
+attempt=2 dnsMs=28 ip=20.6.7.17 tcpMs=-1 tlsMs=-1 httpCode=-1 bytes=-1 httpMs=-1 tlsErr=SocketTimeoutException:failed to connect to github.com/20.6.7.17 (port 443) from /10.0.2.15 (port 53638) after 8000ms httpErr=SocketTimeoutException:failed to connect to github.com/20.6.7.17 (port 443) from /10.0.2.15 (port 57144) after 8000ms
+== device NetProbe tiandu1.github.io packs.json (control)
+attempt=1 dnsMs=256 ip=185.199.110.153,185.199.109.153,185.199.108.153,185.199.111.153,2606:50c0:8000::153,2606:50c0:8003::153,2606:50c0:8002::153,2606:50c0:8001::153 tcpMs=108 tlsMs=310 httpCode=200 bytes=2097 httpMs=8822

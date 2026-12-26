@@ -1,0 +1,4 @@
+== 修复版 latest.json（经 gh release API 通道拉取；github.com 直连当前被阻断） 2026-12-27 00:58:04
+file=R1-c-91/real-latest2/latest-gh-api.json sha256=8be50b4bbb8ef2aabe37a71b67328c5ed93b8aa761db331e77045976c2295cbf bytes=1016
+PASS latest.json all required fields: schema=1 vc=91 vn=1.29.1 size=9855218 sha=394fb94f4f9f minSdk=26
+fields: schema=1 vc=91 vn=1.29.1 sha=394fb94f4f9fb10d7555869f915fad1250a4063a8b419ffe1c67cbe4a51d1034 size=9855218 minSdk=26 apkUrl=https://github.com/tiandu1/ciyi/releases/download/v1.29.1-91/ciyi-1.29.1-91-release-394fb94f4f9fb10d7555869f915fad1250a4063a8b419ffe1c67cbe4a51d1034.apk releasedAt=2026-12-26T05:05:00Z

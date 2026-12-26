@@ -1,0 +1,9 @@
+== gh-pages latest.json 复核 2026-12-27 01:00:39
+  host: http=200 bytes=1016 ms=737
+  validator: PASS latest.json all required fields: schema=1 vc=91 vn=1.29.1 size=9855218 sha=394fb94f4f9f minSdk=26 
+  fields: schema=1 vc=91 vn=1.29.1 sha=394fb94f4f9fb10d7555869f915fad1250a4063a8b419ffe1c67cbe4a51d1034 size=9855218 minSdk=26 apkUrl=https://github.com/tiandu1/ciyi/releases/download/v1.29.1-91/ciyi-1.29.1-91-release-394fb94f4f9fb10d7555869f915fad1250a4063a8b419ffe1c67cbe4a51d1034.apk
+  sha256=8be50b4bbb8ef2aabe37a71b67328c5ed93b8aa761db331e77045976c2295cbf
+  device NetProbe gh-pages latest.json:
+    attempt=1 dnsMs=23 ip=185.199.110.153,185.199.109.153,185.199.108.153,185.199.111.153,2606:50c0:8000::153,2606:50c0:8003::153,2606:50c0:8002::153,2606:50c0:8001::153 tcpMs=109 tlsMs=185 httpCode=200 bytes=1016 httpMs=825
+    attempt=2 dnsMs=0 ip=185.199.110.153,185.199.109.153,185.199.108.153,185.199.111.153,2606:50c0:8000::153,2606:50c0:8003::153,2606:50c0:8002::153,2606:50c0:8001::153 tcpMs=115 tlsMs=258 httpCode=200 bytes=1016 httpMs=1006
+== done 01:00:50

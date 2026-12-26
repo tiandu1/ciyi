@@ -1,0 +1,325 @@
+== WS7-B QA 抽检自动报告 2026-12-26T16:43:05.308Z
+batches=111 files=111 items=2763 seed=f434e8f7eae17312db26e5dba21d9ab3
+sample: rate=0.1 min_batch=3 min_total=30 -> sampled=333 (12.1%)
+auto_fails=2763 (in_sample=333) auto_warns=2763
+fail_rules={"headword_exact_once":2763}
+FAIL | w0 | headword_exact_once | headword=word0 hits=0
+FAIL | w1 | headword_exact_once | headword=word1 hits=0
+FAIL | w2 | headword_exact_once | headword=word2 hits=0
+FAIL | w3 | headword_exact_once | headword=word3 hits=0
+FAIL | w4 | headword_exact_once | headword=word4 hits=0
+FAIL | w5 | headword_exact_once | headword=word5 hits=0
+FAIL | w6 | headword_exact_once | headword=word6 hits=0
+FAIL | w7 | headword_exact_once | headword=word7 hits=0
+FAIL | w8 | headword_exact_once | headword=word8 hits=0
+FAIL | w9 | headword_exact_once | headword=word9 hits=0
+FAIL | w10 | headword_exact_once | headword=word10 hits=0
+FAIL | w11 | headword_exact_once | headword=word11 hits=0
+FAIL | w12 | headword_exact_once | headword=word12 hits=0
+FAIL | w13 | headword_exact_once | headword=word13 hits=0
+FAIL | w14 | headword_exact_once | headword=word14 hits=0
+FAIL | w15 | headword_exact_once | headword=word15 hits=0
+FAIL | w16 | headword_exact_once | headword=word16 hits=0
+FAIL | w17 | headword_exact_once | headword=word17 hits=0
+FAIL | w18 | headword_exact_once | headword=word18 hits=0
+FAIL | w19 | headword_exact_once | headword=word19 hits=0
+FAIL | w20 | headword_exact_once | headword=word20 hits=0
+FAIL | w21 | headword_exact_once | headword=word21 hits=0
+FAIL | w22 | headword_exact_once | headword=word22 hits=0
+FAIL | w23 | headword_exact_once | headword=word23 hits=0
+FAIL | w24 | headword_exact_once | headword=word24 hits=0
+FAIL | w25 | headword_exact_once | headword=word25 hits=0
+FAIL | w26 | headword_exact_once | headword=word26 hits=0
+FAIL | w27 | headword_exact_once | headword=word27 hits=0
+FAIL | w28 | headword_exact_once | headword=word28 hits=0
+FAIL | w29 | headword_exact_once | headword=word29 hits=0
+FAIL | w30 | headword_exact_once | headword=word30 hits=0
+FAIL | w31 | headword_exact_once | headword=word31 hits=0
+FAIL | w32 | headword_exact_once | headword=word32 hits=0
+FAIL | w33 | headword_exact_once | headword=word33 hits=0
+FAIL | w34 | headword_exact_once | headword=word34 hits=0
+FAIL | w35 | headword_exact_once | headword=word35 hits=0
+FAIL | w36 | headword_exact_once | headword=word36 hits=0
+FAIL | w37 | headword_exact_once | headword=word37 hits=0
+FAIL | w38 | headword_exact_once | headword=word38 hits=0
+FAIL | w39 | headword_exact_once | headword=word39 hits=0
+FAIL | w40 | headword_exact_once | headword=word40 hits=0
+FAIL | w41 | headword_exact_once | headword=word41 hits=0
+FAIL | w42 | headword_exact_once | headword=word42 hits=0
+FAIL | w43 | headword_exact_once | headword=word43 hits=0
+FAIL | w44 | headword_exact_once | headword=word44 hits=0
+FAIL | w45 | headword_exact_once | headword=word45 hits=0
+FAIL | w46 | headword_exact_once | headword=word46 hits=0
+FAIL | w47 | headword_exact_once | headword=word47 hits=0
+FAIL | w48 | headword_exact_once | headword=word48 hits=0
+FAIL | w49 | headword_exact_once | headword=word49 hits=0
+FAIL | w50 | headword_exact_once | headword=word50 hits=0
+FAIL | w51 | headword_exact_once | headword=word51 hits=0
+FAIL | w52 | headword_exact_once | headword=word52 hits=0
+FAIL | w53 | headword_exact_once | headword=word53 hits=0
+FAIL | w54 | headword_exact_once | headword=word54 hits=0
+FAIL | w55 | headword_exact_once | headword=word55 hits=0
+FAIL | w56 | headword_exact_once | headword=word56 hits=0
+FAIL | w57 | headword_exact_once | headword=word57 hits=0
+FAIL | w58 | headword_exact_once | headword=word58 hits=0
+FAIL | w59 | headword_exact_once | headword=word59 hits=0
+FAIL | w60 | headword_exact_once | headword=word60 hits=0
+FAIL | w61 | headword_exact_once | headword=word61 hits=0
+FAIL | w62 | headword_exact_once | headword=word62 hits=0
+FAIL | w63 | headword_exact_once | headword=word63 hits=0
+FAIL | w64 | headword_exact_once | headword=word64 hits=0
+FAIL | w65 | headword_exact_once | headword=word65 hits=0
+FAIL | w66 | headword_exact_once | headword=word66 hits=0
+FAIL | w67 | headword_exact_once | headword=word67 hits=0
+FAIL | w68 | headword_exact_once | headword=word68 hits=0
+FAIL | w69 | headword_exact_once | headword=word69 hits=0
+FAIL | w70 | headword_exact_once | headword=word70 hits=0
+FAIL | w71 | headword_exact_once | headword=word71 hits=0
+FAIL | w72 | headword_exact_once | headword=word72 hits=0
+FAIL | w73 | headword_exact_once | headword=word73 hits=0
+FAIL | w74 | headword_exact_once | headword=word74 hits=0
+FAIL | w75 | headword_exact_once | headword=word75 hits=0
+FAIL | w76 | headword_exact_once | headword=word76 hits=0
+FAIL | w77 | headword_exact_once | headword=word77 hits=0
+FAIL | w78 | headword_exact_once | headword=word78 hits=0
+FAIL | w79 | headword_exact_once | headword=word79 hits=0
+FAIL | w80 | headword_exact_once | headword=word80 hits=0
+FAIL | w81 | headword_exact_once | headword=word81 hits=0
+FAIL | w82 | headword_exact_once | headword=word82 hits=0
+FAIL | w83 | headword_exact_once | headword=word83 hits=0
+FAIL | w84 | headword_exact_once | headword=word84 hits=0
+FAIL | w85 | headword_exact_once | headword=word85 hits=0
+FAIL | w86 | headword_exact_once | headword=word86 hits=0
+FAIL | w87 | headword_exact_once | headword=word87 hits=0
+FAIL | w88 | headword_exact_once | headword=word88 hits=0
+FAIL | w89 | headword_exact_once | headword=word89 hits=0
+FAIL | w90 | headword_exact_once | headword=word90 hits=0
+FAIL | w91 | headword_exact_once | headword=word91 hits=0
+FAIL | w92 | headword_exact_once | headword=word92 hits=0
+FAIL | w93 | headword_exact_once | headword=word93 hits=0
+FAIL | w94 | headword_exact_once | headword=word94 hits=0
+FAIL | w95 | headword_exact_once | headword=word95 hits=0
+FAIL | w96 | headword_exact_once | headword=word96 hits=0
+FAIL | w97 | headword_exact_once | headword=word97 hits=0
+FAIL | w98 | headword_exact_once | headword=word98 hits=0
+FAIL | w99 | headword_exact_once | headword=word99 hits=0
+FAIL | w100 | headword_exact_once | headword=word100 hits=0
+FAIL | w101 | headword_exact_once | headword=word101 hits=0
+FAIL | w102 | headword_exact_once | headword=word102 hits=0
+FAIL | w103 | headword_exact_once | headword=word103 hits=0
+FAIL | w104 | headword_exact_once | headword=word104 hits=0
+FAIL | w105 | headword_exact_once | headword=word105 hits=0
+FAIL | w106 | headword_exact_once | headword=word106 hits=0
+FAIL | w107 | headword_exact_once | headword=word107 hits=0
+FAIL | w108 | headword_exact_once | headword=word108 hits=0
+FAIL | w109 | headword_exact_once | headword=word109 hits=0
+FAIL | w110 | headword_exact_once | headword=word110 hits=0
+FAIL | w111 | headword_exact_once | headword=word111 hits=0
+FAIL | w112 | headword_exact_once | headword=word112 hits=0
+FAIL | w113 | headword_exact_once | headword=word113 hits=0
+FAIL | w114 | headword_exact_once | headword=word114 hits=0
+FAIL | w115 | headword_exact_once | headword=word115 hits=0
+FAIL | w116 | headword_exact_once | headword=word116 hits=0
+FAIL | w117 | headword_exact_once | headword=word117 hits=0
+FAIL | w118 | headword_exact_once | headword=word118 hits=0
+FAIL | w119 | headword_exact_once | headword=word119 hits=0
+FAIL | w120 | headword_exact_once | headword=word120 hits=0
+FAIL | w121 | headword_exact_once | headword=word121 hits=0
+FAIL | w122 | headword_exact_once | headword=word122 hits=0
+FAIL | w123 | headword_exact_once | headword=word123 hits=0
+FAIL | w124 | headword_exact_once | headword=word124 hits=0
+FAIL | w125 | headword_exact_once | headword=word125 hits=0
+FAIL | w126 | headword_exact_once | headword=word126 hits=0
+FAIL | w127 | headword_exact_once | headword=word127 hits=0
+FAIL | w128 | headword_exact_once | headword=word128 hits=0
+FAIL | w129 | headword_exact_once | headword=word129 hits=0
+FAIL | w130 | headword_exact_once | headword=word130 hits=0
+FAIL | w131 | headword_exact_once | headword=word131 hits=0
+FAIL | w132 | headword_exact_once | headword=word132 hits=0
+FAIL | w133 | headword_exact_once | headword=word133 hits=0
+FAIL | w134 | headword_exact_once | headword=word134 hits=0
+FAIL | w135 | headword_exact_once | headword=word135 hits=0
+FAIL | w136 | headword_exact_once | headword=word136 hits=0
+FAIL | w137 | headword_exact_once | headword=word137 hits=0
+FAIL | w138 | headword_exact_once | headword=word138 hits=0
+FAIL | w139 | headword_exact_once | headword=word139 hits=0
+FAIL | w140 | headword_exact_once | headword=word140 hits=0
+FAIL | w141 | headword_exact_once | headword=word141 hits=0
+FAIL | w142 | headword_exact_once | headword=word142 hits=0
+FAIL | w143 | headword_exact_once | headword=word143 hits=0
+FAIL | w144 | headword_exact_once | headword=word144 hits=0
+FAIL | w145 | headword_exact_once | headword=word145 hits=0
+FAIL | w146 | headword_exact_once | headword=word146 hits=0
+FAIL | w147 | headword_exact_once | headword=word147 hits=0
+FAIL | w148 | headword_exact_once | headword=word148 hits=0
+FAIL | w149 | headword_exact_once | headword=word149 hits=0
+FAIL | w150 | headword_exact_once | headword=word150 hits=0
+FAIL | w151 | headword_exact_once | headword=word151 hits=0
+FAIL | w152 | headword_exact_once | headword=word152 hits=0
+FAIL | w153 | headword_exact_once | headword=word153 hits=0
+FAIL | w154 | headword_exact_once | headword=word154 hits=0
+FAIL | w155 | headword_exact_once | headword=word155 hits=0
+FAIL | w156 | headword_exact_once | headword=word156 hits=0
+FAIL | w157 | headword_exact_once | headword=word157 hits=0
+FAIL | w158 | headword_exact_once | headword=word158 hits=0
+FAIL | w159 | headword_exact_once | headword=word159 hits=0
+FAIL | w160 | headword_exact_once | headword=word160 hits=0
+FAIL | w161 | headword_exact_once | headword=word161 hits=0
+FAIL | w162 | headword_exact_once | headword=word162 hits=0
+FAIL | w163 | headword_exact_once | headword=word163 hits=0
+FAIL | w164 | headword_exact_once | headword=word164 hits=0
+FAIL | w165 | headword_exact_once | headword=word165 hits=0
+FAIL | w166 | headword_exact_once | headword=word166 hits=0
+FAIL | w167 | headword_exact_once | headword=word167 hits=0
+FAIL | w168 | headword_exact_once | headword=word168 hits=0
+FAIL | w169 | headword_exact_once | headword=word169 hits=0
+FAIL | w170 | headword_exact_once | headword=word170 hits=0
+FAIL | w171 | headword_exact_once | headword=word171 hits=0
+FAIL | w172 | headword_exact_once | headword=word172 hits=0
+FAIL | w173 | headword_exact_once | headword=word173 hits=0
+FAIL | w174 | headword_exact_once | headword=word174 hits=0
+FAIL | w175 | headword_exact_once | headword=word175 hits=0
+FAIL | w176 | headword_exact_once | headword=word176 hits=0
+FAIL | w177 | headword_exact_once | headword=word177 hits=0
+FAIL | w178 | headword_exact_once | headword=word178 hits=0
+FAIL | w179 | headword_exact_once | headword=word179 hits=0
+FAIL | w180 | headword_exact_once | headword=word180 hits=0
+FAIL | w181 | headword_exact_once | headword=word181 hits=0
+FAIL | w182 | headword_exact_once | headword=word182 hits=0
+FAIL | w183 | headword_exact_once | headword=word183 hits=0
+FAIL | w184 | headword_exact_once | headword=word184 hits=0
+FAIL | w185 | headword_exact_once | headword=word185 hits=0
+FAIL | w186 | headword_exact_once | headword=word186 hits=0
+FAIL | w187 | headword_exact_once | headword=word187 hits=0
+FAIL | w188 | headword_exact_once | headword=word188 hits=0
+FAIL | w189 | headword_exact_once | headword=word189 hits=0
+FAIL | w190 | headword_exact_once | headword=word190 hits=0
+FAIL | w191 | headword_exact_once | headword=word191 hits=0
+FAIL | w192 | headword_exact_once | headword=word192 hits=0
+FAIL | w193 | headword_exact_once | headword=word193 hits=0
+FAIL | w194 | headword_exact_once | headword=word194 hits=0
+FAIL | w195 | headword_exact_once | headword=word195 hits=0
+FAIL | w196 | headword_exact_once | headword=word196 hits=0
+FAIL | w197 | headword_exact_once | headword=word197 hits=0
+FAIL | w198 | headword_exact_once | headword=word198 hits=0
+FAIL | w199 | headword_exact_once | headword=word199 hits=0
+WARN | w0 | collocation_headword | "word0 plan" hw=word0
+WARN | w1 | collocation_headword | "word1 plan" hw=word1
+WARN | w2 | collocation_headword | "word2 plan" hw=word2
+WARN | w3 | collocation_headword | "word3 plan" hw=word3
+WARN | w4 | collocation_headword | "word4 plan" hw=word4
+WARN | w5 | collocation_headword | "word5 plan" hw=word5
+WARN | w6 | collocation_headword | "word6 plan" hw=word6
+WARN | w7 | collocation_headword | "word7 plan" hw=word7
+WARN | w8 | collocation_headword | "word8 plan" hw=word8
+WARN | w9 | collocation_headword | "word9 plan" hw=word9
+WARN | w10 | collocation_headword | "word10 plan" hw=word10
+WARN | w11 | collocation_headword | "word11 plan" hw=word11
+WARN | w12 | collocation_headword | "word12 plan" hw=word12
+WARN | w13 | collocation_headword | "word13 plan" hw=word13
+WARN | w14 | collocation_headword | "word14 plan" hw=word14
+WARN | w15 | collocation_headword | "word15 plan" hw=word15
+WARN | w16 | collocation_headword | "word16 plan" hw=word16
+WARN | w17 | collocation_headword | "word17 plan" hw=word17
+WARN | w18 | collocation_headword | "word18 plan" hw=word18
+WARN | w19 | collocation_headword | "word19 plan" hw=word19
+WARN | w20 | collocation_headword | "word20 plan" hw=word20
+WARN | w21 | collocation_headword | "word21 plan" hw=word21
+WARN | w22 | collocation_headword | "word22 plan" hw=word22
+WARN | w23 | collocation_headword | "word23 plan" hw=word23
+WARN | w24 | collocation_headword | "word24 plan" hw=word24
+WARN | w25 | collocation_headword | "word25 plan" hw=word25
+WARN | w26 | collocation_headword | "word26 plan" hw=word26
+WARN | w27 | collocation_headword | "word27 plan" hw=word27
+WARN | w28 | collocation_headword | "word28 plan" hw=word28
+WARN | w29 | collocation_headword | "word29 plan" hw=word29
+WARN | w30 | collocation_headword | "word30 plan" hw=word30
+WARN | w31 | collocation_headword | "word31 plan" hw=word31
+WARN | w32 | collocation_headword | "word32 plan" hw=word32
+WARN | w33 | collocation_headword | "word33 plan" hw=word33
+WARN | w34 | collocation_headword | "word34 plan" hw=word34
+WARN | w35 | collocation_headword | "word35 plan" hw=word35
+WARN | w36 | collocation_headword | "word36 plan" hw=word36
+WARN | w37 | collocation_headword | "word37 plan" hw=word37
+WARN | w38 | collocation_headword | "word38 plan" hw=word38
+WARN | w39 | collocation_headword | "word39 plan" hw=word39
+WARN | w40 | collocation_headword | "word40 plan" hw=word40
+WARN | w41 | collocation_headword | "word41 plan" hw=word41
+WARN | w42 | collocation_headword | "word42 plan" hw=word42
+WARN | w43 | collocation_headword | "word43 plan" hw=word43
+WARN | w44 | collocation_headword | "word44 plan" hw=word44
+WARN | w45 | collocation_headword | "word45 plan" hw=word45
+WARN | w46 | collocation_headword | "word46 plan" hw=word46
+WARN | w47 | collocation_headword | "word47 plan" hw=word47
+WARN | w48 | collocation_headword | "word48 plan" hw=word48
+WARN | w49 | collocation_headword | "word49 plan" hw=word49
+WARN | w50 | collocation_headword | "word50 plan" hw=word50
+WARN | w51 | collocation_headword | "word51 plan" hw=word51
+WARN | w52 | collocation_headword | "word52 plan" hw=word52
+WARN | w53 | collocation_headword | "word53 plan" hw=word53
+WARN | w54 | collocation_headword | "word54 plan" hw=word54
+WARN | w55 | collocation_headword | "word55 plan" hw=word55
+WARN | w56 | collocation_headword | "word56 plan" hw=word56
+WARN | w57 | collocation_headword | "word57 plan" hw=word57
+WARN | w58 | collocation_headword | "word58 plan" hw=word58
+WARN | w59 | collocation_headword | "word59 plan" hw=word59
+WARN | w60 | collocation_headword | "word60 plan" hw=word60
+WARN | w61 | collocation_headword | "word61 plan" hw=word61
+WARN | w62 | collocation_headword | "word62 plan" hw=word62
+WARN | w63 | collocation_headword | "word63 plan" hw=word63
+WARN | w64 | collocation_headword | "word64 plan" hw=word64
+WARN | w65 | collocation_headword | "word65 plan" hw=word65
+WARN | w66 | collocation_headword | "word66 plan" hw=word66
+WARN | w67 | collocation_headword | "word67 plan" hw=word67
+WARN | w68 | collocation_headword | "word68 plan" hw=word68
+WARN | w69 | collocation_headword | "word69 plan" hw=word69
+WARN | w70 | collocation_headword | "word70 plan" hw=word70
+WARN | w71 | collocation_headword | "word71 plan" hw=word71
+WARN | w72 | collocation_headword | "word72 plan" hw=word72
+WARN | w73 | collocation_headword | "word73 plan" hw=word73
+WARN | w74 | collocation_headword | "word74 plan" hw=word74
+WARN | w75 | collocation_headword | "word75 plan" hw=word75
+WARN | w76 | collocation_headword | "word76 plan" hw=word76
+WARN | w77 | collocation_headword | "word77 plan" hw=word77
+WARN | w78 | collocation_headword | "word78 plan" hw=word78
+WARN | w79 | collocation_headword | "word79 plan" hw=word79
+WARN | w80 | collocation_headword | "word80 plan" hw=word80
+WARN | w81 | collocation_headword | "word81 plan" hw=word81
+WARN | w82 | collocation_headword | "word82 plan" hw=word82
+WARN | w83 | collocation_headword | "word83 plan" hw=word83
+WARN | w84 | collocation_headword | "word84 plan" hw=word84
+WARN | w85 | collocation_headword | "word85 plan" hw=word85
+WARN | w86 | collocation_headword | "word86 plan" hw=word86
+WARN | w87 | collocation_headword | "word87 plan" hw=word87
+WARN | w88 | collocation_headword | "word88 plan" hw=word88
+WARN | w89 | collocation_headword | "word89 plan" hw=word89
+WARN | w90 | collocation_headword | "word90 plan" hw=word90
+WARN | w91 | collocation_headword | "word91 plan" hw=word91
+WARN | w92 | collocation_headword | "word92 plan" hw=word92
+WARN | w93 | collocation_headword | "word93 plan" hw=word93
+WARN | w94 | collocation_headword | "word94 plan" hw=word94
+WARN | w95 | collocation_headword | "word95 plan" hw=word95
+WARN | w96 | collocation_headword | "word96 plan" hw=word96
+WARN | w97 | collocation_headword | "word97 plan" hw=word97
+WARN | w98 | collocation_headword | "word98 plan" hw=word98
+WARN | w99 | collocation_headword | "word99 plan" hw=word99
+WARN | w100 | collocation_headword | "word100 plan" hw=word100
+WARN | w101 | collocation_headword | "word101 plan" hw=word101
+WARN | w102 | collocation_headword | "word102 plan" hw=word102
+WARN | w103 | collocation_headword | "word103 plan" hw=word103
+WARN | w104 | collocation_headword | "word104 plan" hw=word104
+WARN | w105 | collocation_headword | "word105 plan" hw=word105
+WARN | w106 | collocation_headword | "word106 plan" hw=word106
+WARN | w107 | collocation_headword | "word107 plan" hw=word107
+WARN | w108 | collocation_headword | "word108 plan" hw=word108
+WARN | w109 | collocation_headword | "word109 plan" hw=word109
+WARN | w110 | collocation_headword | "word110 plan" hw=word110
+WARN | w111 | collocation_headword | "word111 plan" hw=word111
+WARN | w112 | collocation_headword | "word112 plan" hw=word112
+WARN | w113 | collocation_headword | "word113 plan" hw=word113
+WARN | w114 | collocation_headword | "word114 plan" hw=word114
+WARN | w115 | collocation_headword | "word115 plan" hw=word115
+WARN | w116 | collocation_headword | "word116 plan" hw=word116
+WARN | w117 | collocation_headword | "word117 plan" hw=word117
+WARN | w118 | collocation_headword | "word118 plan" hw=word118
+WARN | w119 | collocation_headword | "word119 plan" hw=word119

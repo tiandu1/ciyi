@@ -1,0 +1,45 @@
+== WS7-B QA 抽检自动报告 2026-12-26T16:42:51.742Z
+batches=3 files=3 items=30 seed=7fa62755761bc39c1469cb3d21c6e262
+sample: rate=0.1 min_batch=3 min_total=30 -> sampled=30 (100.0%)
+auto_fails=40 (in_sample=40) auto_warns=0
+fail_rules={"dup_example_zh":21,"dup_example_en":12,"traditional_chars":1,"en_length_words":2,"headword_exact_once":2,"en_terminal_punct":1,"html_or_url":1}
+FAIL | w1 | dup_example_zh | same as w0
+FAIL | w2 | dup_example_zh | same as w0
+FAIL | w3 | dup_example_zh | same as w0
+FAIL | w4 | dup_example_zh | same as w0
+FAIL | w5 | dup_example_zh | same as w0
+FAIL | w6 | dup_example_zh | same as w0
+FAIL | w7 | dup_example_zh | same as w0
+FAIL | w8 | dup_example_zh | same as w0
+FAIL | w9 | dup_example_zh | same as w0
+FAIL | w100 | dup_example_en | same as w0
+FAIL | w100 | dup_example_zh | same as w0
+FAIL | w101 | traditional_chars | hits=這個 "這個方法很有效。" | "ability plan"
+FAIL | w102 | en_length_words | words=5 "This is a short sentence."
+FAIL | w102 | headword_exact_once | headword=absorb hits=0
+FAIL | w104 | en_length_words | words=5 "They will academic the plan"
+FAIL | w104 | en_terminal_punct | They will academic the plan
+FAIL | w105 | headword_exact_once | headword=accept hits=2
+FAIL | w108 | html_or_url | We could accompany <b>this</b> code quickly. | 我们可以快速完成这段代码。
+FAIL | w109 | dup_example_en | same as w9
+FAIL | w109 | dup_example_zh | same as w0
+FAIL | w200 | dup_example_en | same as w0
+FAIL | w200 | dup_example_zh | same as w0
+FAIL | w201 | dup_example_en | same as w1
+FAIL | w201 | dup_example_zh | same as w0
+FAIL | w202 | dup_example_en | same as w2
+FAIL | w202 | dup_example_zh | same as w0
+FAIL | w203 | dup_example_en | same as w3
+FAIL | w203 | dup_example_zh | same as w0
+FAIL | w204 | dup_example_en | same as w4
+FAIL | w204 | dup_example_zh | same as w0
+FAIL | w205 | dup_example_en | same as w5
+FAIL | w205 | dup_example_zh | same as w0
+FAIL | w206 | dup_example_en | same as w6
+FAIL | w206 | dup_example_zh | same as w0
+FAIL | w207 | dup_example_en | same as w7
+FAIL | w207 | dup_example_zh | same as w0
+FAIL | w208 | dup_example_en | same as w8
+FAIL | w208 | dup_example_zh | same as w0
+FAIL | w209 | dup_example_en | same as w9
+FAIL | w209 | dup_example_zh | same as w0

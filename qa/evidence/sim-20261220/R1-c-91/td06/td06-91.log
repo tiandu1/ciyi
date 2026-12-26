@@ -1,0 +1,29 @@
+===== 91 TD-06 余量走查 2026-12-27 00:46:28 ver=[versionCode=91minSdk=26targetSdk=37]
+  screen_timeout=1800000 focus=[  mCurrentFocus=Window{dfc64f6 u0 com.ciyi.app/com.ciyi.app.MainActivi]
+  start counts=0/0/0/1/0/0/0/4/19158 
+== (a) bad samples
+A:/projects/ciyi_qa_work/sim-20261220/R1-c-prep-20261223/td06-fixtures/qa-bad-df08-missing-wordtags.json: 1 file pushed, 0 skipped. 0.8 MB/s (513 bytes in 0.001s)
+  pick [qa-bad-missing.json] -> [350 1375]
+  bad1: err=["备份缺少字段 word_tags" | "" |  | TextView | false | [99,2142][459,2208] ] 替换全部=0 counts=0/0/0/1/0/0/0/4/19158 
+A:/projects/ciyi_qa_work/sim-20261220/R1-c-prep-20261223/td06-fixtures/qa-bad-unknown-version-999.json: 1 file pushed, 0 skipped. 0.1 MB/s (514 bytes in 0.006s)
+  pick [qa-bad-unknown.json] -> [835 1375]
+  bad2: err=["备份来自更高版本（schemaVersion=999），请升级 App 后再恢复" | "" |  | TextView |  ] 替换全部=0 counts=0/0/0/1/0/0/0/4/19158 
+== (b) legacy-v2 preview
+A:/projects/ciyi_qa_work/sim-20261220/R1-c-prep-20261223/td06-fixtures/qa-bad-df08-legacy-v2.json: 1 file pushed, 0 skipped. 0.0 MB/s (297 bytes in 0.014s)
+  pick [qa-bad-legacy.json] -> [350 2001]
+  legacy: title=1 替换全部=1 info=["1 个词库 · 1 个单词" | "" |  | TextView | false | [166,824][482,882] ]
+== (c) fixture A (90 export, MANUAL) replace-all -> detail manual -> delete
+A:/projects/ciyi_qa_work/sim-20261220/R1-c-90/td06/exports/fixtureA90-export.json: 1 file pushed, 0 skipped. 38.6 MB/s (5287358 bytes in 0.131s)
+  pick [ciyi-backup-qa91-fixtureA.json] -> [350 1375]
+  preview: ["4 个词库 · 7826 个单词" | "" |  | TextView | false | [166,824][545,882] "1 条学习进度 · 1 条复习记录 · 1 条卡片夹" | "" |  | TextView | false | [1 ]
+  tap 替换全部 [590 1668]
+  tap 确认替换 [804 1352]
+  restored=yes@4
+  after restore: counts=1/1/1/2/1/1/1/4/19158 （期望 1/1/1/2/1/1/1/4/19158）
+  DB recalls: 7828:MANUAL 
+  pick result [448 732]
+  detail: 手动标记=1 删除手动回忆=1 手动_=1 语境回忆=1
+  tap 删除手动回忆 [845 1986]
+  after delete: manual=0  recalls=0  detail手动标记=0 删除=0
+  END appfatal=0 pid=27628
+===== 91 TD-06 余量走查 done 2026-12-27 00:56:31 =====

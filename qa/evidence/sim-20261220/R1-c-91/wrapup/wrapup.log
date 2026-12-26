@@ -1,5 +1,4 @@
-===== 91 wrapup 2026-12-26 05:46:55 =====
-  killed 19296 node.exe
+===== 91 wrapup 2026-12-27 01:01:47 =====
   env: iptables=[Chain OUTPUT (policy ACCEPT) target     prot opt source               destination         ] ca_in_zygote=145
   uid=10164:10164
   chown try1 left_not_owner=[0]
@@ -9,7 +8,7 @@ HASH CHECK: 7 files IDENTICAL to baseline OK
 List of devices attached
 emulator-5554	device
 [ok] 收尾完成
-    == post-finalize 2026-12-26 05:47:23 ==
+    == post-finalize 2026-12-27 01:02:17 ==
     id: uid=2000(shell) gid=2000(shell)
     pid: 
     version:     versionCode=91 minSdk=26 targetSdk=37     versionName=1.29.1 
@@ -21,4 +20,4 @@ emulator-5554	device
     -- /data/local/tmp qa_*: ls: /data/local/tmp/qa_*: No such file or directory 
     -- sdcard Download qa-*: ls: /sdcard/Download/qa-*: No such file or directory 
     -- sdcard Android/data com.ciyi: ls: /sdcard/Android/data/com.ciyi.app: No such file or directory 
-===== 91 wrapup done 2026-12-26 05:47:28 =====
+===== 91 wrapup done 2026-12-27 01:02:22 =====

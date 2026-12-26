@@ -1,0 +1,2 @@
+batches=111 items=2763 sampled=333 (12.1%) auto_fails=2763 fail_in_sample=333 warns=2763 seed=f434e8f7eae17312
+门禁建议：auto_fails>0 → 阻断；样本内 Critical（错译/虚构）>0 → 对应批返工重生成后重新抽检；轻微问题率 >5% → 复查该批。

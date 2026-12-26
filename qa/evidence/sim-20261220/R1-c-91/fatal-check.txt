@@ -1,4 +1,5 @@
 ## R1-c-91 fatal/anr 汇总（app 进程；见各 log）
+./td06/td06-91.log ::   END appfatal=0 pid=27628
 ./wrapup/wrapup.log ::     fatal_after_finalize(app): 0
 ./ws6/real-latest.log ::   final: prefs=[<?xml version='1.0' encoding='utf-8' standalone='yes' ?> <map> <long name="last_attempt_ms" value="1798235154295" /> </map> ] appfatal=0
 ./ws6/ws6-a.log ::   END appfatal=0 pid=14693
