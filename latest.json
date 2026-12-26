@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "versionCode": 91,
+  "versionName": "1.29.1",
+  "apkUrl": "https://github.com/tiandu1/ciyi/releases/download/v1.29.1-91/ciyi-1.29.1-91-release-394fb94f4f9fb10d7555869f915fad1250a4063a8b419ffe1c67cbe4a51d1034.apk",
+  "sha256": "394fb94f4f9fb10d7555869f915fad1250a4063a8b419ffe1c67cbe4a51d1034",
+  "sizeBytes": 9855218,
+  "changelog": "1.29.1(91)：WS6/A 应用内自动更新（启动 24h 节流自动检查/设置开关关=零网络/手动检查/新版弹窗 changelog/下载进度+取消/sha256+size 校验/FileProvider+未知来源引导+onResume 续装/降级保护/缓存清理）；F-90-1 免崩修（安装能力缺失时引导手动下载，不再崩溃）；O-90-1 删空空态按钮统一「导入词本」。权限 6 项（新增 REQUEST_INSTALL_PACKAGES）。注意：90 用户请手动下载 91 APK 覆盖安装——应用内安装能力自 91 起可用（90 无 REQUEST_INSTALL_PACKAGES/FileProvider，不在 90 端修）。",
+  "releasedAt": "2026-12-26T05:05:00Z",
+  "minSdk": 26
+}
