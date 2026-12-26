@@ -96,7 +96,7 @@ class DownloadClient(
         return last
     }
 
-    /** WS6/A：拉取 latest.json（同样端点 fallback/重试/防缓存/上限；校验失败 INVALID_MANIFEST）。 */
+    /** WS6/A：拉取 latest.json（端点 fallback/重试/防缓存/上限；校验失败 UPDATE_MANIFEST_INVALID「更新清单无效，请稍后重试」）。 */
     suspend fun fetchLatest(
         endpoints: List<String> = UpdateEndpoints.LATEST_ENDPOINTS,
         nowMs: Long = System.currentTimeMillis(),
@@ -119,9 +119,9 @@ class DownloadClient(
                     is DownloadResult.Success -> return result
                     is DownloadResult.Failure -> {
                         last = result
-                        if (result.failure == DownloadFailure.UNTRUSTED_URL ||
-                            result.failure == DownloadFailure.INVALID_MANIFEST
-                        ) return result
+                        if (result.failure == DownloadFailure.UNTRUSTED_URL) return result
+                        // 更新清单端点无效：不重试同一端点，换下一候选端点（gh-pages 镜像异常时回退 github）。
+                        if (result.failure == DownloadFailure.UPDATE_MANIFEST_INVALID) break
                         if (attempt + 1 < DownloadPolicy.INDEX_ATTEMPTS_PER_URL) sleepBackoff(attempt)
                     }
                 }
@@ -139,18 +139,18 @@ class DownloadClient(
             is DownloadResult.Success -> opened.value
         }
         try {
-            val body = response.body ?: return DownloadResult.Failure(DownloadFailure.INVALID_MANIFEST)
+            val body = response.body ?: return DownloadResult.Failure(DownloadFailure.UPDATE_MANIFEST_INVALID)
             val bytes = readLimited(body, DownloadPolicy.MAX_INDEX_BYTES)
-                ?: return DownloadResult.Failure(DownloadFailure.INVALID_MANIFEST)
+                ?: return DownloadResult.Failure(DownloadFailure.UPDATE_MANIFEST_INVALID)
             val parsed = UpdateManifestCodec.parse(bytes.toString(Charsets.UTF_8))
             return if (parsed.ok) DownloadResult.Success(parsed.manifest!!)
-            else DownloadResult.Failure(DownloadFailure.INVALID_MANIFEST)
+            else DownloadResult.Failure(DownloadFailure.UPDATE_MANIFEST_INVALID)
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
             return DownloadResult.Failure(
                 if (e is SocketTimeoutException || e is IOException) DownloadFailure.OFFLINE_OR_TIMEOUT
-                else DownloadFailure.INVALID_MANIFEST
+                else DownloadFailure.UPDATE_MANIFEST_INVALID
             )
         } finally {
             closeQuietly(response.body)

@@ -48,9 +48,11 @@ object UpdateEndpoints {
         "https://raw.githubusercontent.com/tiandu1/ciyi/gh-pages/packs.json",
     )
 
-    /** App 更新清单（A 阶段用）：releases/latest → 滚动 tag。 */
+    /** App 更新清单：gh-pages 镜像首选（tiandu1.github.io 国内可达，随每次 Release 同步发布）；github 主源与滚动 tag 兜底。 */
+    const val LATEST_JSON_MIRROR = "https://tiandu1.github.io/ciyi/latest.json"
     const val LATEST_JSON = "https://github.com/tiandu1/ciyi/releases/latest/download/latest.json"
     val LATEST_ENDPOINTS = listOf(
+        LATEST_JSON_MIRROR,
         LATEST_JSON,
         "https://github.com/tiandu1/ciyi/releases/download/update-latest/latest.json",
     )

@@ -2,6 +2,8 @@ package com.ciyi.app.ui
 
 import com.ciyi.app.core.InstallRoute
 import com.ciyi.app.core.UpdatePolicy
+import com.ciyi.app.data.DownloadFailure
+import com.ciyi.app.data.UpdateEndpoints
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -127,6 +129,16 @@ class UpdateWiringTest {
         val manifest = file("app/src/main/AndroidManifest.xml")
         assertTrue(manifest.contains("android.permission.INTERNET"))
         assertTrue(manifest.contains("android.permission.REQUEST_INSTALL_PACKAGES"))
+        // 92 a+b 预备：gh-pages 镜像首选 + 更新清单独立失败文案（VM 用 result.userMessage 展示）。
+        assertTrue("gh-pages latest 镜像首选", UpdateEndpoints.LATEST_ENDPOINTS.first() == UpdateEndpoints.LATEST_JSON_MIRROR)
+        assertTrue(UpdateEndpoints.LATEST_JSON_MIRROR == "https://tiandu1.github.io/ciyi/latest.json")
+        assertTrue(UpdateEndpoints.LATEST_ENDPOINTS.contains(UpdateEndpoints.LATEST_JSON))
+        assertTrue(UpdateEndpoints.LATEST_ENDPOINTS.all(UpdateEndpoints::isAllowedUrl))
+        assertTrue(DownloadFailure.UPDATE_MANIFEST_INVALID.userMessage() == "更新清单无效，请稍后重试")
+        assertTrue(DownloadFailure.INVALID_MANIFEST.userMessage() == "词库清单无效或已过期，请稍后重试")
+        assertFalse(DownloadFailure.UPDATE_MANIFEST_INVALID.userMessage() == DownloadFailure.INVALID_MANIFEST.userMessage())
+        assertTrue("VM 更新流展示独立失败文案", vm.contains("val msg = \"检查失败：\${result.userMessage}\""))
+        assertFalse("更新流不得再复用词库清单旧文案", vm.contains("检查失败：词库清单无效"))
     }
 
     @Test fun updatePathsAndFileProviderManifestMatch91Stage() {

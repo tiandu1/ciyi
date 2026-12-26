@@ -54,6 +54,8 @@ class NetworkPolicyWiringTest {
         )
         assertTrue(UpdateEndpoints.PACK_INDEX_ENDPOINTS.all(UpdateEndpoints::isAllowedUrl))
         assertTrue(UpdateEndpoints.LATEST_ENDPOINTS.all(UpdateEndpoints::isAllowedUrl))
+        assertEquals(UpdateEndpoints.LATEST_JSON_MIRROR, UpdateEndpoints.LATEST_ENDPOINTS.first())
+        assertEquals("https://tiandu1.github.io/ciyi/latest.json", UpdateEndpoints.LATEST_JSON_MIRROR)
         assertFalse(UpdateEndpoints.isAllowedUrl("http://github.com/x"))
         assertFalse(UpdateEndpoints.isAllowedUrl("https://example.com/x"))
         assertFalse(UpdateEndpoints.isAllowedUrl("https://user:pass@github.com/x"))

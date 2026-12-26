@@ -6,6 +6,8 @@ enum class DownloadFailure(val message: String) {
     HTTP_STATUS("下载服务暂不可用，请稍后重试"),
     UNTRUSTED_URL("下载地址不受信任，已停止下载"),
     INVALID_MANIFEST("词库清单无效或已过期，请稍后重试"),
+    /** 92：更新清单独立失败文案（不与词库包清单混用）。 */
+    UPDATE_MANIFEST_INVALID(UpdateManifestCodec.ERROR_MESSAGE),
     SIZE_MISMATCH("下载文件大小不符，已删除临时文件，请重试"),
     HASH_MISMATCH("下载校验失败，已删除临时文件，请重试"),
     PACK_INVALID("词库包内容校验失败，未安装，请重试"),

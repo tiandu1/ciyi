@@ -4,6 +4,7 @@ import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.ByteArrayInputStream
@@ -47,6 +48,7 @@ class UpdateDownloadTest {
     @Test fun fetchLatestParsesAndFallsBackOnFailures() = runBlocking {
         val t = 1_700_000_040_000L
         val minute = t / 60_000L
+        // 92-a：gh-pages 镜像首选（tiandu1.github.io），失败后回退 github releases/latest。
         val transport = FakeTransport { url ->
             if (url.startsWith(UpdateEndpoints.LATEST_ENDPOINTS[0])) throw IOException("fail")
             ok(manifestJson().toByteArray())
@@ -55,15 +57,48 @@ class UpdateDownloadTest {
         assertTrue(result is DownloadResult.Success)
         assertEquals(91, (result as DownloadResult.Success).value.versionCode)
         assertEquals(3, transport.calls.size)
-        assertEquals("https://github.com/tiandu1/ciyi/releases/latest/download/latest.json?t=$minute", transport.calls[0])
+        assertEquals("${UpdateEndpoints.LATEST_JSON_MIRROR}?t=$minute", transport.calls[0])
         assertEquals(transport.calls[0], transport.calls[1])
-        assertTrue(transport.calls[2].startsWith(UpdateEndpoints.LATEST_ENDPOINTS[1]) && transport.calls[2].endsWith("?t=$minute"))
+        assertEquals("${UpdateEndpoints.LATEST_JSON}?t=$minute", transport.calls[2])
 
-        val invalid = DownloadClient(FakeTransport { ok("{}".toByteArray()) }, backoffMs = emptyList()).fetchLatest()
-        assertEquals(DownloadFailure.INVALID_MANIFEST, (invalid as DownloadResult.Failure).failure)
+        // 92-b：更新清单解析失败用独立文案「更新清单无效，请稍后重试」，不复用词库清单文案。
+        val invalidTransport = FakeTransport { ok("{}".toByteArray()) }
+        val invalid = DownloadClient(invalidTransport, backoffMs = emptyList()).fetchLatest()
+        assertEquals(DownloadFailure.UPDATE_MANIFEST_INVALID, (invalid as DownloadResult.Failure).failure)
+        assertEquals("更新清单无效，请稍后重试", invalid.userMessage)
+        assertNotEquals(DownloadFailure.INVALID_MANIFEST.message, invalid.userMessage)
+        assertEquals("词库清单无效或已过期，请稍后重试", DownloadFailure.INVALID_MANIFEST.message)
+        // 无效清单不重试同一端点（每端点 1 次），但会尝试后续端点
+        assertEquals(UpdateEndpoints.LATEST_ENDPOINTS.size, invalidTransport.calls.size)
         val http = DownloadClient(FakeTransport { TransportResponse(404, 0, null, null) }, backoffMs = emptyList()).fetchLatest()
         assertEquals(DownloadFailure.HTTP_STATUS, (http as DownloadResult.Failure).failure)
         assertEquals(404, http.httpStatus)
+    }
+
+    @Test fun invalidLatestMirrorFallsThroughToNextEndpointAndKeepsCacheBuster() = runBlocking {
+        val t = 1_700_000_040_000L
+        val minute = t / 60_000L
+        val transport = FakeTransport { url ->
+            // 模拟 gh-pages 镜像返回坏 JSON（如 404 兜底 HTML/部署中），应回退 github 主源成功。
+            if (url.startsWith(UpdateEndpoints.LATEST_JSON_MIRROR)) ok("not-json".toByteArray())
+            else ok(manifestJson().toByteArray())
+        }
+        val result = DownloadClient(transport, backoffMs = emptyList()).fetchLatest(nowMs = t)
+        assertTrue("镜像坏清单应回退下一端点成功", result is DownloadResult.Success)
+        assertEquals(2, transport.calls.size)
+        assertEquals("${UpdateEndpoints.LATEST_JSON_MIRROR}?t=$minute", transport.calls[0])
+        assertEquals("${UpdateEndpoints.LATEST_JSON}?t=$minute", transport.calls[1])
+        // 端点顺序与白名单：gh-pages 首选 → github latest → 滚动 tag update-latest。
+        assertEquals(
+            listOf(
+                UpdateEndpoints.LATEST_JSON_MIRROR,
+                UpdateEndpoints.LATEST_JSON,
+                "https://github.com/tiandu1/ciyi/releases/download/update-latest/latest.json",
+            ),
+            UpdateEndpoints.LATEST_ENDPOINTS,
+        )
+        assertEquals("tiandu1.github.io", java.net.URI(UpdateEndpoints.LATEST_JSON_MIRROR).host)
+        assertTrue(UpdateEndpoints.LATEST_ENDPOINTS.all(UpdateEndpoints::isAllowedUrl))
     }
 
     @Test fun downloadApkSuccessProgressAndCleanupOldFiles() = runBlocking {
