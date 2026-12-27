@@ -1,0 +1,26 @@
+===== 92 A1 real-public latest check 2026-12-27 23:59:24
+  env: iptables=[Chain OUTPUT (policy ACCEPT) target     prot opt source               destination         ]
+== A1a real endpoints (no intercept): mirror https://tiandu1.github.io/ciyi/latest.json vc92 (host-verified 200/752B)
+  after 13s: dialog=0 focus=[  mCurrentFocus=Window{aa27f2e u0 com.ciyi.app/com.ciyi.app.MainActivi]
+INFO | prefs | enabled=(absent) last_attempt_ms=1798387179744 pending_apk_version=(absent) last_seen_version_code=(absent)
+PASS | prefs | enabled==true | absent(默认 true)
+PASS | prefs | last_attempt_after | 1798387179744 >= 1798387169816
+PASS | prefs | pending_absent | absent
+RESULT prefs bad=0
+  prefs: <?xml version='1.0' encoding='utf-8' standalone='yes' ?> <map> <long name="last_attempt_ms" value="1798387179744" /> </map> 
+  card=found@5
+  A1a status=["已是最新版本" | "" |  | TextView | false | [88,1743][268,1809] ]
+== A1b simulate github.com blocked (iptables DROP)
+  github IPs=[57.155.223.240 ]
+  drop rules: [    0     0 DROP       6    --  *      *       0.0.0.0/0            57.155.223.240       tcp dpt:443 ]
+  after 13s: dialog=0
+INFO | prefs | enabled=(absent) last_attempt_ms=1798387260593 pending_apk_version=(absent) last_seen_version_code=(absent)
+PASS | prefs | last_attempt_after | 1798387260593 >= 1798387253950
+PASS | prefs | pending_absent | absent
+RESULT prefs bad=0
+  card=found@5
+  A1b status=["已是最新版本" | "" |  | TextView | false | [88,1743][268,1809] ]
+  drop counters after: [    0     0 DROP       6    --  *      *       0.0.0.0/0            57.155.223.240       tcp dpt:443 ]
+  drop rules cleaned: [0]
+  END appfatal=0 pid=31831
+===== 92 A1 done 2026-12-28 00:02:12 =====

@@ -7,7 +7,9 @@
 //   GET 其它          → 404
 // 用法：
 //   node ws6-serve.cjs --apk <91.apk> --version-code 91 --version-name 1.29.1 [--port 8443] [--cert server.pem --key server.key] [--mode-file mode.txt] [--log requests.log] [--sha <hex>]
-// mode 文件内容（单行）：good | uptodate | unsupported | badhash | badsize | invalid | slow（默认 good）
+// mode 文件内容（单行）：good | uptodate | unsupported | badhash | badsize | invalid | slow | err500（默认 good）
+// 92 起支持按主机覆盖（多行 key=value，key ∈ default / tiandu1.github.io / github.com / packs）：
+//   例：default=good / tiandu1.github.io=invalid（镜像坏清单→github 回退）；packs=invalid（/ciyi/packs.json 返回坏索引）
 const https = require("node:https");
 const fs = require("node:fs");
 const path = require("node:path");
@@ -31,7 +33,16 @@ const apkBuf = fs.readFileSync(APK);
 const apkSha = String(arg("sha", "") || crypto.createHash("sha256").update(apkBuf).digest("hex"));
 const ts = () => new Date().toISOString().slice(11, 19);
 const log = (s) => fs.appendFileSync(LOG, `[${ts()}] ${s}\n`);
-const mode = () => { try { return fs.readFileSync(MODEF, "utf8").trim() || "good"; } catch { return "good"; } };
+const modeRaw = () => { try { return fs.readFileSync(MODEF, "utf8").trim() || "good"; } catch { return "good"; } };
+// 92：mode 文件支持按主机覆盖（多行 key=value：default / tiandu1.github.io / github.com / packs）；单行旧格式保持兼容。
+function modeFor(host, u) {
+  const raw = modeRaw();
+  if (!raw.includes("=")) return raw;
+  const map = {};
+  for (const line of raw.split(/\r?\n/)) { const i = line.indexOf("="); if (i > 0) map[line.slice(0, i).trim()] = line.slice(i + 1).trim(); }
+  const key = u === "/ciyi/packs.json" ? "packs" : (host.split(":")[0] || "");
+  return map[key] || map.default || "good";
+}
 function latestJson(m) {
   const base = { schema: 1, versionCode: VC, versionName: VN, apkUrl: `https://github.com/tiandu1/ciyi/releases/download/v${VN}-${VC}/ciyi-${VN}-${VC}-release.apk`, sha256: apkSha, sizeBytes: apkBuf.length, changelog: "1.29.1(91) QA 更新测试：应用内自动更新（测试清单）", releasedAt: "2026-12-26T00:00:00Z", minSdk: 26, mirrors: [] };
   if (m === "uptodate") { base.versionCode = VC - 1; }
@@ -48,9 +59,34 @@ const server = https.createServer({ key: fs.readFileSync(KEY), cert: fs.readFile
   req.on("data", (c) => { body += c.length; });
   req.on("end", () => {
     const u = (req.url || "").split("?")[0];
-    const m = mode();
+    const m = modeFor(host, u);
     const head = `${req.method} ${req.url} host=${host} ua="${ua}" reqHeaders=${Object.keys(req.headers).filter((k) => !["host", "user-agent", "accept-encoding"].includes(k)).join(",")} body=${body}`;
     if (req.method !== "GET") { res.writeHead(405); res.end("method not allowed"); log(`${head} -> 405`); return; }
+    if (m === "err500") {
+      res.writeHead(500, { "Content-Type": "text/plain" });
+      res.end("server error");
+      log(`${head} -> 500 mode=err500`);
+      return;
+    }
+    if (u === "/ciyi/packs.json") {
+      if (m === "invalid") {
+        const data = Buffer.from("{\"schema\":1}", "utf8");
+        res.writeHead(200, { "Content-Type": "application/json", "Content-Length": data.length });
+        res.end(data);
+        log(`${head} -> 200 packs.json mode=invalid ${data.length}B`);
+        return;
+      }
+      const packs = "A:/projects/ciyi/release/packs.json";
+      if (fs.existsSync(packs)) {
+        const data = fs.readFileSync(packs);
+        res.writeHead(200, { "Content-Type": "application/json", "Content-Length": data.length });
+        res.end(data);
+        log(`${head} -> 200 packs.json mode=${m} ${data.length}B`);
+        return;
+      }
+      res.writeHead(404); res.end("not found"); log(`${head} -> 404 packs.json`);
+      return;
+    }
     if (u.endsWith("/latest.json")) {
       const data = latestJson(m);
       res.writeHead(200, { "Content-Type": "application/json", "Content-Length": data.length });

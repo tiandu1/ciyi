@@ -1,0 +1,43 @@
+[16:02:19] == ws6-serve listening 127.0.0.1:8443 apk=ciyi-1.29.2-92-release-269dc6bcd153b98dfadc3086314866e0ae9e6564fc11d5ded01b821e5b47df01.apk bytes=9871598 vc=93 vn=1.29.3 2026-12-27T16:02:19.891Z
+[16:02:39] GET /ciyi/latest.json?t=29973122 host=tiandu1.github.io ua="ciyi" reqHeaders=cache-control,pragma,accept,connection body=0 -> 200 latest.json mode=default=good 391B
+[16:03:13] GET /ciyi/latest.json?t=29973123 host=tiandu1.github.io ua="ciyi" reqHeaders=cache-control,pragma,accept,connection body=0 -> 200 latest.json mode=default=good
+tiandu1.github.io=invalid 391B
+[16:03:51] GET /tiandu1/ciyi/releases/download/v1.29.3-93/ciyi-1.29.3-93-release.apk host=github.com ua="Dalvik/2.1.0 (Linux; U; Android 15; Android SDK built for x86_64 Build/AE3A.240806.019)" reqHeaders=connection body=0 -> 200 apk 9871598B
+[16:04:25] GET /ciyi/latest.json?t=29973124 host=tiandu1.github.io ua="ciyi" reqHeaders=cache-control,pragma,accept,connection body=0 -> 200 latest.json mode=default=good
+tiandu1.github.io=err500 391B
+[16:05:24] == ws6-serve listening 127.0.0.1:8443 apk=ciyi-1.29.2-92-release-269dc6bcd153b98dfadc3086314866e0ae9e6564fc11d5ded01b821e5b47df01.apk bytes=9871598 vc=93 vn=1.29.3 2026-12-27T16:05:24.643Z
+[16:05:57] TLS_CLIENT_ERROR ERR_SSL_SSL/TLS_ALERT_CERTIFICATE_UNKNOWN B0010000:error:0A000416:SSL routines:ssl3_read_bytes:ssl/tls alert certificate unknown:openssl\ssl\r
+[16:05:58] TLS_CLIENT_ERROR ERR_SSL_SSL/TLS_ALERT_CERTIFICATE_UNKNOWN B0010000:error:0A000416:SSL routines:ssl3_read_bytes:ssl/tls alert certificate unknown:openssl\ssl\r
+[16:05:58] TLS_CLIENT_ERROR ERR_SSL_SSL/TLS_ALERT_CERTIFICATE_UNKNOWN B0010000:error:0A000416:SSL routines:ssl3_read_bytes:ssl/tls alert certificate unknown:openssl\ssl\r
+[16:05:58] TLS_CLIENT_ERROR ERR_SSL_SSL/TLS_ALERT_CERTIFICATE_UNKNOWN B0010000:error:0A000416:SSL routines:ssl3_read_bytes:ssl/tls alert certificate unknown:openssl\ssl\r
+[16:05:58] TLS_CLIENT_ERROR ERR_SSL_SSL/TLS_ALERT_CERTIFICATE_UNKNOWN B0010000:error:0A000416:SSL routines:ssl3_read_bytes:ssl/tls alert certificate unknown:openssl\ssl\r
+[16:05:59] TLS_CLIENT_ERROR ERR_SSL_SSL/TLS_ALERT_CERTIFICATE_UNKNOWN B0010000:error:0A000416:SSL routines:ssl3_read_bytes:ssl/tls alert certificate unknown:openssl\ssl\r
+[16:07:18] TLS_CLIENT_ERROR ERR_SSL_SSL/TLS_ALERT_CERTIFICATE_UNKNOWN B0010000:error:0A000416:SSL routines:ssl3_read_bytes:ssl/tls alert certificate unknown:openssl\ssl\r
+[16:08:45] GET /ciyi/latest.json?t=29973128 host=tiandu1.github.io ua="ciyi" reqHeaders=cache-control,pragma,accept,connection body=0 -> 200 latest.json mode=good 391B
+[16:09:23] GET /ciyi/latest.json?t=29973129 host=tiandu1.github.io ua="ciyi" reqHeaders=cache-control,pragma,accept,connection body=0 -> 200 latest.json mode=invalid 12B
+[16:09:23] GET /tiandu1/ciyi/releases/latest/download/latest.json?t=29973129 host=github.com ua="ciyi" reqHeaders=cache-control,pragma,accept,connection body=0 -> 200 latest.json mode=good 391B
+[16:09:58] GET /tiandu1/ciyi/releases/download/v1.29.3-93/ciyi-1.29.3-93-release.apk host=github.com ua="Dalvik/2.1.0 (Linux; U; Android 15; Android SDK built for x86_64 Build/AE3A.240806.019)" reqHeaders=connection body=0 -> 200 apk 9871598B
+[16:10:32] GET /ciyi/latest.json?t=29973130 host=tiandu1.github.io ua="ciyi" reqHeaders=cache-control,pragma,accept,connection body=0 -> 500 mode=err500
+[16:10:33] GET /ciyi/latest.json?t=29973130 host=tiandu1.github.io ua="ciyi" reqHeaders=cache-control,pragma,accept,connection body=0 -> 500 mode=err500
+[16:10:33] GET /tiandu1/ciyi/releases/latest/download/latest.json?t=29973130 host=github.com ua="ciyi" reqHeaders=cache-control,pragma,accept,connection body=0 -> 200 latest.json mode=good 391B
+[16:11:22] GET /ciyi/latest.json?t=29973131 host=tiandu1.github.io ua="ciyi" reqHeaders=cache-control,pragma,accept,connection body=0 -> 200 latest.json mode=invalid 12B
+[16:11:22] GET /tiandu1/ciyi/releases/latest/download/latest.json?t=29973131 host=github.com ua="ciyi" reqHeaders=cache-control,pragma,accept,connection body=0 -> 200 latest.json mode=invalid 12B
+[16:11:22] GET /tiandu1/ciyi/releases/download/update-latest/latest.json?t=29973131 host=github.com ua="ciyi" reqHeaders=cache-control,pragma,accept,connection body=0 -> 200 latest.json mode=invalid 12B
+[16:12:39] GET /ciyi/latest.json?t=29973132 host=tiandu1.github.io ua="ciyi" reqHeaders=cache-control,pragma,accept,connection body=0 -> 200 latest.json mode=invalid 12B
+[16:12:39] GET /tiandu1/ciyi/releases/latest/download/latest.json?t=29973132 host=github.com ua="ciyi" reqHeaders=cache-control,pragma,accept,connection body=0 -> 200 latest.json mode=invalid 12B
+[16:12:39] GET /tiandu1/ciyi/releases/download/update-latest/latest.json?t=29973132 host=github.com ua="ciyi" reqHeaders=cache-control,pragma,accept,connection body=0 -> 200 latest.json mode=invalid 12B
+[16:12:59] GET /ciyi/latest.json?t=29973132 host=tiandu1.github.io ua="ciyi" reqHeaders=cache-control,pragma,accept,connection body=0 -> 200 latest.json mode=uptodate 391B
+[16:13:20] GET /ciyi/latest.json?t=29973133 host=tiandu1.github.io ua="ciyi" reqHeaders=cache-control,pragma,accept,connection body=0 -> 200 latest.json mode=unsupported 391B
+[16:13:39] GET /ciyi/latest.json?t=29973133 host=tiandu1.github.io ua="ciyi" reqHeaders=cache-control,pragma,accept,connection body=0 -> 200 latest.json mode=badhash 391B
+[16:13:57] GET /tiandu1/ciyi/releases/download/v1.29.3-93/ciyi-1.29.3-93-release.apk host=github.com ua="Dalvik/2.1.0 (Linux; U; Android 15; Android SDK built for x86_64 Build/AE3A.240806.019)" reqHeaders=connection body=0 -> 200 apk 9871598B
+[16:14:08] GET /tiandu1/ciyi/releases/download/v1.29.3-93/ciyi-1.29.3-93-release.apk host=github.com ua="Dalvik/2.1.0 (Linux; U; Android 15; Android SDK built for x86_64 Build/AE3A.240806.019)" reqHeaders=connection body=0 -> 200 apk 9871598B
+[16:14:39] GET /ciyi/latest.json?t=29973134 host=tiandu1.github.io ua="ciyi" reqHeaders=cache-control,pragma,accept,connection body=0 -> 200 latest.json mode=badsize 391B
+[16:14:47] GET /tiandu1/ciyi/releases/download/v1.29.3-93/ciyi-1.29.3-93-release.apk host=github.com ua="Dalvik/2.1.0 (Linux; U; Android 15; Android SDK built for x86_64 Build/AE3A.240806.019)" reqHeaders=connection body=0 -> apk closed early sent=458752/9871598
+[16:14:48] GET /tiandu1/ciyi/releases/download/v1.29.3-93/ciyi-1.29.3-93-release.apk host=github.com ua="Dalvik/2.1.0 (Linux; U; Android 15; Android SDK built for x86_64 Build/AE3A.240806.019)" reqHeaders=connection body=0 -> apk closed early sent=458752/9871598
+[16:15:15] GET /ciyi/latest.json?t=29973135 host=tiandu1.github.io ua="ciyi" reqHeaders=cache-control,pragma,accept,connection body=0 -> 200 latest.json mode=slow 391B
+[16:15:43] GET /tiandu1/ciyi/releases/download/v1.29.3-93/ciyi-1.29.3-93-release.apk host=github.com ua="Dalvik/2.1.0 (Linux; U; Android 15; Android SDK built for x86_64 Build/AE3A.240806.019)" reqHeaders=connection body=0 -> slow apk aborted sent=4063232/9871598
+[16:16:41] GET /ciyi/latest.json?t=29973136 host=tiandu1.github.io ua="ciyi" reqHeaders=cache-control,pragma,accept,connection body=0 -> 200 latest.json mode=good 391B
+[16:17:39] TLS_CLIENT_ERROR ERR_SSL_SSL/TLS_ALERT_CERTIFICATE_UNKNOWN B0010000:error:0A000416:SSL routines:ssl3_read_bytes:ssl/tls alert certificate unknown:openssl\ssl\r
+[16:19:25] GET /ciyi/latest.json?t=29973139 host=tiandu1.github.io ua="ciyi" reqHeaders=cache-control,pragma,accept,connection body=0 -> 200 latest.json mode=good 391B
+[16:20:15] GET /ciyi/latest.json?t=29973140 host=tiandu1.github.io ua="ciyi" reqHeaders=cache-control,pragma,accept,connection body=0 -> 200 latest.json mode=good 391B
+[16:20:50] GET /ciyi/packs.json?t=29973140 host=tiandu1.github.io ua="ciyi" reqHeaders=cache-control,pragma,accept,connection body=0 -> 200 packs.json mode=invalid 12B

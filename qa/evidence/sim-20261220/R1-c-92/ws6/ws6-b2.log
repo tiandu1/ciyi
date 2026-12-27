@@ -1,0 +1,22 @@
+===== 92 WS6-B2 (uid-scoped DNAT A4 复证) 2026-12-28 00:18:35
+  app uid=10164
+  iptables: [Chain OUTPUT (policy ACCEPT) target     prot opt source               destination          DNAT       6    --  0.0.0.0/0            0.0.0.0/0            tcp dpt:443 owner UID match 10164 to:10.0.2.2:8443 ]
+== A4-3b switch off (uid-scoped)
+INFO | prefs | enabled=false last_attempt_ms=1 pending_apk_version=(absent) last_seen_version_code=(absent)
+PASS | prefs | enabled==false | false
+RESULT prefs bad=0
+PASS | a4_switchoff_uidscoped_new_log_lines | 0 == 0
+PASS | a4_switchoff_uidscoped_no_dialog | 0 == 0
+PASS | a4_switchoff_last_attempt_unchanged_1 | 1 == 1
+  seg: []
+== A4-2b expired (uid-scoped)
+  expired: dialog=yes@1
+INFO | prefs | enabled=true last_attempt_ms=1798388369703 pending_apk_version=(absent) last_seen_version_code=(absent)
+PASS | prefs | last_attempt_after | 1798388369703 >= 1798388356829
+RESULT prefs bad=0
+  seg: [[16:19:25] GET /ciyi/latest.json?t=29973139 host=tiandu1.github.io ua="ciyi" reqHeaders=cache-control,pragma,accept,connection body=0 -> 200 latest.json mode=good 391B|]
+PASS | a4_expired_mirror_req | 1 == 1
+PASS | a4_expired_cache_buster | 1 == 1
+  dnAT restored: [Chain OUTPUT (policy ACCEPT) target     prot opt source               destination          DNAT       6    --  0.0.0.0/0            0.0.0.0/0            tcp dpt]
+  END appfatal=0 pid=5211
+===== 92 WS6-B2 done 2026-12-28 00:20:01 =====

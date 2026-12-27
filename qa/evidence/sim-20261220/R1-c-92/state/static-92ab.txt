@@ -1,0 +1,97 @@
+== 92 a+b 静态核对 @ 4d98321 2026-12-27 23:58:25
+-- [A3] PackIndexCodec.kt UpdateEndpoints（镜像首选 / 白名单 / 防缓存）
+44:    const val PACK_INDEX_PRIMARY = "https://tiandu1.github.io/ciyi/packs.json"
+51:    /** App 更新清单：gh-pages 镜像首选（tiandu1.github.io 国内可达，随每次 Release 同步发布）；github 主源与滚动 tag 兜底。 */
+52:    const val LATEST_JSON_MIRROR = "https://tiandu1.github.io/ciyi/latest.json"
+53:    const val LATEST_JSON = "https://github.com/tiandu1/ciyi/releases/latest/download/latest.json"
+54:    val LATEST_ENDPOINTS = listOf(
+55:        LATEST_JSON_MIRROR,
+57:        "https://github.com/tiandu1/ciyi/releases/download/update-latest/latest.json",
+60:    val ALLOWED_HOSTS: Set<String> = setOf(
+64:        "tiandu1.github.io",
+74:        return LATEST_ENDPOINTS
+92:                uri.host.lowercase() in ALLOWED_HOSTS &&
+100:    fun withCacheBuster(url: String, nowMs: Long): String {
+-- [B3] UpdateManifest.kt ERROR_MESSAGE / PackIndexCodec.kt ERROR_MESSAGE / DownloadPolicy.kt 枚举
+24:    const val ERROR_MESSAGE = "更新清单无效，请稍后重试"
+113:    const val ERROR_MESSAGE = "词库清单无效或已过期，请稍后重试"
+8:    INVALID_MANIFEST("词库清单无效或已过期，请稍后重试"),
+10:    UPDATE_MANIFEST_INVALID(UpdateManifestCodec.ERROR_MESSAGE),
+-- [A2/B3] DownloadClient.kt fetchLatest 端点 fallback（UPDATE_MANIFEST_INVALID→break 换源；UNTRUSTED_URL→return；fetchLatestOnce 失败映射）
+79:            val url = UpdateEndpoints.withCacheBuster(base, nowMs)
+80:            if (!UpdateEndpoints.isAllowedUrl(url)) return DownloadResult.Failure(DownloadFailure.UNTRUSTED_URL)
+88:                        if (result.failure == DownloadFailure.UNTRUSTED_URL ||
+89:                            result.failure == DownloadFailure.INVALID_MANIFEST
+99:    /** WS6/A：拉取 latest.json（端点 fallback/重试/防缓存/上限；校验失败 UPDATE_MANIFEST_INVALID「更新清单无效，请稍后重试」）。 */
+100:    suspend fun fetchLatest(
+113:            val url = UpdateEndpoints.withCacheBuster(base, nowMs)
+114:            if (!UpdateEndpoints.isAllowedUrl(url)) return DownloadResult.Failure(DownloadFailure.UNTRUSTED_URL)
+122:                        if (result.failure == DownloadFailure.UNTRUSTED_URL) return result
+124:                        if (result.failure == DownloadFailure.UPDATE_MANIFEST_INVALID) break
+133:    private suspend fun fetchLatestOnce(url: String, headers: Map<String, String>): DownloadResult<UpdateManifest> {
+142:            val body = response.body ?: return DownloadResult.Failure(DownloadFailure.UPDATE_MANIFEST_INVALID)
+144:                ?: return DownloadResult.Failure(DownloadFailure.UPDATE_MANIFEST_INVALID)
+147:            else DownloadResult.Failure(DownloadFailure.UPDATE_MANIFEST_INVALID)
+153:                else DownloadFailure.UPDATE_MANIFEST_INVALID
+169:            val body = response.body ?: return DownloadResult.Failure(DownloadFailure.INVALID_MANIFEST)
+171:                ?: return DownloadResult.Failure(DownloadFailure.INVALID_MANIFEST)
+174:            else DownloadResult.Failure(DownloadFailure.INVALID_MANIFEST)
+180:                else DownloadFailure.INVALID_MANIFEST
+197:            return DownloadResult.Failure(DownloadFailure.UNTRUSTED_URL)
+222:            if (failure.failure == DownloadFailure.UNTRUSTED_URL) return failure
+307:        ) return DownloadResult.Failure(DownloadFailure.UNTRUSTED_URL)
+333:            if (failure.failure == DownloadFailure.UNTRUSTED_URL) return failure
+358:                return DownloadResult.Failure(DownloadFailure.UNTRUSTED_URL)
+-- [B1] MainViewModel.kt checkForUpdate 文案/状态（检查失败：+result.userMessage）
+1064:            if (manual) updateCheckMessage = "检查失败：网络不可用或清单无效"
+1086:                                updateCheckMessage = "已是最新版本"
+1097:                        val msg = "检查失败：${result.userMessage}"
+1107:                val msg = "检查失败：网络不可用或清单无效"
+1147:                        val msg = result.userMessage
+1276:                        packManager = packManager.copy(loadingIndex = false, indexError = result.userMessage)
+1360:                    is DownloadResult.Failure -> outcome = result.userMessage
+-- [B3] 单测断言（两文案互异 / 镜像回退）
+30:    private val mirrorUrl = "https://tiandu1.github.io/ciyi/ciyi.apk"
+39:        mirrors: List<String> = emptyList(),
+42:    ) = UpdateManifest(1, versionCode, "1.29.1", url, sha, size, "changelog", "2026-01-09T12:00:00Z", minSdk, mirrors)
+44:    private fun manifestJson() = """{"schema":1,"versionCode":91,"versionName":"1.29.1","apkUrl":"$apkUrl","sha256":"$apkSha","sizeBytes":${apkBytes.size},"changelog":"notes","releasedAt":"2026-01-09T12:00:00Z","minSdk":26,"mirrors":[]}"""
+51:        // 92-a：gh-pages 镜像首选（tiandu1.github.io），失败后回退 github releases/latest。
+64:        // 92-b：更新清单解析失败用独立文案「更新清单无效，请稍后重试」，不复用词库清单文案。
+68:        assertEquals("更新清单无效，请稍后重试", invalid.userMessage)
+70:        assertEquals("词库清单无效或已过期，请稍后重试", DownloadFailure.INVALID_MANIFEST.message)
+78:    @Test fun invalidLatestMirrorFallsThroughToNextEndpointAndKeepsCacheBuster() = runBlocking {
+91:        // 端点顺序与白名单：gh-pages 首选 → github latest → 滚动 tag update-latest。
+96:                "https://github.com/tiandu1/ciyi/releases/download/update-latest/latest.json",
+131:                .downloadApk(manifest(mirrors = listOf(mirrorUrl)), cache, currentVersionCode = 88)
+134:            assertEquals(listOf(apkUrl, mirrorUrl), transport.calls)
+246:        assertTrue(UpdateEndpoints.LATEST_JSON.startsWith("https://github.com/tiandu1/ciyi/releases/latest/download/"))
+132:        // 92 a+b 预备：gh-pages 镜像首选 + 更新清单独立失败文案（VM 用 result.userMessage 展示）。
+133:        assertTrue("gh-pages latest 镜像首选", UpdateEndpoints.LATEST_ENDPOINTS.first() == UpdateEndpoints.LATEST_JSON_MIRROR)
+134:        assertTrue(UpdateEndpoints.LATEST_JSON_MIRROR == "https://tiandu1.github.io/ciyi/latest.json")
+135:        assertTrue(UpdateEndpoints.LATEST_ENDPOINTS.contains(UpdateEndpoints.LATEST_JSON))
+136:        assertTrue(UpdateEndpoints.LATEST_ENDPOINTS.all(UpdateEndpoints::isAllowedUrl))
+137:        assertTrue(DownloadFailure.UPDATE_MANIFEST_INVALID.userMessage() == "更新清单无效，请稍后重试")
+138:        assertTrue(DownloadFailure.INVALID_MANIFEST.userMessage() == "词库清单无效或已过期，请稍后重试")
+139:        assertFalse(DownloadFailure.UPDATE_MANIFEST_INVALID.userMessage() == DownloadFailure.INVALID_MANIFEST.userMessage())
+140:        assertTrue("VM 更新流展示独立失败文案", vm.contains("val msg = \"检查失败：\${result.userMessage}\""))
+141:        assertFalse("更新流不得再复用词库清单旧文案", vm.contains("检查失败：词库清单无效"))
+4d98321:app/src/test/java/com/ciyi/app/data/UpdateDownloadTest.kt:60:        assertEquals("${UpdateEndpoints.LATEST_JSON_MIRROR}?t=$minute", transport.calls[0])
+4d98321:app/src/test/java/com/ciyi/app/data/UpdateDownloadTest.kt:64:        // 92-b：更新清单解析失败用独立文案「更新清单无效，请稍后重试」，不复用
+4d98321:app/src/test/java/com/ciyi/app/data/UpdateDownloadTest.kt:68:        assertEquals("更新清单无效，请稍后重试", invalid.userMessage)
+4d98321:app/src/test/java/com/ciyi/app/data/UpdateDownloadTest.kt:83:            if (url.startsWith(UpdateEndpoints.LATEST_JSON_MIRROR)) ok("not-json".toByteArray())
+4d98321:app/src/test/java/com/ciyi/app/data/UpdateDownloadTest.kt:89:        assertEquals("${UpdateEndpoints.LATEST_JSON_MIRROR}?t=$minute", transport.calls[0])
+4d98321:app/src/test/java/com/ciyi/app/data/UpdateDownloadTest.kt:94:                UpdateEndpoints.LATEST_JSON_MIRROR,
+4d98321:app/src/test/java/com/ciyi/app/data/UpdateDownloadTest.kt:100:        assertEquals("tiandu1.github.io", java.net.URI(UpdateEndpoints.LATEST_JSON_MIRROR).host)
+4d98321:app/src/test/java/com/ciyi/app/ui/NetworkPolicyWiringTest.kt:57:        assertEquals(UpdateEndpoints.LATEST_JSON_MIRROR, UpdateEndpoints.LATEST_ENDPOINTS.first())
+4d98321:app/src/test/java/com/ciyi/app/ui/NetworkPolicyWiringTest.kt:58:        assertEquals("https://tiandu1.github.io/ciyi/latest.json", UpdateEndpoints.LATEST_JSON_MIRROR)
+4d98321:app/src/test/java/com/ciyi/app/ui/UpdateWiringTest.kt:133:        assertTrue("gh-pages latest 镜像首选", UpdateEndpoints.LATEST_ENDPOINTS.first() == UpdateEndpoints.LAT
+4d98321:app/src/test/java/com/ciyi/app/ui/UpdateWiringTest.kt:134:        assertTrue(UpdateEndpoints.LATEST_JSON_MIRROR == "https://tiandu1.github.io/ciyi/latest.json")
+4d98321:app/src/test/java/com/ciyi/app/ui/UpdateWiringTest.kt:137:        assertTrue(DownloadFailure.UPDATE_MANIFEST_INVALID.userMessage() == "更新清单无效，请稍后重试"
+-- 版本三处 / 权限（manifest 6 项）
+42:        versionCode = 92
+43:        versionName = "1.29.2"
+12:    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+13:    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+17:    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+21:    <uses-permission android:name="android.permission.INTERNET" />
+24:    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />

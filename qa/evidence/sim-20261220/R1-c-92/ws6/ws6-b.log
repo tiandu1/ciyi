@@ -1,0 +1,78 @@
+===== 92 WS6-B 2026-12-28 00:11:14 ver=[versionCode=92minSdk=26targetSdk=37]
+== B1 invalid manifest (all endpoints) → 「更新清单无效，请稍后重试」
+PASS | b1_auto_no_dialog | 0 == 0
+INFO | prefs | enabled=(absent) last_attempt_ms=1798387885295 pending_apk_version=(absent) last_seen_version_code=(absent)
+PASS | prefs | last_attempt_after | 1798387885295 >= 1798387878642
+PASS | prefs | pending_absent | absent
+RESULT prefs bad=0
+  seg-b1a: [16:11:22] GET /ciyi/latest.json?t=29973131 host=tiandu1.github.io ua="ciyi" reqHeaders=cache-control,pragma,accept,connection body=0 -> 200 latest.json mode=invalid 12B|[16:11:22] GET /tiandu1/ciyi/releases/latest/download/latest.json?t=29973131 host=github.com ua="ciyi" reqHeaders=cache-control,pragma,accept,connection body=0 -> 200 latest.json mode=invalid 12B|[16:11:22] GET /tiandu1/ciyi/releases/download/update-latest/latest.json?t=29973131 host=github.com ua="ciyi" reqHeaders=cache-control,pragma,accept,connection body=0 -> 200 latest.json mode=invalid 12B|
+PASS | b1a_mirror_invalid_once | 1 == 1
+PASS | b1a_github_latest_invalid | 1 == 1
+PASS | b1a_github_update_latest_invalid | 1 == 1
+PASS | b1a_total_latest_reqs | 3 == 3
+PASS | b1a_cache_buster_t | 3 == 3
+  card=found@5
+PASS | visible | visible | sub="检查失败：更新清单无效，请稍后重试" hits=1 first="检查失败：更新清单无效，请稍后重试" [88,1808][598,1874]
+RESULT visible bad=0
+PASS | absent | absent | sub="词库清单无效" hits=0
+RESULT absent bad=0
+  card status line=["检查失败：更新清单无效，请稍后重试" | "" |  | TextView | false | [88,1808][598,1874] ]
+  manual 检查更新 [892 1743]
+PASS | b1m_manual_total_latest_reqs | 3 == 3
+PASS | visible | visible | sub="检查失败：更新清单无效，请稍后重试" hits=1 first="检查失败：更新清单无效，请稍后重试" [88,1808][598,1874]
+RESULT visible bad=0
+PASS | absent | absent | sub="词库清单无效" hits=0
+RESULT absent bad=0
+== U5 uptodate
+  检查更新 [892 1743]
+  uptodate=yes@1
+PASS | visible | visible | sub="已是最新版本" hits=1 first="已是最新版本" [88,1808][268,1874]
+RESULT visible bad=0
+== U5b unsupported
+  unsupported=yes@1
+PASS | visible | visible | sub="当前系统版本不满足新版本要求" hits=1 first="当前系统版本不满足新版本要求" [88,1808][508,1874]
+RESULT visible bad=0
+== U8 bad hash
+  dialog=yes@1
+  badhash msg=yes@4
+  u8 nodes: ["下载校验失败，已删除临时文件，请重试" | "" |  | TextView | false  "重试" | "" |  | TextView | false | [795,1339][873,1394] ]
+INFO | prefs | enabled=(absent) last_attempt_ms=1798388019213 pending_apk_version=(absent) last_seen_version_code=(absent)
+PASS | prefs | pending_absent | absent
+RESULT prefs bad=0
+PASS | no-part | no_part_files | none
+RESULT no-part bad=0
+== U9 bad size
+  dialog=yes@1
+  badsize msg=yes@1
+  u9 nodes: ["下载文件大小不符，已删除临时文件，请重试" | "" |  | TextView |  "重试" | "" |  | TextView | false | [795,1339][873,1394] ]
+PASS | no-part | no_part_files | none
+RESULT no-part bad=0
+== U6 cancel slow download
+  dialog=yes@1
+  立即更新 [804 1367]
+  progress=["正在下载 26%（2621440 / 9871598 字节）" | "" |  | TextView | false | [166 "取消" | "" |  | TextView | false | [795,1339][873,1394] ] cache=[total 3732 drwx--S--- 2 u0_a164 u0_a164_cache    4096 2026-12-27 16:15 . drwxrws--x 4 u0_a164 u0_a164_cache    4096 2026-12-27 16:15 .. -rw-]
+  取消 [834 1367]
+  after cancel: ["发现新版本 v1.29.3 (93)" | "" |  | TextView | false | [166,911][655,994] "稍后" | "" |  | TextView | false | [553,1339][631,1394] "立即更新" | "" |  | TextView | false | [727,1339][881,1394] ]
+PASS | no-part | no_part_files | none
+RESULT no-part bad=0
+FAIL | u6_cancelled_text | got=0 want=1
+== A4-1 throttle recent
+  prefs: <?xml version='1.0' encoding='utf-8' standalone='yes' ?> <map> <long name="last_attempt_ms" value="1798388115674" /> </map> 
+PASS | a4_throttle_recent_new_reqs | 0 == 0
+PASS | a4_throttle_recent_no_dialog | 0 == 0
+== A4-2 throttle expired (last_attempt_ms=1)
+  expired: dialog=yes@1
+INFO | prefs | enabled=(absent) last_attempt_ms=1798388205200 pending_apk_version=(absent) last_seen_version_code=(absent)
+PASS | prefs | last_attempt_after | 1798388205200 >= 1798388194672
+RESULT prefs bad=0
+  seg-expired: [16:16:41] GET /ciyi/latest.json?t=29973136 host=tiandu1.github.io ua="ciyi" reqHeaders=cache-control,pragma,accept,connection body=0 -> 200 latest.json mode=good 391B|
+FAIL | a4_expired_has_mirror_req | got=0 want=1
+== A4-3 switch off
+INFO | prefs | enabled=false last_attempt_ms=1 pending_apk_version=(absent) last_seen_version_code=(absent)
+PASS | prefs | enabled==false | false
+RESULT prefs bad=0
+FAIL | a4_switchoff_new_reqs | got=1 want=0
+PASS | a4_switchoff_no_dialog | 0 == 0
+  feed=["" | "单词卡片背面 system" |  | View | false]
+  appops=[REQUEST_INSTALL_PACKAGES: allow; time=+1d18h54m20s470ms ago ] END appfatal=0 pid=
+===== 92 WS6-B done 2026-12-28 00:17:45 =====

@@ -1,0 +1,66 @@
+== WS6/A 92 静态网络审计 @ 4d98321 2026-12-28 00:05:00
+-- [1] 全仓网络入口（openConnection/HttpURLConnection/Socket/openStream）
+4d98321:app/src/main/java/com/ciyi/app/data/DownloadClient.kt:13:import java.net.HttpURLConnection
+4d98321:app/src/main/java/com/ciyi/app/data/DownloadClient.kt:14:import java.net.SocketTimeoutException
+4d98321:app/src/main/java/com/ciyi/app/data/DownloadClient.kt:33:/** 可注入的网络层：测试用 FakeTransport，生产用 HttpURLConnectionTransport；仅 GET。 */
+4d98321:app/src/main/java/com/ciyi/app/data/DownloadClient.kt:40:        val conn = (URL(url).openConnection() as HttpURLConnection).apply {
+-- [2] DownloadClient 请求方法/头/体
+41:            requestMethod = "GET"
+46:            headers.forEach { (k, v) -> setRequestProperty(k, v) }
+72:        val headers = mapOf(
+73:            "Cache-Control" to "no-cache",
+74:            "Pragma" to "no-cache",
+75:            "Accept" to "application/json",
+106:        val headers = mapOf(
+107:            "Cache-Control" to "no-cache",
+108:            "Pragma" to "no-cache",
+109:            "Accept" to "application/json",
+-- [3] 主清单权限（6 项不变）/usesCleartextTraffic/networkSecurityConfig
+12:    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+13:    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+17:    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+21:    <uses-permission android:name="android.permission.INTERNET" />
+24:    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+86:        <!-- 1.29.1(91)：应用内更新安装包仅经 FileProvider 暴露 cacheDir/updates/（update_paths.xml）；不导出、不暴露其他目录。 -->
+89:            android:authorities="${applicationId}.fileprovider"
+94:                android:resource="@xml/update_paths" />
+-- [4] 白名单 ALLOWED_HOSTS（92）
+60:    val ALLOWED_HOSTS: Set<String> = setOf(
+61-        "github.com",
+62-        "objects.githubusercontent.com",
+63-        "release-assets.githubusercontent.com",
+64-        "tiandu1.github.io",
+65-        "raw.githubusercontent.com",
+66-    )
+67-
+68-    /** WS6/A 可测 latest seam：debug/benchmark 可传白名单内的测试端点；release 永远传 null 走生产端点。 */
+--
+92:                uri.host.lowercase() in ALLOWED_HOSTS &&
+93-                (uri.port == -1 || uri.port == 443)
+94-        } catch (e: Exception) {
+95-            false
+96-        }
+97-    }
+98-
+99-    /** D-B2 版本防缓存：附加 ?t=<分钟时间戳>（同分钟复用，跨分钟变化）。 */
+100-    fun withCacheBuster(url: String, nowMs: Long): String {
+-- [4b] ALLOWED_HOSTS 92 vs 92 预备前（e10df23^=91 版）diff（期望无差异）
+(ALLOWED_HOSTS identical to e10df23^)
+-- [5] LATEST_ENDPOINTS/更新清单段 e10df23^ vs 4d98321 diff
+1c1,2
+<     /** App 更新清单（A 阶段用）：releases/latest → 滚动 tag。 */
+---
+>     /** App 更新清单：gh-pages 镜像首选（tiandu1.github.io 国内可达，随每次 Release 同步发布）；github 主源与滚动 tag 兜底。 */
+>     const val LATEST_JSON_MIRROR = "https://tiandu1.github.io/ciyi/latest.json"
+3a5
+>         LATEST_JSON_MIRROR,
+-- [6] 非 GET/上传关键字（DownloadClient 内应 0 处）
+(none)
+-- [7] 92 变更范围（4d98321 相对 91 提交 653d50a 的文件清单）
+ CHANGELOG.md                                                     | 9 +++++++++
+ README.md                                                        | 5 +++--
+ app/build.gradle.kts                                             | 4 ++--
+ app/src/test/java/com/ciyi/app/data/AchievementWallWiringTest.kt | 4 ++--
+ ...4\270\216\346\236\204\345\273\272\350\257\264\346\230\216.md" | 2 +-
+ ...7\233\256\344\272\244\346\216\245\346\226\207\346\241\243.md" | 2 +-
+ 6 files changed, 18 insertions(+), 8 deletions(-)

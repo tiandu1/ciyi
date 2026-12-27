@@ -1,0 +1,13 @@
+== 92 host 网络/公开清单核对 2026-12-27 23:57–00:07 +08
+[1] gh-pages 镜像（A1 生产镜像端点）
+  curl https://tiandu1.github.io/ciyi/latest.json -> HTTP=200 bytes=752 time=0.567s
+  保存件 R1-c-92/ws6/latest-ghpages-public.json sha256=a6a2810a0269dd40b3d8aae413c92ae794bd7dc8a2c362efe592286e1e883a73
+  versionCode=92 versionName=1.29.2 sha256=269dc6bcd153b98dfadc3086314866e0ae9e6564fc11d5ded01b821e5b47df01 sizeBytes=9871598 minSdk=26
+  与 92 APK 实测 sha/bytes 一致（match=YES）；PM 校验器 tools/validate-latest-json.cjs：
+  PASS latest.json all required fields: schema=1 vc=92 vn=1.29.2 size=9871598 sha=269dc6bcd153 minSdk=26
+  -> gh-pages CDN 已刷新到 vc92（PM seq1182 所述滞后已消失）
+[2] github.com 主源
+  curl https://github.com/tiandu1/ciyi/releases/latest/download/latest.json -> HTTP=302 time=0.652s（本窗可达，跳转 objects.githubusercontent.com）
+[3] 设备（emulator-5554）真实端点检查：见 ws6/real-a1.log
+  A1a 不拦截：冷启自动检查 -> prefs last_attempt_ms 更新 / 卡片状态「已是最新版本」（UpToDate）
+  A1b iptables DROP github.com 解析 IP 57.155.223.240:443（规则 pkts 计数 0）-> 仍「已是最新版本」-> 仅 gh-pages 镜像即可完成检查（镜像首选/兜底生效）

@@ -1,0 +1,31 @@
+# 92 deliverable check 2026-12-27 23:58:23
+apk=dist/ciyi-1.29.2-92-release-269dc6bcd153b98dfadc3086314866e0ae9e6564fc11d5ded01b821e5b47df01.apk
+sha256=269dc6bcd153b98dfadc3086314866e0ae9e6564fc11d5ded01b821e5b47df01 bytes=9871598
+--- apksigner --print-certs
+Signer #1 certificate DN: CN=ciyi, OU=release, O=ciyi, L=Unknown, ST=Unknown, C=CN
+Signer #1 certificate SHA-256 digest: b0bc9cd88819dbb4deb3e833952ada9415468ce39baa10e331b5e538db8b2079
+--- aapt2 dump badging
+package: name='com.ciyi.app' versionCode='92' versionName='1.29.2' platformBuildVersionName='17' platformBuildVersionCode='37' compileSdkVersion='37' compileSdkVersionCodename='17'
+targetSdkVersion:'37'
+uses-permission: name='android.permission.POST_NOTIFICATIONS'
+uses-permission: name='android.permission.RECEIVE_BOOT_COMPLETED'
+uses-permission: name='android.permission.RECORD_AUDIO'
+uses-permission: name='android.permission.INTERNET'
+uses-permission: name='android.permission.REQUEST_INSTALL_PACKAGES'
+uses-permission: name='com.ciyi.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'
+application-label:'词忆'
+--- sidecar 摘要
+5:  "sha256": "269dc6bcd153b98dfadc3086314866e0ae9e6564fc11d5ded01b821e5b47df01",
+7:  "versionName": "1.29.2",
+8:  "versionCode": 92,
+10:  "applicationDebuggable": false,
+11:  "permissions": [
+20:    "sha256": "b0bc9cd88819dbb4deb3e833952ada9415468ce39baa10e331b5e538db8b2079",
+21:    "matchesReleaseKeystore": true,
+31:  "tests": {
+32:    "suites": 137,
+34:    "failures": 0,
+35:    "errors": 0,
+36:    "skipped": 0,
+42:    "errors": 0
+50:    "sha256": {

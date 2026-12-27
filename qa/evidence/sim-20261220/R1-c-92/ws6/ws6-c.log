@@ -1,0 +1,12 @@
+===== 92 WS6-C (B2 packs invalid) 2026-12-28 00:20:04 ver=[versionCode=92minSdk=26targetSdk=37]
+  env: iptables=[Chain OUTPUT (policy ACCEPT) target     prot opt source               destination         ]
+  drawer 词库包管理 [253 1682]
+  b2 page matches=["词库清单无效或已过期，请稍后重试" | "" |  | TextView | false | [61,358][859,424] "重试" | "" |  | TextView | false | [900,364][978,419] ]
+PASS | visible | visible | sub="词库清单无效或已过期，请稍后重试" hits=1 first="词库清单无效或已过期，请稍后重试" [61,358][859,424]
+RESULT visible bad=0
+PASS | absent | absent | sub="更新清单无效" hits=0
+RESULT absent bad=0
+  seg-b2: [16:20:15] GET /ciyi/latest.json?t=29973140 host=tiandu1.github.io ua="ciyi" reqHeaders=cache-control,pragma,accept,connection body=0 -> 200 latest.json mode=good 391B|[16:20:50] GET /ciyi/packs.json?t=29973140 host=tiandu1.github.io ua="ciyi" reqHeaders=cache-control,pragma,accept,connection body=0 -> 200 packs.json mode=invalid 12B|
+FAIL | b2_packs_index_invalid_req | 1
+  END appfatal=0 pid=5461
+===== 92 WS6-C done 2026-12-28 00:21:12 =====

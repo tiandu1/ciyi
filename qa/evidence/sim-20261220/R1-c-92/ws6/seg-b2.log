@@ -1,0 +1,2 @@
+[16:20:15] GET /ciyi/latest.json?t=29973140 host=tiandu1.github.io ua="ciyi" reqHeaders=cache-control,pragma,accept,connection body=0 -> 200 latest.json mode=good 391B
+[16:20:50] GET /ciyi/packs.json?t=29973140 host=tiandu1.github.io ua="ciyi" reqHeaders=cache-control,pragma,accept,connection body=0 -> 200 packs.json mode=invalid 12B

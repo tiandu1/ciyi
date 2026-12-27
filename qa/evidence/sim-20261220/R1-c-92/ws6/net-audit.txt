@@ -1,0 +1,13 @@
+== WS6/A 92 网络审计（QA 本地 HTTPS 端点 127.0.0.1:8443 接管生产路径：gh-pages 镜像 tiandu1.github.io/ciyi/latest.json、github.com latest/update-latest、/ciyi/packs.json、release APK；DNAT+临时 QA CA，收尾撤除）
+log=A:/projects/ciyi_qa_work/sim-20261220/R1-c-92/ws6/ws6-requests.log lines=43 http_requests=28 non_GET=0 requests_with_body=0 non_whitelisted_host=0 TLS_CLIENT_ERROR=8 other=7
+methods={"GET":28} hosts={"tiandu1.github.io":18,"github.com":10}
+user_agents={"ciyi":24,"Dalvik/2.1.0 (Linux; U; Android 15; Android SDK built for x86_64 Build/AE3A.240806.019)":4}
+paths:
+  17x /ciyi/latest.json
+  1x /ciyi/packs.json
+  2x /tiandu1/ciyi/releases/download/update-latest/latest.json
+  4x /tiandu1/ciyi/releases/download/v1.29.3-93/ciyi-1.29.3-93-release.apk
+  4x /tiandu1/ciyi/releases/latest/download/latest.json
+modes={"default=good":3,"good":6,"invalid":8,"err500":2,"uptodate":1,"unsupported":1,"badhash":1,"badsize":1,"slow":1}
+结论：全部 HTTP 请求 GET、无请求体（body=0 全部）、主机仅白名单 tiandu1.github.io / github.com；路径仅 latest.json（含 ?t= 防缓存）、packs.json、release APK。
+局限：未抓 pcap（服务端日志+静态入口审计替代）；真实公网 gh-pages/github 端点由主机与 92 实机另验（见 real-a1.log / a1-host-check.txt）。
