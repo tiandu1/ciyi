@@ -1,0 +1,96 @@
+===== 93 UI-B detail/search/reset/quick/backup 2026-12-28 00:46:05 ver=[versionCode=93minSdk=26targetSdk=37]
+  抽屉设置入口 [194 529]
+PASS | detail_top_设置 | has ["设置"]
+PASS | detail_top_全部设置 · 改动自动保存 | has ["全部设置 · 改动自动保存"]
+PASS | detail_top_搜索设置 | has ["搜索设置"]
+PASS | detail_top_快速配置 | has ["快速配置"]
+PASS | detail_top_外观分组，已展开 | has ["外观分组，已展开"]
+PASS | detail_top_卡片字段分组，已展开 | has ["卡片字段分组，已展开"]
+== 2 detail scan (expand groups + accumulate nodes)
+  expand [学习队列] @ 380 1822 (step 6)
+  expand [调度算法] @ 474 2119 (step 9)
+  expand [每日目标] @ 474 1871 (step 10)
+  expand [个人挑战] @ 474 2186 (step 13)
+  expand [拼写练习] @ 380 1801 (step 15)
+  expand [本地提醒] @ 380 1643 (step 17)
+  expand [发音] @ 474 1801 (step 21)
+  expand [备份与换机] @ 474 1479 (step 22)
+  expand [统计显示] @ 474 1886 (step 24)
+  scan steps=25 tapped=[ 学习队列 调度算法 每日目标 个人挑战 拼写练习 本地提醒 发音 备份与换机 统计显示 ]
+== 93 详情页不丢项核对（设备节点累积 401 行）
+groups_found_order=["外观","卡片字段","学习队列","调度算法","每日目标","个人挑战","拼写练习","本地提醒","发音","备份与换机","统计显示"] expected=["外观","卡片字段","学习队列","调度算法","每日目标","个人挑战","拼写练习","本地提醒","发音","备份与换机","统计显示"] order_ok=true
+items_total=62 found=40 hidden_by_design=8 missing=14
+  MISSING senses 语境义项
+  MISSING repeatMode 重现强度
+  MISSING coreOnly 只学核心词
+  MISSING newReviewMix 新词与复习配比
+  MISSING goalWords 今日达标词数
+  MISSING activityGoal 活动目标权重
+  MISSING challengeWords 挑战累计词数
+  MISSING reminderGoal 每日目标提醒
+  MISSING reminderNewWords 新词提醒
+  MISSING reminderCustom 自定义提醒
+  MISSING reminderQuietStart 免打扰开始
+  MISSING reminderQuietEnd 免打扰结束
+  MISSING reminderDailyLimit 每日通知上限
+  MISSING statistics 统计布局与口径
+PASS | detail_card_快速配置 | has ["快速配置"]
+PASS | detail_card_导出完整备份 | has ["导出完整备份"]
+PASS | detail_card_从备份恢复 | has ["从备份恢复"]
+PASS | detail_card_应用更新 | has ["应用更新"]
+PASS | detail_card_启动时自动检查更新 | has ["启动时自动检查更新"]
+PASS | detail_card_当前版本 1.30.0 (93) | has ["当前版本 1.30.0 (93)"]
+PASS | detail_card_检查更新 | has ["检查更新"]
+PASS | detail_card_版本 1.30.0 | has ["版本 1.30.0"]
+PASS | detail_card_恢复默认只改设置，不删除词库、学习记录或个人笔记。 | has ["恢复默认只改设置，不删除词库、学习记录或个人笔记。"]
+== 3 search
+  tap 搜索设置 []
+FAIL | search_fsrs_summary | missing [个匹配设置]
+PASS | search_fsrs_hit_group | has ["调度算法分组，已展开"]
+  search-fsrs summary: []
+  clear []
+PASS | search_cleared_no_summary | absent [个匹配设置]
+PASS | search_cleared_nodes | absent [个匹配设置]
+FAIL | search_empty_title | missing ["没有找到“zzzz”"]
+FAIL | search_empty_detail | missing ["试试“发音”“每日目标”或“FSRS”，或清空搜索查看全部设置"]
+  search-empty nodes: []
+  WARN not on settings after back; relaunch
+== 4 item-level reset (音标)
+  tap 音标 []
+  prefs diff (toggle 音标): []
+FAIL | prefs_phonetic_false_after_toggle | missing [name="show_phonetic" value="false"]
+  项级恢复默认(音标) []
+FAIL | item_reset_dialog_title | missing ["恢复“音标”默认？"]
+FAIL | item_reset_dialog_msg | missing ["只会恢复这一项，其他设置保持不变。不会删除词库、学习记录或个人笔记。"]
+  确认项级恢复默认 []
+PASS | prefs_phonetic_true_after_item_reset | has [name="show_phonetic" value="true"]
+  prefs diff vs before (item reset): []
+== 5 group-level reset (卡片字段)
+  tap 例句 []
+  prefs diff (toggle 音标+例句): []
+  恢复整组 []
+FAIL | group_reset_dialog_title | missing ["恢复“卡片字段”默认？"]
+FAIL | group_reset_dialog_msg | missing ["只会恢复这一组，其他设置保持不变。不会删除词库、学习记录或个人笔记。"]
+  确认组级恢复默认 []
+  prefs diff vs before (group reset): []
+PASS | group_reset_prefs_restored_to_before_state
+== 6 quick row theme toggle
+  theme before=DARK quick=[["theme","hideMeaning","ttsRate","reminderMaster","goalWords"]]
+  tap 界面主题 []
+FAIL | theme_picker_跟随系统 | missing ["跟随系统"]
+FAIL | theme_picker_浅色 | missing ["浅色"]
+FAIL | theme_picker_深色 | missing ["深色"]
+FAIL | theme_picker_取消 | missing ["取消"]
+FAIL | theme_after_pick_light | got=DARK want=LIGHT
+PASS | theme_after_pick_dark | DARK == DARK
+  hide_meaning_first before=true
+  tap 进入时隐藏释义 []
+  after=true
+FAIL | quick_switch_toggle_changed_pref | true -> true
+PASS | quick_switch_toggled_back | true == true
+== 7 export backup -> no drawer_quick_settings
+  tap 导出完整备份 []
+  tap save []
+  new export: [ciyi-backup-20261219-2054.json]
+/sdcard/Download/ciyi-backup-20261219-2054.json: 1 file pulled, 0 skipped. 9.3 MB/s (5257087 bytes in 0.541s)
+  export: schema=13 bytes=5257087 has_drawer_quick_settings=false has_quickSettings=false has_theme_mode=false

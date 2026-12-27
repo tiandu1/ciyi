@@ -1,0 +1,28 @@
+===== 93 UI-D coverage dark/landscape/2x 2026-12-28 01:23:26 ver=[versionCode=93minSdk=26targetSdk=37]
+  theme_mode=DARK drawer_quick_settings=["theme","hideMeaning","coreOnly","reminderMaster","ttsRate","goalWords"]
+== 1 dark
+  编辑 [788 754]
+  dark editor: title=1 完成=1
+  设置 [194 529]
+== 2 landscape (rotation 1)
+  wm: [Physical size: 1080x2340 ]
+  land drawer: 常用设置=1 界面主题=1
+  编辑 [552 684]
+  land editor title bounds: t="自定义侧边栏" cd="" bounds=[556,143][832,209] w=276 h=66
+  设置 [330 459]
+  land detail: 外观分组 bounds: [t="" cd="外观分组，已展开" bounds=[389,922][1499,1080] w=1110 h=158]
+  land detail: 搜索设置 bounds: [t="搜索设置" cd="" bounds=[532,321][708,387] w=176 h=66]
+  land detail-mid: 卡片字段分组 bounds: [n/a]
+== 3 font_scale 2.0
+  f2x drawer: 常用设置=1 界面主题=1 仅存本机=0
+  f2x drawer 界面主题 bounds: [t="界面主题" cd="" bounds=[67,1073][814,1198] w=747 h=125]
+  编辑 [929 986]
+  f2x editor: title=1 完成=1 侧边栏显示="侧边栏显示（6/8）"
+  设置 [282 669]
+  f2x detail: 搜索设置=1 外观分组=1
+  f2x detail-mid: 卡片字段分组 bounds: [n/a]
+== 4 scan (trunc '…' / clickable <132px) on cov nodes
+SMALL A:/projects/ciyi_qa_work/sim-20261220/R1-c-93/ui/cov-dark-drawer.nodes.txt t="" cd="删除词本 六级" 132x104
+SUMMARY files=9 trunc_text_nodes=0 clickable_nodes=7 clickable_under_132px=1
+  cfg after: font=1.0 rot=0 accel=0 wm=[Physical size: 1080x2340 ] END appfatal=0
+===== 93 UI-D done 2026-12-28 01:27:43 =====

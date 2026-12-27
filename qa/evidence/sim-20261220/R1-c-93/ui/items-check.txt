@@ -1,0 +1,76 @@
+== 93 详情页不丢项核对（设备节点累积 1915 行）
+groups_found_order=["外观","卡片字段","学习队列","调度算法","每日目标","个人挑战","拼写练习","本地提醒","发音","备份与换机","统计显示"] expected=["外观","卡片字段","学习队列","调度算法","每日目标","个人挑战","拼写练习","本地提醒","发音","备份与换机","统计显示"] order_ok=true
+items_total=62 found=56 (含 alias=3) hidden_by_design=6 missing=0
+## 外观 (appearance)
+  OK      theme 界面主题
+  OK      accent 主题色
+## 卡片字段 (cards)
+  OK      phonetic 音标
+  OK      partOfSpeech 词性
+  OK      meaning 中文释义
+  OK      example 例句
+  OK      mnemonic 助记
+  OK      senses 语境义项
+  OK      personalNote 个人笔记
+  OK      cardOrder 字段顺序
+  OK      cardDensity 内容密度
+  OK      cardAutoSpeak 进入卡片自动朗读
+## 学习队列 (study)
+  OK      hideMeaning 进入时隐藏释义
+  OK      autoInsertReview 复习卡自动穿插
+  OK      repeatMode 重现强度
+  OK      coreOnly 只学核心词
+  OK      newReviewMix 新词与复习配比
+  OK      dailyNewLimit 每日新词上限
+  OK      dailyReviewLimit 每日复习上限
+  OK      adaptiveSuggestions 自适应建议
+  OK      recallDirection 回忆方向
+## 调度算法 (algorithm)
+  OK      algorithm 调度算法
+## 每日目标 (goals)
+  OK      goalMode 达标口径
+  OK      goalWords 今日达标词数
+  OK(alias) activityGoal catalog="活动目标权重" UI标签="按活动次数加权"（92 既有标签不变）
+  OK      goalMinutes 今日达标时长
+  OK      dayBoundary 一天从几点算起
+  OK      makeupQuota 每月补签次数
+  OK      backlog 漏学补偿
+## 个人挑战 (challenge)
+  OK      challengeEnabled 开启挑战
+  OK      challengeDays 挑战天数
+  OK(alias) challengeWords catalog="挑战累计词数" UI标签="累计词数"（92 既有标签不变）
+## 拼写练习 (spelling)
+  OK      spellLength 显示单词长度
+  OK      spellFirst 提示首字母
+  OK      spellSpeak 进入拼写自动朗读
+  OK      spellAdvance 拼对后自动下一词
+  OK      spellRetry 拼错后需重新拼对
+  OK      spellSystemKeyboard 使用系统输入法
+## 本地提醒 (reminders)
+  OK      reminderMaster 主动提醒
+  OK      reminderDue 到期复习提醒
+  OK      reminderDueTime 到期复习时间
+  OK      reminderDueDays 到期复习星期
+  OK      reminderGoal 每日目标提醒
+  HIDDEN  reminderGoalTime 每日目标时间（提醒规则未启用的子项，按既有逻辑隐藏）
+  HIDDEN  reminderGoalDays 每日目标星期（提醒规则未启用的子项，按既有逻辑隐藏）
+  OK      reminderNewWords 新词提醒
+  HIDDEN  reminderNewWordsTime 新词提醒时间（提醒规则未启用的子项，按既有逻辑隐藏）
+  HIDDEN  reminderNewWordsDays 新词提醒星期（提醒规则未启用的子项，按既有逻辑隐藏）
+  OK      reminderCustom 自定义提醒
+  HIDDEN  reminderCustomTime 自定义提醒时间（提醒规则未启用的子项，按既有逻辑隐藏）
+  HIDDEN  reminderCustomDays 自定义提醒星期（提醒规则未启用的子项，按既有逻辑隐藏）
+  OK      reminderQuietStart 免打扰开始
+  OK      reminderQuietEnd 免打扰结束
+  OK      reminderDailyLimit 每日通知上限
+  OK      reminderSnooze 稍后提醒时长
+  OK      reminderSound 提醒声音
+  OK      reminderVibrate 提醒震动
+  OK      reminderPop 提醒顶部横幅
+## 发音 (speech)
+  OK      ttsRate 朗读速度
+## 备份与换机 (backup)
+  OK      autoBackupEnabled 操作前自动快照
+  OK      autoBackupKeep 快照保留份数
+## 统计显示 (statistics)
+  OK(alias) statistics catalog="统计布局与口径" UI标签="调整统计布局"（92 既有标签不变）

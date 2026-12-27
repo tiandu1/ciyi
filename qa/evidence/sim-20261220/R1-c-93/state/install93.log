@@ -1,0 +1,274 @@
+===== 93 K0 install/verify 2026-12-28 00:34:11 =====
+host apk sha=07ca8cebefa9d0cee258b8706050482b1ec6b81ef72ea766468dabe09b9d84cc bytes=9887986 match=YES
+  # 93 deliverable check 2026-12-28 00:34:12
+  apk=dist/ciyi-1.30.0-93-release-07ca8cebefa9d0cee258b8706050482b1ec6b81ef72ea766468dabe09b9d84cc.apk
+  sha256=07ca8cebefa9d0cee258b8706050482b1ec6b81ef72ea766468dabe09b9d84cc bytes=9887986
+  --- apksigner --print-certs
+  Signer #1 certificate DN: CN=ciyi, OU=release, O=ciyi, L=Unknown, ST=Unknown, C=CN
+  Signer #1 certificate SHA-256 digest: b0bc9cd88819dbb4deb3e833952ada9415468ce39baa10e331b5e538db8b2079
+  --- aapt2 dump badging
+  package: name='com.ciyi.app' versionCode='93' versionName='1.30.0' platformBuildVersionName='17' platformBuildVersionCode='37' compileSdkVersion='37' compileSdkVersionCodename='17'
+  targetSdkVersion:'37'
+  uses-permission: name='android.permission.POST_NOTIFICATIONS'
+  uses-permission: name='android.permission.RECEIVE_BOOT_COMPLETED'
+  uses-permission: name='android.permission.RECORD_AUDIO'
+  uses-permission: name='android.permission.INTERNET'
+  uses-permission: name='android.permission.REQUEST_INSTALL_PACKAGES'
+  uses-permission: name='com.ciyi.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'
+  application-label:'词忆'
+  --- sidecar 摘要
+  5:  "sha256": "07ca8cebefa9d0cee258b8706050482b1ec6b81ef72ea766468dabe09b9d84cc",
+  7:  "versionName": "1.30.0",
+  8:  "versionCode": 93,
+  10:  "applicationDebuggable": false,
+  20:    "sha256": "b0bc9cd88819dbb4deb3e833952ada9415468ce39baa10e331b5e538db8b2079",
+  21:    "matchesReleaseKeystore": true,
+  32:    "suites": 139,
+  33:    "total": 1306,
+  34:    "failures": 0,
+  35:    "errors": 0,
+  36:    "skipped": 0,
+  42:    "errors": 0
+  50:    "sha256": {
+PASS | update-perms | perm_count==6 | actual=["DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION","INTERNET","POST_NOTIFICATIONS","RECEIVE_BOOT_COMPLETED","RECORD_AUDIO","REQUEST_INSTALL_PACKAGES"] expected=["DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION","INTERNET","POST_NOTIFICATIONS","RECEIVE_BOOT_COMPLETED","RECORD_AUDIO","REQUEST_INSTALL_PACKAGES"]
+PASS | update-perms | no_unexpected_perm | extra=[]
+RESULT update-perms bad=0
+wcag v2: TOTAL=168 FAIL=0（4 强调色 × 2 主题均计；装饰项不计入）
+  == 93 设置页重设计 静态核对 @ 6a90dbb 2026-12-28 00:34:14
+  -- [1] 版本 / 权限（主清单 6 项不变）
+  42:        versionCode = 93
+  43:        versionName = "1.30.0"
+  12:    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+  13:    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+  17:    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+  21:    <uses-permission android:name="android.permission.INTERNET" />
+  24:    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+  -- [2] QuickSettingsPolicy（默认 6 / 上限 8 / 文案 / 白名单 / 解码）
+  12:    const val PREFS_KEY = "drawer_quick_settings"
+  13:    const val MAX_ITEMS = 8
+  15:    val DEFAULT_IDS: List<String> = listOf(
+  19:    const val LIMIT_MESSAGE = "侧边栏最多放 8 项。请先移除一项，再添加新的。"
+  20:    const val EMPTY_MESSAGE = "侧边栏还没放设置项。点「编辑」添加常用项，或进「全部设置」。"
+  21:    const val RESTORE_CONFIRM_MESSAGE = "恢复默认侧边栏？将改回推荐的 6 项与顺序，不影响其它设置和学习数据。"
+  24:    val SWITCH_IDS: Set<String> = setOf(
+  34:    val CHOICE_IDS: Set<String> = setOf(
+  40:    private val eligibleSet: Set<String> = SWITCH_IDS + CHOICE_IDS
+  48:    fun normalize(ids: List<String>): List<String> {
+  49:        val out = ArrayList<String>(MAX_ITEMS)
+  53:            if (out.size >= MAX_ITEMS) break
+  68:    fun decode(raw: String?): List<String> {
+  69:        if (raw == null) return DEFAULT_IDS
+  75:            DEFAULT_IDS
+  79:    fun canAdd(ids: List<String>, id: String): Boolean =
+  80:        isEligible(id) && id !in ids && ids.size < MAX_ITEMS
+      val DEFAULT_IDS: List<String> = listOf(
+          "theme", "hideMeaning", "coreOnly", "reminderMaster", "ttsRate", "goalWords",
+      )
+  
+  -- [3] 抽屉 CiyiDrawer：瘦身（移除旧设置分组）+ 保留导航 + 常用设置区 + 响应式宽度
+  99:    // 1.30.0 响应式：竖屏 min(86% 宽, 360dp)；横屏固定 300dp；2× 字号（fontScale ≥1.5）全宽，避免标题/值挤裁。
+  101:    val fontScale = LocalDensity.current.fontScale
+  102:    val drawerWidth = when {
+  103:        fontScale >= 1.5f -> configuration.screenWidthDp.dp
+  109:            .width(drawerWidth)
+  150:            ActionRow(
+  151:                title = "设置",
+  152:                subtitle = "全部设置 · 搜索 · 恢复默认",
+  159:            QuickSettingsSection(vm, onRemindersMasterToggle, onReminderToggle)
+  162:            DrawerSection(title = "词库", expanded = vm.isSectionExpanded("词库"), onToggle = { vm.toggleSection("词库") }) {
+  185:            ActionRow(
+  186:                title = "词库包管理",
+  187:                subtitle = "下载 / 更新 / 删除内置与下载词库",
+  195:            ActionRow(
+  196:                title = "导入词本",
+  197:                subtitle = "CSV / JSON / TXT / APKG · 导入为自定义词本",
+  204:            ActionRow(
+  205:                title = "导入模板与字段说明",
+  206:                subtitle = "查看模板内容",
+  211:                ActionRow(
+  212:                    title = "开始复习",
+  213:                    subtitle = "${vm.stats.due} 个单词已到期",
+  222:                ActionRow(
+  223:                    title = "退出复习模式",
+  224:                    subtitle = "回到新词流",
+  237:            DrawerSection(title = "学习工具", expanded = vm.isSectionExpanded("学习工具"), onToggle = { vm.toggleSection("学习工具") }) {
+  238:            ActionRow(
+  239:                title = "学习统计",
+  240:                subtitle = "连续天数 · 30 天热力 · 自评分布",
+  247:            ActionRow(
+  248:                title = "徽章墙",
+  249:                subtitle = "学习成就 · 分类进度 · 解锁时间",
+  256:            ActionRow(
+  257:                title = "搜索词条",
+  258:                subtitle = "单词或中文释义",
+  265:            ActionRow(
+  266:                title = "拼写练习",
+  278:            ActionRow(
+  279:                title = "自主小测",
+  280:                subtitle = "自选词 · 不计时 · 不改复习排期",
+  287:            ActionRow(
+  288:                title = "卡片夹",
+  300:            ActionRow(
+  301:                title = "智能集合",
+  302:                subtitle = "到期 · 薄弱 · 最近出错 · 新词 · 回炉 · 多义",
+  309:            ActionRow(
+  310:                title = "难词处理",
+  311:                subtitle = "遗忘 ≥ ${MainViewModel.LEECH_MIN_LAPSES} 次：降难度 / 重置 / 忽略",
+  318:            ActionRow(
+  319:                title = "学习记录",
+    -- 旧重复设置分组残留检查（外观/卡片字段/每日目标/个人挑战/发音/提醒规则 在 CiyiDrawer 内的计数，期望 0）
+      title = "外观" -> 0
+      title = "卡片字段" -> 0
+      title = "每日目标" -> 0
+      title = "个人挑战" -> 0
+      title = "拼写" -> 0
+      title = "发音" -> 0
+      title = "学习" -> 0
+      title = "提醒" -> 0
+      title = "本地提醒" -> 0
+      title = "提醒" -> 0
+  -- [4] SettingsCatalog：11 组 62 项（顺序与 92 版 4d98321 对比：组顺序 + 项 id 集合）
+  groups=11 items=62 byGroup={"appearance":2,"cards":10,"study":9,"algorithm":1,"goals":7,"challenge":3,"spelling":6,"reminders":20,"speech":1,"backup":2,"statistics":1}
+  order=appearance:外观 > cards:卡片字段 > study:学习队列 > algorithm:调度算法 > goals:每日目标 > challenge:个人挑战 > spelling:拼写练习 > reminders:本地提醒 > speech:发音 > backup:备份与换机 > statistics:统计显示
+  groups=11 items=62 byGroup={"appearance":2,"cards":10,"study":9,"algorithm":1,"spelling":6,"goals":7,"challenge":3,"reminders":20,"speech":1,"backup":2,"statistics":1}
+    -- 92 vs 93 项 id+group+title 逐项 diff（期望无差异）
+  grep: /a/projects/ciyi_qa_work/sim-20261220/tmp/cat93.tsv: No such file or directory
+  1,62d0
+  < theme	appearance	界面主题
+  < accent	appearance	主题色
+  < phonetic	cards	音标
+  < partOfSpeech	cards	词性
+  < meaning	cards	中文释义
+  < example	cards	例句
+  < mnemonic	cards	助记
+  < senses	cards	语境义项
+  < personalNote	cards	个人笔记
+  < cardOrder	cards	字段顺序
+  < cardDensity	cards	内容密度
+  < cardAutoSpeak	cards	进入卡片自动朗读
+  < hideMeaning	study	进入时隐藏释义
+  < autoInsertReview	study	复习卡自动穿插
+  < repeatMode	study	重现强度
+  < coreOnly	study	只学核心词
+  < newReviewMix	study	新词与复习配比
+  < dailyNewLimit	study	每日新词上限
+  < dailyReviewLimit	study	每日复习上限
+  < adaptiveSuggestions	study	自适应建议
+  < recallDirection	study	回忆方向
+  < algorithm	algorithm	调度算法
+  < spellLength	spelling	显示单词长度
+  < spellFirst	spelling	提示首字母
+  < spellSpeak	spelling	进入拼写自动朗读
+  < spellAdvance	spelling	拼对后自动下一词
+  < spellRetry	spelling	拼错后需重新拼对
+  < spellSystemKeyboard	spelling	使用系统输入法
+  < goalMode	goals	达标口径
+  < goalWords	goals	今日达标词数
+  < activityGoal	goals	活动目标权重
+  < goalMinutes	goals	今日达标时长
+  < dayBoundary	goals	一天从几点算起
+  < makeupQuota	goals	每月补签次数
+  < backlog	goals	漏学补偿
+  < challengeEnabled	challenge	开启挑战
+  < challengeDays	challenge	挑战天数
+  < challengeWords	challenge	挑战累计词数
+  < reminderMaster	reminders	主动提醒
+  < reminderDue	reminders	到期复习提醒
+  < reminderDueTime	reminders	到期复习时间
+  < reminderDueDays	reminders	到期复习星期
+  < reminderGoal	reminders	每日目标提醒
+  < reminderGoalTime	reminders	每日目标时间
+  < reminderGoalDays	reminders	每日目标星期
+  < reminderNewWords	reminders	新词提醒
+  < reminderNewWordsTime	reminders	新词提醒时间
+  < reminderNewWordsDays	reminders	新词提醒星期
+  < reminderCustom	reminders	自定义提醒
+  < reminderCustomTime	reminders	自定义提醒时间
+  < reminderCustomDays	reminders	自定义提醒星期
+  < reminderQuietStart	reminders	免打扰开始
+  < reminderQuietEnd	reminders	免打扰结束
+  < reminderDailyLimit	reminders	每日通知上限
+  < reminderSnooze	reminders	稍后提醒时长
+  < reminderSound	reminders	提醒声音
+  < reminderVibrate	reminders	提醒震动
+  < reminderPop	reminders	提醒顶部横幅
+  < ttsRate	speech	朗读速度
+  < autoBackupEnabled	backup	操作前自动快照
+  < autoBackupKeep	backup	快照保留份数
+  < statistics	statistics	统计布局与口径
+    -- 92 vs 93 组 id+title diff（期望无差异；仅排序/展示顺序在 UI 层）
+  grep: /a/projects/ciyi_qa_work/sim-20261220/tmp/cat93.tsv: No such file or directory
+  1,11d0
+  < appearance	外观
+  < cards	卡片字段
+  < study	学习队列
+  < algorithm	调度算法
+  < spelling	拼写练习
+  < goals	每日目标
+  < challenge	个人挑战
+  < reminders	本地提醒
+  < speech	发音
+  < backup	备份与换机
+  < statistics	统计显示
+  -- [5] SettingsScreen：搜索/快速配置/恢复整组/恢复默认/更新卡/页脚/品味③ 文案
+  162:                    label = { Text("搜索设置") },
+  194:                        text = if (matches.isEmpty()) "没有找到“$keyword”。试试“发音”“每日目标”或“FSRS”。" else "${matches.sumOf { it.items.size }} 个匹配设置",
+  204:                        title = "没有找到“${query.trim()}”",
+  281:                    SettingsUpdateCard(vm, Modifier.padding(horizontal = 16.dp))
+  288:                    Text("版本 ${BuildConfig.VERSION_NAME}", fontSize = 11.sp, color = CiyiMuted)
+  290:                    Text("恢复默认只改设置，不删除词库、学习记录或个人笔记。", fontSize = 11.sp, color = CiyiMuted)
+  388:            title = "恢复“$title”默认？",
+  397:            confirmLabel = "恢复默认",
+  407:                vm.showMessage("已恢复默认：$title")
+  417:private fun SettingsUpdateCard(vm: MainViewModel, modifier: Modifier = Modifier) {
+  451:                    "当前版本 ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})",
+  622:                            Text("恢复整组", fontSize = 11.sp, color = CiyiAccent)
+  662:                    Text("恢复默认", fontSize = 11.sp, color = CiyiAccent)
+  -- [6] 持久化/备份排除：drawer_quick_settings 全仓引用（应仅 QuickSettings/MainViewModel/测试）
+  6a90dbb:app/src/main/java/com/ciyi/app/data/QuickSettings.kt:6: * 设置页重设计（1.30.0）：抽屉「常用设置」侧边栏配置的纯策略（本机 prefs `dra
+  6a90dbb:app/src/main/java/com/ciyi/app/data/QuickSettings.kt:12:    const val PREFS_KEY = "drawer_quick_settings"
+  6a90dbb:app/src/test/java/com/ciyi/app/data/QuickSettingsPolicyTest.kt:82:        assertEquals("drawer_quick_settings", QuickSettingsPolicy.PREFS_KEY)
+  6a90dbb:app/src/test/java/com/ciyi/app/data/QuickSettingsPolicyTest.kt:90:            assertFalse("$rel 不得包含 drawer_quick_settings", text.contains("drawer_quick_s
+    -- Models.kt backupSettingsJson 是否含 drawer_quick/quickSetting（期望 0）
+  0
+    -- BackupCodec / RestoreRunner / LocalSettingsSnapshot 引用 QuickSettings（期望 0）
+    (none)
+  -- [7] 单测（QuickSettingsPolicyTest 6 + SettingsRedesignWiringTest 4）
+  13:    @Test fun defaultsAreSixShortItemsAndAllEligible() {
+  25:    @Test fun eligibleWhitelistExcludesComplexAndEntryItems() {
+  39:    @Test fun normalizeEncodeDecodeHandleRobustInputs() {
+  55:    @Test fun canAddRespectsEligibilityDuplicateAndCap() {
+  66:    @Test fun detailPageGroupOrderMatchesRedesignAndCatalogStays62() {
+  81:    @Test fun quickPrefsStayOutOfSettingsSnapshotAndBackup() {
+  12:    @Test fun drawerIsSlimmedToQuickSettingsAndNavigationOnly() {
+  34:    @Test fun quickSettingsSectionAndEditorImplementInteractionAndCopy() {
+  70:    @Test fun viewModelPersistsQuickSettingsWithCommitCheckAndLimitMessage() {
+  94:    @Test fun detailPageKeepsAllGroupsCardsAndTasteCopy() {
+  -- [8] 变更范围（6a90dbb 相对 4d98321）
+   CHANGELOG.md                                       |  14 +
+   README.md                                          |   5 +-
+   app/build.gradle.kts                               |   4 +-
+   .../main/java/com/ciyi/app/data/QuickSettings.kt   |  81 +++
+   .../main/java/com/ciyi/app/data/SettingsCatalog.kt |  38 +-
+   app/src/main/java/com/ciyi/app/ui/AppRoot.kt       |   4 +-
+   app/src/main/java/com/ciyi/app/ui/CiyiDrawer.kt    | 333 +-----------
+   app/src/main/java/com/ciyi/app/ui/MainViewModel.kt |  45 ++
+   .../main/java/com/ciyi/app/ui/QuickSettingsUi.kt   | 577 +++++++++++++++++++++
+   .../main/java/com/ciyi/app/ui/SettingsScreen.kt    |  23 +-
+   .../com/ciyi/app/data/AchievementWallWiringTest.kt |   4 +-
+   .../com/ciyi/app/data/PersonalizationWiringTest.kt |   6 +-
+   .../com/ciyi/app/data/QuickSettingsPolicyTest.kt   | 102 ++++
+   .../com/ciyi/app/ui/SettingsRedesignWiringTest.kt  | 121 +++++
+   ...236\204\345\273\272\350\257\264\346\230\216.md" |   2 +-
+   ...272\244\346\216\245\346\226\207\346\241\243.md" |   2 +-
+   16 files changed, 1000 insertions(+), 361 deletions(-)
+pre: id=uid=0(root) gid=0(root) ver=[    versionCode=92 minSdk=26 targetSdk=37     versionName=1.29.2 ]
+pre-baseline: IDENTICAL to RV-85 (7 files) OK
+install -r 93: [Performing Streamed Install Success ]
+post: ver=[    versionCode=93 minSdk=26 targetSdk=37     versionName=1.30.0     lastUpdateTime=2026-12-27 16:34:29       firstInstallTime=2026-12-25 20:41:46 ]
+    apkSigningVersion=2
+    signatures=PackageSignatures{29e4d8b version:2, signatures:[808be831], past signatures:[]}
+device apk sha=07ca8cebefa9d0cee258b8706050482b1ec6b81ef72ea766468dabe09b9d84cc (expect 07ca8cebefa9d0cee258b8706050482b1ec6b81ef72ea766468dabe09b9d84cc)
+DATA RETENTION: post==pre IDENTICAL (install -r 保留数据 OK, 7 files)
+preflight:     versionName=1.30.0 expected_sha256=07ca8cebefa9d0cee258b8706050482b1ec6b81ef72ea766468dabe09b9d84cc match=YES 
+===== 93 K0 done 2026-12-28 00:34:45 =====

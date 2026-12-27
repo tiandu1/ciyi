@@ -1,0 +1,7 @@
+===== 93 UI-A2 2026-12-28 00:45:24
+  编辑 [788 754]
+PASS | editor_count_5of8_after_restart | has ["侧边栏显示（5/8）"]
+PASS | editor_has_移除朗读速度 | has ["移除朗读速度"]
+  prefs=[drawer_quick_settings">[&quot;theme&quot;,&quot;hideMeaning&quot;,&quot;ttsRate&quot;,&quot;reminderMaster&quot;,&quot;goalWords&quot;]]
+  END appfatal=0
+===== 93 UI-A2 done 2026-12-28 00:46:02 =====

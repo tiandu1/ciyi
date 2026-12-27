@@ -1,0 +1,13 @@
+== post-finalize 2026-12-28 01:28:52 ==
+id: uid=2000(shell) gid=2000(shell)
+pid: 
+version:     versionCode=93 minSdk=26 targetSdk=37     versionName=1.30.0 
+wm: Physical size: 1080x2340  density: Physical density: 440 
+font_scale: 1.0 accel_rot: 1 user_rot: 0
+screen_off_timeout: 60000 stay_on_while_plugged_in: 0
+fatal_after_finalize(app): 0
+iptables_nat: Chain OUTPUT (policy ACCEPT) target     prot opt source               destination          
+-- /data/local/tmp qa_*: ls: /data/local/tmp/qa_*: No such file or directory 
+-- sdcard Download qa-*: ls: /sdcard/Download/qa-*: No such file or directory 
+-- sdcard Download ciyi-backup*: /sdcard/Download/ciyi-backup-20261114-0525.json /sdcard/Download/ciyi-backup-20261115-1528.json /sdcard/Download/ciyi-backup-20261116-1104.json /sdcard/Download/ciyi-backup-20261116-1202.json /sdcard/Download/ciyi-backup-20261116-1352.json /sdcard/Download/ciyi-backup-20261116-1354.json /sdcard/Download/ciyi-backup-20261117-0439.json /sdcard/Download/ciyi-backup-20261117-0556.json /sdcard/Download/ciyi-backup-20261117-0702.json /sdcard/Download/ciyi-backup-20261117-0812.json /sdcard/Download/ciyi-backup-20261127-1900.json /sdcard/Download/ciyi-backup-20261219-2054.json 
+-- sdcard Android/data com.ciyi: ls: /sdcard/Android/data/com.ciyi.app: No such file or directory 

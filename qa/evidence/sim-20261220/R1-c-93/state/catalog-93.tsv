@@ -1,0 +1,73 @@
+group	appearance	外观
+group	cards	卡片字段
+group	study	学习队列
+group	algorithm	调度算法
+group	goals	每日目标
+group	challenge	个人挑战
+group	spelling	拼写练习
+group	reminders	本地提醒
+group	speech	发音
+group	backup	备份与换机
+group	statistics	统计显示
+item	theme	appearance	界面主题
+item	accent	appearance	主题色
+item	phonetic	cards	音标
+item	partOfSpeech	cards	词性
+item	meaning	cards	中文释义
+item	example	cards	例句
+item	mnemonic	cards	助记
+item	senses	cards	语境义项
+item	personalNote	cards	个人笔记
+item	cardOrder	cards	字段顺序
+item	cardDensity	cards	内容密度
+item	cardAutoSpeak	cards	进入卡片自动朗读
+item	hideMeaning	study	进入时隐藏释义
+item	autoInsertReview	study	复习卡自动穿插
+item	repeatMode	study	重现强度
+item	coreOnly	study	只学核心词
+item	newReviewMix	study	新词与复习配比
+item	dailyNewLimit	study	每日新词上限
+item	dailyReviewLimit	study	每日复习上限
+item	adaptiveSuggestions	study	自适应建议
+item	recallDirection	study	回忆方向
+item	algorithm	algorithm	调度算法
+item	goalMode	goals	达标口径
+item	goalWords	goals	今日达标词数
+item	activityGoal	goals	活动目标权重
+item	goalMinutes	goals	今日达标时长
+item	dayBoundary	goals	一天从几点算起
+item	makeupQuota	goals	每月补签次数
+item	backlog	goals	漏学补偿
+item	challengeEnabled	challenge	开启挑战
+item	challengeDays	challenge	挑战天数
+item	challengeWords	challenge	挑战累计词数
+item	spellLength	spelling	显示单词长度
+item	spellFirst	spelling	提示首字母
+item	spellSpeak	spelling	进入拼写自动朗读
+item	spellAdvance	spelling	拼对后自动下一词
+item	spellRetry	spelling	拼错后需重新拼对
+item	spellSystemKeyboard	spelling	使用系统输入法
+item	reminderMaster	reminders	主动提醒
+item	reminderDue	reminders	到期复习提醒
+item	reminderDueTime	reminders	到期复习时间
+item	reminderDueDays	reminders	到期复习星期
+item	reminderGoal	reminders	每日目标提醒
+item	reminderGoalTime	reminders	每日目标时间
+item	reminderGoalDays	reminders	每日目标星期
+item	reminderNewWords	reminders	新词提醒
+item	reminderNewWordsTime	reminders	新词提醒时间
+item	reminderNewWordsDays	reminders	新词提醒星期
+item	reminderCustom	reminders	自定义提醒
+item	reminderCustomTime	reminders	自定义提醒时间
+item	reminderCustomDays	reminders	自定义提醒星期
+item	reminderQuietStart	reminders	免打扰开始
+item	reminderQuietEnd	reminders	免打扰结束
+item	reminderDailyLimit	reminders	每日通知上限
+item	reminderSnooze	reminders	稍后提醒时长
+item	reminderSound	reminders	提醒声音
+item	reminderVibrate	reminders	提醒震动
+item	reminderPop	reminders	提醒顶部横幅
+item	ttsRate	speech	朗读速度
+item	autoBackupEnabled	backup	操作前自动快照
+item	autoBackupKeep	backup	快照保留份数
+item	statistics	statistics	统计布局与口径

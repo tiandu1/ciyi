@@ -1,0 +1,17 @@
+===== 93 UI-B3 group reset (卡片字段) 2026-12-28 01:12:21
+  tap 设置入口 [194 529]
+  tap 音标(switch) [93 1581]
+  MISS 例句(switch)
+PASS | prefs_phonetic_false | has [name="show_phonetic" value="false"]
+FAIL | prefs_example_false | missing [name="show_example" value="false"]
+  diff(toggle 音标+例句)=[<     <boolean name="show_phonetic" value="true" /> >     <boolean name="show_phonetic" value="false" /> ]
+  cards header 恢复整组 nearby: [810 199]
+  tap 恢复整组(卡片字段) [810 199]
+PASS | group_reset_dialog_title | has ["恢复“卡片字段”默认？"]
+PASS | group_reset_dialog_msg | has ["只会恢复这一组，其他设置保持不变。不会删除词库、学习记录或个人笔记。"]
+  tap 确认组级恢复默认 [804 1324]
+PASS | prefs_phonetic_true_after_group_reset | has [name="show_phonetic" value="true"]
+PASS | prefs_example_true_after_group_reset | has [name="show_example" value="true"]
+  diff vs before (group reset)=[]
+  END appfatal=0 pid=15705
+===== 93 UI-B3 done 2026-12-28 01:14:06 =====

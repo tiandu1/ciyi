@@ -1,0 +1,27 @@
+== 93 门禁证据核对 2026-12-28 00:35:14
+gateDir=output/release-gate/2026-12-27T16-15-53-022Z
+-- [1] build.log 任务行（三任务 executed，无 UP-TO-DATE 后缀；BUILD SUCCESSFUL）
+101:> Task :app:testDebugUnitTest
+106:> Task :app:assembleRelease
+112:> Task :app:lintRelease
+122:BUILD SUCCESSFUL in 8m 40s
+-- [2] JUnit XML 文件数
+139
+-- [3] QA 独立聚合 XML（本轮 mtime 应落在 2026-12-27T16:1xZ 门禁窗内）
+{"dir":"A:/projects/ciyi/output/release-gate/2026-12-27T16-15-53-022Z/reports/test-results","suites":139,"total":1306,"failures":0,"errors":0,"skipped":0,"oldest":"2026-12-27T16:20:02.481Z","newest":"2026-12-27T16:20:02.521Z"}
+-- [4] Lint XML（errors 计数 / severity=Error 行数）
+<issues format="6" by="lint 9.4.0">
+severity=Error lines: 0
+-- [5] sidecar 摘要（builtAt/newestXmlAt/tests/lint）
+30:  "builtAt": "2026-12-27T16:21:23.989Z",
+32:    "suites": 139,
+33:    "total": 1306,
+34:    "failures": 0,
+35:    "errors": 0,
+36:    "skipped": 0,
+37:    "newestXmlAt": "2026-12-27T16:20:02.521Z",
+42:    "errors": 0
+-- [6] APK sha256（与 sidecar sha256 对照）
+07ca8cebefa9d0cee258b8706050482b1ec6b81ef72ea766468dabe09b9d84cc */a/projects/ciyi/dist/ciyi-1.30.0-93-release-07ca8cebefa9d0cee258b8706050482b1ec6b81ef72ea766468dabe09b9d84cc.apk
+5:  "sha256": "07ca8cebefa9d0cee258b8706050482b1ec6b81ef72ea766468dabe09b9d84cc",
+20:    "sha256": "b0bc9cd88819dbb4deb3e833952ada9415468ce39baa10e331b5e538db8b2079",

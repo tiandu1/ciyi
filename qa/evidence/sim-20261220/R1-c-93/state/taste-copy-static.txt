@@ -1,0 +1,33 @@
+== 93 品味③ 错误/空态文案静态核对 @ 6a90dbb 2026-12-28 00:48:37
+-- [1] 侧边栏（上限/空态/恢复默认确认）QuickSettings.kt
+19:    const val LIMIT_MESSAGE = "侧边栏最多放 8 项。请先移除一项，再添加新的。"
+20:    const val EMPTY_MESSAGE = "侧边栏还没放设置项。点「编辑」添加常用项，或进「全部设置」。"
+21:    const val RESTORE_CONFIRM_MESSAGE = "恢复默认侧边栏？将改回推荐的 6 项与顺序，不影响其它设置和学习数据。"
+-- [2] 搜索无结果（标题/说明=问题+下一步）SettingsScreen.kt
+194:                        text = if (matches.isEmpty()) "没有找到“$keyword”。试试“发音”“每日目标”或“FSRS”。" else "${matches.sumOf { it.items.size }} 个匹配设置",
+204:                        title = "没有找到“${query.trim()}”",
+205:                        detail = "试试“发音”“每日目标”或“FSRS”，或清空搜索查看全部设置",
+-- [3] 恢复默认确认（项级/组级）SettingsScreen.kt
+388:            title = "恢复“$title”默认？",
+390:                append(if (group != null) "只会恢复这一组，其他设置保持不变。" else "只会恢复这一项，其他设置保持不变。")
+407:                vm.showMessage("已恢复默认：$title")
+-- [4] 朗读不可用（问题+下一步）SettingsScreen.kt
+939:                    TtsSpeaker.Status.READY -> "语音引擎已就绪"
+940:                    TtsSpeaker.Status.INIT -> "语音引擎初始化中…"
+941:                    TtsSpeaker.Status.UNAVAILABLE -> vm.tts.error ?: "这台设备不支持离线朗读。可在系统设置里安装语音引擎后再试。"
+-- [5] 更新清单无效（92-b 口径）UpdateManifest.kt / DownloadPolicy.kt
+24:    const val ERROR_MESSAGE = "更新清单无效，请稍后重试"
+34:            return UpdateManifestParse(null, ERROR_MESSAGE)
+76:    private fun invalid() = UpdateManifestParse(null, ERROR_MESSAGE)
+8:    INVALID_MANIFEST("词库清单无效或已过期，请稍后重试"),
+10:    UPDATE_MANIFEST_INVALID(UpdateManifestCodec.ERROR_MESSAGE),
+-- [6] 恢复失败（带具体原因）MainViewModel.kt
+2836:            message = if (result.isSuccess) "CSV 已导出" else "CSV 导出失败，请重试"
+3200:            message = if (ok) "词库包已导出" else "导出失败，请重试"
+3219:            message = if (ok) "备份已导出" else "导出失败，请重试"
+3295:                        restoreError = "恢复失败：${it.message}"
+3304:                restoreError = "恢复失败：${e.message}"
+-- [7] 与 §8.5 建议表差异（如实记录，非阻塞观察）
+  - 导出失败：实现为「导出失败，请重试」(MainViewModel)，未逐字改 §8.5「导出失败：存储空间不足或没有写入权限。清理空间后重试。」
+  - 提醒需通知权限：未新增 §8.5 行内条文案（权限申请走系统对话框）；ActiveReminders 仍走系统权限请求
+2842:            android.Manifest.permission.POST_NOTIFICATIONS

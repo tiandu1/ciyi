@@ -1,0 +1,2 @@
+SMALL A:/projects/ciyi_qa_work/sim-20261220/R1-c-93/ui/cov-dark-drawer.nodes.txt t="" cd="删除词本 六级" 132x104
+SUMMARY files=9 trunc_text_nodes=0 clickable_nodes=7 clickable_under_132px=1

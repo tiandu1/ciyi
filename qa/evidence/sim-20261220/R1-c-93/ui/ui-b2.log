@@ -1,0 +1,93 @@
+===== 93 UI-B2 detail scan/search/reset/quick/backup 2026-12-28 00:58:24 ver=[versionCode=93minSdk=26targetSdk=37]
+== 1 detail scan (fine steps; expand 9 collapsed groups)
+  expand [学习队列] @ 380 2066 (step 9)
+  expand [调度算法] @ 474 1741 (step 16)
+  expand [每日目标] @ 474 1755 (step 17)
+  expand [个人挑战] @ 474 2164 (step 22)
+  expand [拼写练习] @ 380 2096 (step 25)
+  expand [本地提醒] @ 380 2179 (step 28)
+  expand [发音] @ 474 1955 (step 36)
+  expand [备份与换机] @ 474 2067 (step 37)
+  expand [统计显示] @ 474 2106 (step 41)
+  footer reached at step 44
+  scan steps=44 tapped=[ 学习队列 调度算法 每日目标 个人挑战 拼写练习 本地提醒 发音 备份与换机 统计显示 ]
+== 93 详情页不丢项核对（设备节点累积 1915 行）
+groups_found_order=["外观","卡片字段","学习队列","调度算法","每日目标","个人挑战","拼写练习","本地提醒","发音","备份与换机","统计显示"] expected=["外观","卡片字段","学习队列","调度算法","每日目标","个人挑战","拼写练习","本地提醒","发音","备份与换机","统计显示"] order_ok=true
+items_total=62 found=53 hidden_by_design=6 missing=3
+  MISSING activityGoal 活动目标权重
+  MISSING challengeWords 挑战累计词数
+  MISSING statistics 统计布局与口径
+PASS | detail_card_快速配置 | has ["快速配置"]
+PASS | detail_card_导出完整备份 | has ["导出完整备份"]
+PASS | detail_card_从备份恢复 | has ["从备份恢复"]
+PASS | detail_card_应用更新 | has ["应用更新"]
+PASS | detail_card_启动时自动检查更新 | has ["启动时自动检查更新"]
+PASS | detail_card_当前版本 1.30.0 (93) | has ["当前版本 1.30.0 (93)"]
+PASS | detail_card_检查更新 | has ["检查更新"]
+PASS | detail_card_版本 1.30.0 | has ["版本 1.30.0"]
+PASS | detail_card_恢复默认只改设置，不删除词库、学习记录或个人笔记。 | has ["恢复默认只改设置，不删除词库、学习记录或个人笔记。"]
+== 2 search (fresh settings top)
+  tap 搜索设置 [275 424]
+PASS | search_fsrs_summary | has [个匹配设置]
+PASS | search_fsrs_hit_group | has [调度算法分组，已展开]
+  search-fsrs summary=["1 个匹配设置"]
+  tap 清空搜索 [970 424]
+PASS | search_cleared_summary | absent [个匹配设置]
+  tap 搜索设置2 [157 347]
+PASS | search_empty_title | has ["没有找到“zzzz”"]
+PASS | search_empty_detail | has ["试试“发音”“每日目标”或“FSRS”，或清空搜索查看全部设置"]
+  tap 清空搜索2 [970 386]
+== 3 item-level reset (音标)
+  tap 音标(switch) [93 1955]
+PASS | prefs_phonetic_false_after_toggle | has [name="show_phonetic" value="false"]
+  diff(toggle 音标)=[>     <boolean name="adaptive_suggestions_enabled" value="true" /> <     <boolean name="show_phonetic" value="true" /> >     <boolean name="]
+  tap 项级恢复默认(音标) [931 2110]
+PASS | item_reset_dialog_title | has ["恢复“音标”默认？"]
+PASS | item_reset_dialog_msg | has ["只会恢复这一项，其他设置保持不变。不会删除词库、学习记录或个人笔记。"]
+  tap 确认项级恢复默认 [804 1324]
+PASS | prefs_phonetic_true_after_item_reset | has [name="show_phonetic" value="true"]
+>     <boolean name="adaptive_suggestions_enabled" value="true" />
+>     <boolean name="show_senses" value="true" />
+>     <string name="recall_direction">FORWARD</string>
+== 4 group-level reset (卡片字段)
+  MISS 音标(switch2)
+  MISS 例句(switch)
+  diff(toggle 音标+例句)=[]
+FAIL | prefs_phonetic_false_group_test | missing [name="show_phonetic" value="false"]
+FAIL | prefs_example_false_group_test | missing [name="show_example" value="false"]
+  tap 恢复整组(卡片字段) [810 1150]
+FAIL | group_reset_dialog_title | missing ["恢复“卡片字段”默认？"]
+PASS | group_reset_dialog_msg | has ["只会恢复这一组，其他设置保持不变。不会删除词库、学习记录或个人笔记。"]
+  tap 确认组级恢复默认 [804 1324]
+<     <string name="theme_mode">DARK</string>
+>     <string name="theme_mode">SYSTEM</string>
+== 5 quick row theme/switch
+  theme before=SYSTEM quick=["theme","hideMeaning","ttsRate","reminderMaster","goalWords"]
+  tap 界面主题行 [370 885]
+PASS | theme_picker_跟随系统 | has ["跟随系统"]
+PASS | theme_picker_浅色 | has ["浅色"]
+PASS | theme_picker_深色 | has ["深色"]
+PASS | theme_picker_取消 | has ["取消"]
+  tap 浅色 [540 1136]
+PASS | theme_after_pick_light | LIGHT == LIGHT
+  tap 界面主题行2 [403 885]
+  tap 深色 [540 1268]
+PASS | theme_after_pick_dark | DARK == DARK
+  hide_meaning_first before=true
+  tap 进入时隐藏释义(switch) [194 1039]
+  after=false
+PASS | quick_switch_toggle_changed_pref | true -> false
+  tap 进入时隐藏释义(switch back) [194 1039]
+PASS | quick_switch_toggled_back | true == true
+== 6 export backup -> no drawer_quick_settings
+  tap 设置入口 [194 529]
+  expand 备份与换机 [474 2055]
+  导出完整备份 found=1
+  tap 导出完整备份 [541 2025]
+  tap save [920 2142]
+  new export: [ciyi-backup-20261227-1711.json]
+/sdcard/Download/ciyi-backup-20261227-1711.json: 1 file pulled, 0 skipped. 11.7 MB/s (5257087 bytes in 0.428s)
+  export: schema=13 bytes=5257087 has_drawer_quick_settings=false has_quickSetting=false
+PASS | backup_export_no_drawer_quick_settings
+  END appfatal=0 pid=13724
+===== 93 UI-B2 done 2026-12-28 01:11:52 =====

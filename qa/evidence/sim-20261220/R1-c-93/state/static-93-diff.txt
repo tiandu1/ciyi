@@ -1,0 +1,23 @@
+== 93 静态补：92 vs 93 SettingsCatalog diff 2026-12-28 00:35:10
+-- 项（id+group+title，62 行）diff：
+23,28d22
+< spellLength	spelling	显示单词长度
+< spellFirst	spelling	提示首字母
+< spellSpeak	spelling	进入拼写自动朗读
+< spellAdvance	spelling	拼对后自动下一词
+< spellRetry	spelling	拼错后需重新拼对
+< spellSystemKeyboard	spelling	使用系统输入法
+38a33,38
+> spellLength	spelling	显示单词长度
+> spellFirst	spelling	提示首字母
+> spellSpeak	spelling	进入拼写自动朗读
+> spellAdvance	spelling	拼对后自动下一词
+> spellRetry	spelling	拼错后需重新拼对
+> spellSystemKeyboard	spelling	使用系统输入法
+-- 组（id+title）diff：
+5d4
+< spelling	拼写练习
+7a7
+> spelling	拼写练习
+-- 组显示顺序：92 => 外观,卡片字段,学习队列,调度算法,拼写练习,每日目标,个人挑战,本地提醒,发音,备份与换机,统计显示,
+             93 => 外观,卡片字段,学习队列,调度算法,每日目标,个人挑战,拼写练习,本地提醒,发音,备份与换机,统计显示,

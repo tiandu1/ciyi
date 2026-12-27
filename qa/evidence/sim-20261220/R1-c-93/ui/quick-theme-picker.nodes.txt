@@ -1,0 +1,7 @@
+"" | "" | android:id/content | FrameLayout | false | [100,745][980,1598]
+"界面主题" | "" |  | TextView | false | [166,811][350,894]
+"跟随系统" | "" |  | TextView | false | [194,975][857,1033]
+"✓" | "" |  | TextView | false | [857,975][886,1033]
+"浅色" | "" |  | TextView | false | [194,1107][886,1165]
+"深色" | "" |  | TextView | false | [194,1239][886,1297]
+"取消" | "" |  | TextView | false | [795,1439][873,1494]
