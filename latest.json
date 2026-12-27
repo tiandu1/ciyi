@@ -1,11 +1,11 @@
 {
   "schema": 1,
-  "versionCode": 91,
-  "versionName": "1.29.1",
-  "apkUrl": "https://github.com/tiandu1/ciyi/releases/download/v1.29.1-91/ciyi-1.29.1-91-release-394fb94f4f9fb10d7555869f915fad1250a4063a8b419ffe1c67cbe4a51d1034.apk",
-  "sha256": "394fb94f4f9fb10d7555869f915fad1250a4063a8b419ffe1c67cbe4a51d1034",
-  "sizeBytes": 9855218,
-  "changelog": "1.29.1(91)：WS6/A 应用内自动更新（启动 24h 节流自动检查/设置开关关=零网络/手动检查/新版弹窗 changelog/下载进度+取消/sha256+size 校验/FileProvider+未知来源引导+onResume 续装/降级保护/缓存清理）；F-90-1 免崩修（安装能力缺失时引导手动下载，不再崩溃）；O-90-1 删空空态按钮统一「导入词本」。权限 6 项（新增 REQUEST_INSTALL_PACKAGES）。注意：90 用户请手动下载 91 APK 覆盖安装——应用内安装能力自 91 起可用（90 无 REQUEST_INSTALL_PACKAGES/FileProvider，不在 90 端修）。",
-  "releasedAt": "2026-12-26T05:05:00Z",
+  "versionCode": 92,
+  "versionName": "1.29.2",
+  "apkUrl": "https://github.com/tiandu1/ciyi/releases/download/v1.29.2-92/ciyi-1.29.2-92-release-269dc6bcd153b98dfadc3086314866e0ae9e6564fc11d5ded01b821e5b47df01.apk",
+  "sha256": "269dc6bcd153b98dfadc3086314866e0ae9e6564fc11d5ded01b821e5b47df01",
+  "sizeBytes": 9871598,
+  "changelog": "1.29.2(92) 更新健壮性：a 更新清单加国内可达兜底（gh-pages 镜像首选 + github 回退，坏清单端点直接换源不重试同 URL）；b 更新清单解析失败独立文案「更新清单无效，请稍后重试」（与词库清单文案区分）。权限 6 项不变；91→92 同证书可覆盖安装保留数据。",
+  "releasedAt": "2026-12-27T15:50:00Z",
   "minSdk": 26
 }
