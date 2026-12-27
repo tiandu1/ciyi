@@ -1,5 +1,19 @@
 # 更新日志
 
+## 1.30.0 (93) — 2026-12-28
+
+- **设置页重设计（老板 seq1145/1173 拍板；方案 shared/ciyi-设置页重设计方案-20261227.md v0.1，§7 六项已批）**：
+  - **抽屉瘦身**：移除与详情页重复的 8 个设置分组（外观/卡片字段/学习/拼写/每日目标/个人挑战/提醒/发音）；保留「设置」入口（副标题「全部设置 · 搜索 · 恢复默认」）+ 词库 / 学习工具 / 数据操作全部导航与操作入口 + 页脚。
+  - **常用设置侧边栏**（抽屉新区）：默认 6 项（界面主题 / 进入时隐藏释义 / 只学核心词 / 主动提醒 / 朗读速度 / 今日达标词数），仅开关与短选两类（短选行 = 标题 + 当前值 + › → 选项弹层）；区头「编辑」进自定义编辑态。
+  - **自定义编辑态**：增（白名单简短控件，按分组）/ 删（允许删到空态）/ 上移·下移（▲▼，48dp）/ 恢复默认（二次确认）/ 上限 8（满时禁用添加并显示「侧边栏最多放 8 项。请先移除一项，再添加新的。」）；改动即时自动保存；空态文案「侧边栏还没放设置项。点「编辑」添加常用项，或进「全部设置」。」；不使用拖拽（v1 按方案）。
+  - **持久化**：本机 `ciyi_prefs` 键 `drawer_quick_settings`（JSON 有序 id 数组；commit 结果检查失败 Log.w + 提示）；非法/未知/重复 id 过滤、超上限截断、缺失/损坏回退默认 6 项、合法空数组保留空态；**不写入 Settings 快照与 JSON 备份**（本机 UI 个性化，与主题一致）。
+  - **详情页**：全部 11 组 62 项不丢（SettingsCatalog id/默认值/搜索/项级+组级恢复默认机制不变），分组显示顺序调整为 外观→卡片字段→学习队列→调度算法→每日目标→个人挑战→拼写练习→本地提醒→发音→备份与换机→统计显示；搜索框/快速配置/备份卡/应用更新卡（置底）/统计入口/页脚保留；搜索无结果与朗读不可用文案按品味 v0.2 改为「问题 + 下一步」。
+  - **覆盖**：抽屉宽度响应式（竖屏 min(86% 屏宽, 360dp) / 横屏 300dp / fontScale ≥1.5 全宽）；编辑态横屏居中面板（宽 ≤480dp）；全部可点 ≥48dp；深色/主题色沿用现有 Theme/accentMode；详情页保持单列 LazyColumn（**横屏两栏未实现**，见 not-run）。
+- 兼容性：**权限仍 6 项不变（无新增）**；DB 仍 v15、备份 schema 13（MIN=2）、备份设置键数不变（`drawer_quick_settings` 不入备份）；包名 `com.ciyi.app`、SM-2/FSRS-5 排期与评分口径不变；92→93 同专用 release 证书可 `install -r` 覆盖保留数据；versionCode 只增（92→93）；云同步骨架（81706d5）继续休眠不激活。
+- 测试：JVM **139 套件 / 1306 用例，0 失败、0 错误、0 跳过**（新增 QuickSettingsPolicyTest 6 + SettingsRedesignWiringTest 4；既有测试契约按搬迁同步）；Lint 0 Error、Kotlin 零警告；门禁 19 项负对照 + verify-evidence 20 项负对照通过。
+- 正式产物：[ciyi-1.30.0-93-release-07ca8cebefa9d0cee258b8706050482b1ec6b81ef72ea766468dabe09b9d84cc.apk](dist/ciyi-1.30.0-93-release-07ca8cebefa9d0cee258b8706050482b1ec6b81ef72ea766468dabe09b9d84cc.apk)（**9,887,986 字节**，SHA-256 `07ca8cebefa9d0cee258b8706050482b1ec6b81ef72ea766468dabe09b9d84cc`，非 debuggable、权限 6 项，专用 release 证书 SHA-256 `b0bc9cd88819dbb4deb3e833952ada9415468ce39baa10e331b5e538db8b2079`）。
+- 已知问题 / not-run：深色 / 横屏 / 2× 字号真机视觉与操作（抽屉/编辑态/详情页）由 QA 93 验收；详情页横屏两栏未实现（保持单列滚动；抽屉/编辑态已响应式）；拖拽排序不做（v1 用上下移）；云同步暂缓未激活。
+
 ## 1.29.2 (92) — 2026-12-27
 
 - **92 a｜更新清单国内可达兜底**：`UpdateEndpoints.LATEST_ENDPOINTS` 新增 gh-pages 镜像 `https://tiandu1.github.io/ciyi/latest.json` 为首选（与 packs 索引同托管；ALLOWED_HOSTS 已含 tiandu1.github.io，**无新权限/无新依赖**），原 `github.com/.../releases/latest/download/latest.json` 与 `releases/download/update-latest/latest.json` 作为回退（三端点均白名单 + `?t=<分钟>` 防缓存 + 重定向逐跳白名单校验）；`DownloadClient.fetchLatest` 在某端点返回坏清单（`UPDATE_MANIFEST_INVALID`）时不再中止整轮检查：该端点不重试同 URL，直接换下一候选端点（gh-pages 坏/5xx/缺失 → github 主源可成功；`UNTRUSTED_URL` 仍立即中止）。发布口径：每次 Release 同步推 gh-pages `latest.json`（镜像若暂为旧合法清单会短暂显示旧结果，发布侧保证同步；镜像缺失/坏/5xx 自动回退 github）。

@@ -39,8 +39,8 @@ android {
         applicationId = "com.ciyi.app"
         minSdk = 26
         targetSdk = 37
-        versionCode = 92
-        versionName = "1.29.2"
+        versionCode = 93
+        versionName = "1.30.0"
         vectorDrawables.useSupportLibrary = true
     }
 

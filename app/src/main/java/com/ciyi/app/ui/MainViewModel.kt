@@ -79,6 +79,7 @@ import com.ciyi.app.data.PackIndex
 import com.ciyi.app.data.PackManagerUiState
 import com.ciyi.app.data.PackRepository
 import com.ciyi.app.data.PendingImportedSettings
+import com.ciyi.app.data.QuickSettingsPolicy
 import com.ciyi.app.data.PendingSettingsCommit
 import com.ciyi.app.data.PendingSettingsStore
 import com.ciyi.app.data.PersonalWordContent
@@ -256,6 +257,9 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     var gestureHint by mutableStateOf(false); private set
     /** 抽屉里当前展开的分组（本机偏好，不进备份：这是界面习惯，不是学习数据）。 */
     var drawerSections by mutableStateOf(DrawerSections.decode(null)); private set
+    /** 1.30.0：抽屉「常用设置」侧边栏（本机偏好，不进备份/Settings 快照；见 QuickSettingsPolicy）。 */
+    var quickSettingIds by mutableStateOf(QuickSettingsPolicy.decode(prefs.getString(QuickSettingsPolicy.PREFS_KEY, null)))
+        private set
 
     fun isSectionExpanded(title: String): Boolean = drawerSections.contains(title)
 
@@ -264,6 +268,47 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         if (next == drawerSections) return
         drawerSections = next
         prefs.edit().putString("drawer_sections", DrawerSections.encode(next)).apply()
+    }
+
+    fun addQuickSetting(id: String) {
+        if (!QuickSettingsPolicy.isEligible(id) || id in quickSettingIds) return
+        if (quickSettingIds.size >= QuickSettingsPolicy.MAX_ITEMS) {
+            message = QuickSettingsPolicy.LIMIT_MESSAGE
+            return
+        }
+        persistQuickSettings(quickSettingIds + id)
+    }
+
+    fun removeQuickSetting(id: String) {
+        if (id !in quickSettingIds) return
+        persistQuickSettings(quickSettingIds - id)
+    }
+
+    fun moveQuickSetting(id: String, offset: Int) {
+        val index = quickSettingIds.indexOf(id)
+        val target = index + offset
+        if (index < 0 || target !in quickSettingIds.indices || target == index) return
+        val next = quickSettingIds.toMutableList()
+        val moved = next.removeAt(index)
+        next.add(target, moved)
+        persistQuickSettings(next)
+    }
+
+    fun resetQuickSettings() {
+        persistQuickSettings(QuickSettingsPolicy.DEFAULT_IDS)
+    }
+
+    private fun persistQuickSettings(ids: List<String>) {
+        val normalized = QuickSettingsPolicy.normalize(ids)
+        val saved = prefs.edit()
+            .putString(QuickSettingsPolicy.PREFS_KEY, QuickSettingsPolicy.encode(normalized))
+            .commit()
+        if (!saved) {
+            Log.w("ciyi", "侧边栏配置保存失败")
+            message = "侧边栏配置保存失败，请重试"
+            return
+        }
+        quickSettingIds = normalized
     }
 
     // v1.11：漏学补偿强度读数，与 dailyProgress 同一次取数算出

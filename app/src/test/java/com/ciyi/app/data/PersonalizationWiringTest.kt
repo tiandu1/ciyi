@@ -152,8 +152,10 @@ class PersonalizationWiringTest {
         assertTrue(settingsScreen.contains("\"activityGoal\" -> ActivityGoalControl(settings.activityGoal)"))
         assertTrue(settingsScreen.contains("s.copy(activityGoal = value)"))
         assertTrue(settingsScreen.contains("activityGoalEnabled = settings.activityGoal.enabled"))
-        assertTrue(drawer.contains("s.copy(activityGoal = s.activityGoal.copy(enabled = it))"))
-        assertTrue(drawer.contains("activityGoalEnabled = vm.settings.activityGoal.enabled"))
+        // 1.30.0 抽屉瘦身：活动目标权重控件只在设置详情页（ActivityGoalControl），不再在抽屉重复堆叠。
+        assertTrue(settingsScreen.contains("onChange(value.copy(enabled = it))"))
+        assertFalse(drawer.contains("s.copy(activityGoal = s.activityGoal.copy(enabled = it))"))
+        assertFalse(drawer.contains("SettingSwitch(\"音标\""))
         assertTrue(setupScreen.contains("ActivityGoalControl(settings.activityGoal)"))
         assertTrue(setupScreen.contains("activityGoalEnabled = settings.activityGoal.enabled"))
         assertTrue(extras.contains("if (progress.activityGoalEnabled) progress.todayGoalUnits else progress.todayDistinct"))

@@ -23,9 +23,9 @@ object SettingsCatalog {
         SettingsGroup("cards", "卡片字段", "控制卡片正面与背面显示的内容"),
         SettingsGroup("study", "学习队列", "重现方式、核心词与每日队列上限"),
         SettingsGroup("algorithm", "调度算法", "选择复习排期算法，不重置学习进度"),
-        SettingsGroup("spelling", "拼写练习", "提示、输入方式与朗读偏好"),
         SettingsGroup("goals", "每日目标", "打卡口径、时长、分界与漏学补偿"),
         SettingsGroup("challenge", "个人挑战", "独立目标，不影响每日打卡"),
+        SettingsGroup("spelling", "拼写练习", "提示、输入方式与朗读偏好"),
         SettingsGroup("reminders", "本地提醒", "默认关闭 · 不联网 · 条件满足才发送"),
         SettingsGroup("speech", "发音", "系统离线朗读速度"),
         SettingsGroup("backup", "备份与换机", "完整导出、系统换机与操作前快照"),
@@ -99,24 +99,6 @@ object SettingsCatalog {
         SettingsItem("algorithm", "algorithm", "调度算法", "SM-2 或 FSRS，切换不重置进度", "algorithm sm2 fsrs 算法 排期") {
             it.copy(algoMode = Settings().algoMode)
         },
-        SettingsItem("spellLength", "spelling", "显示单词长度", "用空格提示待拼字母数量", "spell length 长度") {
-            it.copy(spellShowLength = Settings().spellShowLength)
-        },
-        SettingsItem("spellFirst", "spelling", "提示首字母", "显示第一个字母", "spell first letter 首字母") {
-            it.copy(spellShowFirst = Settings().spellShowFirst)
-        },
-        SettingsItem("spellSpeak", "spelling", "进入拼写自动朗读", "每个新词读一遍，不联网", "spell speak tts 朗读 发音") {
-            it.copy(spellAutoSpeak = Settings().spellAutoSpeak)
-        },
-        SettingsItem("spellAdvance", "spelling", "拼对后自动下一词", "拼写正确后自动进入下一个词", "spell advance next 自动 下一词") {
-            it.copy(spellAutoAdvance = Settings().spellAutoAdvance)
-        },
-        SettingsItem("spellRetry", "spelling", "拼错后需重新拼对", "拼错时保留当前词直到拼对", "spell retry 重试 拼错") {
-            it.copy(spellRequireRetry = Settings().spellRequireRetry)
-        },
-        SettingsItem("spellSystemKeyboard", "spelling", "使用系统输入法", "默认使用不提示答案的应用内键盘", "spell keyboard ime 输入法 键盘") {
-            it.copy(spellUseSystemKeyboard = Settings().spellUseSystemKeyboard)
-        },
         SettingsItem("goalMode", "goals", "达标口径", "打卡看词数、有效时长，或两者都要", "daily goal mode words minutes 打卡 词数 时长") {
             it.copy(dailyGoalMode = Settings().dailyGoalMode)
         },
@@ -146,6 +128,24 @@ object SettingsCatalog {
         },
         SettingsItem("challengeWords", "challenge", "挑战累计词数", "窗口内学过的不同单词数", "challenge words target 挑战 词数") {
             it.copy(challengeTargetWords = Settings().challengeTargetWords)
+        },
+        SettingsItem("spellLength", "spelling", "显示单词长度", "用空格提示待拼字母数量", "spell length 长度") {
+            it.copy(spellShowLength = Settings().spellShowLength)
+        },
+        SettingsItem("spellFirst", "spelling", "提示首字母", "显示第一个字母", "spell first letter 首字母") {
+            it.copy(spellShowFirst = Settings().spellShowFirst)
+        },
+        SettingsItem("spellSpeak", "spelling", "进入拼写自动朗读", "每个新词读一遍，不联网", "spell speak tts 朗读 发音") {
+            it.copy(spellAutoSpeak = Settings().spellAutoSpeak)
+        },
+        SettingsItem("spellAdvance", "spelling", "拼对后自动下一词", "拼写正确后自动进入下一个词", "spell advance next 自动 下一词") {
+            it.copy(spellAutoAdvance = Settings().spellAutoAdvance)
+        },
+        SettingsItem("spellRetry", "spelling", "拼错后需重新拼对", "拼错时保留当前词直到拼对", "spell retry 重试 拼错") {
+            it.copy(spellRequireRetry = Settings().spellRequireRetry)
+        },
+        SettingsItem("spellSystemKeyboard", "spelling", "使用系统输入法", "默认使用不提示答案的应用内键盘", "spell keyboard ime 输入法 键盘") {
+            it.copy(spellUseSystemKeyboard = Settings().spellUseSystemKeyboard)
         },
         SettingsItem("reminderMaster", "reminders", "主动提醒", "完全离线 · 条件不满足时不发送 · 关闭后静默", "reminder master notification offline local 主动提醒 通知 离线 联网") {
             it.copy(reminders = it.reminders.copy(enabled = Settings().reminders.enabled))

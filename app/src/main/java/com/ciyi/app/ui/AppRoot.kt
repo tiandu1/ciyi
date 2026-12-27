@@ -252,9 +252,7 @@ fun AppRoot(vm: MainViewModel) {
                             screen = "settings"
                         }
                     },
-                    onReminderToggle = { enabled ->
-                        setReminderRuleEnabled(ReminderKind.DUE, enabled)
-                    },
+                    onReminderToggle = { kind, enabled -> setReminderRuleEnabled(kind, enabled) },
                     onRemindersMasterToggle = setRemindersMasterEnabled
                 )
             }

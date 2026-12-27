@@ -44,6 +44,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -55,21 +56,15 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.sp
 import com.ciyi.app.BuildConfig
 import com.ciyi.app.core.Backlog
-import com.ciyi.app.core.Challenge
 import com.ciyi.app.core.Compensation
-import com.ciyi.app.core.DailyGoal
 import com.ciyi.app.core.GoalMode
 import com.ciyi.app.core.MixStep
-import com.ciyi.app.core.RepeatMode
 import com.ciyi.app.core.ReminderKind
-import com.ciyi.app.core.ReminderPolicy
 import com.ciyi.app.core.StudyMix
-import com.ciyi.app.core.StudyTime
 import com.ciyi.app.data.AccentMode
 import com.ciyi.app.data.AlgoMode
 import com.ciyi.app.data.BankInfo
 import com.ciyi.app.data.ThemeMode
-import com.ciyi.app.data.TtsSpeaker
 
 @Composable
 fun CiyiDrawer(
@@ -98,14 +93,20 @@ fun CiyiDrawer(
     onOpenPacks: () -> Unit,
     onOpenHistory: () -> Unit,
     onOpenSettings: () -> Unit,
-    onReminderToggle: (Boolean) -> Unit,
+    onReminderToggle: (ReminderKind, Boolean) -> Unit,
     onRemindersMasterToggle: (Boolean) -> Unit
 ) {
-    var goalDialogOpen by remember { mutableStateOf(false) }
-    var minutesDialogOpen by remember { mutableStateOf(false) }
+    // 1.30.0 响应式：竖屏 min(86% 宽, 360dp)；横屏固定 300dp；2× 字号（fontScale ≥1.5）全宽，避免标题/值挤裁。
+    val configuration = LocalConfiguration.current
+    val fontScale = LocalDensity.current.fontScale
+    val drawerWidth = when {
+        fontScale >= 1.5f -> configuration.screenWidthDp.dp
+        configuration.screenWidthDp > configuration.screenHeightDp -> 300.dp
+        else -> minOf((configuration.screenWidthDp * 0.86f).dp, 360.dp)
+    }
     ModalDrawerSheet(
         modifier = Modifier
-            .width(322.dp)
+            .width(drawerWidth)
             .fillMaxHeight(),
         drawerShape = RoundedCornerShape(topEnd = 22.dp, bottomEnd = 22.dp),
         drawerContainerColor = CiyiBg,
@@ -148,12 +149,14 @@ fun CiyiDrawer(
             Spacer(Modifier.height(22.dp))
             ActionRow(
                 title = "设置",
-                subtitle = "搜索设置项 · 分组折叠 · 恢复默认",
+                subtitle = "全部设置 · 搜索 · 恢复默认",
                 onClick = {
                     onClose()
                     onOpenSettings()
                 }
             ) { SettingsIcon(Modifier.size(19.dp), CiyiAccent) }
+
+            QuickSettingsSection(vm, onRemindersMasterToggle, onReminderToggle)
 
             Spacer(Modifier.height(14.dp))
             DrawerSection(title = "词库", expanded = vm.isSectionExpanded("词库"), onToggle = { vm.toggleSection("词库") }) {
@@ -323,292 +326,8 @@ fun CiyiDrawer(
 
             Spacer(Modifier.height(14.dp))
             }
-            DrawerSection(title = "外观", expanded = vm.isSectionExpanded("外观"), onToggle = { vm.toggleSection("外观") }) {
-            ThemeRow(vm.settings.themeMode) { mode ->
-                vm.updateSettings { s -> s.copy(themeMode = mode) }
-            }
-            AccentRow(vm.settings.accentMode) { accent ->
-                vm.updateSettings { s -> s.copy(accentMode = accent) }
-            }
+            Spacer(Modifier.height(8.dp))
 
-            Spacer(Modifier.height(14.dp))
-            }
-            DrawerSection(title = "卡片字段", expanded = vm.isSectionExpanded("卡片字段"), onToggle = { vm.toggleSection("卡片字段") }) {
-            SettingSwitch("音标", vm.settings.showPhonetic) {
-                vm.updateSettings { s -> s.copy(showPhonetic = it) }
-            }
-            SettingSwitch("词性", vm.settings.showPos, subtitle = "正面显示 v. / n. / adj. 等") {
-                vm.updateSettings { s -> s.copy(showPos = it) }
-            }
-            SettingSwitch("中文释义", vm.settings.showMeaning) {
-                vm.updateSettings { s -> s.copy(showMeaning = it) }
-            }
-            SettingSwitch("例句", vm.settings.showExample) {
-                vm.updateSettings { s -> s.copy(showExample = it) }
-            }
-            SettingSwitch("助记", vm.settings.showMnemonic) {
-                vm.updateSettings { s -> s.copy(showMnemonic = it) }
-            }
-            SettingSwitch("个人笔记", vm.settings.showPersonalNote, subtitle = "卡片背面显示，不受释义开关影响") {
-                vm.updateSettings { s -> s.copy(showPersonalNote = it) }
-            }
-
-            Spacer(Modifier.height(14.dp))
-            }
-            DrawerSection(title = "学习", expanded = vm.isSectionExpanded("学习"), onToggle = { vm.toggleSection("学习") }) {
-            SettingSwitch("进入时隐藏释义", vm.settings.hideMeaningFirst) {
-                vm.updateSettings { s -> s.copy(hideMeaningFirst = it) }
-            }
-            SettingSwitch("复习卡自动穿插", vm.settings.autoInsertReview) {
-                vm.updateSettings { s -> s.copy(autoInsertReview = it) }
-            }
-            ChoiceRow(
-                title = "重现强度",
-                subtitle = when (vm.settings.repeatMode) {
-                    RepeatMode.COUNTS -> "判坏后隔几张重现：生词 3 张、模糊 8 张（默认）"
-                    RepeatMode.MINUTES -> "判坏后按时间重现：生词 1 分钟、模糊 10 分钟，仅本次会话"
-                },
-                current = vm.settings.repeatMode.ordinal,
-                options = listOf(RepeatMode.COUNTS.ordinal, RepeatMode.MINUTES.ordinal),
-                label = { if (it == RepeatMode.COUNTS.ordinal) "按张数" else "按分钟" }
-            ) { vm.updateSettings { s -> s.copy(repeatMode = if (it == RepeatMode.MINUTES.ordinal) RepeatMode.MINUTES else RepeatMode.COUNTS) } }
-            SettingSwitch(
-                "只学核心词",
-                vm.settings.coreOnly,
-                subtitle = "新词与复习只取高频核心词"
-            ) {
-                vm.updateSettings { s -> s.copy(coreOnly = it) }
-            }
-
-            Spacer(Modifier.height(10.dp))
-            AlgoRow(vm.settings.algoMode) { algo ->
-                vm.updateSettings { s -> s.copy(algoMode = algo) }
-            }
-
-            MixRow(vm.settings.newReviewMix) { mix ->
-                vm.updateSettings { s -> s.copy(newReviewMix = mix) }
-            }
-
-            Spacer(Modifier.height(10.dp))
-            ChoiceRow(
-                title = "每日新词上限",
-                subtitle = "达到上限后当天不再出现新词",
-                current = vm.settings.dailyNewLimit,
-                options = listOf(0, 10, 20, 50),
-                label = { if (it == 0) "不限" else "$it 个" }
-            ) { vm.updateSettings { s -> s.copy(dailyNewLimit = it) } }
-
-            ChoiceRow(
-                title = "每日复习上限",
-                subtitle = "只限制到期复习卡，不影响已学统计",
-                current = vm.settings.dailyReviewLimit,
-                options = listOf(0, 50, 100, 200),
-                label = { if (it == 0) "不限" else "$it 个" }
-            ) { vm.updateSettings { s -> s.copy(dailyReviewLimit = it) } }
-            Spacer(Modifier.height(14.dp))
-            }
-            DrawerSection(title = "拼写", expanded = vm.isSectionExpanded("拼写"), onToggle = { vm.toggleSection("拼写") }) {
-            SettingSwitch("显示单词长度", vm.settings.spellShowLength) {
-                vm.updateSettings { s -> s.copy(spellShowLength = it) }
-            }
-            SettingSwitch("提示首字母", vm.settings.spellShowFirst) {
-                vm.updateSettings { s -> s.copy(spellShowFirst = it) }
-            }
-            SettingSwitch("进入拼写自动朗读", vm.settings.spellAutoSpeak,
-                subtitle = "每个新词读一遍，不联网") {
-                vm.updateSettings { s -> s.copy(spellAutoSpeak = it) }
-            }
-            SettingSwitch("拼对后自动下一词", vm.settings.spellAutoAdvance) {
-                vm.updateSettings { s -> s.copy(spellAutoAdvance = it) }
-            }
-            SettingSwitch("拼错后需重新拼对", vm.settings.spellRequireRetry) {
-                vm.updateSettings { s -> s.copy(spellRequireRetry = it) }
-            }
-            SettingSwitch(
-                "使用系统输入法",
-                vm.settings.spellUseSystemKeyboard,
-                subtitle = "默认用应用内键盘：系统输入法的英文候选会直接提示答案"
-            ) {
-                vm.updateSettings { s -> s.copy(spellUseSystemKeyboard = it) }
-            }
-
-            Spacer(Modifier.height(14.dp))
-            }
-            DrawerSection(title = "每日目标", expanded = vm.isSectionExpanded("每日目标"), onToggle = { vm.toggleSection("每日目标") }) {
-            val activityGoal = vm.settings.activityGoal
-            GoalModeRow(vm.settings.dailyGoalMode) { mode ->
-                vm.updateSettings { s -> s.copy(dailyGoalMode = mode) }
-            }
-            SettingSwitch(
-                label = "按活动次数加权",
-                checked = activityGoal.enabled,
-                subtitle = if (activityGoal.enabled) {
-                    val spelling = if (activityGoal.includeSpelling) "${activityGoal.spellingWeight}×" else "关闭"
-                    "新词 ${activityGoal.newWordWeight}× · 复习 ${activityGoal.reviewWeight}× · 专项 ${activityGoal.practiceWeight}× · 拼写 $spelling；完整权重在设置页"
-                } else {
-                    "关闭时按跨库去重词数；完整权重在设置页"
-                }
-            ) { vm.updateSettings { s -> s.copy(activityGoal = s.activityGoal.copy(enabled = it)) } }
-            ChoiceRow(
-                title = if (activityGoal.enabled) "今日达标单位数" else "今日达标词数",
-                subtitle = when {
-                    activityGoal.enabled && vm.settings.dailyGoalMode == GoalMode.MINUTES -> "活动加权单位不参与时长档打卡 · 仍用于漏学补偿"
-                    activityGoal.enabled -> "按当天活动次数加权 · 同类跨词库去重"
-                    vm.settings.dailyGoalMode == GoalMode.MINUTES -> "时长档下词数不参与打卡 · 仍用于漏学补偿"
-                    else -> "当天学过多少个不同单词算打卡 · 跨词库去重"
-                },
-                current = vm.settings.dailyGoalWords,
-                options = DailyGoal.WORD_PRESETS,
-                label = { if (it == 0) "关闭" else if (activityGoal.enabled) "$it 单位" else "$it 个" },
-                customLabel = "自定义",
-                onCustom = { goalDialogOpen = true }
-            ) { vm.updateSettings { s -> s.copy(dailyGoalWords = it) } }
-
-            if (vm.settings.dailyGoalMode != GoalMode.WORDS) {
-                ChoiceRow(
-                    title = "今日达标时长",
-                    subtitle = "前台刷卡的有效时长 · 拼写练习不计入",
-                    current = vm.settings.dailyGoalMinutes,
-                    options = StudyTime.MINUTE_PRESETS,
-                    label = { if (it == 0) "关闭" else "$it 分钟" },
-                    customLabel = "自定义",
-                    onCustom = { minutesDialogOpen = true }
-                ) { vm.updateSettings { s -> s.copy(dailyGoalMinutes = it) } }
-            }
-
-            ChoiceRow(
-                title = "一天从几点算起",
-                subtitle = "分界点之前的学习归前一天 · 统计与打卡共用",
-                current = vm.settings.dayBoundaryHour,
-                options = DailyGoal.BOUNDARY_PRESETS,
-                label = { if (it == 0) "零点" else "凌晨 $it 点" }
-            ) { vm.updateSettings { s -> s.copy(dayBoundaryHour = it) } }
-
-            ChoiceRow(
-                title = "每月补签次数",
-                subtitle = "只补打卡展示，不伪造学习记录",
-                current = vm.settings.makeupQuota,
-                options = DailyGoal.MAKEUP_PRESETS,
-                label = { if (it == 0) "关闭" else "$it 次" }
-            ) { vm.updateSettings { s -> s.copy(makeupQuota = it) } }
-
-            BacklogRow(
-                intensity = vm.settings.backlogIntensity,
-                strict = vm.settings.strictMakeup,
-                goalWords = vm.settings.dailyGoalWords,
-                goalMode = vm.settings.dailyGoalMode,
-                plan = vm.compensation,
-                activityGoalEnabled = vm.settings.activityGoal.enabled,
-                onSelect = { value -> vm.updateSettings { s -> s.copy(backlogIntensity = value) } },
-                onStrict = { value -> vm.updateSettings { s -> s.copy(strictMakeup = value) } }
-            )
-
-            Spacer(Modifier.height(14.dp))
-            }
-            DrawerSection(title = "个人挑战", expanded = vm.isSectionExpanded("个人挑战"), onToggle = { vm.toggleSection("个人挑战") }) {
-            SettingSwitch(
-                "开启挑战",
-                vm.settings.challengeEnabled,
-                subtitle = "自己设的目标 · 达成记录单独列，不影响打卡与连续天数 · 不弹窗不通知"
-            ) { vm.updateSettings { s -> s.copy(challengeEnabled = it) } }
-            if (vm.settings.challengeEnabled) {
-                ChoiceRow(
-                    title = "挑战天数",
-                    subtitle = "从开启那天起的窗口",
-                    current = vm.settings.challengeDays,
-                    options = Challenge.DAY_PRESETS,
-                    label = { "$it 天" }
-                ) { vm.updateSettings { s -> s.copy(challengeDays = it) } }
-                ChoiceRow(
-                    title = "累计词数",
-                    subtitle = "窗口内学多少个不同单词算达成",
-                    current = vm.settings.challengeTargetWords,
-                    options = Challenge.WORD_PRESETS,
-                    label = { "$it 词" }
-                ) { vm.updateSettings { s -> s.copy(challengeTargetWords = it) } }
-                vm.challengeProgress?.let { p ->
-                    if (!p.inactive) Text(
-                        when {
-                            p.met -> "已达成：${p.learned} / ${p.targetWords} 词"
-                            p.expired -> "未达成：${p.learned} / ${p.targetWords} 词（窗口已过）"
-                            else -> "进行中：${p.learned} / ${p.targetWords} 词，还差 ${p.remaining}"
-                        },
-                        fontSize = 11.sp, color = CiyiMuted, modifier = Modifier.padding(top = 4.dp)
-                    )
-                }
-            }
-
-            Spacer(Modifier.height(14.dp))
-            }
-            DrawerSection(title = "提醒", expanded = vm.isSectionExpanded("提醒"), onToggle = { vm.toggleSection("提醒") }) {
-            val reminders = vm.settings.reminders
-            val due = reminders.ruleFor(ReminderKind.DUE)
-            SettingSwitch(
-                "主动提醒",
-                reminders.enabled,
-                subtitle = "关闭时不发送任何通知 · 正常进度与小组件不受影响"
-            ) { onRemindersMasterToggle(it) }
-
-            SettingSwitch(
-                "到期复习提醒",
-                due.enabled,
-                subtitle = if (reminders.enabled) {
-                    "有到期卡时才发送本地通知 · 不需要联网"
-                } else {
-                    "先打开「主动提醒」"
-                },
-                enabled = reminders.enabled
-            ) { onReminderToggle(it) }
-
-            if (reminders.enabled && due.enabled) {
-                val minutes = due.minuteOfDay
-                ChoiceRow(
-                    title = "到期复习时间",
-                    subtitle = if (minutes in ReminderPolicy.TIME_PRESETS) {
-                        "系统省电策略可能让通知略有延迟"
-                    } else {
-                        "备份带回的 ${ReminderPolicy.label(minutes / 60, minutes % 60)} · 点任一档可归位"
-                    },
-                    current = minutes,
-                    options = ReminderPolicy.TIME_PRESETS,
-                    label = { ReminderPolicy.label(it / 60, it % 60) }
-                ) { value ->
-                    vm.updateSettings { s ->
-                        val current = s.reminders.ruleFor(ReminderKind.DUE)
-                        s.copy(reminders = s.reminders.withRule(current.copy(minuteOfDay = value)))
-                    }
-                }
-                ReminderStyleRow(
-                    sound = reminders.sound,
-                    vibrate = reminders.vibrate,
-                    pop = reminders.pop,
-                    onChange = { sound, vibrate, pop ->
-                        vm.updateSettings { s ->
-                            s.copy(reminders = s.reminders.copy(sound = sound, vibrate = vibrate, pop = pop))
-                        }
-                    }
-                )
-            }
-
-            Spacer(Modifier.height(14.dp))
-            }
-            DrawerSection(title = "发音", expanded = vm.isSectionExpanded("发音"), onToggle = { vm.toggleSection("发音") }) {
-            RateRow(vm.settings.ttsRate) { rate ->
-                vm.updateSettings { s -> s.copy(ttsRate = rate) }
-            }
-            Text(
-                text = when (vm.tts.status) {
-                    TtsSpeaker.Status.READY -> "系统离线语音 · 不需要联网"
-                    TtsSpeaker.Status.INIT -> "语音引擎初始化中…"
-                    TtsSpeaker.Status.UNAVAILABLE -> vm.tts.error ?: "当前设备不支持离线朗读"
-                },
-                fontSize = 10.sp,
-                color = CiyiMuted,
-                modifier = Modifier.padding(start = 2.dp, top = 7.dp)
-            )
-
-            Spacer(Modifier.height(24.dp))
-            }
             HorizontalDivider(thickness = 0.8.dp, color = CiyiHairline)
             Spacer(Modifier.height(16.dp))
 
@@ -697,28 +416,6 @@ fun CiyiDrawer(
             )
             Spacer(Modifier.height(26.dp))
 
-            if (goalDialogOpen) NumberDialog(
-                title = "自定义每日目标",
-                current = vm.settings.dailyGoalWords,
-                hint = if (vm.settings.activityGoal.enabled) "0 到 500 之间的目标单位数，0 表示关闭目标" else "0 到 500 之间的单词数，0 表示关闭目标",
-                onDismiss = { goalDialogOpen = false },
-                onConfirm = { n ->
-                    vm.updateSettings { s -> s.copy(dailyGoalWords = n) }
-                    goalDialogOpen = false
-                }
-            )
-
-            if (minutesDialogOpen) NumberDialog(
-                title = "自定义每日时长",
-                current = vm.settings.dailyGoalMinutes,
-                hint = "0 到 600 之间的分钟数，0 表示关闭时长门槛",
-                max = 600,
-                onDismiss = { minutesDialogOpen = false },
-                onConfirm = { n ->
-                    vm.updateSettings { s -> s.copy(dailyGoalMinutes = n) }
-                    minutesDialogOpen = false
-                }
-            )
         }
     }
 }

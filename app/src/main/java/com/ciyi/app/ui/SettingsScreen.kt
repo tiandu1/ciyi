@@ -153,7 +153,7 @@ fun SettingsScreen(
             contentPadding = PaddingValues(bottom = 24.dp)
         ) {
             item(key = "settings-header") {
-                ScreenHeader("设置", "搜索设置项 · 改动自动保存", onBack)
+                ScreenHeader("设置", "全部设置 · 改动自动保存", onBack)
             }
             item(key = "settings-search") {
                 OutlinedTextField(
@@ -188,9 +188,10 @@ fun SettingsScreen(
                 )
             }
             if (searching) {
+                val keyword = query.trim()
                 item(key = "search-summary") {
                     Text(
-                        text = if (matches.isEmpty()) "没有匹配的设置" else "${matches.sumOf { it.items.size }} 个匹配设置",
+                        text = if (matches.isEmpty()) "没有找到“$keyword”。试试“发音”“每日目标”或“FSRS”。" else "${matches.sumOf { it.items.size }} 个匹配设置",
                         fontSize = 11.sp,
                         color = CiyiMuted,
                         modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)
@@ -200,8 +201,8 @@ fun SettingsScreen(
             if (matches.isEmpty()) {
                 item(key = "search-empty") {
                     CiyiState(
-                        title = "没有匹配的设置",
-                        detail = "试试“发音”“每日目标”或“FSRS”",
+                        title = "没有找到“${query.trim()}”",
+                        detail = "试试“发音”“每日目标”或“FSRS”，或清空搜索查看全部设置",
                         scrollable = false,
                         modifier = Modifier
                             .bringIntoViewRequester(searchResultsRequester)
@@ -743,12 +744,6 @@ private fun SettingsControl(
             } }
         ) { vm.updateSettings { s -> s.copy(recallDirection = RecallDirection.values()[it]) } }
         "algorithm" -> AlgoRow(settings.algoMode) { vm.updateSettings { s -> s.copy(algoMode = it) } }
-        "spellLength" -> SettingSwitch("显示单词长度", settings.spellShowLength) { vm.updateSettings { s -> s.copy(spellShowLength = it) } }
-        "spellFirst" -> SettingSwitch("提示首字母", settings.spellShowFirst) { vm.updateSettings { s -> s.copy(spellShowFirst = it) } }
-        "spellSpeak" -> SettingSwitch("进入拼写自动朗读", settings.spellAutoSpeak, "每个新词读一遍，不联网") { vm.updateSettings { s -> s.copy(spellAutoSpeak = it) } }
-        "spellAdvance" -> SettingSwitch("拼对后自动下一词", settings.spellAutoAdvance) { vm.updateSettings { s -> s.copy(spellAutoAdvance = it) } }
-        "spellRetry" -> SettingSwitch("拼错后需重新拼对", settings.spellRequireRetry) { vm.updateSettings { s -> s.copy(spellRequireRetry = it) } }
-        "spellSystemKeyboard" -> SettingSwitch("使用系统输入法", settings.spellUseSystemKeyboard, "默认用应用内键盘：系统输入法的英文候选会直接提示答案") { vm.updateSettings { s -> s.copy(spellUseSystemKeyboard = it) } }
         "goalMode" -> GoalModeRow(settings.dailyGoalMode) { vm.updateSettings { s -> s.copy(dailyGoalMode = it) } }
         "goalWords" -> ChoiceRow(
             title = if (settings.activityGoal.enabled) "今日达标单位数" else "今日达标词数",
@@ -829,6 +824,12 @@ private fun SettingsControl(
                 )
             }
         }
+        "spellLength" -> SettingSwitch("显示单词长度", settings.spellShowLength) { vm.updateSettings { s -> s.copy(spellShowLength = it) } }
+        "spellFirst" -> SettingSwitch("提示首字母", settings.spellShowFirst) { vm.updateSettings { s -> s.copy(spellShowFirst = it) } }
+        "spellSpeak" -> SettingSwitch("进入拼写自动朗读", settings.spellAutoSpeak, "每个新词读一遍，不联网") { vm.updateSettings { s -> s.copy(spellAutoSpeak = it) } }
+        "spellAdvance" -> SettingSwitch("拼对后自动下一词", settings.spellAutoAdvance) { vm.updateSettings { s -> s.copy(spellAutoAdvance = it) } }
+        "spellRetry" -> SettingSwitch("拼错后需重新拼对", settings.spellRequireRetry) { vm.updateSettings { s -> s.copy(spellRequireRetry = it) } }
+        "spellSystemKeyboard" -> SettingSwitch("使用系统输入法", settings.spellUseSystemKeyboard, "默认用应用内键盘：系统输入法的英文候选会直接提示答案") { vm.updateSettings { s -> s.copy(spellUseSystemKeyboard = it) } }
         "reminderMaster" -> ReminderMasterRow(settings.reminders.enabled, onChange = onRemindersMasterToggle)
         "reminderDue" -> ReminderRuleSwitch(
             kind = ReminderKind.DUE,
@@ -937,7 +938,7 @@ private fun SettingsControl(
                 text = when (vm.tts.status) {
                     TtsSpeaker.Status.READY -> "语音引擎已就绪"
                     TtsSpeaker.Status.INIT -> "语音引擎初始化中…"
-                    TtsSpeaker.Status.UNAVAILABLE -> vm.tts.error ?: "当前设备不支持离线朗读"
+                    TtsSpeaker.Status.UNAVAILABLE -> vm.tts.error ?: "这台设备不支持离线朗读。可在系统设置里安装语音引擎后再试。"
                 },
                 fontSize = 10.5.sp,
                 color = CiyiMuted,
