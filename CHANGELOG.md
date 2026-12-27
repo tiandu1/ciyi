@@ -1,5 +1,14 @@
 # 更新日志
 
+## 1.29.2 (92) — 2026-12-27
+
+- **92 a｜更新清单国内可达兜底**：`UpdateEndpoints.LATEST_ENDPOINTS` 新增 gh-pages 镜像 `https://tiandu1.github.io/ciyi/latest.json` 为首选（与 packs 索引同托管；ALLOWED_HOSTS 已含 tiandu1.github.io，**无新权限/无新依赖**），原 `github.com/.../releases/latest/download/latest.json` 与 `releases/download/update-latest/latest.json` 作为回退（三端点均白名单 + `?t=<分钟>` 防缓存 + 重定向逐跳白名单校验）；`DownloadClient.fetchLatest` 在某端点返回坏清单（`UPDATE_MANIFEST_INVALID`）时不再中止整轮检查：该端点不重试同 URL，直接换下一候选端点（gh-pages 坏/5xx/缺失 → github 主源可成功；`UNTRUSTED_URL` 仍立即中止）。发布口径：每次 Release 同步推 gh-pages `latest.json`（镜像若暂为旧合法清单会短暂显示旧结果，发布侧保证同步；镜像缺失/坏/5xx 自动回退 github）。
+- **92 b｜更新独立失败文案**：新增 `DownloadFailure.UPDATE_MANIFEST_INVALID`（复用 `UpdateManifestCodec.ERROR_MESSAGE`）→「更新清单无效，请稍后重试」；`fetchLatest/fetchLatestOnce` 解析失败/缺字段/空体/超限/畸形 JSON 全部使用该文案；词库包索引 `INVALID_MANIFEST`（「词库清单无效或已过期，请稍后重试」）不再混用于更新流。
+- 兼容性：**权限仍 6 项不变（无新增）**；DB 仍 v15、备份 schema 13（MIN=2）、设置键数不变；包名 `com.ciyi.app`、SM-2/FSRS-5 排期与评分口径不变；91→92 同专用 release 证书可 `install -r` 覆盖保留数据；versionCode 只增（91→92）；云同步骨架（81706d5）随编译休眠不激活（无 manifest/权限改动，云同步暂缓）。
+- 测试：JVM **137 套件 / 1296 用例，0 失败、0 错误、0 跳过**；Lint 0 Error、Kotlin 零警告；门禁 19 项负对照 + verify-evidence 20 项负对照通过。
+- 正式产物：[ciyi-1.29.2-92-release-269dc6bcd153b98dfadc3086314866e0ae9e6564fc11d5ded01b821e5b47df01.apk](dist/ciyi-1.29.2-92-release-269dc6bcd153b98dfadc3086314866e0ae9e6564fc11d5ded01b821e5b47df01.apk)（**9,871,598 字节**，SHA-256 `269dc6bcd153b98dfadc3086314866e0ae9e6564fc11d5ded01b821e5b47df01`，非 debuggable、权限 6 项，专用 release 证书 SHA-256 `b0bc9cd88819dbb4deb3e833952ada9415468ce39baa10e331b5e538db8b2079`）。
+- 已知问题 / not-run：真实公网 latest.json 镜像/回退由 QA 92 验证（A1–A4/B1–B3 已预备）；packs / Release 89–91 资产不变。
+
 ## 1.29.1 (91) — 2026-12-26
 
 - **WS6/A 应用内自动更新**：
