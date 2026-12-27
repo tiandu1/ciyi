@@ -1,11 +1,11 @@
 {
   "schema": 1,
-  "versionCode": 92,
-  "versionName": "1.29.2",
-  "apkUrl": "https://github.com/tiandu1/ciyi/releases/download/v1.29.2-92/ciyi-1.29.2-92-release-269dc6bcd153b98dfadc3086314866e0ae9e6564fc11d5ded01b821e5b47df01.apk",
-  "sha256": "269dc6bcd153b98dfadc3086314866e0ae9e6564fc11d5ded01b821e5b47df01",
-  "sizeBytes": 9871598,
-  "changelog": "1.29.2(92) 更新健壮性：a 更新清单加国内可达兜底（gh-pages 镜像首选 + github 回退，坏清单端点直接换源不重试同 URL）；b 更新清单解析失败独立文案「更新清单无效，请稍后重试」（与词库清单文案区分）。权限 6 项不变；91→92 同证书可覆盖安装保留数据。",
-  "releasedAt": "2026-12-27T15:50:00Z",
+  "versionCode": 93,
+  "versionName": "1.30.0",
+  "apkUrl": "https://github.com/tiandu1/ciyi/releases/download/v1.30.0-93/ciyi-1.30.0-93-release-07ca8cebefa9d0cee258b8706050482b1ec6b81ef72ea766468dabe09b9d84cc.apk",
+  "sha256": "07ca8cebefa9d0cee258b8706050482b1ec6b81ef72ea766468dabe09b9d84cc",
+  "sizeBytes": 9887986,
+  "changelog": "1.30.0(93) 设置页重设计：抽屉瘦身（移除与详情页重复的设置分组，保留导航+常用设置短项）；常用设置可自定义侧边栏（默认 6 项/上限 8/增删排序恢复默认/仅简短控件白名单/本机 prefs 不进备份）；详情页 11 组 62 项全保留并重排分组顺序，搜索/恢复默认机制不变；深色/横屏/2×字号覆盖（详情页横屏保持单列）。权限 6 项不变；92→93 同证书可覆盖安装保留数据。",
+  "releasedAt": "2026-12-27T16:25:00Z",
   "minSdk": 26
 }
